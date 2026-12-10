@@ -1,0 +1,201 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:ai4asd/content/content_repository.dart';
+import 'package:ai4asd/content/models/training_mode.dart';
+import 'package:ai4asd/content/models/training_round.dart';
+import 'package:ai4asd/core/audio/audio_assets.dart';
+import 'package:ai4asd/core/audio/silent_audio_service.dart';
+import 'package:ai4asd/core/storage/prefs_service.dart';
+import 'package:ai4asd/features/training/engine/answer_payload.dart';
+import 'package:ai4asd/features/training/engine/round_engine.dart';
+import 'package:ai4asd/features/training/engine/round_engine_state.dart';
+import 'package:ai4asd/features/training/engine/session_assembler.dart';
+
+/// 引擎单测：静默音频 + mock prefs（Riverpod 3 容器直接驱动 Notifier）。
+Future<ProviderContainer> makeContainer() async {
+  SharedPreferences.setMockInitialValues({});
+  final prefs = PrefsService(await SharedPreferences.getInstance());
+  return ProviderContainer(overrides: [
+    sharedPrefsProvider.overrideWithValue(prefs),
+    audioServiceProvider.overrideWithValue(SilentAudioService()),
+  ]);
+}
+
+CourseRoundSet singleRoundPool() => CourseRoundSet(
+      courseId: '10101',
+      categoryId: '101',
+      roundPool: [
+        TrainingRound.fromJson(const {
+          'templateKey': 'tapSelect',
+          'contentKey': '白菜',
+          'questionString': '哪个是白菜？',
+          'questionCards': [
+            {'label': '白菜', 'isCorrect': true},
+            {'label': '黄瓜'},
+          ],
+          'answerString': '白菜',
+          'answerType': 'stringEqual',
+        }),
+      ],
+    );
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('RoundEngine（回合状态机）', () {
+    test('答错不清零 → 重试直到答对 → hintRound → sessionFinished 全链', () async {
+      final container = await makeContainer();
+      addTearDown(container.dispose);
+
+      final engine = container.read(roundEngineProvider.notifier);
+      engine.start(
+        pool: singleRoundPool(),
+        config: TrainingConfig(
+          courseId: '10101',
+          categoryId: '101',
+          mode: TrainingMode.teachEasy,
+          selectedContents: const ['白菜'],
+        ),
+        settingSaved: true,
+        toast: (_) {},
+      );
+
+      var state = container.read(roundEngineProvider);
+      expect(state.phase, RoundPhase.roundActive);
+      expect(state.currentRound, isNotNull);
+
+      // 答错：mistakes++、回合不结束、进度不清零。
+      final wrongCard =
+          state.currentRound!.questionCards.firstWhere((c) => !c.isCorrect);
+      engine.submitAnswer(TapAnswer(wrongCard));
+      state = container.read(roundEngineProvider);
+      expect(state.totalMistakes, 1);
+      expect(state.phase, RoundPhase.roundActive);
+      expect(state.wrongAttemptsInRound, 1);
+
+      // 等答错反馈窗口（wrongFeedbackWindow=700ms）+ 2 秒防抖窗口过去
+      // （原版行为：任何两次提交间隔须 ≥2s，否则 toast「不要点太快哦」）。
+      await Future<void>.delayed(const Duration(milliseconds: 2200));
+
+      // 答对 → 反馈窗口（feedbackWindow=900ms）后进入 hintRound（鼓励页）。
+      final rightCard =
+          state.currentRound!.questionCards.firstWhere((c) => c.isCorrect);
+      engine.submitAnswer(TapAnswer(rightCard));
+      await Future<void>.delayed(const Duration(milliseconds: 1000));
+      state = container.read(roundEngineProvider);
+      expect(state.totalMistakes, 1);
+      expect(state.phase, RoundPhase.hintRound);
+
+      // 等答对反馈窗口（feedbackWindow=900ms）后继续 → 会话结束。
+      await Future<void>.delayed(const Duration(milliseconds: 1000));
+      engine.continueToNext();
+      state = container.read(roundEngineProvider);
+      expect(state.phase, RoundPhase.sessionFinished);
+    });
+
+    test('防抖：2 秒窗口内二次提交被拒并 toast', () async {
+      final container = await makeContainer();
+      addTearDown(container.dispose);
+      final toasts = <String>[];
+
+      final engine = container.read(roundEngineProvider.notifier);
+      engine.start(
+        pool: singleRoundPool(),
+        config: TrainingConfig(
+          courseId: '10101',
+          categoryId: '101',
+          mode: TrainingMode.teachEasy,
+          selectedContents: const ['白菜'],
+        ),
+        settingSaved: true,
+        toast: toasts.add,
+      );
+
+      var state = container.read(roundEngineProvider);
+      final wrongCard =
+          state.currentRound!.questionCards.firstWhere((c) => !c.isCorrect);
+      engine.submitAnswer(TapAnswer(wrongCard));
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+
+      // 解锁后立即再次提交（距上次成功提交 <2s）：防抖拒绝、不计错。
+      state = container.read(roundEngineProvider);
+      engine.submitAnswer(TapAnswer(wrongCard));
+      expect(
+        toasts.any((t) => t.contains('不要点太快')),
+        isTrue,
+      );
+      expect(container.read(roundEngineProvider).totalMistakes, 1);
+    });
+
+    test('reopenSetup 回设置面板；无应答超时触发 autoHint', () async {
+      final container = await makeContainer();
+      addTearDown(container.dispose);
+
+      final engine = container.read(roundEngineProvider.notifier);
+      engine.start(
+        pool: singleRoundPool(),
+        config: TrainingConfig(
+          courseId: '10101',
+          categoryId: '101',
+          mode: TrainingMode.teachEasy,
+          selectedContents: const ['白菜'],
+        ),
+        settingSaved: true,
+        toast: (_) {},
+      );
+      expect(
+          container.read(roundEngineProvider).phase, RoundPhase.roundActive);
+
+      engine.reopenSetup();
+      expect(container.read(roundEngineProvider).phase,
+          RoundPhase.awaitingSetup);
+    });
+
+    test('无应答超时 → hintVisible=true（noAnswerTimeout=8s）', () async {
+      final container = await makeContainer();
+      addTearDown(container.dispose);
+
+      final engine = container.read(roundEngineProvider.notifier);
+      engine.start(
+        pool: singleRoundPool(),
+        config: TrainingConfig(
+          courseId: '10101',
+          categoryId: '101',
+          mode: TrainingMode.teachEasy,
+          selectedContents: const ['白菜'],
+        ),
+        settingSaved: true,
+        toast: (_) {},
+      );
+
+      expect(container.read(roundEngineProvider).hintVisible, isFalse);
+      await Future<void>.delayed(const Duration(seconds: 9));
+      expect(container.read(roundEngineProvider).hintVisible, isTrue);
+    });
+
+    test('泛化模式 <2 内容被拒并 toast 校验文案', () async {
+      final container = await makeContainer();
+      addTearDown(container.dispose);
+      final toasts = <String>[];
+
+      final engine = container.read(roundEngineProvider.notifier);
+      engine.start(
+        pool: singleRoundPool(),
+        config: TrainingConfig(
+          courseId: '10101',
+          categoryId: '101',
+          mode: TrainingMode.general,
+          selectedContents: const ['白菜'], // 泛化最少 2 个
+        ),
+        settingSaved: true, // 跳过面板直接开跑 → 组装失败 → 回面板 + toast
+        toast: toasts.add,
+      );
+
+      expect(container.read(roundEngineProvider).phase,
+          RoundPhase.awaitingSetup);
+      expect(toasts.any((t) => t.contains('最少选择两个')), isTrue);
+    });
+  });
+}
