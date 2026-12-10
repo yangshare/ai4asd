@@ -1,0 +1,1322 @@
+{
+ "schemaVersion": 1,
+ "kinds": [
+  {
+   "kindId": "1",
+   "name": "认知训练",
+   "pageOrder": 1
+  },
+  {
+   "kindId": "2",
+   "name": "逻辑思维",
+   "pageOrder": 2
+  },
+  {
+   "kindId": "3",
+   "name": "表达性语言",
+   "pageOrder": 3
+  },
+  {
+   "kindId": "4",
+   "name": "社交语言",
+   "pageOrder": 4
+  },
+  {
+   "kindId": "5",
+   "name": "数学思维",
+   "pageOrder": 5
+  },
+  {
+   "kindId": "6",
+   "name": "听觉训练",
+   "pageOrder": 6
+  },
+  {
+   "kindId": "7",
+   "name": "精细动作",
+   "pageOrder": 7
+  }
+ ],
+ "courses": [
+  {
+   "courseId": "10101",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "蔬菜",
+   "icon": "icons/10101.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10102",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "课程 10102",
+   "icon": "icons/10102.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10103",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "哪里错了",
+   "icon": "icons/10103.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10104",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "语义辨识",
+   "icon": "icons/10104.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10105",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "物品功能配对",
+   "icon": "icons/10105.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10106",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "课程 10106",
+   "icon": "icons/10106.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10107",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "课程 10107",
+   "icon": "icons/10107.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10108",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "相邻数 / 语义辨识(漏听)",
+   "icon": "icons/10108.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10109",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "肯定与否定",
+   "icon": "icons/10109.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10110",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "10以内加法",
+   "icon": "icons/10110.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10111",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "课程 10111",
+   "icon": "icons/10111.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10112",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "物品所属权 / 居家场所",
+   "icon": "icons/10112.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10113",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "比多少 / 星期认知",
+   "icon": "icons/10113.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10114",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "课程 10114",
+   "icon": "icons/10114.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10115",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "课程 10115",
+   "icon": "icons/10115.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10116",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "课程 10116",
+   "icon": "icons/10116.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10117",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "数与量 / 序数2",
+   "icon": "icons/10117.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10118",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "比大小 / 相同配对",
+   "icon": "icons/10118.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10119",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "听觉描述-职业场所",
+   "icon": "icons/10119.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10120",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "物品所属权",
+   "icon": "icons/10120.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10121",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "序数1 / 相同配对",
+   "icon": "icons/10121.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10122",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "比较句",
+   "icon": "icons/10122.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10123",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "形容词 / 物品功能配对",
+   "icon": "icons/10123.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10124",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "物品所属权",
+   "icon": "icons/10124.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10125",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "相似配对",
+   "icon": "icons/10125.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10126",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "听觉描述-其他",
+   "icon": "icons/10126.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10127",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "数与量 / 序数2",
+   "icon": "icons/10127.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10128",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "课程 10128",
+   "icon": "icons/10128.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10129",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "加法概念 / 语言理解",
+   "icon": "icons/10129.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10130",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "提要求(构句)",
+   "icon": "icons/10130.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10131",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "植物与花朵",
+   "icon": "icons/10131.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10132",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "听觉描述-家居用品 / 比较句",
+   "icon": "icons/10132.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10133",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "听觉描述-职业场所",
+   "icon": "icons/10133.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10134",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "住哪里",
+   "icon": "icons/10134.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10135",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "课程 10135",
+   "icon": "icons/10135.png",
+   "enabled": true
+  },
+  {
+   "courseId": "10136",
+   "kindId": "1",
+   "categoryId": "101",
+   "name": "课程 10136",
+   "icon": "icons/10136.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20101",
+   "kindId": "2",
+   "categoryId": "201",
+   "name": "课程 20101",
+   "icon": "icons/20101.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20102",
+   "kindId": "2",
+   "categoryId": "201",
+   "name": "课程 20102",
+   "icon": "icons/20102.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20103",
+   "kindId": "2",
+   "categoryId": "201",
+   "name": "课程 20103",
+   "icon": "icons/20103.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20104",
+   "kindId": "2",
+   "categoryId": "201",
+   "name": "课程 20104",
+   "icon": "icons/20104.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20201",
+   "kindId": "2",
+   "categoryId": "202",
+   "name": "课程 20201",
+   "icon": "icons/20201.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20301",
+   "kindId": "2",
+   "categoryId": "203",
+   "name": "课程 20301",
+   "icon": "icons/20301.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20401",
+   "kindId": "2",
+   "categoryId": "204",
+   "name": "课程 20401",
+   "icon": "icons/20401.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20501",
+   "kindId": "2",
+   "categoryId": "205",
+   "name": "课程 20501",
+   "icon": "icons/20501.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20601",
+   "kindId": "2",
+   "categoryId": "206",
+   "name": "课程 20601",
+   "icon": "icons/20601.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20602",
+   "kindId": "2",
+   "categoryId": "206",
+   "name": "课程 20602",
+   "icon": "icons/20602.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20603",
+   "kindId": "2",
+   "categoryId": "206",
+   "name": "课程 20603",
+   "icon": "icons/20603.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20604",
+   "kindId": "2",
+   "categoryId": "206",
+   "name": "课程 20604",
+   "icon": "icons/20604.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20605",
+   "kindId": "2",
+   "categoryId": "206",
+   "name": "课程 20605",
+   "icon": "icons/20605.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20606",
+   "kindId": "2",
+   "categoryId": "206",
+   "name": "课程 20606",
+   "icon": "icons/20606.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20607",
+   "kindId": "2",
+   "categoryId": "206",
+   "name": "课程 20607",
+   "icon": "icons/20607.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20701",
+   "kindId": "2",
+   "categoryId": "207",
+   "name": "课程 20701",
+   "icon": "icons/20701.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20702",
+   "kindId": "2",
+   "categoryId": "207",
+   "name": "课程 20702",
+   "icon": "icons/20702.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20801",
+   "kindId": "2",
+   "categoryId": "208",
+   "name": "课程 20801",
+   "icon": "icons/20801.png",
+   "enabled": true
+  },
+  {
+   "courseId": "20901",
+   "kindId": "2",
+   "categoryId": "209",
+   "name": "课程 20901",
+   "icon": "icons/20901.png",
+   "enabled": true
+  },
+  {
+   "courseId": "21001",
+   "kindId": "2",
+   "categoryId": "210",
+   "name": "课程 21001",
+   "icon": "icons/21001.png",
+   "enabled": true
+  },
+  {
+   "courseId": "21002",
+   "kindId": "2",
+   "categoryId": "210",
+   "name": "课程 21002",
+   "icon": "icons/21002.png",
+   "enabled": true
+  },
+  {
+   "courseId": "21003",
+   "kindId": "2",
+   "categoryId": "210",
+   "name": "课程 21003",
+   "icon": "icons/21003.png",
+   "enabled": true
+  },
+  {
+   "courseId": "21004",
+   "kindId": "2",
+   "categoryId": "210",
+   "name": "课程 21004",
+   "icon": "icons/21004.png",
+   "enabled": true
+  },
+  {
+   "courseId": "21005",
+   "kindId": "2",
+   "categoryId": "210",
+   "name": "课程 21005",
+   "icon": "icons/21005.png",
+   "enabled": true
+  },
+  {
+   "courseId": "21006",
+   "kindId": "2",
+   "categoryId": "210",
+   "name": "课程 21006",
+   "icon": "icons/21006.png",
+   "enabled": true
+  },
+  {
+   "courseId": "21007",
+   "kindId": "2",
+   "categoryId": "210",
+   "name": "课程 21007",
+   "icon": "icons/21007.png",
+   "enabled": true
+  },
+  {
+   "courseId": "21008",
+   "kindId": "2",
+   "categoryId": "210",
+   "name": "课程 21008",
+   "icon": "icons/21008.png",
+   "enabled": true
+  },
+  {
+   "courseId": "21009",
+   "kindId": "2",
+   "categoryId": "210",
+   "name": "课程 21009",
+   "icon": "icons/21009.png",
+   "enabled": true
+  },
+  {
+   "courseId": "21101",
+   "kindId": "2",
+   "categoryId": "211",
+   "name": "课程 21101",
+   "icon": "icons/21101.png",
+   "enabled": true
+  },
+  {
+   "courseId": "21201",
+   "kindId": "2",
+   "categoryId": "212",
+   "name": "课程 21201",
+   "icon": "icons/21201.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30101",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30101",
+   "icon": "icons/30101.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30102",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "找不同",
+   "icon": "icons/30102.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30103",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "比大小",
+   "icon": "icons/30103.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30104",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "昨天今天明天",
+   "icon": "icons/30104.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30105",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30105",
+   "icon": "icons/30105.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30106",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30106",
+   "icon": "icons/30106.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30107",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "比大小",
+   "icon": "icons/30107.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30108",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30108",
+   "icon": "icons/30108.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30109",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "感知觉表达",
+   "icon": "icons/30109.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30110",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30110",
+   "icon": "icons/30110.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30111",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30111",
+   "icon": "icons/30111.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30112",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30112",
+   "icon": "icons/30112.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30113",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "句子拆分",
+   "icon": "icons/30113.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30114",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "职业相关联",
+   "icon": "icons/30114.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30115",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "哪里错了",
+   "icon": "icons/30115.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30116",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30116",
+   "icon": "icons/30116.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30117",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "家用电器 / 加法概念",
+   "icon": "icons/30117.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30118",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "事物的来源 / 听觉描述-动物",
+   "icon": "icons/30118.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30119",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "心智解读 / 常见物品",
+   "icon": "icons/30119.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30120",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "语义辨识",
+   "icon": "icons/30120.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30121",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "哪里错了",
+   "icon": "icons/30121.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30122",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30122",
+   "icon": "icons/30122.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30123",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30123",
+   "icon": "icons/30123.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30124",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "听觉描述-交通",
+   "icon": "icons/30124.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30125",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30125",
+   "icon": "icons/30125.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30126",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "我问你答",
+   "icon": "icons/30126.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30127",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30127",
+   "icon": "icons/30127.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30128",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30128",
+   "icon": "icons/30128.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30129",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30129",
+   "icon": "icons/30129.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30130",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "我问你答",
+   "icon": "icons/30130.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30131",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "听觉描述-其他",
+   "icon": "icons/30131.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30132",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30132",
+   "icon": "icons/30132.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30133",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "减法概念 / 想法推测 / 逻辑推理",
+   "icon": "icons/30133.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30134",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "课程 30134",
+   "icon": "icons/30134.png",
+   "enabled": true
+  },
+  {
+   "courseId": "30135",
+   "kindId": "3",
+   "categoryId": "301",
+   "name": "什么不见了 / 日常声音",
+   "icon": "icons/30135.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40101",
+   "kindId": "4",
+   "categoryId": "401",
+   "name": "课程 40101",
+   "icon": "icons/40101.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40102",
+   "kindId": "4",
+   "categoryId": "401",
+   "name": "课程 40102",
+   "icon": "icons/40102.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40103",
+   "kindId": "4",
+   "categoryId": "401",
+   "name": "课程 40103",
+   "icon": "icons/40103.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40104",
+   "kindId": "4",
+   "categoryId": "401",
+   "name": "课程 40104",
+   "icon": "icons/40104.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40201",
+   "kindId": "4",
+   "categoryId": "402",
+   "name": "课程 40201",
+   "icon": "icons/40201.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40301",
+   "kindId": "4",
+   "categoryId": "403",
+   "name": "课程 40301",
+   "icon": "icons/40301.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40401",
+   "kindId": "4",
+   "categoryId": "404",
+   "name": "课程 40401",
+   "icon": "icons/40401.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40601",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40601",
+   "icon": "icons/40601.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40602",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40602",
+   "icon": "icons/40602.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40603",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40603",
+   "icon": "icons/40603.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40604",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40604",
+   "icon": "icons/40604.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40605",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40605",
+   "icon": "icons/40605.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40606",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40606",
+   "icon": "icons/40606.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40607",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40607",
+   "icon": "icons/40607.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40608",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40608",
+   "icon": "icons/40608.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40609",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40609",
+   "icon": "icons/40609.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40610",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40610",
+   "icon": "icons/40610.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40611",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40611",
+   "icon": "icons/40611.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40612",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40612",
+   "icon": "icons/40612.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40613",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40613",
+   "icon": "icons/40613.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40614",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40614",
+   "icon": "icons/40614.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40615",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40615",
+   "icon": "icons/40615.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40616",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40616",
+   "icon": "icons/40616.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40617",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40617",
+   "icon": "icons/40617.png",
+   "enabled": true
+  },
+  {
+   "courseId": "40618",
+   "kindId": "4",
+   "categoryId": "406",
+   "name": "课程 40618",
+   "icon": "icons/40618.png",
+   "enabled": true
+  },
+  {
+   "courseId": "50101",
+   "kindId": "7",
+   "categoryId": "501",
+   "name": "写字",
+   "icon": "icons/50101.png",
+   "enabled": true
+  },
+  {
+   "courseId": "50201",
+   "kindId": "7",
+   "categoryId": "502",
+   "name": "涂色",
+   "icon": "icons/50201.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60101",
+   "kindId": "6",
+   "categoryId": "601",
+   "name": "课程 60101",
+   "icon": "icons/60101.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60201",
+   "kindId": "6",
+   "categoryId": "602",
+   "name": "课程 60201",
+   "icon": "icons/60201.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60301",
+   "kindId": "6",
+   "categoryId": "603",
+   "name": "课程 60301",
+   "icon": "icons/60301.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60401",
+   "kindId": "6",
+   "categoryId": "604",
+   "name": "课程 60401",
+   "icon": "icons/60401.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60402",
+   "kindId": "6",
+   "categoryId": "604",
+   "name": "课程 60402",
+   "icon": "icons/60402.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60403",
+   "kindId": "6",
+   "categoryId": "604",
+   "name": "课程 60403",
+   "icon": "icons/60403.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60404",
+   "kindId": "6",
+   "categoryId": "604",
+   "name": "课程 60404",
+   "icon": "icons/60404.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60501",
+   "kindId": "6",
+   "categoryId": "605",
+   "name": "课程 60501",
+   "icon": "icons/60501.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60502",
+   "kindId": "6",
+   "categoryId": "605",
+   "name": "课程 60502",
+   "icon": "icons/60502.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60601",
+   "kindId": "6",
+   "categoryId": "606",
+   "name": "课程 60601",
+   "icon": "icons/60601.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60701",
+   "kindId": "6",
+   "categoryId": "607",
+   "name": "课程 60701",
+   "icon": "icons/60701.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60801",
+   "kindId": "6",
+   "categoryId": "608",
+   "name": "课程 60801",
+   "icon": "icons/60801.png",
+   "enabled": true
+  },
+  {
+   "courseId": "60901",
+   "kindId": "6",
+   "categoryId": "609",
+   "name": "课程 60901",
+   "icon": "icons/60901.png",
+   "enabled": true
+  },
+  {
+   "courseId": "70101",
+   "kindId": "5",
+   "categoryId": "701",
+   "name": "点数",
+   "icon": "icons/70101.png",
+   "enabled": true
+  },
+  {
+   "courseId": "70201",
+   "kindId": "5",
+   "categoryId": "702",
+   "name": "举数",
+   "icon": "icons/70201.png",
+   "enabled": true
+  },
+  {
+   "courseId": "70301",
+   "kindId": "5",
+   "categoryId": "703",
+   "name": "目数",
+   "icon": "icons/70301.png",
+   "enabled": true
+  },
+  {
+   "courseId": "70401",
+   "kindId": "5",
+   "categoryId": "704",
+   "name": "起止数",
+   "icon": "icons/70401.png",
+   "enabled": true
+  },
+  {
+   "courseId": "70501",
+   "kindId": "5",
+   "categoryId": "705",
+   "name": "识数",
+   "icon": "icons/70501.png",
+   "enabled": true
+  },
+  {
+   "courseId": "70601",
+   "kindId": "5",
+   "categoryId": "706",
+   "name": "开数1",
+   "icon": "icons/70601.png",
+   "enabled": true
+  },
+  {
+   "courseId": "70701",
+   "kindId": "5",
+   "categoryId": "707",
+   "name": "开数2（推断，截图截断）",
+   "icon": "icons/70701.png",
+   "enabled": true
+  },
+  {
+   "courseId": "70801",
+   "kindId": "5",
+   "categoryId": "708",
+   "name": "课程 70801",
+   "icon": "icons/70801.png",
+   "enabled": true
+  },
+  {
+   "courseId": "70901",
+   "kindId": "5",
+   "categoryId": "709",
+   "name": "课程 70901",
+   "icon": "icons/70901.png",
+   "enabled": true
+  },
+  {
+   "courseId": "71001",
+   "kindId": "5",
+   "categoryId": "710",
+   "name": "课程 71001",
+   "icon": "icons/71001.png",
+   "enabled": true
+  },
+  {
+   "courseId": "71101",
+   "kindId": "5",
+   "categoryId": "711",
+   "name": "比多少",
+   "icon": "icons/71101.png",
+   "enabled": true
+  },
+  {
+   "courseId": "71201",
+   "kindId": "5",
+   "categoryId": "712",
+   "name": "数与量",
+   "icon": "icons/71201.png",
+   "enabled": true
+  },
+  {
+   "courseId": "71301",
+   "kindId": "5",
+   "categoryId": "713",
+   "name": "量与量",
+   "icon": "icons/71301.png",
+   "enabled": true
+  },
+  {
+   "courseId": "71401",
+   "kindId": "5",
+   "categoryId": "714",
+   "name": "星期认知",
+   "icon": "icons/71401.png",
+   "enabled": true
+  },
+  {
+   "courseId": "71501",
+   "kindId": "5",
+   "categoryId": "715",
+   "name": "昨天今天明天",
+   "icon": "icons/71501.png",
+   "enabled": true
+  },
+  {
+   "courseId": "71601",
+   "kindId": "5",
+   "categoryId": "716",
+   "name": "课程 71601",
+   "icon": "icons/71601.png",
+   "enabled": true
+  },
+  {
+   "courseId": "71602",
+   "kindId": "5",
+   "categoryId": "716",
+   "name": "课程 71602",
+   "icon": "icons/71602.png",
+   "enabled": true
+  },
+  {
+   "courseId": "71701",
+   "kindId": "5",
+   "categoryId": "717",
+   "name": "加法概念",
+   "icon": "icons/71701.png",
+   "enabled": true
+  },
+  {
+   "courseId": "71702",
+   "kindId": "5",
+   "categoryId": "717",
+   "name": "减法概念（推断，截图截断）",
+   "icon": "icons/71702.png",
+   "enabled": true
+  }
+ ]
+}
