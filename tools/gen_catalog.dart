@@ -1,5 +1,7 @@
-// 一次性工具脚本：解析 docs/业务模块/<分类>/清单.md 生成 assets/content/catalog.json
+// 一次性工具脚本：解析 docs/竞品分析/业务模块/<分类>/清单.md 生成 assets/content/catalog.json
 // 用法（项目根目录执行）：dart run tools/gen_catalog.dart
+//   可选传参覆盖：dart run tools/gen_catalog.dart <清单根目录> <输出路径>
+//   注意：清单根目录所在位置属「竞品分析」本地资料（整目录不入库），换机器需先把资料放回原位。
 //
 // 口径说明（重要）：
 // - 分类页号 ≠ 课号前缀：05_数学思维/ 下是 7xxxx 课号、07_精细动作/ 下是 5xxxx 课号。
@@ -27,7 +29,7 @@ const Map<String, String> kNameOverrides = {
 };
 
 void main(List<String> args) {
-  final docsDir = args.isNotEmpty ? args[0] : 'docs/业务模块';
+  final docsDir = args.isNotEmpty ? args[0] : 'docs/竞品分析/业务模块';
   final outPath = args.length > 1
       ? args[1]
       : 'assets/content/catalog.json';

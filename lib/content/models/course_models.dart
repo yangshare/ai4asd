@@ -1,5 +1,5 @@
 /// 课程目录模型（课程注册表，数据源 assets/content/catalog.json，
-/// 由 tools/gen_catalog.dart 从 docs/业务模块/*/清单.md 生成）。
+/// 由 tools/gen_catalog.dart 从 docs/竞品分析/业务模块/*/清单.md 生成）。
 ///
 /// 口径（情报修正项）：kindId/categoryId 一律取 catalog.json 显式字段，
 /// **禁止从 courseId 前缀推断分类**——分类页号与课号前缀存在错位
