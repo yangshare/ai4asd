@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../templates/drag_drop/drag_drop_template.dart';
 import '../templates/listen_tap/listen_tap_template.dart';
+import '../templates/say_word/say_word_template.dart';
 import '../templates/tap_select/tap_select_template.dart';
 import 'round_callbacks.dart';
 
@@ -27,6 +28,7 @@ class RoundTemplateRegistry {
     r.register(const TapSelectTemplate());
     r.register(const DragDropTemplate());
     r.register(const ListenTapTemplate());
+    r.register(const SayWordTemplate());
     return r;
   }
 }
