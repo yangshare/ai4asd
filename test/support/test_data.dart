@@ -19,6 +19,10 @@ class InMemoryRecordStore implements RecordStore {
           .where((e) =>
               e.day.compareTo(fromDay) >= 0 && e.day.compareTo(toDay) <= 0)
           .toList();
+
+  @override
+  Future<void> deleteDay(String day) async =>
+      events.removeWhere((e) => e.day == day);
 }
 
 /// 固定 8 词、2 类别，与真实 assets 同形。

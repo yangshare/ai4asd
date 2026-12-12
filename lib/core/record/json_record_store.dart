@@ -67,6 +67,12 @@ class JsonRecordStore implements RecordStore {
     await tmp.rename(file.path);
   }
 
+  @override
+  Future<void> deleteDay(String day) async {
+    final file = File('${root.path}${Platform.pathSeparator}$day.json');
+    if (file.existsSync()) file.deleteSync();
+  }
+
   /// 读取单日文件；损坏 → 重命名 .bad + 返回空列表。
   ///
   /// 返回的列表必须是可增长的：append 会在其结果上直接 `add`。

@@ -6,6 +6,8 @@ import 'package:ai4asd/core/record/json_record_store.dart';
 import 'package:ai4asd/core/record/practice_event.dart';
 import 'package:ai4asd/core/speech/prompt_level.dart';
 
+import 'support/test_data.dart';
+
 PracticeEvent event({
   required String ts,
   required String day,
@@ -128,5 +130,38 @@ void main() {
         .where((f) => f.path.endsWith('.tmp'))
         .toList();
     expect(leftovers, isEmpty);
+  });
+
+  test('deleteDay：删掉当天文件，其他日期不受影响', () async {
+    final store = JsonRecordStore(root: dir);
+    await store.append(event(ts: '2026-12-11T20:00:00', day: '2026-12-11', target: 'a'));
+    await store.append(event(ts: '2026-12-12T09:00:00', day: '2026-12-12', target: 'b'));
+
+    await store.deleteDay('2026-12-12');
+
+    expect(File('${dir.path}/2026-12-12.json').existsSync(), isFalse);
+    expect(File('${dir.path}/2026-12-11.json').existsSync(), isTrue);
+    final all = await store.loadRange(fromDay: '2026-12-11', toDay: '2026-12-12');
+    expect(all.map((e) => e.targetId), ['a']);
+  });
+
+  test('deleteDay：文件或目录不存在时静默成功，可重复调用', () async {
+    final store = JsonRecordStore(root: Directory('${dir.path}/missing'));
+    await store.deleteDay('2026-12-12');
+    await store.deleteDay('2026-12-12');
+    expect(
+      await store.loadRange(fromDay: '2026-12-01', toDay: '2026-12-31'),
+      isEmpty,
+    );
+  });
+
+  test('deleteDay：InMemory 实现只清当天', () async {
+    final store = InMemoryRecordStore()
+      ..events.add(event(ts: '2026-12-11T20:00:00', day: '2026-12-11', target: 'a'))
+      ..events.add(event(ts: '2026-12-12T09:00:00', day: '2026-12-12', target: 'b'));
+
+    await store.deleteDay('2026-12-12');
+
+    expect(store.events.map((e) => e.day), ['2026-12-11']);
   });
 }

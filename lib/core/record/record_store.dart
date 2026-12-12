@@ -12,6 +12,12 @@ abstract class RecordStore {
 
   /// 追加一条记录：写入 [PracticeEvent.day] 对应的当天文件。
   Future<void> append(PracticeEvent event);
+
+  /// 删除某天的记录（重置今日计划用）：当天文件不存在视为成功。
+  ///
+  /// 主动丢弃，**不走** `.bad` 隔离——隔离是给损坏文件保留现场的；
+  /// `.bad` 文件本就不参与 loadRange，重置不动它们。
+  Future<void> deleteDay(String day);
 }
 
 /// main() 注入（与 ContentRepository 同风格）。
