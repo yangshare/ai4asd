@@ -242,12 +242,7 @@ class TodayController extends AsyncNotifier<TodayState> {
     final s = state.value;
     if (s == null || s.plan == null) return;
     final prefs = ref.read(sharedPrefsProvider);
-    await prefs.setInt(StorageKeys.todaySayCursor, 0);
-    await prefs.setBool(StorageKeys.todaySayDone, false);
-    await prefs.setBool(StorageKeys.todayMandDone, false);
-    await prefs.setBool(StorageKeys.todayMandSkipped, false);
-    await prefs.setString(StorageKeys.todayMandLog, '[]');
-    await prefs.setStringList(StorageKeys.todayMandReinforcers, const []);
+    await _clearTodayProgress(prefs);
     // 完成数归零与 30 天裁剪复用日常打卡同一条路径。
     await _writeCompletion(prefs, s.plan!, 0);
     await ref.read(recordStoreProvider).deleteDay(s.day);
@@ -277,6 +272,11 @@ class TodayController extends AsyncNotifier<TodayState> {
       StorageKeys.todayPlan,
       jsonEncode(plan.toJson()),
     );
+    await _clearTodayProgress(prefs);
+  }
+
+  /// 清空今日进度键（两条重置路径共用：跨天重排与手动重置）。
+  Future<void> _clearTodayProgress(PrefsService prefs) async {
     await prefs.setInt(StorageKeys.todaySayCursor, 0);
     await prefs.setBool(StorageKeys.todaySayDone, false);
     await prefs.setBool(StorageKeys.todayMandDone, false);
