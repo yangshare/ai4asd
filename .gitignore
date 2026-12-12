@@ -67,7 +67,15 @@ build/
 dist/
 out/
 target/
-docs/
+
+# ===== 文档素材 =====
+# docs/ 下的文字分析（设计文档/清单/词表 .md/.txt/.json）入库；
+# 竞品美术原件与界面截图（课程图标、UI 素材、原型截图）仅本地参考，不入库
+docs/**/*.png
+docs/**/*.webp
+docs/**/*.jpg
+docs/**/*.jpeg
+docs/**/*.gif
 
 # ===== 本地工具 / 索引 =====
 # codegraph 索引数据库 + 运行时产物（daemon.pid / daemon.log / *.db），本地生成，不应提交
