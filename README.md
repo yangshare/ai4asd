@@ -31,10 +31,14 @@ $env:ANDROID_HOME = 'E:\android-sdk'
 
 ```powershell
 flutter analyze          # 静态检查（当前 0 issue）
-flutter test             # 单元测试（37 个：判定/防抖/状态机/出题策略/数据模型/目录）
+flutter test             # 单元/Widget 测试（102 个：判定/防抖/状态机/出题策略/页面流程）
 flutter run              # 真机运行（USB 调试）
+mumu.bat                 # 一键连接 MuMu 模拟器并启动热重载会话
 flutter build apk --debug
 ```
+
+日常调试推荐双击 `mumu.bat`：窗口保持打开，改完代码按 `r` 热重载（约 1 秒），按 `q` 退出。
+`mumu.bat --check` 只检查模拟器连接，不启动应用。
 
 ## 架构速览
 
