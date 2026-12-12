@@ -87,6 +87,21 @@ void main() {
     expect(find.text('开始'), findsNothing);
   });
 
+  testWidgets('矮窗口下轮次页内容可滚动，不溢出', (tester) async {
+    // 桌面端窗口被拉矮后的典型尺寸：固定倒计时区会挤压底部按钮行。
+    tester.view.physicalSize = const Size(640, 320);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final store = InMemoryRecordStore();
+    await _pumpMand(tester, store: store);
+    await tester.tap(find.text('开始'));
+    await tester.pump();
+
+    expect(find.text('别急着给，等他开口'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('5 秒没说出 → 提示建议出现', (tester) async {
     final store = InMemoryRecordStore();
     await _pumpMand(tester, store: store);

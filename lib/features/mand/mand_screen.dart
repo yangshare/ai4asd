@@ -200,77 +200,87 @@ class _RoundView extends ConsumerWidget {
             style: const TextStyle(fontSize: 18, color: Color(0xFF8D6E63)),
           ),
           const SizedBox(height: 12),
+          // 矮窗口（桌面端窗口拉矮/小屏）下内容放不下时滚动，而不是溢出到
+          // 底部按钮行下方；视口有富余时仍垂直居中。
           Expanded(
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '强化物：$reinforcerName',
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints:
+                      BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '强化物：$reinforcerName',
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      if (state.phase == MandPhase.waiting) ...[
+                        Text(
+                          '${state.secondsLeft}',
+                          style: const TextStyle(
+                            fontSize: 88,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFFFF9800),
+                          ),
+                        ),
+                        const Text(
+                          '别急着给，等他开口',
+                          style: TextStyle(fontSize: 24),
+                        ),
+                      ] else if (state.phase == MandPhase.prompted) ...[
+                        const Text(
+                          '给点提示：手势指一下 + 说首字',
+                          style: TextStyle(
+                              fontSize: 24, color: Color(0xFFE65100)),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text('他说出来后，点下面的按钮记录。'),
+                      ] else if (state.phase == MandPhase.feedback) ...[
+                        Text(
+                          state.message ?? '',
+                          style: const TextStyle(
+                            fontSize: 34,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF2E7D32),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(height: 24),
-                  if (state.phase == MandPhase.waiting) ...[
-                    Text(
-                      '${state.secondsLeft}',
-                      style: const TextStyle(
-                        fontSize: 88,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFFFF9800),
-                      ),
-                    ),
-                    const Text(
-                      '别急着给，等他开口',
-                      style: TextStyle(fontSize: 24),
-                    ),
-                  ] else if (state.phase == MandPhase.prompted) ...[
-                    const Text(
-                      '给点提示：手势指一下 + 说首字',
-                      style: TextStyle(fontSize: 24, color: Color(0xFFE65100)),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text('他说出来后，点下面的按钮记录。'),
-                  ] else if (state.phase == MandPhase.feedback) ...[
-                    Text(
-                      state.message ?? '',
-                      style: const TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E7D32),
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),
-          if (state.phase == MandPhase.feedback)
-            const SizedBox.shrink()
-          else
-            Row(
+          if (state.phase != MandPhase.feedback) ...[
+            const SizedBox(height: 12),
+            // Wrap 而非 Row：窄窗口下按钮换行，不横向溢出。
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
               children: [
                 OutlinedButton(
                   onPressed: notifier.skip,
                   child: const Text('跳过顺延'),
                 ),
-                const Spacer(),
                 FilledButton(
                   onPressed: enabled
                       ? () => notifier.judge(PromptLevel.p)
                       : null,
                   child: const Text('主动说出'),
                 ),
-                const SizedBox(width: 12),
                 FilledButton(
                   onPressed: enabled
                       ? () => notifier.judge(PromptLevel.e)
                       : null,
                   child: const Text('提示后说出'),
                 ),
-                const SizedBox(width: 12),
                 OutlinedButton(
                   onPressed: enabled
                       ? () => notifier.judge(PromptLevel.f)
@@ -279,6 +289,7 @@ class _RoundView extends ConsumerWidget {
                 ),
               ],
             ),
+          ],
         ],
       ),
     );

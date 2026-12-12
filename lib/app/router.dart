@@ -76,6 +76,9 @@ class _ParentGatedState extends ConsumerState<_ParentGated> {
     _asked = true;
     showModalBottomSheet<void>(
       context: context,
+      // 数字键盘较高：默认 9/16 屏高的面板装不下；允许占满全高，
+      // 再配合内部滚动，矮窗口/大字号下不会溢出。
+      isScrollControlled: true,
       isDismissible: true,
       enableDrag: false,
       builder: (_) => _AuthSheetBody(onPassed: () {
@@ -120,7 +123,7 @@ class _AuthSheetBodyState extends State<_AuthSheetBody> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final body = Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -182,6 +185,12 @@ class _AuthSheetBodyState extends State<_AuthSheetBody> {
           const SizedBox(height: 8),
         ],
       ),
+    );
+
+    // 面板内容（标题 + 题目 + 数字键盘）在矮窗口下超出可用高度：
+    // 交给滚动视图，而不是让 Column 溢出。
+    return SafeArea(
+      child: SingleChildScrollView(child: body),
     );
   }
 }
