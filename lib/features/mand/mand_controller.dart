@@ -1,0 +1,232 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/plan/plan_models.dart';
+import '../../core/record/mand_round_log.dart';
+import '../../core/record/practice_event.dart';
+import '../../core/record/record_store.dart';
+import '../../core/speech/prompt_level.dart';
+import '../today/today_controller.dart';
+
+/// 要哪个任务的阶段（规格 §5.2）：
+/// setup（选强化物）→ waiting（5 秒等待）→ prompted（5 秒后给提示建议）
+/// → feedback（马上给他 / 下一轮）→ … → finished。
+enum MandPhase { setup, waiting, prompted, feedback, finished }
+
+/// 提要求任务的运行时状态（页面只读）。
+class MandState {
+  const MandState({
+    this.phase = MandPhase.setup,
+    this.roundTarget = 8,
+    this.secondsLeft = 5,
+    this.selectedReinforcers = const [],
+    this.log = const [],
+    this.currentReinforcerId,
+    this.message,
+    this.skipped = false,
+  });
+
+  final MandPhase phase;
+  final int roundTarget;
+  final int secondsLeft;
+  final List<String> selectedReinforcers;
+  final List<MandRoundLog> log;
+  final String? currentReinforcerId;
+  final String? message;
+  final bool skipped;
+
+  int get completedRounds => log.length;
+  int get pCount => log.where((e) => e.level == PromptLevel.p).length;
+  int get eCount => log.where((e) => e.level == PromptLevel.e).length;
+  int get fCount => log.where((e) => e.level == PromptLevel.f).length;
+
+  MandState copyWith({
+    MandPhase? phase,
+    int? roundTarget,
+    int? secondsLeft,
+    List<String>? selectedReinforcers,
+    List<MandRoundLog>? log,
+    String? currentReinforcerId,
+    String? message,
+    bool clearMessage = false,
+    bool? skipped,
+  }) =>
+      MandState(
+        phase: phase ?? this.phase,
+        roundTarget: roundTarget ?? this.roundTarget,
+        secondsLeft: secondsLeft ?? this.secondsLeft,
+        selectedReinforcers:
+            selectedReinforcers ?? this.selectedReinforcers,
+        log: log ?? this.log,
+        currentReinforcerId:
+            currentReinforcerId ?? this.currentReinforcerId,
+        message: clearMessage ? null : (message ?? this.message),
+        skipped: skipped ?? this.skipped,
+      );
+}
+
+/// 要哪个：5 秒等待 + 8 轮或 5 分钟结束（规格 §5.2）。
+///
+/// 家长把强化物放在看得见够不着的地方，App 只负责等待计时、提示建议与
+/// 轮次记录；每轮都按计划顺序轮换强化物，事件立即落盘、退出可续做。
+class MandController extends Notifier<MandState> {
+  Timer? _ticker;
+  Timer? _feedbackTimer;
+  DateTime _startedAt = DateTime.now();
+  DateTime _roundStartedAt = DateTime.now();
+
+  static const Duration roundWindow = Duration(seconds: 5);
+  static const Duration sessionWindow = Duration(minutes: 5);
+  static const Duration feedbackWindow = Duration(milliseconds: 1500);
+
+  @override
+  MandState build() {
+    ref.onDispose(_cleanup);
+    return const MandState();
+  }
+
+  /// 进入页面时调用：有历史日志 → 直接续做；否则停在选强化物。
+  ///
+  /// 无条件重置：同一 Notifier 实例被再次进入时也能从持久化日志恢复，
+  /// 并取消上一会话遗留的计时器。
+  void start({
+    required List<String> selected,
+    required List<MandRoundLog> log,
+    required int roundTarget,
+  }) {
+    _cleanup();
+    _startedAt = DateTime.now();
+    state = MandState(
+      phase: MandPhase.setup,
+      roundTarget: roundTarget,
+      selectedReinforcers: selected,
+      log: log,
+    );
+    if (log.isNotEmpty) _beginRound();
+  }
+
+  void toggleReinforcer(String id) {
+    if (state.phase != MandPhase.setup) return;
+    final list = [...state.selectedReinforcers];
+    if (list.contains(id)) {
+      list.remove(id);
+    } else {
+      if (list.length >= 3) return;
+      list.add(id);
+    }
+    state = state.copyWith(selectedReinforcers: list);
+  }
+
+  void confirmSetup() {
+    if (state.phase != MandPhase.setup) return;
+    if (state.selectedReinforcers.length < 2) return;
+    unawaited(ref
+        .read(todayProvider.notifier)
+        .setMandReinforcers(state.selectedReinforcers));
+    _beginRound();
+  }
+
+  /// 家长判定本轮：P 主动说出 / E 提示后说出 / F 没说（下一轮再试）。
+  void judge(PromptLevel level) {
+    if (state.phase != MandPhase.waiting &&
+        state.phase != MandPhase.prompted) {
+      return;
+    }
+    _ticker?.cancel();
+    final now = DateTime.now();
+    final log = MandRoundLog(
+      level: level,
+      reinforcerId: state.currentReinforcerId,
+      ts: now.toIso8601String(),
+    );
+    final nextLog = [...state.log, log];
+    state = state.copyWith(
+      phase: MandPhase.feedback,
+      log: nextLog,
+      message: level == PromptLevel.f ? '没关系，下一轮再试' : '马上给他！',
+    );
+
+    final day = ref.read(todayProvider).value?.day ?? '';
+    unawaited(ref.read(recordStoreProvider).append(PracticeEvent(
+          ts: now.toIso8601String(),
+          day: day,
+          taskType: TaskType.mand.name,
+          targetId: log.reinforcerId ?? '',
+          promptLevel: level,
+          attempts: 1,
+          durationMs: now.difference(_roundStartedAt).inMilliseconds,
+          reinforcerId: log.reinforcerId,
+        )));
+    unawaited(ref
+        .read(todayProvider.notifier)
+        .recordMandRound(nextLog, state.selectedReinforcers));
+
+    _feedbackTimer?.cancel();
+    _feedbackTimer = Timer(feedbackWindow, () {
+      if (state.completedRounds >= state.roundTarget) {
+        _finish();
+      } else {
+        _beginRound();
+      }
+    });
+  }
+
+  /// 跳过顺延：当天不做，不计失败。
+  void skip() {
+    _cleanup();
+    unawaited(ref.read(todayProvider.notifier).skipMand());
+    state = state.copyWith(phase: MandPhase.finished, skipped: true);
+  }
+
+  void _beginRound() {
+    if (state.completedRounds >= state.roundTarget) {
+      _finish();
+      return;
+    }
+    if (DateTime.now().difference(_startedAt) >= sessionWindow) {
+      _finish();
+      return;
+    }
+    if (state.selectedReinforcers.isEmpty) {
+      state = state.copyWith(phase: MandPhase.setup);
+      return;
+    }
+    _roundStartedAt = DateTime.now();
+    state = state.copyWith(
+      phase: MandPhase.waiting,
+      secondsLeft: roundWindow.inSeconds,
+      currentReinforcerId: state.selectedReinforcers[
+          state.completedRounds % state.selectedReinforcers.length],
+      clearMessage: true,
+    );
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (state.phase != MandPhase.waiting) return;
+      final left = state.secondsLeft - 1;
+      if (left <= 0) {
+        _ticker?.cancel();
+        state = state.copyWith(phase: MandPhase.prompted, secondsLeft: 0);
+      } else {
+        state = state.copyWith(secondsLeft: left);
+      }
+    });
+  }
+
+  void _finish() {
+    _ticker?.cancel();
+    _feedbackTimer?.cancel();
+    unawaited(ref.read(todayProvider.notifier).completeMand());
+    state = state.copyWith(phase: MandPhase.finished);
+  }
+
+  void _cleanup() {
+    _ticker?.cancel();
+    _feedbackTimer?.cancel();
+    _ticker = null;
+    _feedbackTimer = null;
+  }
+}
+
+final mandProvider =
+    NotifierProvider<MandController, MandState>(MandController.new);
