@@ -174,6 +174,8 @@ void main() {
     await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
 
+    expect(find.text('重置今日计划？'), findsNothing);
+    expect(find.text('今日计划已重置'), findsNothing);
     expect(find.text('今天完成啦！'), findsOneWidget);
     final state = container.read(todayProvider).value!;
     expect(state.say.done, isTrue);

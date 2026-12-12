@@ -197,6 +197,13 @@ void main() {
     expect(container.read(todayProvider).value!.isComplete, isTrue);
     expect(readCompletions(container)['2026-12-12']!.done, 2);
 
+    // 主场景之一：家长点了「跳过顺延」后才重置。
+    await container.read(todayProvider.notifier).setMandReinforcers(const ['food_0']);
+    await container.read(todayProvider.notifier).skipMand();
+    final before = container.read(todayProvider).value!;
+    expect(before.mand.skipped, isTrue);
+    expect(before.mandReinforcers, isNotEmpty);
+
     await container.read(todayProvider.notifier).resetToday();
     state = container.read(todayProvider).value!;
 

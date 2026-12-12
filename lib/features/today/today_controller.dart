@@ -246,8 +246,10 @@ class TodayController extends AsyncNotifier<TodayState> {
     // 完成数归零与 30 天裁剪复用日常打卡同一条路径。
     await _writeCompletion(prefs, s.plan!, 0);
     await ref.read(recordStoreProvider).deleteDay(s.day);
-    // guard 兜住加载异常：失败时 state 变 AsyncError，
+    // guard 只兜住这次「重新加载」：失败时 state 变 AsyncError，
     // 今日页走既有的「加载失败 + 重试」，不会静默卡在旧状态。
+    // 上面的 prefs 写入与 deleteDay 在 guard 之外——那里出错会在状态
+    // 刷新之前直接抛出，不会被这段兜住。
     state = await AsyncValue.guard(() => _load(s.bank));
   }
 

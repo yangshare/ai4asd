@@ -67,6 +67,11 @@ class JsonRecordStore implements RecordStore {
     await tmp.rename(file.path);
   }
 
+  /// 删除某天记录（今日计划重置用）：文件不存在视为成功。
+  ///
+  /// 特意**不**排进 append 串行队列：一条同日 append 若在删除之后才落盘，
+  /// 会把当天文件写回来。当前唯一调用方（今日计划重置）不会撞上——重置入口
+  /// 只出现在今日计划页，那条路上没有 append 在飞。
   @override
   Future<void> deleteDay(String day) async {
     final file = File('${root.path}${Platform.pathSeparator}$day.json');

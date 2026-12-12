@@ -41,7 +41,9 @@ class TodayScreen extends ConsumerWidget {
               PopupMenuButton<String>(
                 tooltip: '更多',
                 icon: const Icon(Icons.more_vert),
-                onSelected: (_) => _confirmReset(context, ref),
+                onSelected: (value) {
+                  if (value == 'reset') _confirmReset(context, ref);
+                },
                 itemBuilder: (context) => const [
                   PopupMenuItem(value: 'reset', child: Text('重置今日计划')),
                 ],
@@ -101,6 +103,7 @@ Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
     ),
   );
   if (confirmed != true) return;
+  if (!context.mounted) return;
   await ref.read(todayProvider.notifier).resetToday();
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
