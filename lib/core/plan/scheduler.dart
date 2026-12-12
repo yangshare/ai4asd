@@ -29,7 +29,21 @@ DailyPlan planFor({
     pool = bank.words.where((w) => !w.disabled).toList();
   }
   if (pool.isEmpty) {
-    throw StateError('词库为空，无法排课');
+    // 规格 §8 规则 1：mand 雷打不动，词库为空也必须产出当日计划。
+    // say 保留空任务以维持今日页固定渲染两张卡的结构（任务 9）。
+    return DailyPlan(
+      day: day,
+      dayIndex: dayIndex,
+      tasks: [
+        const PlanTask(type: TaskType.say),
+        PlanTask(
+          type: TaskType.mand,
+          targetMinutes: 5,
+          roundTarget: 8,
+          reinforcers: _pickReinforcers(child.reinforcers, dayIndex),
+        ),
+      ],
+    );
   }
 
   final mastered = <Word>[];

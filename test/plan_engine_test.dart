@@ -167,4 +167,14 @@ void main() {
     );
     expect(defaultReinforcers.length, greaterThan(3));
   });
+
+  test('空词库 → 不抛错，仍产出 mand，say 为空', () {
+    final b = WordBank(const []);
+    final p = plan(b: b);
+    expect(p.taskOf(TaskType.mand), isNotNull);
+    expect(p.taskOf(TaskType.mand)!.roundTarget, 8);
+    expect(p.taskOf(TaskType.mand)!.reinforcers.length, 3);
+    expect(p.taskOf(TaskType.say), isNotNull);
+    expect(p.taskOf(TaskType.say)!.items, isEmpty);
+  });
 }
