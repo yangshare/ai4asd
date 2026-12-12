@@ -69,6 +69,7 @@ flutter:
     - assets/content/courses/
     - assets/content/icons/
     - assets/content/words/
+    - assets/content/cards/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
