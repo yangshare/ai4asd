@@ -1,0 +1,218 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../content/models/card_info.dart';
+import '../../../../core/audio/audio_assets.dart';
+import '../../../../core/ui/placeholder_image.dart';
+import '../../engine/answer_payload.dart';
+import '../../engine/round_callbacks.dart';
+
+/// 模板2：拖拽配对（全 App 最主流题型——16 个场景含 dragCard，
+/// 覆盖 G201~G212/G403/G404/G602/G606/G702~G716 等）。
+///
+/// 交互（情报 05 §8.2 / §4.1）：把 dragCard 拖到 destCard 目标区 →
+/// 落点区域判定 → 全组配齐才 Check → 回合末清册（dispose 清理）。
+class DragDropTemplate extends RoundTemplate {
+  const DragDropTemplate();
+
+  @override
+  String get id => 'dragDrop';
+
+  @override
+  Widget build(BuildContext context, RoundTemplateArgs args) =>
+      _DragDropView(args: args);
+}
+
+class _DragDropView extends ConsumerStatefulWidget {
+  const _DragDropView({required this.args});
+
+  final RoundTemplateArgs args;
+
+  @override
+  ConsumerState<_DragDropView> createState() => _DragDropViewState();
+}
+
+class _DragDropViewState extends ConsumerState<_DragDropView> {
+  /// 已放置：目标 label → 拖动卡（吸附展示）。
+  final Map<String, CardInfo> _placed = {};
+
+  /// 拖拽代理池中的剩余拖卡（放置后移除 = 原版原卡隐藏）。
+  late List<CardInfo> _pool;
+
+  @override
+  void initState() {
+    super.initState();
+    _pool = [...widget.args.round.questionCards];
+  }
+
+  void _onAccept(CardInfo dragged, CardInfo target) {
+    setState(() {
+      _placed[target.label] = dragged;
+      _pool.removeWhere((c) => identical(c, dragged) || c.label == dragged.label);
+    });
+    // 全组配齐才 Check（DRAG_CARD_COUNT 全配齐，情报 05 §8.2）。
+    if (_placed.length == widget.args.round.destCards.length) {
+      final placements = _placed.entries
+          .map((e) => DropPlacement(dragged: e.value,
+              target: CardInfo(label: e.key, isCorrect: true)))
+          .toList();
+      widget.args.engine.submitAnswer(DropAnswer(placements));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final round = widget.args.round;
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          // 目标区（destCard 篮子行）。
+          Expanded(
+            flex: 3,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (final dest in round.destCards)
+                  _DropZone(
+                    dest: dest,
+                    placed: _placed[dest.label],
+                    highlighted: widget.args.hintVisible &&
+                        !_placed.containsKey(dest.label),
+                    onAccept: (dragged) => _onAccept(dragged, dest),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          // 拖卡池。
+          Expanded(
+            flex: 2,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (final card in _pool)
+                  Draggable<CardInfo>(
+                    data: card,
+                    feedback: _DragCard(card: card, dragging: true),
+                    childWhenDragging: Opacity(
+                        opacity: 0.35, child: _DragCard(card: card)),
+                    onDragStarted: () {
+                      try {
+                        ref
+                            .read(audioServiceProvider)
+                            .playClick(AudioAssets.click);
+                      } catch (_) {
+                        // audioServiceProvider 未注入（单测环境）：静默。
+                      }
+                    },
+                    child: _DragCard(card: card),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DropZone extends StatelessWidget {
+  const _DropZone({
+    required this.dest,
+    required this.placed,
+    required this.highlighted,
+    required this.onAccept,
+  });
+
+  final CardInfo dest;
+  final CardInfo? placed;
+  final bool highlighted;
+  final ValueChanged<CardInfo> onAccept;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasPlaced = placed != null;
+    return DragTarget<CardInfo>(
+      onWillAcceptWithDetails: (details) => !hasPlaced,
+      onAcceptWithDetails: (details) => onAccept(details.data),
+      builder: (ctx, candidate, rejected) {
+        return Container(
+          width: 220,
+          height: 230,
+          decoration: BoxDecoration(
+            color: candidate.isNotEmpty
+                ? const Color(0xFFFFF3E0)
+                : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: highlighted
+                  ? const Color(0xFFFF9800)
+                  : (candidate.isNotEmpty
+                      ? const Color(0xFFFFB74D)
+                      : const Color(0xFFBDBDBD)),
+              width: highlighted || candidate.isNotEmpty ? 4 : 2,
+            ),
+          ),
+          child: hasPlaced
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CardImage(url: placed!.url, label: placed!.label, size: 120),
+                    const SizedBox(height: 6),
+                    Text(placed!.label,
+                        style: const TextStyle(fontSize: 18)),
+                  ],
+                )
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.shopping_basket,
+                        size: 64, color: Color(0xFFBDBDBD)),
+                    const SizedBox(height: 6),
+                    Text(dest.label,
+                        style: const TextStyle(
+                            fontSize: 18, color: Color(0xFF757575))),
+                  ],
+                ),
+        );
+      },
+    );
+  }
+}
+
+class _DragCard extends StatelessWidget {
+  const _DragCard({required this.card, this.dragging = false});
+
+  final CardInfo card;
+  final bool dragging;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 170,
+      height: 170,
+      decoration: BoxDecoration(
+        color: dragging ? Colors.white : const Color(0xFFF5F5F5),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFF90CAF9), width: 2),
+        boxShadow: dragging
+            ? const [
+                BoxShadow(
+                    color: Color(0x44000000),
+                    blurRadius: 14,
+                    offset: Offset(0, 6)),
+              ]
+            : const [],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CardImage(url: card.url, label: card.label, size: 100),
+          const SizedBox(height: 6),
+          Text(card.label, style: const TextStyle(fontSize: 18)),
+        ],
+      ),
+    );
+  }
+}

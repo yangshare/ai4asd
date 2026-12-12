@@ -1,0 +1,188 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/ui/number_pad.dart';
+import '../features/eval/eval_screen.dart';
+import '../features/home/home_screen.dart';
+import '../features/mand/mand_screen.dart';
+import '../features/profile/profile_screen.dart';
+import '../features/say/say_screen.dart';
+import '../features/settings/settings_screen.dart';
+import '../features/today/today_screen.dart';
+import '../features/training/training_screen.dart';
+
+/// 路由表（对应原版 SceneMgr/SceneConfig 注册表）。
+///
+/// /                 今日计划（新首页）
+/// /library          课程墙（原主界面）
+/// /today/say        认一认
+/// /today/mand       要哪个
+/// /training/:id     训练场景（自由练习）
+/// /settings         设置页
+/// /profile          家长中心（门禁后）
+/// /eval             认知评估
+final appRouter = GoRouter(
+  initialLocation: '/',
+  routes: [
+    // 首页 = 今日计划（规格 §11.3）。
+    GoRoute(path: '/', builder: (ctx, state) => const TodayScreen()),
+    // 原课程墙整体搬到 /library，代码保留，随时可回去玩。
+    GoRoute(path: '/library', builder: (ctx, state) => const HomeScreen()),
+    GoRoute(
+      path: '/today/say',
+      builder: (ctx, state) => const SayScreen(),
+    ),
+    GoRoute(
+      path: '/today/mand',
+      builder: (ctx, state) => const MandScreen(),
+    ),
+    GoRoute(
+      path: '/training/:courseId',
+      builder: (ctx, state) => TrainingScreen(
+        courseId: state.pathParameters['courseId'] ?? '',
+      ),
+    ),
+    GoRoute(path: '/settings', builder: (ctx, state) => const SettingsScreen()),
+    GoRoute(
+        path: '/profile',
+        builder: (ctx, state) => const _ParentGated(child: ProfileScreen())),
+    GoRoute(path: '/eval', builder: (ctx, state) => const EvalScreen()),
+  ],
+);
+
+/// 家长门禁包装：进家长中心先过两位数算术验证（原版 UIParentAuth）。
+class _ParentGated extends ConsumerStatefulWidget {
+  const _ParentGated({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_ParentGated> createState() => _ParentGatedState();
+}
+
+class _ParentGatedState extends ConsumerState<_ParentGated> {
+  bool _passed = false;
+  bool _asked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _ask());
+  }
+
+  void _ask() {
+    if (_asked || !mounted) return;
+    _asked = true;
+    showModalBottomSheet<void>(
+      context: context,
+      isDismissible: true,
+      enableDrag: false,
+      builder: (_) => _AuthSheetBody(onPassed: () {
+        if (mounted) setState(() => _passed = true);
+      }),
+    ).then((_) {
+      // 未通过验证 → 退出家长中心。
+      if (mounted && !_passed && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _passed ? widget.child : const Scaffold(body: SizedBox.shrink());
+}
+
+/// 独立 AuthSheetBody 避免 profile_screen 与 router 循环 import。
+class _AuthSheetBody extends StatefulWidget {
+  const _AuthSheetBody({required this.onPassed});
+
+  final VoidCallback onPassed;
+
+  @override
+  State<_AuthSheetBody> createState() => _AuthSheetBodyState();
+}
+
+class _AuthSheetBodyState extends State<_AuthSheetBody> {
+  late int _a;
+  late int _b;
+  String _input = '';
+  bool _wrong = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final rng = DateTime.now().millisecondsSinceEpoch;
+    _a = 10 + rng % 80;
+    _b = 1 + rng % 9;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('家长验证',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          Text('请计算：$_a + $_b = ?', style: const TextStyle(fontSize: 26)),
+          const SizedBox(height: 8),
+          Container(
+            height: 52,
+            width: 160,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              border: Border.all(
+                  color: _wrong ? Colors.red : const Color(0xFFBDBDBD)),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(_wrong ? '不对哦，再试试' : _input,
+                style: TextStyle(
+                    fontSize: 22,
+                    color: _wrong ? Colors.red : Colors.black)),
+          ),
+          const SizedBox(height: 12),
+          NumberPad(
+            onKey: (k) => setState(() {
+              if (_input.length < 3) _input += k;
+            }),
+            onDelete: () => setState(() => _input = _input.isEmpty
+                ? ''
+                : _input.substring(0, _input.length - 1)),
+            onClear: () => setState(() => _input = ''),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('取消'),
+              ),
+              const SizedBox(width: 12),
+              FilledButton(
+                onPressed: () {
+                  if (int.tryParse(_input) == _a + _b) {
+                    Navigator.of(context).pop();
+                    widget.onPassed();
+                  } else {
+                    setState(() {
+                      _wrong = true;
+                      _input = '';
+                    });
+                  }
+                },
+                child: const Text('确认'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+

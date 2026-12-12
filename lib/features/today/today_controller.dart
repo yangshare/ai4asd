@@ -1,0 +1,311 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../content/word_bank_repository.dart';
+import '../../core/clock.dart';
+import '../../core/plan/day_utils.dart';
+import '../../core/plan/plan_models.dart';
+import '../../core/plan/reinforcers.dart';
+import '../../core/plan/scheduler.dart';
+import '../../core/record/mand_round_log.dart';
+import '../../core/record/mastery_evaluator.dart';
+import '../../core/record/record_store.dart';
+import '../../core/storage/prefs_service.dart';
+import '../../core/storage/storage_keys.dart';
+import 'today_state.dart';
+
+/// 今日计划与进度（规格 §11.4 数据流的中枢）。
+///
+/// 职责：
+/// - 启动加载近 90 天记录 → 掌握判定 → 今日计划（无则生成并持久化）；
+/// - 首次使用引导（勾选已会词）；
+/// - 认一认游标、要哪个轮次日志、任务完成/跳过；
+/// - 跨天自动重算，完成历史用于「连续 3 天未完成 → 减 1 词」。
+class TodayController extends AsyncNotifier<TodayState> {
+  @override
+  Future<TodayState> build() async {
+    ref.keepAlive();
+    final prefs = ref.read(sharedPrefsProvider);
+    final store = ref.read(recordStoreProvider);
+    final bank = await ref.watch(wordBankProvider.future);
+    final now = ref.read(nowProvider)();
+    final day = dayString(now);
+    final firstDay = prefs.getString(StorageKeys.profileFirstDay);
+    final seeded = prefs.getStringList(StorageKeys.seedMasteredWords).toSet();
+    final events = await store.loadRange(
+      fromDay: shiftDay(day, -90),
+      toDay: day,
+    );
+    final statuses =
+        MasteryEvaluator.evaluateAll(bank.words, events, seeded);
+    final reinforcers = defaultReinforcers;
+
+    if (firstDay.isEmpty) {
+      return TodayState(
+        day: day,
+        dayIndex: 1,
+        bank: bank,
+        wordStatus: statuses,
+        recentEvents: events,
+        reinforcers: reinforcers,
+        onboarding: true,
+      );
+    }
+
+    final dayIndex = dayIndexSince(firstDay, day);
+    var plan = _readSavedPlan(prefs, day);
+    if (plan == null) {
+      plan = planFor(
+        day: day,
+        dayIndex: dayIndex,
+        child: ChildState(
+          tier: prefs.getInt(StorageKeys.settingsTier, fallback: 2),
+          wordStatus: statuses,
+          reinforcers: reinforcers,
+        ),
+        recent: events,
+        bank: bank,
+        recentCompletions: _readCompletions(prefs),
+      );
+      await _resetTodayKeys(prefs, plan);
+      await _writeCompletion(prefs, plan, 0);
+    }
+
+    final mandLog = _decodeMandLog(prefs.getString(StorageKeys.todayMandLog));
+    return TodayState(
+      day: day,
+      dayIndex: dayIndex,
+      bank: bank,
+      wordStatus: statuses,
+      plan: plan,
+      say: TaskProgress(
+        done: prefs.getBool(StorageKeys.todaySayDone),
+        cursor: prefs.getInt(StorageKeys.todaySayCursor),
+      ),
+      mand: TaskProgress(
+        done: prefs.getBool(StorageKeys.todayMandDone),
+        skipped: prefs.getBool(StorageKeys.todayMandSkipped),
+      ),
+      mandLog: mandLog,
+      mandReinforcers:
+          prefs.getStringList(StorageKeys.todayMandReinforcers),
+      recentEvents: events,
+      reinforcers: reinforcers,
+    );
+  }
+
+  /// 首次使用：写入首日与已会词，生成今天的计划。
+  Future<void> completeOnboarding(Set<String> seededWordIds) async {
+    final s = state.value;
+    if (s == null) return;
+    final prefs = ref.read(sharedPrefsProvider);
+    final statuses =
+        MasteryEvaluator.evaluateAll(s.bank.words, s.recentEvents, seededWordIds);
+    final plan = planFor(
+      day: s.day,
+      dayIndex: 1,
+      child: ChildState(
+        tier: prefs.getInt(StorageKeys.settingsTier, fallback: 2),
+        wordStatus: statuses,
+        reinforcers: s.reinforcers,
+      ),
+      recent: s.recentEvents,
+      bank: s.bank,
+      recentCompletions: _readCompletions(prefs),
+    );
+    await prefs.setString(StorageKeys.profileFirstDay, s.day);
+    await prefs.setStringList(
+      StorageKeys.seedMasteredWords,
+      seededWordIds.toList(),
+    );
+    await _resetTodayKeys(prefs, plan);
+    await _writeCompletion(prefs, plan, 0);
+    state = AsyncData(s.copyWith(
+      onboarding: false,
+      dayIndex: 1,
+      plan: plan,
+      wordStatus: statuses,
+      say: const TaskProgress(),
+      mand: const TaskProgress(),
+      mandLog: const [],
+    ));
+  }
+
+  /// 认一认判定一次：游标 +1；走完自动置完成。
+  Future<void> advanceSay() async {
+    final s = state.value;
+    if (s == null || s.plan == null) return;
+    final total = s.sayWordCount;
+    final cursor = math.min(s.say.cursor + 1, total);
+    final say = s.say.copyWith(
+      cursor: cursor,
+      done: s.say.done || cursor >= total,
+    );
+    final next = s.copyWith(say: say);
+    state = AsyncData(next);
+    final prefs = ref.read(sharedPrefsProvider);
+    await prefs.setInt(StorageKeys.todaySayCursor, cursor);
+    if (say.done) {
+      await prefs.setBool(StorageKeys.todaySayDone, true);
+    }
+    await _writeCompletion(prefs, s.plan!, next.completedCount);
+  }
+
+  Future<void> completeSay() async {
+    final s = state.value;
+    if (s == null || s.plan == null || s.say.done) return;
+    final next = s.copyWith(say: s.say.copyWith(done: true));
+    state = AsyncData(next);
+    final prefs = ref.read(sharedPrefsProvider);
+    await prefs.setBool(StorageKeys.todaySayDone, true);
+    await _writeCompletion(prefs, s.plan!, next.completedCount);
+  }
+
+  /// 要哪个：每轮结束写入日志；满 8 轮自动完成。
+  Future<void> recordMandRound(
+    List<MandRoundLog> log,
+    List<String> reinforcers,
+  ) async {
+    final s = state.value;
+    if (s == null || s.plan == null) return;
+    final mand = s.mand.copyWith(
+      done: s.mand.done || log.length >= s.mandRoundTarget,
+    );
+    final next = s.copyWith(
+      mandLog: log,
+      mand: mand,
+      mandReinforcers: reinforcers,
+    );
+    state = AsyncData(next);
+    final prefs = ref.read(sharedPrefsProvider);
+    await prefs.setString(
+      StorageKeys.todayMandLog,
+      jsonEncode(log.map((e) => e.toJson()).toList()),
+    );
+    await prefs.setStringList(
+      StorageKeys.todayMandReinforcers,
+      reinforcers,
+    );
+    if (mand.done) {
+      await prefs.setBool(StorageKeys.todayMandDone, true);
+    }
+    await _writeCompletion(prefs, s.plan!, next.completedCount);
+  }
+
+  Future<void> completeMand() async {
+    final s = state.value;
+    if (s == null || s.plan == null || s.mand.done) return;
+    final next = s.copyWith(mand: s.mand.copyWith(done: true));
+    state = AsyncData(next);
+    final prefs = ref.read(sharedPrefsProvider);
+    await prefs.setBool(StorageKeys.todayMandDone, true);
+    await _writeCompletion(prefs, s.plan!, next.completedCount);
+  }
+
+  /// 跳过顺延：当天不做，不计失败（算今日任务结束）。
+  Future<void> skipMand() async {
+    final s = state.value;
+    if (s == null || s.plan == null) return;
+    final next = s.copyWith(mand: s.mand.copyWith(skipped: true));
+    state = AsyncData(next);
+    final prefs = ref.read(sharedPrefsProvider);
+    await prefs.setBool(StorageKeys.todayMandSkipped, true);
+    await _writeCompletion(prefs, s.plan!, next.completedCount);
+  }
+
+  Future<void> setMandReinforcers(List<String> ids) async {
+    final s = state.value;
+    if (s == null) return;
+    state = AsyncData(s.copyWith(mandReinforcers: ids));
+    await ref
+        .read(sharedPrefsProvider)
+        .setStringList(StorageKeys.todayMandReinforcers, ids);
+  }
+
+  // ---- 持久化辅助 ----
+
+  DailyPlan? _readSavedPlan(PrefsService prefs, String day) {
+    if (prefs.getString(StorageKeys.todayDay) != day) return null;
+    final raw = prefs.getString(StorageKeys.todayPlan);
+    if (raw.isEmpty) return null;
+    try {
+      final json = jsonDecode(raw);
+      if (json is! Map<String, dynamic>) return null;
+      return DailyPlan.fromJson(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _resetTodayKeys(PrefsService prefs, DailyPlan plan) async {
+    await prefs.setString(StorageKeys.todayDay, plan.day);
+    await prefs.setString(
+      StorageKeys.todayPlan,
+      jsonEncode(plan.toJson()),
+    );
+    await prefs.setInt(StorageKeys.todaySayCursor, 0);
+    await prefs.setBool(StorageKeys.todaySayDone, false);
+    await prefs.setBool(StorageKeys.todayMandDone, false);
+    await prefs.setBool(StorageKeys.todayMandSkipped, false);
+    await prefs.setString(StorageKeys.todayMandLog, '[]');
+    await prefs.setStringList(StorageKeys.todayMandReinforcers, const []);
+  }
+
+  /// 写当日完成度（done/total），并只保留近 30 天。
+  Future<void> _writeCompletion(
+    PrefsService prefs,
+    DailyPlan plan,
+    int done,
+  ) async {
+    final map = _decodeCompletions(prefs.getString(StorageKeys.todayCompletions));
+    map[plan.day] =
+        DayCompletion(day: plan.day, done: done, total: plan.tasks.length);
+    final cutoff = shiftDay(plan.day, -30);
+    map.removeWhere((day, _) => day.compareTo(cutoff) < 0);
+    await prefs.setString(
+      StorageKeys.todayCompletions,
+      jsonEncode({
+        for (final e in map.entries) e.key: e.value.toJson(),
+      }),
+    );
+  }
+
+  List<DayCompletion> _readCompletions(PrefsService prefs) =>
+      _decodeCompletions(prefs.getString(StorageKeys.todayCompletions))
+          .values
+          .toList();
+
+  Map<String, DayCompletion> _decodeCompletions(String raw) {
+    if (raw.isEmpty) return {};
+    try {
+      final json = jsonDecode(raw);
+      if (json is! Map<String, dynamic>) return {};
+      return {
+        for (final e in json.entries)
+          if (e.value is Map<String, dynamic>)
+            e.key: DayCompletion.fromJson(e.value as Map<String, dynamic>),
+      };
+    } catch (_) {
+      return {};
+    }
+  }
+
+  List<MandRoundLog> _decodeMandLog(String raw) {
+    if (raw.isEmpty || raw == '[]') return const [];
+    try {
+      final json = jsonDecode(raw);
+      if (json is! List) return const [];
+      return json
+          .whereType<Map<String, dynamic>>()
+          .map(MandRoundLog.fromJson)
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+}
+
+final todayProvider =
+    AsyncNotifierProvider<TodayController, TodayState>(TodayController.new);

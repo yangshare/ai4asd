@@ -1,0 +1,38 @@
+{
+  "categoryId": "fruit",
+  "name": "水果",
+  "words": [
+    {
+      "wordId": "fruit_pingguo",
+      "name": "苹果",
+      "aliases": ["果果"],
+      "image": "assets/content/cards/fruit_pingguo.png",
+      "audio": "assets/audio/words/fruit_pingguo.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "fruit_xiangjiao",
+      "name": "香蕉",
+      "aliases": ["蕉蕉"],
+      "image": "assets/content/cards/fruit_xiangjiao.png",
+      "audio": "assets/audio/words/fruit_xiangjiao.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "fruit_juzi",
+      "name": "橘子",
+      "aliases": ["橘橘"],
+      "image": "assets/content/cards/fruit_juzi.png",
+      "audio": "assets/audio/words/fruit_juzi.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "fruit_putao",
+      "name": "葡萄",
+      "aliases": ["葡葡"],
+      "image": "assets/content/cards/fruit_putao.png",
+      "audio": "assets/audio/words/fruit_putao.mp3",
+      "tier": 2
+    }
+  ]
+}

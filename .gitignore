@@ -1,0 +1,91 @@
+# ===== 集成开发环境 (IDE) =====
+.idea/
+*.iml
+.vscode/
+
+# ===== 操作系统 =====
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+# ===== 编辑器 =====
+*.swp
+*.swo
+.settings/
+.classpath
+.project
+
+# ===== 日志 =====
+*.log
+
+# ===== 环境 / 依赖 =====
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.env.local
+.env.*.local
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# ===== Flutter / Dart =====
+# pub get 生成，本地缓存，不提交
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+**/doc/api/
+
+# 符号化 / 混淆产物
+app.*.symbols
+obfuscate*.txt
+
+# Android 本地配置与签名文件（含 SDK 路径、密钥，不提交）
+android/.gradle/
+android/local.properties
+key.properties
+*.jks
+*.keystore
+
+# ===== 构建产物 =====
+build/
+dist/
+out/
+target/
+
+# ===== 文档素材 =====
+# 竞品分析资料（逆向情报、竞品美术原件与界面截图）仅本地参考，整目录不入库
+# 注意：不按图片后缀一刀切忽略，否则我们自己的设计图纸/原型图将来无法入库
+docs/竞品分析/
+
+# ===== 本地工具 / 索引 =====
+# codegraph 索引数据库 + 运行时产物（daemon.pid / daemon.log / *.db），本地生成，不应提交
+.codegraph/
+
+# Claude Code 本地工作区（个人 skills / 配置，不进仓库）
+.claude/
+
+# ===== 测试与覆盖率 =====
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage/
+htmlcov/
+.tox/
+.nox/

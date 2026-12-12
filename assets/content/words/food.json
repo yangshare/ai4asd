@@ -1,0 +1,38 @@
+{
+  "categoryId": "food",
+  "name": "食物",
+  "words": [
+    {
+      "wordId": "food_binggan",
+      "name": "饼干",
+      "aliases": ["饼饼"],
+      "image": "assets/content/cards/food_binggan.png",
+      "audio": "assets/audio/words/food_binggan.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "food_suannai",
+      "name": "酸奶",
+      "aliases": ["奶"],
+      "image": "assets/content/cards/food_suannai.png",
+      "audio": "assets/audio/words/food_suannai.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "food_miantiao",
+      "name": "面条",
+      "aliases": ["面面"],
+      "image": "assets/content/cards/food_miantiao.png",
+      "audio": "assets/audio/words/food_miantiao.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "food_mifan",
+      "name": "米饭",
+      "aliases": ["饭饭"],
+      "image": "assets/content/cards/food_mifan.png",
+      "audio": "assets/audio/words/food_mifan.mp3",
+      "tier": 2
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+import '../record/mastery_evaluator.dart';
+import 'reinforcers.dart';
+
+enum TaskType {
+  say('认一认'),
+  mand('要哪个'),
+  instruction('听指令');
+
+  const TaskType(this.label);
+  final String label;
+
+  static TaskType? tryParse(String? raw) {
+    for (final t in TaskType.values) {
+      if (t.name == raw) return t;
+    }
+    return null;
+  }
+}
+
+/// 当日任务（规格 §8 输出结构）。
+class PlanTask {
+  const PlanTask({
+    required this.type,
+    this.items = const [],
+    this.targetMinutes = 5,
+    this.roundTarget = 0,
+    this.reinforcers = const [],
+  });
+
+  final TaskType type;
+
+  /// say / instruction：wordId 列表（顺序即出题顺序）。
+  final List<String> items;
+
+  final int targetMinutes;
+
+  /// mand：目标轮数（8）。
+  final int roundTarget;
+
+  /// mand：预选强化物 id（2~3 个）。
+  final List<String> reinforcers;
+
+  factory PlanTask.fromJson(Map<String, dynamic> json) => PlanTask(
+        type: TaskType.tryParse(json['type']?.toString()) ?? TaskType.say,
+        items: (json['items'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toList(),
+        targetMinutes: (json['targetMinutes'] as num?)?.toInt() ?? 5,
+        roundTarget: (json['roundTarget'] as num?)?.toInt() ?? 0,
+        reinforcers: (json['reinforcers'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toList(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'type': type.name,
+        'items': items,
+        'targetMinutes': targetMinutes,
+        'roundTarget': roundTarget,
+        'reinforcers': reinforcers,
+      };
+}
+
+class DailyPlan {
+  const DailyPlan({
+    required this.day,
+    required this.dayIndex,
+    required this.tasks,
+  });
+
+  final String day;
+  final int dayIndex;
+  final List<PlanTask> tasks;
+
+  PlanTask? taskOf(TaskType type) {
+    for (final t in tasks) {
+      if (t.type == type) return t;
+    }
+    return null;
+  }
+
+  int get totalMinutes => tasks.fold(0, (sum, t) => sum + t.targetMinutes);
+
+  factory DailyPlan.fromJson(Map<String, dynamic> json) => DailyPlan(
+        day: json['day']?.toString() ?? '',
+        dayIndex: (json['dayIndex'] as num?)?.toInt() ?? 1,
+        tasks: (json['tasks'] as List<dynamic>? ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(PlanTask.fromJson)
+            .toList(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'day': day,
+        'dayIndex': dayIndex,
+        'tasks': tasks.map((t) => t.toJson()).toList(),
+      };
+}
+
+/// 排课输入的孩子状态：档位 + 词状态 + 强化物清单（规格 §8）。
+class ChildState {
+  const ChildState({
+    required this.tier,
+    required this.wordStatus,
+    this.reinforcers = defaultReinforcers,
+  });
+
+  final int tier;
+  final Map<String, WordStatus> wordStatus;
+  final List<Reinforcer> reinforcers;
+
+  WordStatus statusOf(String wordId) =>
+      wordStatus[wordId] ?? WordStatus.unlearned;
+}
+
+/// 一天的计划完成情况（用于「连续 3 天未完成 → 减 1 词」）。
+class DayCompletion {
+  const DayCompletion({
+    required this.day,
+    required this.done,
+    required this.total,
+  });
+
+  final String day;
+  final int done;
+  final int total;
+
+  /// 完成定义：完成数 ≥ min(2, 任务数)（规格 §8 规则 5）。
+  bool get isComplete => done >= (total < 2 ? total : 2);
+
+  factory DayCompletion.fromJson(Map<String, dynamic> json) => DayCompletion(
+        day: json['day']?.toString() ?? '',
+        done: (json['done'] as num?)?.toInt() ?? 0,
+        total: (json['total'] as num?)?.toInt() ?? 0,
+      );
+
+  Map<String, dynamic> toJson() => {'day': day, 'done': done, 'total': total};
+}

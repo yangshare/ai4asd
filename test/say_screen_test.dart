@@ -1,0 +1,144 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:ai4asd/content/word_bank_repository.dart';
+import 'package:ai4asd/core/audio/audio_assets.dart';
+import 'package:ai4asd/core/audio/silent_audio_service.dart';
+import 'package:ai4asd/core/clock.dart';
+import 'package:ai4asd/core/record/record_store.dart';
+import 'package:ai4asd/core/speech/prompt_level.dart';
+import 'package:ai4asd/core/speech/speech_judge.dart';
+import 'package:ai4asd/core/storage/prefs_service.dart';
+import 'package:ai4asd/features/say/say_screen.dart';
+import 'package:ai4asd/features/today/today_controller.dart';
+import 'package:ai4asd/features/training/engine/round_engine.dart';
+import 'package:ai4asd/features/training/engine/round_engine_state.dart';
+
+import 'support/test_data.dart';
+
+Future<ProviderContainer> _pumpSay(
+  WidgetTester tester, {
+  required InMemoryRecordStore store,
+  SpeechJudge? judge,
+}) async {
+  SharedPreferences.setMockInitialValues({});
+  final prefs = PrefsService(await SharedPreferences.getInstance());
+  final container = ProviderContainer(overrides: [
+    sharedPrefsProvider.overrideWithValue(prefs),
+    recordStoreProvider.overrideWithValue(store),
+    wordBankRepositoryProvider.overrideWithValue(const FakeWordBankRepository()),
+    audioServiceProvider.overrideWithValue(SilentAudioService()),
+    nowProvider.overrideWithValue(() => DateTime(2026, 12, 12, 9)),
+    speechJudgeProvider.overrideWithValue(judge ?? const ManualSpeechJudge()),
+  ]);
+  addTearDown(container.dispose);
+
+  // 先完成引导，生成今日计划。
+  await container.read(todayProvider.future);
+  await container.read(todayProvider.notifier).completeOnboarding({});
+
+  await tester.pumpWidget(UncontrolledProviderScope(
+    container: container,
+    child: const MaterialApp(home: SayScreen()),
+  ));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+  return container;
+}
+
+void main() {
+  testWidgets('认一认：判定记录落盘、游标推进、8 词后完成', (tester) async {
+    final store = InMemoryRecordStore();
+    final container = await _pumpSay(tester, store: store);
+
+    final total = container.read(todayProvider).value!.sayWordCount;
+    for (var i = 0; i < total; i++) {
+      expect(find.text('说对了'), findsOneWidget);
+      await tester.tap(find.text('说对了'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 2300));
+    }
+
+    expect(find.text('认一认完成！'), findsOneWidget);
+    expect(store.events.where((e) => e.taskType == 'say').length, total);
+    expect(
+      store.events.every((e) => e.promptLevel.code == 'P'),
+      isTrue,
+    );
+    expect(container.read(todayProvider).value!.say.done, isTrue);
+  });
+
+  testWidgets('中途退出后从下一词续做', (tester) async {
+    final store = InMemoryRecordStore();
+    final container = await _pumpSay(tester, store: store);
+
+    // 判定 3 个词。
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('说对了'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 2300));
+    }
+    expect(container.read(todayProvider).value!.say.cursor, 3);
+
+    // 重新进入（模拟退出后返回）：直接重建页面。
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: SayScreen()),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('第 4/8 词'), findsOneWidget);
+  });
+
+  testWidgets('SpeechJudge 返回 P 时自动判定（二期 ASR 省点击）', (tester) async {
+    final store = InMemoryRecordStore();
+    final container = await _pumpSay(
+      tester,
+      store: store,
+      judge: const _AutoPJudge(),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(store.events.length, 1);
+    expect(store.events.single.promptLevel.code, 'P');
+    expect(container.read(todayProvider).value!.say.cursor, 1);
+  });
+
+  testWidgets('直接卸载（系统返回）停引擎：旧 feedback 计时器不推进回合', (tester) async {
+    final store = InMemoryRecordStore();
+    final container = await _pumpSay(tester, store: store);
+
+    await tester.tap(find.text('说对了'));
+    await tester.pump();
+    expect(container.read(roundEngineProvider).answerLocked, isTrue);
+    expect(container.read(roundEngineProvider).roundIndex, 0);
+
+    // 判定后 0.9s 内直接卸载页面（模拟系统返回/路由替换，不经过 AppBar 的 _exit）。
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 2));
+
+    // 旧会话的 900ms feedback 计时器必须随 dispose 取消：回合不得前进。
+    final state = container.read(roundEngineProvider);
+    expect(state.phase, RoundPhase.roundActive);
+    expect(state.roundIndex, 0);
+    expect(store.events.length, 1);
+    expect(container.read(todayProvider).value!.say.cursor, 1);
+  });
+}
+
+class _AutoPJudge implements SpeechJudge {
+  const _AutoPJudge();
+
+  @override
+  Future<PromptLevel?> judge({
+    required String targetWord,
+    required List<String> aliases,
+  }) async =>
+      PromptLevel.p;
+}
