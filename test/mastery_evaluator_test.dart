@@ -57,14 +57,17 @@ void main() {
     expect(MasteryEvaluator.evaluate('w1', events), WordStatus.mastered);
   });
 
-  test('跳过（F）计入连续计数；乱序记录按时间排序', () {
+  test('乱序记录按 ts 排序后判定', () {
+    // 按输入顺序迭代为 P,F,P,F,P → learning；
+    // 按 ts 排序为 P(10),P(11),F(12),P(13),F(14) → mastered。
     final events = [
-      say('2026-12-13T10:00:00', PromptLevel.f),
       say('2026-12-10T10:00:00', PromptLevel.p),
       say('2026-12-12T10:00:00', PromptLevel.f),
       say('2026-12-11T10:00:00', PromptLevel.p),
+      say('2026-12-14T10:00:00', PromptLevel.f),
+      say('2026-12-13T10:00:00', PromptLevel.p),
     ];
-    expect(MasteryEvaluator.evaluate('w1', events), WordStatus.learning);
+    expect(MasteryEvaluator.evaluate('w1', events), WordStatus.mastered);
   });
 
   test('只统计 say 任务的记录', () {
@@ -85,6 +88,33 @@ void main() {
       ),
     ];
     expect(MasteryEvaluator.evaluate('w1', events), WordStatus.unlearned);
+  });
+
+  test('seeded 词 + 单次 E → 仍已掌握（未达回退阈值）', () {
+    final events = [say('2026-12-10T10:00:00', PromptLevel.e)];
+    expect(
+      MasteryEvaluator.evaluate('w1', events, seeded: true),
+      WordStatus.mastered,
+    );
+  });
+
+  test('seeded 词 + 连续 2 次 E/F → 回退学习中', () {
+    final events = [
+      say('2026-12-10T10:00:00', PromptLevel.e),
+      say('2026-12-11T10:00:00', PromptLevel.f),
+    ];
+    expect(
+      MasteryEvaluator.evaluate('w1', events, seeded: true),
+      WordStatus.learning,
+    );
+  });
+
+  test('targetId 过滤：别的词的 say 记录不影响本词', () {
+    final events = [
+      say('2026-12-10T10:00:00', PromptLevel.p, target: 'w1'),
+      say('2026-12-11T10:00:00', PromptLevel.p, target: 'w1'),
+    ];
+    expect(MasteryEvaluator.evaluate('w2', events), WordStatus.unlearned);
   });
 
   test('evaluateAll 覆盖全部词', () {
