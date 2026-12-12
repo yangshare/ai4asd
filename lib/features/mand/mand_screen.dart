@@ -20,6 +20,24 @@ class _MandScreenState extends ConsumerState<MandScreen> {
   bool _started = false;
   bool _alreadyDone = false;
 
+  /// 通知器缓存：dispose 时不能再用 ref（Riverpod 在组件卸载后禁用 ref），
+  /// 因此 initState 取好后由 [dispose] 直接终止会话计时器。
+  late final MandController _sessionController;
+
+  @override
+  void initState() {
+    super.initState();
+    _sessionController = ref.read(mandProvider.notifier);
+  }
+
+  @override
+  void dispose() {
+    // 非按钮退出（系统返回/手势/路由替换）不会经过任何按钮：这里兜底终止
+    // 会话，避免后台 5 分钟计时器把未做完的任务静默标成「已完成」。
+    _sessionController.abortSession();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(todayProvider);

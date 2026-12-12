@@ -196,6 +196,11 @@ class MandController extends Notifier<MandState> {
     state = state.copyWith(phase: MandPhase.finished, skipped: true);
   }
 
+  /// 离开页面：只停计时器，不标记完成（中途退出不得在后台被计时器结算）。
+  ///
+  /// 幂等：已完成/已跳过时调用同样无害（计时器此时已为 null）。
+  void abortSession() => _cleanup();
+
   void _beginRound() {
     if (state.completedRounds >= state.roundTarget) {
       _finish();

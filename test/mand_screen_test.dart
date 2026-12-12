@@ -141,6 +141,27 @@ void main() {
     expect(find.text('要哪个完成！'), findsOneWidget);
   });
 
+  testWidgets('中途离开不后台结算：6 分钟后仍未完成', (tester) async {
+    final store = InMemoryRecordStore();
+    final container = await _pumpMand(tester, store: store);
+    await tester.tap(find.text('开始'));
+    await tester.pump();
+    // 先判 1 轮（才 1/8），然后直接卸载页面（模拟系统返回/路由替换）。
+    await tester.tap(find.text('主动说出'));
+    await tester.pump();
+    expect(container.read(todayProvider).value!.mandLog.length, 1);
+    expect(store.events.length, 1);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pump(const Duration(minutes: 6));
+
+    // 离开页面 = 会话终止：后台计时器不得把任务静默标成完成。
+    expect(container.read(todayProvider).value!.mand.done, isFalse);
+    expect(container.read(mandProvider).phase, isNot(MandPhase.finished));
+    expect(store.events.length, 1);
+  });
+
   testWidgets('8 轮后完成；跳过顺延不计失败', (tester) async {
     final store = InMemoryRecordStore();
     final container = await _pumpMand(tester, store: store);
