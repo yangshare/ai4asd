@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../content/models/course_models.dart';
 import '../../core/ui/app_toast.dart';
-import '../../core/ui/double_back_exit.dart';
 import '../training/training_screen.dart' show catalogProvider;
 import 'home_controller.dart';
 
@@ -22,29 +21,27 @@ class HomeScreen extends ConsumerWidget {
     final kinds = catalogAsync.value?.kinds ?? const [];
     final kindsSorted = [...kinds]..sort((a, b) => a.pageOrder.compareTo(b.pageOrder));
 
-    return DoubleBackExit(
-      child: Scaffold(
-        body: Column(
-          children: [
-            _TopBar(),
-            _NoticeBar(),
-            Expanded(
-              child: catalogAsync.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text('课程目录加载失败：$e')),
-                data: (_) => PageView.builder(
-                  itemCount: kindsSorted.length,
-                  controller: PageController(initialPage: home.pageIndex),
-                  onPageChanged: (i) =>
-                      ref.read(homeProvider.notifier).setPage(i),
-                  itemBuilder: (ctx, i) =>
-                      _CategoryPage(kind: kindsSorted[i]),
-                ),
+    return Scaffold(
+      body: Column(
+        children: [
+          _TopBar(),
+          _NoticeBar(),
+          Expanded(
+            child: catalogAsync.when(
+              loading: () =>
+                  const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text('课程目录加载失败：$e')),
+              data: (_) => PageView.builder(
+                itemCount: kindsSorted.length,
+                controller: PageController(initialPage: home.pageIndex),
+                onPageChanged: (i) =>
+                    ref.read(homeProvider.notifier).setPage(i),
+                itemBuilder: (ctx, i) =>
+                    _CategoryPage(kind: kindsSorted[i]),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -60,6 +57,12 @@ class _TopBar extends ConsumerWidget {
       color: const Color(0xFFF6E7C8),
       child: Row(
         children: [
+          if (context.canPop())
+            IconButton(
+              tooltip: '返回',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => context.pop(),
+            ),
           IconButton(
             tooltip: '收藏',
             icon: Icon(

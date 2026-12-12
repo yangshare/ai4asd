@@ -52,6 +52,15 @@ class SettingsScreen extends ConsumerWidget {
             value: s.autoClock,
             onChanged: notifier.setAutoClock,
           ),
+          const Divider(),
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text(
+              '图卡素材：ARASAAC（arasaac.org），CC BY-NC-SA 4.0；'
+              '作者 Sergio Palao；版权归阿拉贡政府（西班牙）。',
+              style: TextStyle(fontSize: 12, color: Color(0xFF8D6E63)),
+            ),
+          ),
         ],
       ),
     );

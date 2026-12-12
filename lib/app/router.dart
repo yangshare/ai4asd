@@ -5,21 +5,38 @@ import 'package:go_router/go_router.dart';
 import '../core/ui/number_pad.dart';
 import '../features/eval/eval_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/mand/mand_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/say/say_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/today/today_screen.dart';
 import '../features/training/training_screen.dart';
 
 /// 路由表（对应原版 SceneMgr/SceneConfig 注册表）。
 ///
-/// /                 主界面（MainScene）
-/// /training/:id     训练场景（GxxScene）
+/// /                 今日计划（新首页）
+/// /library          课程墙（原主界面）
+/// /today/say        认一认
+/// /today/mand       要哪个
+/// /training/:id     训练场景（自由练习）
 /// /settings         设置页
 /// /profile          家长中心（门禁后）
-/// /eval             认知评估（原版不需门禁）
+/// /eval             认知评估
 final appRouter = GoRouter(
   initialLocation: '/',
   routes: [
-    GoRoute(path: '/', builder: (ctx, state) => const HomeScreen()),
+    // 首页 = 今日计划（规格 §11.3）。
+    GoRoute(path: '/', builder: (ctx, state) => const TodayScreen()),
+    // 原课程墙整体搬到 /library，代码保留，随时可回去玩。
+    GoRoute(path: '/library', builder: (ctx, state) => const HomeScreen()),
+    GoRoute(
+      path: '/today/say',
+      builder: (ctx, state) => const SayScreen(),
+    ),
+    GoRoute(
+      path: '/today/mand',
+      builder: (ctx, state) => const MandScreen(),
+    ),
     GoRoute(
       path: '/training/:courseId',
       builder: (ctx, state) => TrainingScreen(

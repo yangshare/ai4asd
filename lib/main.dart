@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
@@ -13,6 +16,8 @@ import 'core/audio/silent_audio_service.dart';
 import 'content/mock/mock_content_repository.dart';
 // 切换远端仓库时取消下面注释：
 // import 'content/remote/remote_content_repository.dart';
+import 'core/record/json_record_store.dart';
+import 'core/record/record_store.dart';
 import 'core/storage/prefs_service.dart';
 import 'features/training/training_screen.dart' show contentRepositoryProvider;
 
@@ -52,6 +57,12 @@ Future<void> main() async {
   // 本地存储就绪（StorageMgr 对应物）。
   final prefs = PrefsService(await SharedPreferences.getInstance());
 
+  // 记录落盘目录：应用文档目录/records/YYYY-MM-DD.json（规格 §9.2）。
+  final documents = await getApplicationDocumentsDirectory();
+  final RecordStore recordStore = JsonRecordStore(
+    root: Directory('${documents.path}${Platform.pathSeparator}records'),
+  );
+
   // 音频实现：素材未到位用静默实现（所有 play* 调用 no-op 不打断训练）；
   // assets/audio/ 素材补齐后切换为 AudioplayersService()，业务代码零改动。
   final AudioService audio = SilentAudioService();
@@ -73,6 +84,7 @@ Future<void> main() async {
       sharedPrefsProvider.overrideWithValue(prefs),
       audioServiceProvider.overrideWithValue(audio),
       contentRepositoryProvider.overrideWithValue(repository),
+      recordStoreProvider.overrideWithValue(recordStore),
     ],
     child: const Ai4asdApp(),
   ));
