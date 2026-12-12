@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ai4asd/content/models/answer_type.dart';
 import 'package:ai4asd/content/models/card_info.dart';
 import 'package:ai4asd/content/models/training_round.dart';
+import 'package:ai4asd/core/speech/prompt_level.dart';
 import 'package:ai4asd/features/training/engine/answer_payload.dart';
 import 'package:ai4asd/features/training/engine/judging.dart';
 
@@ -136,6 +137,35 @@ void main() {
       expect(AnswerType.tryParse('mystery'), AnswerType.stringEqual);
       expect(AnswerType.tryParse(null), AnswerType.stringEqual);
       expect(AnswerType.tryParse('region'), AnswerType.region);
+    });
+  });
+
+  group('家长判定（PromptAnswer）', () {
+    final round = TrainingRound.fromJson(const {
+      'templateKey': 'sayWord',
+      'contentKey': 'say',
+      'questionString': '这是什么？',
+      'questionCards': [
+        {'label': '饼干', 'isCorrect': true},
+      ],
+    });
+
+    test('P/E 视为完成', () {
+      expect(
+        judgeRound(round, const PromptAnswer(PromptLevel.p)).kind,
+        VerdictKind.correct,
+      );
+      expect(
+        judgeRound(round, const PromptAnswer(PromptLevel.e)).kind,
+        VerdictKind.correct,
+      );
+    });
+
+    test('F 视为跳过', () {
+      expect(
+        judgeRound(round, const PromptAnswer(PromptLevel.f)).kind,
+        VerdictKind.skipped,
+      );
     });
   });
 }

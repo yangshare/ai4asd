@@ -12,6 +12,7 @@ import '../engine/judging.dart';
 import '../engine/template_registry.dart';
 import '../setting_panel.dart';
 import 'hint_round_overlay.dart';
+import 'light_feedback_overlay.dart';
 
 /// 训练壳（对应原版 GxxScene 的训练主区）：
 /// 顶部题干 + 模式前缀 + 进度 / 题型模板区 / 鼓励弹层 / 结算页。
@@ -69,12 +70,15 @@ class TrainingScaffold extends ConsumerWidget {
             // 答对/答错的瞬时视觉反馈。
             if (state.lastVerdict != null)
               _VerdictFlash(kind: state.lastVerdict!),
-            // UIHintRound 鼓励弹层（每回合答对后必弹）。
+            // 轻反馈模式（今日计划内的任务）：每 6 回合一次的星星奖励；
+            // 自由练习保持原版「继续学习 / 更换内容」鼓励页。
             if (state.phase == RoundPhase.hintRound)
-              HintRoundOverlay(
-                onContinue: engine.continueToNext,
-                onChangeSetting: engine.reopenSetup,
-              ),
+              state.lightFeedback
+                  ? const LightFeedbackOverlay()
+                  : HintRoundOverlay(
+                      onContinue: engine.continueToNext,
+                      onChangeSetting: engine.reopenSetup,
+                    ),
           ],
         );
 

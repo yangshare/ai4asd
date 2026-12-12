@@ -3,7 +3,7 @@ import '../../../content/models/training_round.dart';
 import 'answer_payload.dart';
 
 /// 判定结论。
-enum VerdictKind { correct, incorrect, noAnswer }
+enum VerdictKind { correct, incorrect, skipped }
 
 class AnswerVerdict {
   const AnswerVerdict._(this.kind);
@@ -12,6 +12,7 @@ class AnswerVerdict {
 
   static const correct = AnswerVerdict._(VerdictKind.correct);
   static const incorrect = AnswerVerdict._(VerdictKind.incorrect);
+  static const skipped = AnswerVerdict._(VerdictKind.skipped);
 }
 
 /// 纯函数判定入口：按 round.answerType 分派四种比对方式。
@@ -21,7 +22,15 @@ class AnswerVerdict {
 /// 1. 字符串：answerString 等值/包含（选择/配对类）
 /// 2. 索引/顺序：作答序列与预期顺序逐位比对（排序题）+ 数值比对
 /// 3. 区域：拖拽落点命中目标区 / 遮罩块命中
+///
+/// 家长判定（[PromptAnswer]）优先于题型比对：P/E 完成、F 跳过。
 AnswerVerdict judgeRound(TrainingRound round, AnswerPayload payload) {
+  // 家长判定优先：不参与题型比对，P/E 完成、F 跳过。
+  if (payload is PromptAnswer) {
+    return payload.level.isCompleted
+        ? AnswerVerdict.correct
+        : AnswerVerdict.skipped;
+  }
   final correct = switch (round.answerType) {
     AnswerType.stringEqual => _judgeString(round, payload),
     AnswerType.number => _judgeNumber(round, payload),

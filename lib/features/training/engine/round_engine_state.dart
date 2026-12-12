@@ -16,6 +16,7 @@ class RoundEngineState {
     this.hintVisible = false,
     this.lastVerdict,
     this.totalMistakes = 0,
+    this.lightFeedback = false,
   });
 
   final RoundPhase phase;
@@ -37,6 +38,10 @@ class RoundEngineState {
   /// 累计错误数（本地统计，无上报——原版无成绩上报端点）。
   final int totalMistakes;
 
+  /// 轻反馈模式（今日计划内的屏幕任务）：答对后播表扬音 + 星星，
+  /// 不弹「继续学习 / 更换内容」鼓励页，自动进入下一题。
+  final bool lightFeedback;
+
   TrainingRound? get currentRound {
     final s = session;
     if (s == null || roundIndex >= s.rounds.length) return null;
@@ -56,6 +61,7 @@ class RoundEngineState {
     VerdictKind? lastVerdict,
     bool clearVerdict = false,
     int? totalMistakes,
+    bool? lightFeedback,
   }) {
     return RoundEngineState(
       phase: phase ?? this.phase,
@@ -66,6 +72,7 @@ class RoundEngineState {
       hintVisible: hintVisible ?? this.hintVisible,
       lastVerdict: clearVerdict ? null : (lastVerdict ?? this.lastVerdict),
       totalMistakes: totalMistakes ?? this.totalMistakes,
+      lightFeedback: lightFeedback ?? this.lightFeedback,
     );
   }
 }

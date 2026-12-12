@@ -7,6 +7,7 @@ import 'package:ai4asd/content/models/training_mode.dart';
 import 'package:ai4asd/content/models/training_round.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';
 import 'package:ai4asd/core/audio/silent_audio_service.dart';
+import 'package:ai4asd/core/speech/prompt_level.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
 import 'package:ai4asd/features/training/engine/answer_payload.dart';
 import 'package:ai4asd/features/training/engine/round_engine.dart';
@@ -196,6 +197,88 @@ void main() {
       expect(container.read(roundEngineProvider).phase,
           RoundPhase.awaitingSetup);
       expect(toasts.any((t) => t.contains('最少选择两个')), isTrue);
+    });
+  });
+
+  group('家长判定与轻反馈', () {
+    CourseRoundSet sayPool({int count = 2}) => CourseRoundSet(
+          courseId: 'today-say',
+          categoryId: 'today',
+          roundPool: [
+            for (var i = 0; i < count; i++)
+              TrainingRound.fromJson({
+                'templateKey': 'sayWord',
+                'contentKey': 'say',
+                'questionString': '这是什么？',
+                'questionCards': [
+                  {'label': '词$i', 'isCorrect': true},
+                ],
+                'wordId': 'w_$i',
+              }),
+          ],
+        );
+
+    TrainingConfig sayConfig() => TrainingConfig(
+          courseId: 'today-say',
+          categoryId: 'today',
+          mode: TrainingMode.teachEasy,
+          selectedContents: const ['say'],
+          cardCount: 1,
+        );
+
+    test('PromptAnswer(F) 直接跳过该回合且不计错误', () async {
+      final container = await makeContainer();
+      addTearDown(container.dispose);
+      final engine = container.read(roundEngineProvider.notifier);
+      engine.start(
+        pool: sayPool(),
+        config: sayConfig(),
+        settingSaved: true,
+        toast: (_) {},
+      );
+
+      engine.submitAnswer(const PromptAnswer(PromptLevel.f));
+      final state = container.read(roundEngineProvider);
+      expect(state.roundIndex, 1);
+      expect(state.totalMistakes, 0);
+      expect(state.phase, RoundPhase.roundActive);
+    });
+
+    test('lightFeedback=true：普通回合立即下一题，第 6 回合奖励动画后自动继续', () async {
+      final container = await makeContainer();
+      addTearDown(container.dispose);
+      final engine = container.read(roundEngineProvider.notifier);
+      engine.start(
+        pool: sayPool(count: 6),
+        config: sayConfig(),
+        settingSaved: true,
+        lightFeedback: true,
+        toast: (_) {},
+      );
+
+      // 前 5 回合：900ms 正确音反馈后直接下一题（不进 hintRound）。
+      for (var i = 0; i < 5; i++) {
+        engine.submitAnswer(const PromptAnswer(PromptLevel.p));
+        await Future<void>.delayed(const Duration(milliseconds: 1000));
+        expect(container.read(roundEngineProvider).roundIndex, i + 1);
+        expect(
+          container.read(roundEngineProvider).phase,
+          RoundPhase.roundActive,
+        );
+      }
+
+      // 第 6 回合（最后一题）：播轻奖励动画，1.2s 后自动结束会话。
+      engine.submitAnswer(const PromptAnswer(PromptLevel.e));
+      await Future<void>.delayed(const Duration(milliseconds: 1000));
+      expect(
+        container.read(roundEngineProvider).phase,
+        RoundPhase.hintRound,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 1300));
+      expect(
+        container.read(roundEngineProvider).phase,
+        RoundPhase.sessionFinished,
+      );
     });
   });
 }

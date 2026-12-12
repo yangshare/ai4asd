@@ -1,4 +1,5 @@
 import '../../../content/models/card_info.dart';
+import '../../../core/speech/prompt_level.dart';
 
 /// 交互答案载荷（sealed）：模板 → 引擎的唯一提交入口。
 ///
@@ -36,4 +37,12 @@ class SequenceAnswer extends AnswerPayload {
 
   final List<int> orderedIndexes;
   final List<String> orderedLabels;
+}
+
+/// 家长判定（认一认 / 听指令线下形态）：直接把提示等级交给引擎。
+/// P/E 视为完成，F 视为未完成并跳过该回合（不惩罚、不纠缠）。
+class PromptAnswer extends AnswerPayload {
+  const PromptAnswer(this.level);
+
+  final PromptLevel level;
 }

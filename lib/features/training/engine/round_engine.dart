@@ -38,12 +38,15 @@ class RoundEngine extends Notifier<RoundEngineState>
   bool _autoHintEnabled = true;
   Timer? _noAnswerTimer;
   Timer? _feedbackTimer;
+  bool _lightFeedback = false;
+  Timer? _lightTimer;
   bool _disposed = false;
   final math.Random _rng = math.Random();
 
   static const Duration feedbackWindow = Duration(milliseconds: 900);
   static const Duration wrongFeedbackWindow = Duration(milliseconds: 700);
   static const Duration noAnswerTimeout = Duration(seconds: 8);
+  static const Duration lightFeedbackWindow = Duration(milliseconds: 1200);
 
   @override
   RoundEngineState build() {
@@ -53,19 +56,26 @@ class RoundEngine extends Notifier<RoundEngineState>
 
   /// 进入课程：加载完成的回合池 + 配置。
   /// [settingSaved] = 重进课程已有上次设置（中断恢复，跳过设置面板）。
+  /// [lightFeedback] = 轻反馈模式（今日计划内的屏幕任务）。
   void start({
     required CourseRoundSet pool,
     required TrainingConfig config,
     required bool settingSaved,
+    bool lightFeedback = false,
     void Function(String message)? toast,
   }) {
+    _disposed = false; // 同一实例被再次 start（重新进入任务）时复用。
     _pool = pool;
     _config = config;
     _toast = toast;
+    _lightFeedback = lightFeedback;
     _audio = ref.read(audioServiceProvider);
     _autoHintEnabled = ref.read(settingsProvider).autoHint;
     _guard = AnswerGuard();
-    state = state.copyWith(phase: RoundPhase.awaitingSetup);
+    state = state.copyWith(
+      phase: RoundPhase.awaitingSetup,
+      lightFeedback: lightFeedback,
+    );
     if (settingSaved) {
       _beginSession();
     }
@@ -102,6 +112,26 @@ class RoundEngine extends Notifier<RoundEngineState>
       // 校验文案：请选择一个哦！/ 最少选择两个哦！
       _toast?.call(e.message);
       state = state.copyWith(phase: RoundPhase.awaitingSetup);
+    }
+  }
+
+  /// 今日计划内的轻反馈：每 [lightRewardEvery] 回合给一次星星动画。
+  static const int lightRewardEvery = 6;
+
+  bool _isRewardRound(int roundIndex) =>
+      (roundIndex + 1) % lightRewardEvery == 0;
+
+  /// 从当前回合直接推进（不经过 hintRound，不播奖励）。
+  void _advanceFromActive() {
+    final next = state.roundIndex + 1;
+    if (state.hasMoreRounds) {
+      _enterRound(next);
+    } else {
+      state = state.copyWith(
+        phase: RoundPhase.sessionFinished,
+        answerLocked: false,
+        clearVerdict: true,
+      );
     }
   }
 
@@ -153,6 +183,13 @@ class RoundEngine extends Notifier<RoundEngineState>
     state = state.copyWith(answerLocked: true);
 
     final verdict = judgeRound(round, payload);
+    if (verdict.kind == VerdictKind.skipped) {
+      // F：不罚、不纠缠，直接下一题（认一认的「没说」档）。
+      _feedbackTimer?.cancel();
+      _lightTimer?.cancel();
+      _advanceFromActive();
+      return;
+    }
     if (verdict.kind == VerdictKind.correct) {
       // 答对：正确音 + 随机表扬 + 掌声叠加。
       _audio?.playCorrect(round.answerYAudio ?? AudioAssets.correct);
@@ -161,8 +198,20 @@ class RoundEngine extends Notifier<RoundEngineState>
       state = state.copyWith(lastVerdict: VerdictKind.correct);
       _feedbackTimer = Timer(feedbackWindow, () {
         if (_disposed) return;
+        if (_lightFeedback && !_isRewardRound(state.roundIndex)) {
+          // 反馈要轻（规格 §5.4）：音效已播，立刻下一题，不弹任何东西。
+          state = state.copyWith(answerLocked: false);
+          _advanceFromActive();
+          return;
+        }
         state = state.copyWith(
             phase: RoundPhase.hintRound, answerLocked: false);
+        if (_lightFeedback) {
+          // 每 6 回合一次星星奖励动画，随后自动继续。
+          _lightTimer = Timer(lightFeedbackWindow, () {
+            if (!_disposed) continueToNext();
+          });
+        }
       });
     } else {
       // 答错：累计错误、不清进度、不结束回合，短反馈后解锁继续。
@@ -195,6 +244,8 @@ class RoundEngine extends Notifier<RoundEngineState>
 
   /// UIHintRound「继续学习」→ GameRoundNext。
   void continueToNext() {
+    _lightTimer?.cancel();
+    _lightTimer = null;
     if (_disposed || state.phase != RoundPhase.hintRound) return;
     final next = state.roundIndex + 1;
     if (state.hasMoreRounds) {
@@ -237,8 +288,10 @@ class RoundEngine extends Notifier<RoundEngineState>
     _disposed = true;
     _noAnswerTimer?.cancel();
     _feedbackTimer?.cancel();
+    _lightTimer?.cancel();
     _noAnswerTimer = null;
     _feedbackTimer = null;
+    _lightTimer = null;
     _audio?.stopQuestion();
   }
 }
