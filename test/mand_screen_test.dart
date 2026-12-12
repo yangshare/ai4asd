@@ -7,6 +7,7 @@ import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/clock.dart';
 import 'package:ai4asd/core/record/record_store.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
+import 'package:ai4asd/features/mand/mand_controller.dart';
 import 'package:ai4asd/features/mand/mand_screen.dart';
 import 'package:ai4asd/features/today/today_controller.dart';
 
@@ -94,6 +95,50 @@ void main() {
 
     await tester.pump(const Duration(seconds: 6));
     expect(find.textContaining('手势指一下'), findsOneWidget);
+  });
+
+  testWidgets('5 分钟到点自动结束（停在提示不判定也不无限延长）', (tester) async {
+    final store = InMemoryRecordStore();
+    final container = await _pumpMand(tester, store: store);
+    await tester.tap(find.text('开始'));
+    await tester.pump();
+    expect(container.read(mandProvider).phase, MandPhase.waiting);
+
+    await tester.pump(const Duration(minutes: 5));
+
+    expect(container.read(mandProvider).phase, MandPhase.finished);
+    expect(container.read(todayProvider).value!.mand.done, isTrue);
+    // 计时结束不产生判定事件。
+    expect(store.events, isEmpty);
+    expect(find.text('要哪个完成！'), findsOneWidget);
+  });
+
+  testWidgets('续做时重新起算 5 分钟，到点结束', (tester) async {
+    final store = InMemoryRecordStore();
+    final container = await _pumpMand(tester, store: store);
+    await tester.tap(find.text('开始'));
+    await tester.pump();
+    await tester.tap(find.text('主动说出'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1600));
+    expect(container.read(todayProvider).value!.mandLog.length, 1);
+
+    // 重新进入（带历史日志续做）。
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: MandScreen()),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('第 2/8 轮'), findsOneWidget);
+
+    await tester.pump(const Duration(minutes: 5));
+
+    expect(container.read(mandProvider).phase, MandPhase.finished);
+    expect(container.read(todayProvider).value!.mand.done, isTrue);
+    expect(find.text('要哪个完成！'), findsOneWidget);
   });
 
   testWidgets('8 轮后完成；跳过顺延不计失败', (tester) async {

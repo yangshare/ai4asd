@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/clock.dart';
 import '../../core/plan/plan_models.dart';
 import '../../core/record/mand_round_log.dart';
 import '../../core/record/practice_event.dart';
@@ -70,9 +71,14 @@ class MandState {
 ///
 /// 家长把强化物放在看得见够不着的地方，App 只负责等待计时、提示建议与
 /// 轮次记录；每轮都按计划顺序轮换强化物，事件立即落盘、退出可续做。
+///
+/// 会话窗口口径：**每次进入页面重新起算 5 分钟**（续做不累计）——规格的
+/// 5 分钟针对单次陪伴任务；会话级计时器在 waiting/prompted 期间也生效，
+/// 家长停在提示不判定时到点即结束，不会无限延长。
 class MandController extends Notifier<MandState> {
   Timer? _ticker;
   Timer? _feedbackTimer;
+  Timer? _sessionTimer;
   DateTime _startedAt = DateTime.now();
   DateTime _roundStartedAt = DateTime.now();
 
@@ -96,14 +102,17 @@ class MandController extends Notifier<MandState> {
     required int roundTarget,
   }) {
     _cleanup();
-    _startedAt = DateTime.now();
+    _startedAt = ref.read(nowProvider)();
     state = MandState(
       phase: MandPhase.setup,
       roundTarget: roundTarget,
       selectedReinforcers: selected,
       log: log,
     );
-    if (log.isNotEmpty) _beginRound();
+    if (log.isNotEmpty) {
+      _beginSession();
+      _beginRound();
+    }
   }
 
   void toggleReinforcer(String id) {
@@ -124,7 +133,15 @@ class MandController extends Notifier<MandState> {
     unawaited(ref
         .read(todayProvider.notifier)
         .setMandReinforcers(state.selectedReinforcers));
+    _beginSession();
     _beginRound();
+  }
+
+  /// 武装会话级 5 分钟计时器（每次进入/开始会话重新起算）。
+  void _beginSession() {
+    _startedAt = ref.read(nowProvider)();
+    _sessionTimer?.cancel();
+    _sessionTimer = Timer(sessionWindow, _finish);
   }
 
   /// 家长判定本轮：P 主动说出 / E 提示后说出 / F 没说（下一轮再试）。
@@ -184,7 +201,8 @@ class MandController extends Notifier<MandState> {
       _finish();
       return;
     }
-    if (DateTime.now().difference(_startedAt) >= sessionWindow) {
+    // 轮次边界的二次守卫；会话计时器负责 waiting/prompted 期间按时结束。
+    if (ref.read(nowProvider)().difference(_startedAt) >= sessionWindow) {
       _finish();
       return;
     }
@@ -214,8 +232,12 @@ class MandController extends Notifier<MandState> {
   }
 
   void _finish() {
+    // 幂等：会话计时器与轮次边界可能先后触发，结算只做一次。
+    if (state.phase == MandPhase.finished) return;
     _ticker?.cancel();
     _feedbackTimer?.cancel();
+    _sessionTimer?.cancel();
+    _sessionTimer = null;
     unawaited(ref.read(todayProvider.notifier).completeMand());
     state = state.copyWith(phase: MandPhase.finished);
   }
@@ -223,8 +245,10 @@ class MandController extends Notifier<MandState> {
   void _cleanup() {
     _ticker?.cancel();
     _feedbackTimer?.cancel();
+    _sessionTimer?.cancel();
     _ticker = null;
     _feedbackTimer = null;
+    _sessionTimer = null;
   }
 }
 
