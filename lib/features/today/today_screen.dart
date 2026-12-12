@@ -175,8 +175,9 @@ class _TaskCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  // Flexible + 省略号：窄屏（手机竖屏）下标题收缩而不是横向溢出。
-                  Flexible(
+                  // Expanded 吃掉全部剩余宽度：标题左对齐、右侧图标贴卡片右缘；
+                  // 窄屏（手机竖屏）下标题用省略号收缩而不是横向溢出。
+                  Expanded(
                     child: Text(
                       title,
                       maxLines: 1,
@@ -187,7 +188,6 @@ class _TaskCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Spacer(),
                   Icon(
                     finished ? Icons.check_circle : Icons.play_circle_fill,
                     size: 36,

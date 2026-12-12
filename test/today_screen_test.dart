@@ -89,4 +89,35 @@ void main() {
     expect(find.text('明天见。'), findsOneWidget);
     expect(find.text('再来一轮'), findsNothing);
   });
+
+  testWidgets('窄屏 360x640：今日计划不溢出', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await _pumpToday(tester);
+    await tester.tap(find.text('开始今天的训练'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('认一认'), findsOneWidget);
+    expect(find.text('要哪个'), findsOneWidget);
+  });
+
+  testWidgets('宽屏 800x600：右侧图标贴卡片右缘', (tester) async {
+    await _pumpToday(tester);
+    await tester.tap(find.text('开始今天的训练'));
+    await tester.pumpAndSettle();
+
+    // 图标与卡片右缘的间距应为 Card margin 4 + padding 20 = 24；
+    // 标题用 Flexible + Spacer 时两者 flex 平分剩余宽度，标题未用尽的
+    // 份额不会回流给 Spacer，宽屏下图标会明显偏左。
+    final card = find.byType(Card).first;
+    final icon = find.byIcon(Icons.play_circle_fill).first;
+    final gap = tester.getTopRight(card).dx - tester.getTopRight(icon).dx;
+    expect(gap, lessThanOrEqualTo(25));
+  });
 }
