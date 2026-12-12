@@ -24,7 +24,7 @@
 | debug-only 开关 | 不存在「正式用户」，测试便利与纠错便利是同一个人受益 |
 | 清其他日期的记录 / 动 `profile.firstDay`、`words.seedMastered`、设置项 | 重置只影响今天 |
 
-**基线（本计划写于 2026-12-12，dev@a685bea + 工作区未提交改动）：** `flutter test` = 103 个用例全部通过。若执行时基线不是全绿，**先停下来报告**，不要在本计划里顺手修无关失败。
+**基线（2026-12-12 18:06 实测，dev@70764cc）：** `flutter test` = 106 个用例全部通过。注意：写计划时基线是 103（dev@a685bea），期间另一会话提交了 `70764cc`（record 追加串行化 + 原子写），带来 3 个新用例并改动了 `json_record_store.dart` 的 `append`。**并发会话可能继续改变用例总数**——各任务里的用例数是核对参考，不是硬门槛；以「`All tests passed` + 本计划新增的 9 个用例都通过」为准。若执行时基线不是全绿，**先停下来报告**，不要在本计划里顺手修无关失败。
 
 ## 执行前准备
 
@@ -55,7 +55,7 @@
 
 ---
 
-## 任务 1：记录仓库支持按天删除
+## Task 1：记录仓库支持按天删除
 
 **文件：**
 - 修改：`lib/core/record/record_store.dart`（接口）
@@ -63,7 +63,7 @@
 - 修改：`test/support/test_data.dart`（`InMemoryRecordStore` 实现）
 - 测试：`test/record_store_test.dart`
 
-- [ ] **步骤 1：编写失败的测试**
+- [x] **步骤 1：编写失败的测试**
 
 在 `test/record_store_test.dart` 顶部 import 区加一行（写在 `package:ai4asd/...` 分组之后）：
 
@@ -108,12 +108,12 @@ import 'support/test_data.dart';
   });
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/record_store_test.dart -v`
 预期：FAIL，编译错误 `The method 'deleteDay' isn't defined for the type 'JsonRecordStore'`（`InMemoryRecordStore` 同样报错）。
 
-- [ ] **步骤 3：给接口加 `deleteDay`**
+- [x] **步骤 3：给接口加 `deleteDay`**
 
 修改 `lib/core/record/record_store.dart`，在 `append` 之后加：
 
@@ -125,7 +125,7 @@ import 'support/test_data.dart';
   Future<void> deleteDay(String day);
 ```
 
-- [ ] **步骤 4：实现 `JsonRecordStore.deleteDay`**
+- [x] **步骤 4：实现 `JsonRecordStore.deleteDay`**
 
 在 `lib/core/record/json_record_store.dart` 的 `append` 之后加（与文件内其他文件操作一致，用同步 IO；文件不存在时不抛异常）：
 
@@ -137,7 +137,7 @@ import 'support/test_data.dart';
   }
 ```
 
-- [ ] **步骤 5：实现 `InMemoryRecordStore.deleteDay`**
+- [x] **步骤 5：实现 `InMemoryRecordStore.deleteDay`**
 
 在 `test/support/test_data.dart` 的 `loadRange` 之后加：
 
@@ -147,12 +147,12 @@ import 'support/test_data.dart';
       events.removeWhere((e) => e.day == day);
 ```
 
-- [ ] **步骤 6：运行测试验证通过**
+- [x] **步骤 6：运行测试验证通过**
 
 运行：`flutter test test/record_store_test.dart -v`
-预期：PASS（原有 6 个用例 + 新增 3 个 = 9 个）。
+预期：PASS（该文件现有 8 个用例 + 新增 3 个 = 11 个）。
 
-- [ ] **步骤 7：Commit**
+- [x] **步骤 7：Commit**
 
 ```powershell
 git add lib/core/record/record_store.dart lib/core/record/json_record_store.dart test/support/test_data.dart test/record_store_test.dart
@@ -161,13 +161,13 @@ git commit -m "feat(record): 记录仓库支持按天删除" -m "Co-Authored-By:
 
 ---
 
-## 任务 2：TodayController 抽 `_load` + 新增 `resetToday`
+## Task 2：TodayController 抽 `_load` + 新增 `resetToday`
 
 **文件：**
 - 修改：`lib/features/today/today_controller.dart`
 - 测试：`test/today_controller_test.dart`
 
-- [ ] **步骤 1：编写失败的测试**
+- [x] **步骤 1：编写失败的测试**
 
 在 `test/today_controller_test.dart` 顶部 import 区补三个 import（`dart:convert` 放最前，`package:...` 分组内按路径排序）：
 
@@ -314,12 +314,12 @@ Map<String, DayCompletion> readCompletions(ProviderContainer container) {
   });
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/today_controller_test.dart -v`
 预期：FAIL，编译错误 `The method 'resetToday' isn't defined for the type 'TodayController'`。
 
-- [ ] **步骤 3：抽出 `_load(bank)`**
+- [x] **步骤 3：抽出 `_load(bank)`**
 
 修改 `lib/features/today/today_controller.dart`：
 
@@ -415,7 +415,7 @@ import '../../content/models/word.dart';
 
 要点：`ref.watch(wordBankProvider.future)` 只留在 `build()` 里，保持「词库变化 → 今日状态重建」的依赖关系；`_load` 内部一律 `ref.read`。
 
-- [ ] **步骤 4：新增 `resetToday()`**
+- [x] **步骤 4：新增 `resetToday()`**
 
 在 `setMandReinforcers` 之后、`// ---- 持久化辅助 ----` 注释之前插入：
 
@@ -444,12 +444,12 @@ import '../../content/models/word.dart';
   }
 ```
 
-- [ ] **步骤 5：运行测试验证通过**
+- [x] **步骤 5：运行测试验证通过**
 
 运行：`flutter test test/today_controller_test.dart test/record_store_test.dart -v`
-预期：PASS（今日 controller 原 5 个用例行为不变 + 新增 2 个 = 7 个；record 9 个）。
+预期：PASS（今日 controller 原 5 个用例行为不变 + 新增 2 个 = 7 个；record 11 个）。
 
-- [ ] **步骤 6：Commit**
+- [x] **步骤 6：Commit**
 
 ```powershell
 git add lib/features/today/today_controller.dart test/today_controller_test.dart
@@ -458,13 +458,13 @@ git commit -m "feat(today): 抽 _load 与重置今日计划数据层" -m "Co-Aut
 
 ---
 
-## 任务 3：今日计划页 ⋮ 入口 + 端到端验证
+## Task 3：今日计划页 ⋮ 入口 + 端到端验证
 
 **文件：**
 - 修改：`lib/features/today/today_screen.dart`
 - 测试：`test/today_screen_test.dart`、`test/today_flow_test.dart`
 
-- [ ] **步骤 1：编写失败的 widget 测试**
+- [x] **步骤 1：编写失败的 widget 测试**
 
 在 `test/today_screen_test.dart` 的 `main()` 内、最后一个 `testWidgets`（「宽屏 800x600…」）之后追加。三个用例复用已有的 `_pumpToday`（它返回 `ProviderContainer`，并已 override 了时间、词库与记录仓库）：
 
@@ -536,7 +536,7 @@ git commit -m "feat(today): 抽 _load 与重置今日计划数据层" -m "Co-Aut
   });
 ```
 
-- [ ] **步骤 2：编写失败的端到端测试**
+- [x] **步骤 2：编写失败的端到端测试**
 
 在 `test/today_flow_test.dart` 的 `main()` 内、最后一个 `testWidgets`（「认一认中途退出…」）之后追加（`_pumpApp` 返回 `InMemoryRecordStore`，可断言落盘条数）：
 
@@ -611,12 +611,12 @@ git commit -m "feat(today): 抽 _load 与重置今日计划数据层" -m "Co-Aut
   });
 ```
 
-- [ ] **步骤 3：运行测试验证失败**
+- [x] **步骤 3：运行测试验证失败**
 
 运行：`flutter test test/today_screen_test.dart test/today_flow_test.dart -v`
 预期：FAIL。`today_screen_test` 新增的 3 个用例里，前 2 个在 `tester.tap(find.byTooltip('更多'))` 处抛 `Bad state: No element`（⋮ 还不存在）；第 3 个（引导期不显示）在当前实现下也通过，它守的是「别回归」。`today_flow_test` 新增用例在同一处失败。
 
-- [ ] **步骤 4：实现 ⋮ 菜单与确认框**
+- [x] **步骤 4：实现 ⋮ 菜单与确认框**
 
 修改 `lib/features/today/today_screen.dart`：
 
@@ -674,19 +674,19 @@ Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
 }
 ```
 
-- [ ] **步骤 5：运行测试验证通过**
+- [x] **步骤 5：运行测试验证通过**
 
 运行：`flutter test test/today_screen_test.dart test/today_flow_test.dart -v`
 预期：PASS（today_screen_test 原有 5 个 + 新增 3 个 = 8 个；today_flow_test 原有 2 个 + 新增 1 个 = 3 个）。
 
 若 `check` 型 analyzer 报 `use_build_context_synchronously`：`if (!context.mounted) return;` 已在 `await` 之后、`ScaffoldMessenger` 之前，如仍报警，先跑 `flutter analyze lib/features/today/today_screen.dart` 看具体行号再修，不要靠加 ignore 绕过。
 
-- [ ] **步骤 6：全量回归**
+- [x] **步骤 6：全量回归**
 
 运行：`flutter test`
-预期：`All tests passed!`，用例数为 **112**（基线 103 + 本计划新增 9）。若数目不符或出现无关失败，停下来报告，不要顺手改与本计划无关的文件。
+预期：`All tests passed!`，用例数为 **115**（基线 106 + 本计划新增 9）。若并发会话又改变了总数，以「全部通过 + 本计划 9 个新用例都在」为准；若出现无关失败，停下来报告，不要顺手改与本计划无关的文件。
 
-- [ ] **步骤 7：Commit**
+- [x] **步骤 7：Commit**
 
 ```powershell
 git add lib/features/today/today_screen.dart test/today_screen_test.dart test/today_flow_test.dart
@@ -703,7 +703,7 @@ git commit -m "feat(today): 今日计划重置入口与端到端验证" -m "Co-A
 flutter test
 ```
 
-预期：`All tests passed!`，112 个用例。设计文档 §7 的测试策略逐行落点：
+预期：`All tests passed!`，115 个用例（基线 106 + 9；并发会话可能再改变总数，以全部通过为准）。设计文档 §7 的测试策略逐行落点：
 
 | 设计文档要求 | 落点 |
 |---|---|
@@ -730,4 +730,5 @@ flutter test
 - **规格覆盖度**：设计文档 §4（清掉/保留/不做）、§5.1/§5.2/§5.3、§6 边界表、§7 测试策略、§8 改动清单（8 个文件）逐条有落点，无遗漏。
 - **占位符扫描**：无「TODO / 待定 / 类似任务 N」；每个实现步骤都带可直接粘贴的代码块与预期输出。
 - **类型一致性**：`deleteDay(String day)`（接口 / Json / InMemory / 调用方一致）、`resetToday()`、`_load(WordBank bank)`、`StorageKeys.today*` 键名、`MandRoundLog(level:, ts:, reinforcerId:)`、`DayCompletion.fromJson` 均与现有代码核对过；`AsyncValue.guard` 已在 Riverpod 3.5.0（`async_value.dart:529`）确认存在。
-- **基线事实**：`flutter test` 于 2026-12-12 实测 103 个用例全绿；`WordBank` 来自 `content/models/word.dart`（`word_bank_repository.dart` 不 re-export），故任务 2 必须补该 import。
+- **基线事实**：`flutter test` 于 2026-12-12 18:06 实测 106 个用例全绿（基线在开发途中由 103 变为 106：另一会话提交 `70764cc` 新增 3 个用例并改了 `json_record_store.dart` 的 `append` 为串行化 + 原子写）；`WordBank` 来自 `content/models/word.dart`（`word_bank_repository.dart` 不 re-export），故任务 2 必须补该 import。
+
