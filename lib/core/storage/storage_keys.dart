@@ -31,9 +31,27 @@ class StorageKeys {
   // ---- profile.* ----
   static const profileNickname = 'profile.nickname';
   static const profileAgeBand = 'profile.ageBand';
+  static const profileFirstDay = 'profile.firstDay';
 
   // ---- 其他 ----
   static const favorites = 'favorites';
   static const agreement = 'agreement';
   static const locale = 'locale';
+
+  // ---- words.* ----
+  static const seedMasteredWords = 'words.seedMastered';
+
+  // ---- settings.tier ----
+  static const settingsTier = 'settings.tier';
+
+  // ---- today.*（当日计划与进度，跨天重算） ----
+  static const todayDay = 'today.day';
+  static const todayPlan = 'today.plan';
+  static const todaySayCursor = 'today.sayCursor';
+  static const todaySayDone = 'today.sayDone';
+  static const todayMandDone = 'today.mandDone';
+  static const todayMandSkipped = 'today.mandSkipped';
+  static const todayMandLog = 'today.mandLog';
+  static const todayMandReinforcers = 'today.mandReinforcers';
+  static const todayCompletions = 'today.completions';
 }
