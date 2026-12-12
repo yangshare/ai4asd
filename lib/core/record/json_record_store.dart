@@ -52,10 +52,12 @@ class JsonRecordStore implements RecordStore {
   }
 
   /// 读取单日文件；损坏 → 重命名 .bad + 返回空列表。
+  ///
+  /// 返回的列表必须是可增长的：append 会在其结果上直接 `add`。
   List<PracticeEvent> _readDay(File file) {
     try {
       final raw = file.readAsStringSync();
-      if (raw.trim().isEmpty) return const [];
+      if (raw.trim().isEmpty) return <PracticeEvent>[];
       final decoded = jsonDecode(raw);
       if (decoded is! List) throw const FormatException('记录文件不是数组');
       return decoded
@@ -64,7 +66,7 @@ class JsonRecordStore implements RecordStore {
           .toList();
     } catch (_) {
       _quarantine(file);
-      return const [];
+      return <PracticeEvent>[];
     }
   }
 

@@ -67,4 +67,37 @@ void main() {
     final store = JsonRecordStore(root: Directory('${dir.path}/missing'));
     expect(await store.loadRange(fromDay: '2026-12-01', toDay: '2026-12-31'), isEmpty);
   });
+
+  test('空/纯空白文件同日追加：成功且不隔离', () async {
+    for (final content in ['', '   \n']) {
+      File('${dir.path}/2026-12-12.json').writeAsStringSync(content);
+      final store = JsonRecordStore(root: dir);
+      await store.append(
+        event(ts: '2026-12-12T09:00:00', day: '2026-12-12', target: 'a'),
+      );
+
+      final loaded = await store.loadRange(fromDay: '2026-12-12', toDay: '2026-12-12');
+      expect(loaded.single.targetId, 'a', reason: 'content=$content');
+      expect(
+        File('${dir.path}/2026-12-12.json.bad').existsSync(),
+        isFalse,
+        reason: 'content=$content',
+      );
+      File('${dir.path}/2026-12-12.json').deleteSync();
+    }
+  });
+
+  test('损坏文件同日追加：隔离旧文件并写入新事件', () async {
+    File('${dir.path}/2026-12-12.json').writeAsStringSync('{ 坏数据');
+    final store = JsonRecordStore(root: dir);
+    await store.append(
+      event(ts: '2026-12-12T09:00:00', day: '2026-12-12', target: 'b'),
+    );
+
+    final bad = File('${dir.path}/2026-12-12.json.bad');
+    expect(bad.existsSync(), isTrue);
+    expect(bad.readAsStringSync(), '{ 坏数据');
+    final loaded = await store.loadRange(fromDay: '2026-12-12', toDay: '2026-12-12');
+    expect(loaded.single.targetId, 'b');
+  });
 }
