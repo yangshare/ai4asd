@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ai4asd/core/clock.dart';
 import 'package:ai4asd/core/plan/plan_models.dart';
 import 'package:ai4asd/core/record/mand_round_log.dart';
+import 'package:ai4asd/core/record/mastery_evaluator.dart';
+import 'package:ai4asd/core/record/practice_event.dart';
 import 'package:ai4asd/core/record/record_store.dart';
 import 'package:ai4asd/core/speech/prompt_level.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
@@ -29,6 +33,17 @@ Future<ProviderContainer> makeContainer({
   ]);
   addTearDown(container.dispose);
   return container;
+}
+
+/// 读回 today.completions（与 _writeCompletion 落盘格式一致）。
+Map<String, DayCompletion> readCompletions(ProviderContainer container) {
+  final raw =
+      container.read(sharedPrefsProvider).getString(StorageKeys.todayCompletions);
+  final json = jsonDecode(raw) as Map<String, dynamic>;
+  return {
+    for (final e in json.entries)
+      e.key: DayCompletion.fromJson(e.value as Map<String, dynamic>),
+  };
 }
 
 void main() {
@@ -121,5 +136,121 @@ void main() {
 
     final prefs = container.read(sharedPrefsProvider);
     expect(prefs.getString(StorageKeys.todayCompletions), contains('2026-12-12'));
+  });
+
+  test('重置今日计划：清进度与今天记录，词不变，词状态按剩余记录重推', () async {
+    final store = InMemoryRecordStore();
+    final container = await makeContainer(store: store);
+    await container.read(todayProvider.future);
+    await container.read(todayProvider.notifier).completeOnboarding({});
+
+    final sayIds = container
+        .read(todayProvider)
+        .value!
+        .plan!
+        .taskOf(TaskType.say)!
+        .items;
+    final first = sayIds.first;
+
+    // 昨天 1 次 P（词已进入学习中）+ 今天每个词 2 次 P（推成已掌握）。
+    await store.append(PracticeEvent(
+      ts: '2026-12-11T10:00:00.000',
+      day: '2026-12-11',
+      taskType: 'say',
+      targetId: first,
+      promptLevel: PromptLevel.p,
+    ));
+    for (final id in sayIds) {
+      for (var i = 0; i < 2; i++) {
+        await store.append(PracticeEvent(
+          ts: '2026-12-12T10:0$i:00.000',
+          day: '2026-12-12',
+          taskType: 'say',
+          targetId: id,
+          promptLevel: PromptLevel.p,
+        ));
+      }
+    }
+
+    // 重载：让 wordStatus / recentEvents 反映刚写入的记录
+    //（认一认页正是边判边落盘，重进任务时重新加载）。
+    container.invalidate(todayProvider);
+    var state = await container.read(todayProvider.future);
+    expect(state.wordStatus[first], WordStatus.mastered);
+    expect(
+      state.plan!.taskOf(TaskType.say)!.items,
+      sayIds,
+      reason: '命中的是今天已存的 today.plan，不重排',
+    );
+
+    // 做完两件事：认一认走满 + 要哪个 8 轮。
+    for (var i = 0; i < state.sayWordCount; i++) {
+      await container.read(todayProvider.notifier).advanceSay();
+    }
+    final log = <MandRoundLog>[];
+    for (var i = 0; i < state.mandRoundTarget; i++) {
+      log.add(MandRoundLog(level: PromptLevel.p, ts: '2026-12-12T11:00:0$i.000'));
+      await container
+          .read(todayProvider.notifier)
+          .recordMandRound(List.of(log), const []);
+    }
+    expect(container.read(todayProvider).value!.isComplete, isTrue);
+    expect(readCompletions(container)['2026-12-12']!.done, 2);
+
+    await container.read(todayProvider.notifier).resetToday();
+    state = container.read(todayProvider).value!;
+
+    // 清掉的：进度、今天的记录、今天的完成数。
+    expect(state.say.cursor, 0);
+    expect(state.say.done, isFalse);
+    expect(state.mand.done, isFalse);
+    expect(state.mand.skipped, isFalse);
+    expect(state.mandLog, isEmpty);
+    expect(state.mandReinforcers, isEmpty);
+    expect(state.isComplete, isFalse, reason: '两件事重新可做');
+    expect(store.events.map((e) => e.day), ['2026-12-11'],
+        reason: '今天记录清空，昨天保留');
+    expect(state.recentEvents.map((e) => e.day), ['2026-12-11']);
+    expect(readCompletions(container)['2026-12-12']!.done, 0);
+    expect(readCompletions(container)['2026-12-12']!.total, 2);
+
+    // 保留的：同一批词、同一个 dayIndex、身份与偏好。
+    expect(state.day, '2026-12-12');
+    expect(state.dayIndex, 1);
+    expect(
+      state.plan!.taskOf(TaskType.say)!.items,
+      sayIds,
+      reason: '同一批词，顺序不变',
+    );
+    expect(
+      container.read(sharedPrefsProvider).getString(StorageKeys.profileFirstDay),
+      '2026-12-12',
+    );
+
+    // 词状态按剩余记录重推：今天刚被推成已掌握的词退回学习中/未学。
+    expect(state.wordStatus[first], WordStatus.learning);
+    expect(state.wordStatus[sayIds.last], WordStatus.unlearned);
+  });
+
+  test('重置幂等：首次引导（无计划）时空操作，连按两次结果相同', () async {
+    final container = await makeContainer();
+    await container.read(todayProvider.future);
+
+    // 引导期 plan == null：空操作，不抛异常。
+    await container.read(todayProvider.notifier).resetToday();
+    expect(container.read(todayProvider).value!.onboarding, isTrue);
+
+    await container.read(todayProvider.notifier).completeOnboarding({});
+    await container.read(todayProvider.notifier).resetToday();
+    final once = container.read(todayProvider).value!;
+    await container.read(todayProvider.notifier).resetToday();
+    final twice = container.read(todayProvider).value!;
+
+    expect(twice.say.cursor, 0);
+    expect(twice.isComplete, isFalse);
+    expect(
+      twice.plan!.taskOf(TaskType.say)!.items,
+      once.plan!.taskOf(TaskType.say)!.items,
+    );
   });
 }

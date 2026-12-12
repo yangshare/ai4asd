@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../content/models/word.dart';
 import '../../content/word_bank_repository.dart';
 import '../../core/clock.dart';
 import '../../core/plan/day_utils.dart';
@@ -27,9 +28,17 @@ class TodayController extends AsyncNotifier<TodayState> {
   @override
   Future<TodayState> build() async {
     ref.keepAlive();
+    final bank = await ref.watch(wordBankProvider.future);
+    return _load(bank);
+  }
+
+  /// 组装今日状态（原 build() 的主体，行为不变）。
+  ///
+  /// 重置也走这条路径：今天的记录删掉后，词状态回退、recentEvents 变干净
+  /// 都是「重新加载」的副产物，不需要第二套逻辑。
+  Future<TodayState> _load(WordBank bank) async {
     final prefs = ref.read(sharedPrefsProvider);
     final store = ref.read(recordStoreProvider);
-    final bank = await ref.watch(wordBankProvider.future);
     final now = ref.read(nowProvider)();
     final day = dayString(now);
     final firstDay = prefs.getString(StorageKeys.profileFirstDay);
@@ -222,6 +231,29 @@ class TodayController extends AsyncNotifier<TodayState> {
     await ref
         .read(sharedPrefsProvider)
         .setStringList(StorageKeys.todayMandReinforcers, ids);
+  }
+
+  /// 重置今日计划：当作今天没练过（设计文档 §4）。
+  ///
+  /// 保留 today.day / today.plan（同一批词、同一个 dayIndex），清进度与
+  /// 今天的记录后按现计划重新加载。重载走 _load 而非 invalidateSelf：
+  /// 界面不闪 loading，也不会瞬间回显旧的「已完成」。
+  Future<void> resetToday() async {
+    final s = state.value;
+    if (s == null || s.plan == null) return;
+    final prefs = ref.read(sharedPrefsProvider);
+    await prefs.setInt(StorageKeys.todaySayCursor, 0);
+    await prefs.setBool(StorageKeys.todaySayDone, false);
+    await prefs.setBool(StorageKeys.todayMandDone, false);
+    await prefs.setBool(StorageKeys.todayMandSkipped, false);
+    await prefs.setString(StorageKeys.todayMandLog, '[]');
+    await prefs.setStringList(StorageKeys.todayMandReinforcers, const []);
+    // 完成数归零与 30 天裁剪复用日常打卡同一条路径。
+    await _writeCompletion(prefs, s.plan!, 0);
+    await ref.read(recordStoreProvider).deleteDay(s.day);
+    // guard 兜住加载异常：失败时 state 变 AsyncError，
+    // 今日页走既有的「加载失败 + 重试」，不会静默卡在旧状态。
+    state = await AsyncValue.guard(() => _load(s.bank));
   }
 
   // ---- 持久化辅助 ----
