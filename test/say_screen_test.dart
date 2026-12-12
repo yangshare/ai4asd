@@ -13,6 +13,8 @@ import 'package:ai4asd/core/speech/speech_judge.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
 import 'package:ai4asd/features/say/say_screen.dart';
 import 'package:ai4asd/features/today/today_controller.dart';
+import 'package:ai4asd/features/training/engine/round_engine.dart';
+import 'package:ai4asd/features/training/engine/round_engine_state.dart';
 
 import 'support/test_data.dart';
 
@@ -105,6 +107,27 @@ void main() {
 
     expect(store.events.length, 1);
     expect(store.events.single.promptLevel.code, 'P');
+    expect(container.read(todayProvider).value!.say.cursor, 1);
+  });
+
+  testWidgets('直接卸载（系统返回）停引擎：旧 feedback 计时器不推进回合', (tester) async {
+    final store = InMemoryRecordStore();
+    final container = await _pumpSay(tester, store: store);
+
+    await tester.tap(find.text('说对了'));
+    await tester.pump();
+    expect(container.read(roundEngineProvider).answerLocked, isTrue);
+    expect(container.read(roundEngineProvider).roundIndex, 0);
+
+    // 判定后 0.9s 内直接卸载页面（模拟系统返回/路由替换，不经过 AppBar 的 _exit）。
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 2));
+
+    // 旧会话的 900ms feedback 计时器必须随 dispose 取消：回合不得前进。
+    final state = container.read(roundEngineProvider);
+    expect(state.phase, RoundPhase.roundActive);
+    expect(state.roundIndex, 0);
+    expect(store.events.length, 1);
     expect(container.read(todayProvider).value!.say.cursor, 1);
   });
 }

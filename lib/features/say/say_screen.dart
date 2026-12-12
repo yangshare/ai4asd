@@ -53,7 +53,25 @@ class _SayScreenState extends ConsumerState<SayScreen> {
   /// 落盘并重复提交。
   int? _autoJudgeRound;
 
-  RoundEngine get _engine => ref.read(roundEngineProvider.notifier);
+  /// 引擎通知器缓存：dispose 时不能再用 ref（Riverpod 在组件卸载后禁用 ref），
+  /// 因此 initState 取好后由 [dispose] 直接停引擎。
+  late final RoundEngine _sessionEngine;
+
+  RoundEngine get _engine => _sessionEngine;
+
+  @override
+  void initState() {
+    super.initState();
+    _sessionEngine = ref.read(roundEngineProvider.notifier);
+  }
+
+  @override
+  void dispose() {
+    // 非按钮退出（系统返回/手势/路由替换）不会经过 _exit：这里兜底停引擎，
+    // 否则旧的 feedback/light 计时器会在下次进入的新会话中推进回合。
+    _sessionEngine.exitSession();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +120,7 @@ class _SayScreenState extends ConsumerState<SayScreen> {
             _markCompleteOnce();
             return _SayFinishedView(
               total: _total == 0 ? today.sayWordCount : _total,
-              onBack: () => Navigator.of(context).maybePop(),
+              onBack: _exit,
             );
           }
           if (!_started) {
