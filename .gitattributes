@@ -1,0 +1,34 @@
+# 统一行尾为 LF（仓库与工作区一致）
+#
+# 起因：Windows 下 core.autocrlf=true 会在检出时把 LF 转成 CRLF，而工具脚本
+# （如 tools/gen_catalog.dart）写出的是 LF。两者字节数不同，git 的 stat 缓存
+# 就会把「内容其实完全一致」的文件标成 M（catalog.json 曾出现该假阳性）。
+# 用 eol=lf 固定工作区行尾后，工具重写不再产生假阳性。
+#
+# 注意：属性优先于 core.autocrlf，因此无需改动各人的全局配置。
+* text=auto eol=lf
+
+# Windows 批处理必须是 CRLF，否则 cmd 解析异常
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制资源：不做行尾转换与文本 diff
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.bmp binary
+*.mp3 binary
+*.wav binary
+*.m4a binary
+*.mp4 binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.jks binary
+*.keystore binary
+*.jar binary
+*.zip binary
