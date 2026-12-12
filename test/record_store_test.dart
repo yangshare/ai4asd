@@ -1,0 +1,70 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:ai4asd/core/record/json_record_store.dart';
+import 'package:ai4asd/core/record/practice_event.dart';
+import 'package:ai4asd/core/speech/prompt_level.dart';
+
+PracticeEvent event({
+  required String ts,
+  required String day,
+  required String target,
+}) =>
+    PracticeEvent(
+      ts: ts,
+      day: day,
+      taskType: 'say',
+      targetId: target,
+      promptLevel: PromptLevel.p,
+    );
+
+void main() {
+  late Directory dir;
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('ai4asd_records');
+  });
+
+  tearDown(() {
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+  });
+
+  test('追加后可按天读回', () async {
+    final store = JsonRecordStore(root: dir);
+    await store.append(event(ts: '2026-12-11T20:00:00', day: '2026-12-11', target: 'a'));
+    await store.append(event(ts: '2026-12-12T09:00:00', day: '2026-12-12', target: 'b'));
+
+    final all = await store.loadRange(fromDay: '2026-12-11', toDay: '2026-12-12');
+    expect(all.map((e) => e.targetId), ['a', 'b']);
+
+    final oneDay = await store.loadRange(fromDay: '2026-12-12', toDay: '2026-12-12');
+    expect(oneDay.single.targetId, 'b');
+  });
+
+  test('跨零点归属开始日：day 字段决定落盘文件', () async {
+    final store = JsonRecordStore(root: dir);
+    await store.append(event(ts: '2026-12-13T00:05:00', day: '2026-12-12', target: 'a'));
+
+    expect(File('${dir.path}/2026-12-12.json').existsSync(), isTrue);
+    expect(File('${dir.path}/2026-12-13.json').existsSync(), isFalse);
+    final loaded = await store.loadRange(fromDay: '2026-12-12', toDay: '2026-12-12');
+    expect(loaded.single.day, '2026-12-12');
+  });
+
+  test('损坏文件重命名 .bad 且不影响其他日期', () async {
+    File('${dir.path}/2026-12-12.json').writeAsStringSync('{ 坏数据');
+    final store = JsonRecordStore(root: dir);
+    await store.append(event(ts: '2026-12-13T09:00:00', day: '2026-12-13', target: 'b'));
+
+    final all = await store.loadRange(fromDay: '2026-12-12', toDay: '2026-12-13');
+    expect(all.single.targetId, 'b');
+    expect(File('${dir.path}/2026-12-12.json.bad').existsSync(), isTrue);
+    expect(File('${dir.path}/2026-12-12.json').existsSync(), isFalse);
+  });
+
+  test('空目录返回空列表', () async {
+    final store = JsonRecordStore(root: Directory('${dir.path}/missing'));
+    expect(await store.loadRange(fromDay: '2026-12-01', toDay: '2026-12-31'), isEmpty);
+  });
+}
