@@ -120,4 +120,70 @@ void main() {
     final gap = tester.getTopRight(card).dx - tester.getTopRight(icon).dx;
     expect(gap, lessThanOrEqualTo(25));
   });
+
+  testWidgets('完成页 ⋮ → 确认重置 → 回到任务卡视图并提示已重置', (tester) async {
+    final container = await _pumpToday(tester);
+    await tester.tap(find.text('开始今天的训练'));
+    await tester.pumpAndSettle();
+
+    final total = container.read(todayProvider).value!.sayWordCount;
+    for (var i = 0; i < total; i++) {
+      await container.read(todayProvider.notifier).advanceSay();
+    }
+    await container.read(todayProvider.notifier).completeMand();
+    await tester.pumpAndSettle();
+    expect(find.text('今天完成啦！'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('更多'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('重置今日计划'));
+    await tester.pumpAndSettle();
+    expect(find.text('重置今日计划？'), findsOneWidget);
+
+    await tester.tap(find.text('确认重置'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('今日计划已重置'), findsOneWidget);
+    expect(find.text('今天完成啦！'), findsNothing);
+    expect(find.text('认一认'), findsOneWidget);
+    expect(find.text('要哪个'), findsOneWidget);
+    final state = container.read(todayProvider).value!;
+    expect(state.say.cursor, 0);
+    expect(state.say.done, isFalse);
+    expect(state.mand.done, isFalse);
+  });
+
+  testWidgets('重置确认框点取消：状态不变，仍停在完成页', (tester) async {
+    final container = await _pumpToday(tester);
+    await tester.tap(find.text('开始今天的训练'));
+    await tester.pumpAndSettle();
+
+    final total = container.read(todayProvider).value!.sayWordCount;
+    for (var i = 0; i < total; i++) {
+      await container.read(todayProvider.notifier).advanceSay();
+    }
+    await container.read(todayProvider.notifier).completeMand();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('更多'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('重置今日计划'));
+    await tester.pumpAndSettle();
+    expect(find.text('重置今日计划？'), findsOneWidget);
+
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('今天完成啦！'), findsOneWidget);
+    final state = container.read(todayProvider).value!;
+    expect(state.say.done, isTrue);
+    expect(state.mand.done, isTrue);
+  });
+
+  testWidgets('首次引导不显示 ⋮ 菜单（无计划时无处重置）', (tester) async {
+    await _pumpToday(tester);
+
+    expect(find.text('第一次使用'), findsOneWidget);
+    expect(find.byTooltip('更多'), findsNothing);
+  });
 }

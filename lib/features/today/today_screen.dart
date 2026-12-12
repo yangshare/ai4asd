@@ -35,6 +35,17 @@ class TodayScreen extends ConsumerWidget {
               icon: const Icon(Icons.family_restroom),
               onPressed: () => context.push('/profile'),
             ),
+            // 重置入口藏在 ⋮ 菜单里（设计文档 §3）：纠错与测试工具，
+            // 不放孩子的主动线上；无计划时（引导 / 加载中 / 失败）不显示。
+            if (async.value?.plan != null)
+              PopupMenuButton<String>(
+                tooltip: '更多',
+                icon: const Icon(Icons.more_vert),
+                onSelected: (_) => _confirmReset(context, ref),
+                itemBuilder: (context) => const [
+                  PopupMenuItem(value: 'reset', child: Text('重置今日计划')),
+                ],
+              ),
           ],
         ),
         body: async.when(
@@ -61,6 +72,40 @@ class TodayScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 重置今日计划：二次确认 → 清进度与今天的记录 → SnackBar。
+///
+/// 不复用 `showAppDialog`（core/ui/app_dialog.dart）：它只给 VoidCallback、
+/// 拿不到确认结果，而重置是异步动作且要先确认再执行；这里用 `showDialog<bool>`
+/// 直接拿布尔结果（同 `profile_screen.dart` 的用法）。
+Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('重置今日计划？'),
+      content: const Text(
+        '今天已完成的进度和训练记录将被删除，且无法恢复。'
+        '今天的词不变，会从头再练一遍。',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text('取消'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text('确认重置'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+  await ref.read(todayProvider.notifier).resetToday();
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('今日计划已重置')),
+  );
 }
 
 class _TodayBody extends StatelessWidget {
