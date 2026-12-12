@@ -334,6 +334,12 @@ class _SayScreenState extends ConsumerState<SayScreen> {
 }
 
 /// 记录钩子：模板提交 PromptAnswer 之前先落盘（引擎不感知记录层）。
+///
+/// 顺序安全依赖一条不变量：认一认的三种判定（P/E/F）都会被引擎接受并推进
+/// 回合，而 `_enterRound` 每次进新回合都会 reset 防抖锁——所以「先落盘、
+/// 引擎后拒绝」的错位在当前流程里不可达（见 say_screen_test 的
+/// 「1.5 秒内连续判定两个词」）。若将来复用本模式（听指令 / ASR 自动判定），
+/// 必须先确认引擎一定接受该提交，否则改成「引擎接受后再落盘」。
 class _RecordingEngine implements RoundEngineApi {
   _RecordingEngine(this._inner, this._onPrompt);
 

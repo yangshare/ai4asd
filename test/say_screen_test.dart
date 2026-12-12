@@ -130,6 +130,26 @@ void main() {
     expect(store.events.length, 1);
     expect(container.read(todayProvider).value!.say.cursor, 1);
   });
+
+  testWidgets('1.5 秒内连续判定两个词：每词一条记录、游标与回合一致', (tester) async {
+    final store = InMemoryRecordStore();
+    final container = await _pumpSay(tester, store: store);
+
+    // 第一次判定后 0.9s 引擎自动进入下一词（轻反馈），1.5s 时点第二个词——
+    // 距上次判定不足 2 秒，但新回合 guard 已 reset，必须被接受且只落一条记录。
+    await tester.tap(find.text('说对了'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(find.text('第 2/8 词'), findsOneWidget);
+
+    await tester.tap(find.text('说对了'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1500));
+
+    expect(store.events.length, 2);
+    expect(container.read(todayProvider).value!.say.cursor, 2);
+    expect(container.read(roundEngineProvider).roundIndex, 2);
+  });
 }
 
 class _AutoPJudge implements SpeechJudge {

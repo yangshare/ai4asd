@@ -100,4 +100,33 @@ void main() {
     final loaded = await store.loadRange(fromDay: '2026-12-12', toDay: '2026-12-12');
     expect(loaded.single.targetId, 'b');
   });
+
+  test('并发追加同日记录：串行化后两条都保留', () async {
+    final store = JsonRecordStore(root: dir);
+    await Future.wait([
+      store.append(
+        event(ts: '2026-12-12T09:00:00', day: '2026-12-12', target: 'a'),
+      ),
+      store.append(
+        event(ts: '2026-12-12T09:00:01', day: '2026-12-12', target: 'b'),
+      ),
+    ]);
+
+    final loaded = await store.loadRange(fromDay: '2026-12-12', toDay: '2026-12-12');
+    expect(loaded.map((e) => e.targetId).toSet(), {'a', 'b'});
+  });
+
+  test('追加成功不残留 .tmp 文件（写临时文件后原子替换）', () async {
+    final store = JsonRecordStore(root: dir);
+    await store.append(
+      event(ts: '2026-12-12T09:00:00', day: '2026-12-12', target: 'a'),
+    );
+
+    final leftovers = dir
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.tmp'))
+        .toList();
+    expect(leftovers, isEmpty);
+  });
 }
