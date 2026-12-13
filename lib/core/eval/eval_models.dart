@@ -143,17 +143,34 @@ class EvalResult {
   }
 }
 
-/// 复评到期（规格 §5.4）：历史为空返回 false；取历史中最大 [EvalResult.day]，
-/// 与 [today] 相差 `>= days` 天即为到期。
+/// 复评到期（规格 §5.4）：历史为空返回 false；取历史中最大可解析
+/// [EvalResult.day]，与 [today] 相差 `>= days` 天即为到期。
+///
+/// 损坏日期（缺失/非数字/格式不对）不参与比较：`evals.json` 中出现部分损坏
+/// 但 JSON 合法的条目时，复评提示应退化而不是崩溃。
 bool isEvalDue({
   required String today,
   required List<EvalResult> history,
   int days = 28,
 }) {
-  if (history.isEmpty) return false;
-  var latest = history.first.day;
-  for (final result in history.skip(1)) {
-    if (result.day.compareTo(latest) > 0) latest = result.day;
+  final todayDate = _tryParseDay(today);
+  if (todayDate == null) return false;
+  DateTime? latest;
+  for (final result in history) {
+    final day = _tryParseDay(result.day);
+    if (day == null) continue;
+    if (latest == null || day.isAfter(latest)) latest = day;
   }
-  return parseDay(today).difference(parseDay(latest)).inDays >= days;
+  if (latest == null) return false;
+  return todayDate.difference(latest).inDays >= days;
+}
+
+DateTime? _tryParseDay(String day) {
+  final parts = day.split('-');
+  if (parts.length != 3) return null;
+  try {
+    return parseDay(day);
+  } on FormatException {
+    return null;
+  }
 }

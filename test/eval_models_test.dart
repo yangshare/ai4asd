@@ -55,7 +55,9 @@ void main() {
       answers: const {'q_num_1': PromptLevel.p, 'q_num_2': PromptLevel.e},
     );
     final back = EvalResult.fromJson(result.toJson());
+    expect(back.ts, result.ts);
     expect(back.day, result.day);
+    expect(back.ageBand, result.ageBand);
     expect(back.answers['q_num_2'], PromptLevel.e);
     expect(back.values, result.values);
     expect(back.version, 1);
@@ -128,5 +130,46 @@ void main() {
       ),
       isFalse,
     );
+  });
+
+  test('复评到期忽略损坏日期（不得抛异常）', () {
+    EvalResult at(String day) => EvalResult(
+      ts: '${day}T10:00:00.000',
+      day: day,
+      ageBand: '3岁（25~36月）',
+      values: const [0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+      answers: const {},
+    );
+    expect(isEvalDue(today: '2026-12-13', history: [at('')]), isFalse);
+    expect(
+      isEvalDue(today: '2026-12-13', history: [at(''), at('2026-11-15')]),
+      isTrue,
+    );
+    expect(
+      isEvalDue(
+        today: '2026-12-13',
+        history: [at('not-a-day'), at('2026-11-16')],
+      ),
+      isFalse,
+    );
+    expect(
+      isEvalDue(
+        today: '2026-12-13',
+        history: [at('not-a-day'), at('2026-11-15')],
+      ),
+      isTrue,
+    );
+  });
+
+  test('复评到期：today 非法时返回 false', () {
+    EvalResult at(String day) => EvalResult(
+      ts: '${day}T10:00:00.000',
+      day: day,
+      ageBand: '3岁（25~36月）',
+      values: const [0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+      answers: const {},
+    );
+    expect(isEvalDue(today: '', history: [at('2026-11-15')]), isFalse);
+    expect(isEvalDue(today: 'bad', history: [at('2026-11-15')]), isFalse);
   });
 }
