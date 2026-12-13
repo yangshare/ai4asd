@@ -59,11 +59,11 @@
       "tier": 2
     },
     {
-      "wordId": "food_zhou",
-      "name": "粥",
+      "wordId": "food_tang",
+      "name": "汤",
       "aliases": [],
-      "image": "assets/content/cards/food_zhou.png",
-      "audio": "assets/audio/words/food_zhou.mp3",
+      "image": "assets/content/cards/food_tang.png",
+      "audio": "assets/audio/words/food_tang.mp3",
       "tier": 2
     },
     {

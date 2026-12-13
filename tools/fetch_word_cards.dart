@@ -1,59 +1,124 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// 8 个基础词的 ARASAAC 图卡抓取（一次性工具，可复用于二期批量）。
+/// 全词库 ARASAAC 图卡抓取（规格 §4.3）。
 ///
-/// 用法（项目根目录）：dart run tools/fetch_word_cards.dart
+/// 用法（项目根目录）：
+///   dart run tools/fetch_word_cards.dart
+///   dart run tools/fetch_word_cards.dart --only food_binggan
 /// 输出：`assets/content/cards/<wordId>.png`
 ///
-/// 口径：搜索 API 取第一条结果；中文检索不对时，改 terms 里的检索词重跑，
-/// 并人工抽查每张图。ARASAAC 署名见 assets/content/cards/ATTRIBUTION.md。
-///
-/// 例外：[pinnedPictograms] 里固定的两个词，中文检索首条结果不可用
-/// （见各条注释），改按人工抽查确认的 pictogram id 下载。
+/// 口径：
+/// - 从 assets/content/words/ 的索引与类别文件读取全部词，按词名检索；
+/// - 默认跳过已存在文件（幂等）；--only 只处理一个词；
+/// - 中文检索不理想时改 [terms] 覆盖表，删掉对应 png 后重跑；
+/// - 首条结果仍不可用时，到 arasaac.org 找到合适 pictogram，把 id 写进
+///   [pinnedPictograms] 后重跑；
+/// - 抓完逐张人工核对（图与词义一致），不符的按上面两条修正。
+/// - 无对应图的词按规格 §4.3 直接换词：原「粥」在 ARASAAC 中英文及多语言
+///   检索均无对应图（仅米饭类菜肴），已换成有精确图的「汤」（food_tang）。
+/// ARASAAC 署名见 assets/content/cards/ATTRIBUTION.md。
 const Map<String, String> terms = {
-  'food_binggan': '饼干',
-  'food_suannai': '酸奶',
-  'food_miantiao': '面条',
-  'food_mifan': '米饭',
-  'fruit_pingguo': '苹果',
-  'fruit_xiangjiao': '香蕉',
   // 「橘子」在 ARASAAC 中文关键词库里无结果，改用同义的「柑橘」。
   'fruit_juzi': '柑橘',
-  'fruit_putao': '葡萄',
+  // 以下词的中文检索无结果（404）或首条结果不可用，改用同义/上位词检索，
+  // 图均已逐张人工核对（见提交说明）。
+  'fruit_tao': '桃',
+  'fruit_li': '梨子',
+  'daily_xiangzao': '肥皂',
+  'animal_niu': '奶牛',
+  'animal_yazi': '鸭',
+  'body_zuiba': '嘴',
+  'action_bao': '拥抱',
+  'daily_qiu': '球 皮球',
 };
 
 /// 中文检索首条结果不可用时的固定条目（均已人工抽查确认）。
 const Map<String, int> pinnedPictograms = {
-  // 中文「米饭」首条 id 2259 是「番茄酱米饭」（图上覆盖番茄酱）；
-  // 白米饭 id 39387 没有 zh 关键词，无法通过中文检索命中，只能按 id 固定。
+  // 中文「米饭」首条 id 2259 是「番茄酱米饭」；白米饭 id 39387 无 zh 关键词。
   'food_mifan': 39387,
-  // 中文「面条」首条 id 8584 是「汤面 + 干面条 + 箭头」示意图；
-  // id 25486 是干净的盘中面条，更适合词卡。
+  // 中文「面条」首条 id 8584 是示意图；id 25486 是干净的盘中面条。
   'food_miantiao': 25486,
+  // 「肥皂」首条 id 8094 是洗手液瓶；id 2964 是皂块（对应「香皂」）。
+  'daily_xiangzao': 2964,
+  // 「鸭」首条 id 28479 是绿头野鸭；id 2563 是更简洁的小黄鸭。
+  'animal_yazi': 2563,
+  // zh「鸟」首条 id 6923 是「鸟+公鸡+老鹰」三鸟拼图（公鸡易混）；
+  // id 2490 是单只干净的鸟，更适合词卡。
+  'animal_niao': 2490,
 };
 
-Future<void> main() async {
+/// 词库之外需要抓取的卡（两步指令的收件人卡）。
+const Map<String, String> extraCards = {'person_mom': '妈妈'};
+
+Future<void> main(List<String> args) async {
+  final only = _argValue(args, '--only');
+  final words = <String, String>{..._loadWords(), ...extraCards};
   final client = HttpClient();
   final outDir = Directory('assets/content/cards')..createSync(recursive: true);
+  var failures = 0;
   try {
-    for (final entry in terms.entries) {
-      final id =
-          pinnedPictograms[entry.key] ?? await _search(client, entry.value);
-      if (id == null) {
-        stderr.writeln('未找到「${entry.value}」（${entry.key}），跳过');
-        continue;
-      }
-      final bytes = await _download(client, id);
+    for (final entry in words.entries) {
+      if (only != null && only != entry.key) continue;
       final file = File(
         '${outDir.path}${Platform.pathSeparator}${entry.key}.png',
       );
-      await file.writeAsBytes(bytes);
-      stdout.writeln('已下载 ${file.path} ←「${entry.value}」pictogram $id');
+      if (file.existsSync()) continue;
+      final term = terms[entry.key] ?? entry.value;
+      try {
+        final id = pinnedPictograms[entry.key] ?? await _search(client, term);
+        if (id == null) {
+          stderr.writeln('未找到「$term」（${entry.key}），跳过');
+          failures++;
+          continue;
+        }
+        final bytes = await _download(client, id);
+        await file.writeAsBytes(bytes);
+        stdout.writeln('已下载 ${file.path} ←「$term」pictogram $id');
+      } catch (e) {
+        stderr.writeln('失败 ${entry.key}：$e');
+        failures++;
+      }
     }
   } finally {
     client.close(force: true);
   }
+  if (failures > 0) {
+    stderr.writeln('共 $failures 个失败，修正 terms / pinnedPictograms 后重跑。');
+    exitCode = 1;
+  }
+}
+
+/// 读取 assets/content/words/ 的索引与全部类别文件，返回 wordId → 词名。
+Map<String, String> _loadWords() {
+  final wordsDir = Directory('assets/content/words');
+  final index = jsonDecode(
+    File('${wordsDir.path}${Platform.pathSeparator}index.json')
+        .readAsStringSync(),
+  ) as Map<String, dynamic>;
+  final ids = (index['categoryIds'] as List<dynamic>? ?? const [])
+      .map((e) => e.toString())
+      .toList();
+  final result = <String, String>{};
+  for (final id in ids) {
+    final raw = jsonDecode(
+      File('${wordsDir.path}${Platform.pathSeparator}$id.json')
+          .readAsStringSync(),
+    ) as Map<String, dynamic>;
+    for (final w in (raw['words'] as List<dynamic>? ?? const [])) {
+      if (w is! Map) continue;
+      final wordId = w['wordId']?.toString() ?? '';
+      final name = w['name']?.toString() ?? '';
+      if (wordId.isNotEmpty && name.isNotEmpty) result[wordId] = name;
+    }
+  }
+  return result;
+}
+
+String? _argValue(List<String> args, String name) {
+  final i = args.indexOf(name);
+  if (i < 0 || i + 1 >= args.length) return null;
+  return args[i + 1];
 }
 
 Future<int?> _search(HttpClient client, String term) async {
