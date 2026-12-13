@@ -202,12 +202,16 @@ class _RoundView extends ConsumerWidget {
           const SizedBox(height: 12),
           // 矮窗口（桌面端窗口拉矮/小屏）下内容放不下时滚动，而不是溢出到
           // 底部按钮行下方；视口有富余时仍垂直居中。
+          // minWidth 让卡片撑满宽度：ConstrainedBox 只写 minHeight 会把外层
+          // 的紧宽度约束放松，Column 收缩到最宽一行、整块贴左。
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
                 child: ConstrainedBox(
-                  constraints:
-                      BoxConstraints(minHeight: constraints.maxHeight),
+                  constraints: BoxConstraints(
+                    minWidth: constraints.maxWidth,
+                    minHeight: constraints.maxHeight,
+                  ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

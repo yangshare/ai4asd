@@ -123,6 +123,25 @@ void main() {
     expect(find.text('开始'), findsNothing);
   });
 
+  testWidgets('轮次页卡片内容在页面上水平居中', (tester) async {
+    final store = InMemoryRecordStore();
+    await _pumpMand(tester, store: store);
+    await tester.tap(find.text('开始'));
+    await tester.pump();
+
+    final pageCenterX = tester.view.physicalSize.width /
+        tester.view.devicePixelRatio /
+        2;
+    expect(
+      tester.getRect(find.textContaining('强化物：')).center.dx,
+      pageCenterX,
+    );
+    expect(
+      tester.getRect(find.text('别急着给，等他开口')).center.dx,
+      pageCenterX,
+    );
+  });
+
   testWidgets('矮窗口下轮次页内容可滚动，不溢出', (tester) async {
     // 桌面端窗口被拉矮后的典型尺寸：固定倒计时区会挤压底部按钮行。
     tester.view.physicalSize = const Size(640, 320);
