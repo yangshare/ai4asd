@@ -25,6 +25,7 @@ class PlanTask {
     this.targetMinutes = 5,
     this.roundTarget = 0,
     this.reinforcers = const [],
+    this.steps = 1,
   });
 
   final TaskType type;
@@ -40,6 +41,9 @@ class PlanTask {
   /// mand：预选强化物 id（2~3 个）。
   final List<String> reinforcers;
 
+  /// instruction：指令步数（1 一步 / 2 两步）；其余任务恒为 1。
+  final int steps;
+
   factory PlanTask.fromJson(Map<String, dynamic> json) => PlanTask(
         type: TaskType.tryParse(json['type']?.toString()) ?? TaskType.say,
         items: (json['items'] as List<dynamic>? ?? const [])
@@ -50,6 +54,7 @@ class PlanTask {
         reinforcers: (json['reinforcers'] as List<dynamic>? ?? const [])
             .map((e) => e.toString())
             .toList(),
+        steps: (json['steps'] as num?)?.toInt() ?? 1,
       );
 
   Map<String, dynamic> toJson() => {
@@ -58,6 +63,7 @@ class PlanTask {
         'targetMinutes': targetMinutes,
         'roundTarget': roundTarget,
         'reinforcers': reinforcers,
+        'steps': steps,
       };
 }
 

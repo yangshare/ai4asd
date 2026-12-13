@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/content/models/word.dart';
+import 'package:ai4asd/core/plan/plan_models.dart';
+import 'package:ai4asd/core/plan/scheduler.dart';
+import 'package:ai4asd/core/record/mastery_evaluator.dart';
 
 import 'support/test_data.dart';
 
@@ -23,5 +26,22 @@ void main() {
 
     expect(twice.byId('food_0')!.disabled, isTrue);
     expect(twice.ofTier(2).length, once.ofTier(2).length);
+  });
+
+  test('停用词不进入排课（say 与 instruction）', () {
+    final bank = applyDisabled(testWordBank(), {'food_0'});
+    final status = {
+      for (final w in bank.words) w.wordId: WordStatus.mastered,
+    };
+    final plan = planFor(
+      day: '2026-12-12',
+      dayIndex: 1,
+      child: ChildState(tier: 2, wordStatus: status),
+      recent: const [],
+      bank: bank,
+      recentCompletions: const [],
+    );
+    expect(plan.taskOf(TaskType.say)!.items, isNot(contains('food_0')));
+    expect(plan.taskOf(TaskType.instruction)!.items, isNot(contains('food_0')));
   });
 }

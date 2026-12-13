@@ -57,7 +57,7 @@ void main() {
     expect(state.bank.words.length, 20);
   });
 
-  test('完成引导：写入首日与已会词，生成两件事计划', () async {
+  test('完成引导：写入首日与已会词，生成三件事计划', () async {
     final container = await makeContainer();
     await container.read(todayProvider.future);
     await container.read(todayProvider.notifier).completeOnboarding({'food_0'});
@@ -66,9 +66,10 @@ void main() {
     expect(state.onboarding, isFalse);
     expect(state.dayIndex, 1);
     expect(state.plan, isNotNull);
-    expect(state.plan!.tasks.length, 2);
+    expect(state.plan!.tasks.length, 3);
     expect(state.plan!.taskOf(TaskType.say)!.items.length, greaterThanOrEqualTo(1));
     expect(state.plan!.taskOf(TaskType.mand)!.roundTarget, 8);
+    expect(state.plan!.taskOf(TaskType.instruction), isNotNull);
 
     final prefs = container.read(sharedPrefsProvider);
     expect(prefs.getString(StorageKeys.profileFirstDay), '2026-12-12');
@@ -219,7 +220,7 @@ void main() {
         reason: '今天记录清空，昨天保留');
     expect(state.recentEvents.map((e) => e.day), ['2026-12-11']);
     expect(readCompletions(container)['2026-12-12']!.done, 0);
-    expect(readCompletions(container)['2026-12-12']!.total, 2);
+    expect(readCompletions(container)['2026-12-12']!.total, 3);
 
     // 保留的：同一批词、同一个 dayIndex、身份与偏好。
     expect(state.day, '2026-12-12');
