@@ -45,6 +45,8 @@ yarn-error.log*
 # ===== Flutter / Dart =====
 # pub get 生成，本地缓存，不提交
 .dart_tool/
+# DevTools 调试面板设置（本机调试偏好，不提交）
+devtools_options.yaml
 .flutter-plugins
 .flutter-plugins-dependencies
 .pub-cache/
