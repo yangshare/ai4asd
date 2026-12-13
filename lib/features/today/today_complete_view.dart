@@ -32,9 +32,20 @@ class TodayCompleteView extends StatelessWidget {
             style: TextStyle(fontSize: 18, color: Color(0xFF8D6E63)),
           ),
           const SizedBox(height: 24),
-          OutlinedButton(
-            onPressed: () => context.push('/library'),
-            child: const Text('去课程库看看'),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              OutlinedButton(
+                onPressed: () => context.push('/library'),
+                child: const Text('去课程库看看'),
+              ),
+              OutlinedButton(
+                onPressed: () => context.push('/progress'),
+                child: const Text('看进步'),
+              ),
+            ],
           ),
         ],
       ),

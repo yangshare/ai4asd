@@ -8,6 +8,7 @@ import '../features/home/home_screen.dart';
 import '../features/instruction/instruction_screen.dart';
 import '../features/mand/mand_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/progress/progress_screen.dart';
 import '../features/say/say_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/word_bank_screen.dart';
@@ -24,6 +25,7 @@ import '../features/training/training_screen.dart';
 /// /settings         设置页
 /// /profile          家长中心（门禁后）
 /// /eval             认知评估
+/// /progress         进步（概览 + 词表）
 final appRouter = GoRouter(
   initialLocation: '/',
   routes: [
@@ -58,6 +60,10 @@ final appRouter = GoRouter(
         path: '/profile',
         builder: (ctx, state) => const _ParentGated(child: ProfileScreen())),
     GoRoute(path: '/eval', builder: (ctx, state) => const EvalScreen()),
+    GoRoute(
+      path: '/progress',
+      builder: (ctx, state) => const ProgressScreen(),
+    ),
   ],
 );
 

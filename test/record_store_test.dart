@@ -164,4 +164,14 @@ void main() {
 
     expect(store.events.map((e) => e.day), ['2026-12-11']);
   });
+
+  test('loadAll 返回所有日期的记录', () async {
+    final dir = Directory.systemTemp.createTempSync('record_load_all');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final store = JsonRecordStore(root: dir);
+    await store.append(PracticeEvent(ts: '2026-12-12T10:00:00.000', day: '2026-12-12', taskType: 'say', targetId: 'food_0', promptLevel: PromptLevel.p));
+    await store.append(PracticeEvent(ts: '2025-01-01T10:00:00.000', day: '2025-01-01', taskType: 'say', targetId: 'food_0', promptLevel: PromptLevel.p));
+
+    expect((await store.loadAll()).map((e) => e.day), ['2025-01-01', '2026-12-12']);
+  });
 }

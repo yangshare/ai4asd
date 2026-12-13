@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../record/mastery_evaluator.dart';
 import 'reinforcers.dart';
 
@@ -142,3 +144,26 @@ class DayCompletion {
 
   Map<String, dynamic> toJson() => {'day': day, 'done': done, 'total': total};
 }
+
+/// 解码 `today.completions`（按天完成度历史）。
+///
+/// 空串、损坏 JSON、非对象 JSON 一律返回空列表；值不是对象的条目跳过。
+List<DayCompletion> decodeDayCompletions(String raw) {
+  if (raw.isEmpty) return const [];
+  try {
+    final json = jsonDecode(raw);
+    if (json is! Map<String, dynamic>) return const [];
+    return [
+      for (final entry in json.entries)
+        if (entry.value is Map<String, dynamic>)
+          DayCompletion.fromJson(entry.value as Map<String, dynamic>),
+    ];
+  } catch (_) {
+    return const [];
+  }
+}
+
+/// 编码完成度历史：以 `day` 为键，重复 day 后者覆盖（与落盘格式一致）。
+String encodeDayCompletions(Iterable<DayCompletion> values) => jsonEncode({
+      for (final value in values) value.day: value.toJson(),
+    });

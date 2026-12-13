@@ -58,6 +58,7 @@ void main() {
     expect(find.text('要哪个'), findsOneWidget);
     expect(find.text('听指令'), findsOneWidget);
     expect(find.textContaining('第 1 天'), findsOneWidget);
+    expect(find.byIcon(Icons.insights), findsOneWidget);
     expect(
       container.read(todayProvider).value!.wordStatus['food_0'],
       WordStatus.mastered,

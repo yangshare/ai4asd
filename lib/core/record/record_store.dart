@@ -10,6 +10,12 @@ abstract class RecordStore {
     required String toDay,
   });
 
+  /// 读取全部记录（进步页全量聚合用）。
+  ///
+  /// 默认实现覆盖全部合法日期（`YYYY-MM-DD`）；实现可覆写以走更快的路径。
+  Future<List<PracticeEvent>> loadAll() =>
+      loadRange(fromDay: '0000-01-01', toDay: '9999-12-31');
+
   /// 追加一条记录：写入 [PracticeEvent.day] 对应的当天文件。
   Future<void> append(PracticeEvent event);
 

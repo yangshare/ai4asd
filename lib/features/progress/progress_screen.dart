@@ -1,0 +1,243 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/eval/eval_models.dart';
+import '../../core/progress/progress_models.dart';
+import '../../core/ui/line_chart.dart';
+import 'progress_controller.dart';
+
+/// 进步页（规格 §6.1）：概览 / 词表两个 Tab。
+///
+/// 导出图标由 Task 11 加入 AppBar；词表内容由 Task 9 替换占位。
+class ProgressScreen extends ConsumerWidget {
+  const ProgressScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('进步'),
+          bottom: const TabBar(
+            tabs: [
+              Tab(text: '概览'),
+              Tab(text: '词表'),
+            ],
+          ),
+        ),
+        body: const TabBarView(
+          children: [
+            _OverviewTab(),
+            Center(child: Text('词表内容')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OverviewTab extends ConsumerWidget {
+  const _OverviewTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(progressProvider);
+    return async.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('进步数据加载失败：$error'),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () => ref.invalidate(progressProvider),
+              child: const Text('重试'),
+            ),
+          ],
+        ),
+      ),
+      data: (data) => _OverviewBody(data: data),
+    );
+  }
+}
+
+class _OverviewBody extends StatelessWidget {
+  const _OverviewBody({required this.data});
+
+  static const Color _sayRateColor = Color(0xFF63B8FF);
+  static const Color _masteryColor = Color(0xFFFFB74D);
+
+  final ProgressData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final snapshot = data.snapshot;
+    final summary = snapshot.summary;
+    final evalDue = isEvalDue(
+      today: snapshot.today,
+      history: data.evalHistory,
+    );
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (evalDue) ...[
+          Card(
+            color: const Color(0xFFFFF3E0),
+            child: ListTile(
+              leading: const Icon(
+                Icons.assignment_late,
+                color: Color(0xFFE65100),
+              ),
+              title: const Text('该复评了'),
+              subtitle: const Text('距上次评估超过 4 周，点击去评估'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/eval'),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '本周周报',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  data.report,
+                  style: const TextStyle(fontSize: 16, height: 1.5),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _StatCard(
+                value: summary.newlyMastered,
+                label: '新掌握',
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _StatCard(
+                value: summary.spontaneousCount,
+                label: '主动表达',
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _StatCard(
+                value: summary.completedDays,
+                label: '完成天数',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _ChartCard(
+          title: '主动说出率（近 30 天）',
+          child: LineChart(
+            labels: _labels(snapshot.sayRateSeries),
+            maxY: 1.0,
+            series: [
+              LineSeries(
+                name: '主动说出率',
+                color: _sayRateColor,
+                values: [for (final p in snapshot.sayRateSeries) p.value],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _ChartCard(
+          title: '累计掌握词数（近 30 天）',
+          child: LineChart(
+            labels: _labels(snapshot.masterySeries),
+            series: [
+              LineSeries(
+                name: '累计掌握词数',
+                color: _masteryColor,
+                values: [for (final p in snapshot.masterySeries) p.value],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// x 轴标签统一 `MM-DD`。
+  static List<String> _labels(List<DailyPoint> points) => [
+        for (final p in points) p.day.length >= 10 ? p.day.substring(5) : p.day,
+      ];
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({required this.value, required this.label});
+
+  final int value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+        child: Column(
+          children: [
+            Text(
+              '$value',
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF63B8FF),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 14, color: Color(0xFF757575)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ChartCard extends StatelessWidget {
+  const _ChartCard({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}

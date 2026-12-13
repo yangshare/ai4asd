@@ -12,7 +12,7 @@ import 'record_store.dart';
 /// 写入安全：追加走「临时文件 + 原子改名」并串行排队——写到一半被杀不会
 /// 留下截断的当日文件（截断文件下次会被隔离，当日记录整体掉出聚合），
 /// 并发追加也不会因「读全文→覆写」交错而丢事件。
-class JsonRecordStore implements RecordStore {
+class JsonRecordStore extends RecordStore {
   JsonRecordStore({required this.root});
 
   final Directory root;

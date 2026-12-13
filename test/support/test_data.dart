@@ -6,7 +6,10 @@ import 'package:ai4asd/core/record/practice_event.dart';
 import 'package:ai4asd/core/record/record_store.dart';
 
 /// 内存记录仓库：测试用，行为与按天文件实现一致（按 day 过滤）。
-class InMemoryRecordStore implements RecordStore {
+///
+/// `extends` 而非 `implements`：继承 [RecordStore.loadAll] 的默认实现，
+/// 与生产实现走同一条全量读取路径。
+class InMemoryRecordStore extends RecordStore {
   final List<PracticeEvent> events = [];
 
   @override

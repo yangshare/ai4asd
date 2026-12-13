@@ -22,6 +22,11 @@ class TodayScreen extends ConsumerWidget {
           title: const Text('今日计划'),
           actions: [
             IconButton(
+              tooltip: '进步',
+              icon: const Icon(Icons.insights),
+              onPressed: () => context.push('/progress'),
+            ),
+            IconButton(
               tooltip: '课程库',
               icon: const Icon(Icons.grid_view),
               onPressed: () => context.push('/library'),

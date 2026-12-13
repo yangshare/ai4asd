@@ -391,43 +391,30 @@ class TodayController extends AsyncNotifier<TodayState> {
   }
 
   /// 写当日完成度（done/total），并只保留近 30 天。
+  ///
+  /// 编解码复用 [decodeDayCompletions]/[encodeDayCompletions]（进步页共用），
+  /// 落盘格式不变。
   Future<void> _writeCompletion(
     PrefsService prefs,
     DailyPlan plan,
     int done,
   ) async {
-    final map = _decodeCompletions(prefs.getString(StorageKeys.todayCompletions));
+    final map = {
+      for (final completion in _readCompletions(prefs))
+        completion.day: completion,
+    };
     map[plan.day] =
         DayCompletion(day: plan.day, done: done, total: plan.tasks.length);
     final cutoff = shiftDay(plan.day, -30);
     map.removeWhere((day, _) => day.compareTo(cutoff) < 0);
     await prefs.setString(
       StorageKeys.todayCompletions,
-      jsonEncode({
-        for (final e in map.entries) e.key: e.value.toJson(),
-      }),
+      encodeDayCompletions(map.values),
     );
   }
 
   List<DayCompletion> _readCompletions(PrefsService prefs) =>
-      _decodeCompletions(prefs.getString(StorageKeys.todayCompletions))
-          .values
-          .toList();
-
-  Map<String, DayCompletion> _decodeCompletions(String raw) {
-    if (raw.isEmpty) return {};
-    try {
-      final json = jsonDecode(raw);
-      if (json is! Map<String, dynamic>) return {};
-      return {
-        for (final e in json.entries)
-          if (e.value is Map<String, dynamic>)
-            e.key: DayCompletion.fromJson(e.value as Map<String, dynamic>),
-      };
-    } catch (_) {
-      return {};
-    }
-  }
+      decodeDayCompletions(prefs.getString(StorageKeys.todayCompletions));
 
   List<MandRoundLog> _decodeMandLog(String raw) {
     if (raw.isEmpty || raw == '[]') return const [];
