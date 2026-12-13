@@ -52,6 +52,18 @@ class Word {
     final s = v?.toString().trim();
     return (s == null || s.isEmpty) ? null : s;
   }
+
+  /// 复制并覆盖停用标记（applyDisabled 用）。
+  Word copyWith({bool? disabled}) => Word(
+        wordId: wordId,
+        name: name,
+        categoryId: categoryId,
+        aliases: aliases,
+        image: image,
+        audio: audio,
+        tier: tier,
+        disabled: disabled ?? this.disabled,
+      );
 }
 
 class WordCategory {
@@ -102,4 +114,26 @@ class WordBank {
     }
     return const [];
   }
+}
+
+/// 应用「停用」覆盖（规格 §4.4）：返回按 [disabledIds] 重新标记 disabled 的
+/// 新词库；id 去空白、忽略大小写与未知 id，原词库不变。
+WordBank applyDisabled(WordBank bank, Set<String> disabledIds) {
+  final normalized = {
+    for (final id in disabledIds)
+      if (id.trim().isNotEmpty) id.trim().toLowerCase(),
+  };
+  return WordBank([
+    for (final category in bank.categories)
+      WordCategory(
+        categoryId: category.categoryId,
+        name: category.name,
+        words: [
+          for (final word in category.words)
+            word.copyWith(
+              disabled: normalized.contains(word.wordId.toLowerCase()),
+            ),
+        ],
+      ),
+  ]);
 }
