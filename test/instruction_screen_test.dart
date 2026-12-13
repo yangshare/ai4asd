@@ -10,6 +10,7 @@ import 'package:ai4asd/core/audio/silent_audio_service.dart';
 import 'package:ai4asd/core/clock.dart';
 import 'package:ai4asd/core/record/record_store.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
+import 'package:ai4asd/core/storage/storage_keys.dart';
 import 'package:ai4asd/features/instruction/instruction_screen.dart';
 import 'package:ai4asd/features/today/today_controller.dart';
 import 'package:ai4asd/features/training/engine/round_engine.dart';
@@ -255,5 +256,75 @@ void main() {
     expect(find.text('听指令完成！'), findsOneWidget);
     expect(store.events.length, 5);
     expect(container.read(todayProvider).value!.instruction.done, isTrue);
+  });
+
+  testWidgets('两步：点物品再点妈妈 → P', (tester) async {
+    final store = InMemoryRecordStore();
+    final container = await _pumpInstruction(
+      tester,
+      store: store,
+      prefsValues: {StorageKeys.settingsInstructionSteps: 2},
+    );
+
+    final round = container.read(roundEngineProvider).currentRound!;
+    expect(round.templateKey, 'sequenceTap');
+    final targetId =
+        container.read(todayProvider).value!.instructionItemIds.first;
+    final right = round.questionCards.firstWhere((c) => c.isCorrect).label;
+
+    await _tapCard(tester, right);
+    await tester.pump();
+    expect(find.text('拿起来了'), findsOneWidget);
+
+    await tester.tap(find.text('妈妈'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1000));
+
+    expect(store.events.single.promptLevel.code, 'P');
+    expect(store.events.single.targetId, targetId);
+    expect(store.events.single.attempts, 1);
+  });
+
+  testWidgets('两步：先点妈妈判错，再按序点对 → E', (tester) async {
+    final store = InMemoryRecordStore();
+    final container = await _pumpInstruction(
+      tester,
+      store: store,
+      prefsValues: {StorageKeys.settingsInstructionSteps: 2},
+    );
+
+    await tester.tap(find.text('妈妈'));
+    await tester.pump();
+    expect(store.events, isEmpty, reason: '顺序错不落记录');
+    await tester.pump(const Duration(milliseconds: 2200));
+    // 同「点错后点对」用例：AnswerGuard 用真实时钟，pump 只推进假计时器，
+    // 需真等 2.1 秒才越过 2 秒防抖窗口。
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 2100)),
+    );
+
+    final round = container.read(roundEngineProvider).currentRound!;
+    final right = round.questionCards.firstWhere((c) => c.isCorrect).label;
+    await _tapCard(tester, right);
+    await tester.pump();
+    await tester.tap(find.text('妈妈'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1000));
+
+    expect(store.events.single.promptLevel.code, 'E');
+    expect(store.events.single.attempts, 2);
+  });
+
+  testWidgets('两步：进回合播 _2 指令音', (tester) async {
+    final audio = _FakeAudio();
+    final container = await _pumpInstruction(
+      tester,
+      store: InMemoryRecordStore(),
+      audio: audio,
+      prefsValues: {StorageKeys.settingsInstructionSteps: 2},
+    );
+    final targetId =
+        container.read(todayProvider).value!.instructionItemIds.first;
+    expect(audio.questions.last.single, AudioAssets.instruction(targetId, 2));
   });
 }

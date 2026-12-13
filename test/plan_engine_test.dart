@@ -207,4 +207,24 @@ void main() {
     expect(p.taskOf(TaskType.instruction), isNotNull);
     expect(p.taskOf(TaskType.instruction)!.items, isEmpty);
   });
+
+  test('连续 3 天全 P → 生成计划时升为两步', () {
+    final b = bank();
+    final p = plan(
+      b: b,
+      status: statuses(b, WordStatus.mastered),
+      instructionSteps: 1,
+      recent: [
+        for (final d in ['2026-12-09', '2026-12-10', '2026-12-11'])
+          PracticeEvent(
+            ts: '${d}T10:00:00.000',
+            day: d,
+            taskType: 'instruction',
+            targetId: 'food_0',
+            promptLevel: PromptLevel.p,
+          ),
+      ],
+    );
+    expect(p.taskOf(TaskType.instruction)!.steps, 2);
+  });
 }

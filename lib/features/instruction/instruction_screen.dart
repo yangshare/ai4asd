@@ -21,9 +21,10 @@ import '../training/engine/round_callbacks.dart';
 import '../training/engine/round_engine.dart';
 import '../training/engine/round_engine_state.dart';
 import '../training/engine/session_assembler.dart';
+import '../training/templates/sequence_tap/sequence_tap_template.dart';
 import '../training/templates/tap_select/tap_select_template.dart';
 
-/// 听指令任务页（规格 §6）：屏幕一步（两步在序列模板任务接入），
+/// 听指令任务页（规格 §6）：一步点选 / 两步顺序点选（sequenceTap），
 /// 家长条判 P/E/F，游标续做，整任务可跳过。
 class InstructionScreen extends ConsumerStatefulWidget {
   const InstructionScreen({super.key});
@@ -34,6 +35,9 @@ class InstructionScreen extends ConsumerStatefulWidget {
 
 class _InstructionScreenState extends ConsumerState<InstructionScreen> {
   static final AnswerGuard _fallbackGuard = AnswerGuard();
+
+  /// 两步指令的收件人卡标签。
+  static const String _momLabel = '妈妈';
 
   bool _started = false;
   bool _alreadyDone = false;
@@ -147,7 +151,10 @@ class _InstructionScreenState extends ConsumerState<InstructionScreen> {
                 child: IgnorePointer(
                   ignoring: engineState.phase != RoundPhase.roundActive ||
                       engineState.answerLocked,
-                  child: const TapSelectTemplate().build(context, args),
+                  child: (round.templateKey == 'sequenceTap'
+                          ? const SequenceTapTemplate()
+                          : const TapSelectTemplate())
+                      .build(context, args),
                 ),
               ),
               _ParentBar(
@@ -241,13 +248,21 @@ class _InstructionScreenState extends ConsumerState<InstructionScreen> {
           'url': word.image,
           'isCorrect': word.wordId == spec.word.wordId,
         },
+      // 两步指令：末尾追加固定「妈妈」卡（收件人）。
+      if (spec.steps >= 2)
+        {
+          'label': _momLabel,
+          'url': 'assets/content/cards/person_mom.png',
+        },
     ];
     return TrainingRound.fromJson({
-      'templateKey': 'tapSelect',
+      'templateKey': spec.steps >= 2 ? 'sequenceTap' : 'tapSelect',
       'contentKey': 'instruction',
       'questionString': spec.question,
       'questionAudio': spec.audio,
       'answerString': spec.word.name,
+      'answerType': spec.steps >= 2 ? 'sequence' : 'stringEqual',
+      if (spec.steps >= 2) 'answerSequence': [spec.word.name, _momLabel],
       'questionCards': cards,
       'cardOrder': [for (final card in cards) card['label']],
       'wordId': spec.word.wordId,

@@ -304,4 +304,31 @@ void main() {
     expect(state.bank.byId('food_0')!.disabled, isTrue);
     expect(state.plan!.taskOf(TaskType.say)!.items, isNot(contains('food_0')));
   });
+
+  test('生成计划时计算并持久化听指令步数', () async {
+    final store = InMemoryRecordStore();
+    for (final day in ['2026-12-09', '2026-12-10', '2026-12-11']) {
+      await store.append(PracticeEvent(
+        ts: '${day}T10:00:00.000',
+        day: day,
+        taskType: 'instruction',
+        targetId: 'food_0',
+        promptLevel: PromptLevel.p,
+      ));
+    }
+    final container = await makeContainer(store: store);
+    await container.read(todayProvider.future);
+    await container.read(todayProvider.notifier).completeOnboarding(
+          {for (final w in testWordBank().words) w.wordId},
+        );
+
+    final plan = container.read(todayProvider).value!.plan!;
+    expect(plan.taskOf(TaskType.instruction)!.steps, 2);
+    expect(
+      container
+          .read(sharedPrefsProvider)
+          .getInt(StorageKeys.settingsInstructionSteps),
+      2,
+    );
+  });
 }

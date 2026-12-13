@@ -4,6 +4,7 @@ import '../../content/models/word.dart';
 import '../record/mastery_evaluator.dart';
 import '../record/practice_event.dart';
 import 'day_utils.dart';
+import 'instruction_rules.dart';
 import 'instruction_specs.dart';
 import 'plan_models.dart';
 import 'reinforcers.dart';
@@ -93,10 +94,15 @@ DailyPlan planFor({
   final reinforcers = _pickReinforcers(child.reinforcers, dayIndex);
 
   // 听指令：目标取「已掌握 + 学习中」词池，与认一认的选词规则相互独立；
-  // 当日步数取传入值（默认 1）。
+  // 步数按升级/回退规则从当前值推导（只在生成计划时计算，当天计划不重排）。
+  final steps = nextInstructionSteps(
+    current: instructionSteps,
+    recent: recent,
+    day: day,
+  );
   final instructionSpecs = buildInstructionSpecs(
     day: day,
-    steps: instructionSteps,
+    steps: steps,
     bank: bank,
     wordStatus: child.wordStatus,
     sayWordIds: ordered.map((w) => w.wordId).toList(),
@@ -121,7 +127,7 @@ DailyPlan planFor({
         type: TaskType.instruction,
         items: instructionSpecs.map((s) => s.word.wordId).toList(),
         targetMinutes: 5,
-        steps: instructionSteps,
+        steps: steps,
       ),
     ],
   );
