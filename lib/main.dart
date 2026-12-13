@@ -11,6 +11,8 @@ import 'content/content_repository.dart';
 import 'core/audio/audio_assets.dart';
 import 'core/audio/audio_service.dart';
 import 'core/audio/audioplayers_service.dart';
+import 'core/eval/eval_store.dart';
+import 'core/eval/json_eval_store.dart';
 import 'content/mock/mock_content_repository.dart';
 // 切换远端仓库时取消下面注释：
 // import 'content/remote/remote_content_repository.dart';
@@ -61,6 +63,11 @@ Future<void> main() async {
     root: Directory('${documents.path}${Platform.pathSeparator}records'),
   );
 
+  // 评估历史落盘：应用文档目录/evals.json（规格 §5.3）。
+  final EvalStore evalStore = JsonEvalStore(
+    file: File('${documents.path}${Platform.pathSeparator}evals.json'),
+  );
+
   // 音频实现：素材已入库（第 2 步），运行时由 audioplayers 全离线播放；
   // 资源缺失时 AudioplayersService 内部静默降级，业务代码零改动。
   final AudioService audio = AudioplayersService();
@@ -82,6 +89,7 @@ Future<void> main() async {
       audioServiceProvider.overrideWithValue(audio),
       contentRepositoryProvider.overrideWithValue(repository),
       recordStoreProvider.overrideWithValue(recordStore),
+      evalStoreProvider.overrideWithValue(evalStore),
     ],
     child: const Ai4asdApp(),
   ));

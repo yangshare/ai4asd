@@ -1,5 +1,7 @@
 import 'package:ai4asd/content/models/word.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
+import 'package:ai4asd/core/eval/eval_models.dart';
+import 'package:ai4asd/core/eval/eval_store.dart';
 import 'package:ai4asd/core/record/practice_event.dart';
 import 'package:ai4asd/core/record/record_store.dart';
 
@@ -23,6 +25,18 @@ class InMemoryRecordStore implements RecordStore {
   @override
   Future<void> deleteDay(String day) async =>
       events.removeWhere((e) => e.day == day);
+}
+
+/// 内存评估历史：测试用，行为与文件实现一致（按 ts 升序读回）。
+class InMemoryEvalStore implements EvalStore {
+  final List<EvalResult> results = [];
+
+  @override
+  Future<List<EvalResult>> loadAll() async =>
+      [...results]..sort((a, b) => a.ts.compareTo(b.ts));
+
+  @override
+  Future<void> append(EvalResult result) async => results.add(result);
 }
 
 /// 固定 8 类 20 词，与真实 assets 同形（覆盖听指令的跨类别干扰项）。
