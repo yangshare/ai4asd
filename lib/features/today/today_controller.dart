@@ -36,8 +36,13 @@ class TodayController extends AsyncNotifier<TodayState> {
   ///
   /// 重置也走这条路径：今天的记录删掉后，词状态回退、recentEvents 变干净
   /// 都是「重新加载」的副产物，不需要第二套逻辑。
-  Future<TodayState> _load(WordBank bank) async {
+  Future<TodayState> _load(WordBank rawBank) async {
     final prefs = ref.read(sharedPrefsProvider);
+    // 停用覆盖统一在此应用：排课、认一认、听指令、勾选页看到同一状态。
+    final bank = applyDisabled(
+      rawBank,
+      prefs.getStringList(StorageKeys.wordsDisabled).toSet(),
+    );
     final store = ref.read(recordStoreProvider);
     final now = ref.read(nowProvider)();
     final day = dayString(now);

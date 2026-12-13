@@ -260,4 +260,16 @@ void main() {
       once.plan!.taskOf(TaskType.say)!.items,
     );
   });
+
+  test('停用词不进入今日计划，词库状态可见', () async {
+    final container = await makeContainer(prefsValues: {
+      StorageKeys.wordsDisabled: ['food_0'],
+    });
+    await container.read(todayProvider.future);
+    await container.read(todayProvider.notifier).completeOnboarding({});
+
+    final state = container.read(todayProvider).value!;
+    expect(state.bank.byId('food_0')!.disabled, isTrue);
+    expect(state.plan!.taskOf(TaskType.say)!.items, isNot(contains('food_0')));
+  });
 }

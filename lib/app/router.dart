@@ -9,6 +9,7 @@ import '../features/mand/mand_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/say/say_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/settings/word_bank_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/training/training_screen.dart';
 
@@ -44,6 +45,10 @@ final appRouter = GoRouter(
       ),
     ),
     GoRoute(path: '/settings', builder: (ctx, state) => const SettingsScreen()),
+    GoRoute(
+      path: '/settings/words',
+      builder: (ctx, state) => const WordBankScreen(),
+    ),
     GoRoute(
         path: '/profile',
         builder: (ctx, state) => const _ParentGated(child: ProfileScreen())),

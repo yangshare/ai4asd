@@ -40,6 +40,7 @@ class StorageKeys {
 
   // ---- words.* ----
   static const seedMasteredWords = 'words.seedMastered';
+  static const wordsDisabled = 'words.disabled';
 
   // ---- settings.tier ----
   static const settingsTier = 'settings.tier';

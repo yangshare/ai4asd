@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'settings_controller.dart';
 
@@ -51,6 +52,17 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: '倒计时结束自动开始语音识别（预留）',
             value: s.autoClock,
             onChanged: notifier.setAutoClock,
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.spellcheck, color: Color(0xFF8D6E63)),
+            title: const Text('词库管理'),
+            subtitle: const Text(
+              '停用不相关的词 / 标记已会',
+              style: TextStyle(fontSize: 12),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/settings/words'),
           ),
           const Divider(),
           const Padding(
