@@ -198,21 +198,32 @@ void main() {
     expect(find.text('这类都会'), findsNWidgets(8));
     expect(find.text('清空本类'), findsNWidgets(8));
 
-    // 第 1 个「这类都会」= 食物类 4 词；随后清空本类应把它移除。
+    // 先勾一个别类词（水果/苹果），随后清空食物类不应影响它。
+    await tester.tap(find.text('苹果'));
+    await tester.pump();
+
+    // 第 1 个「这类都会」= 食物类 4 词；此时选中应为 4 + 1 = 5。
     await tester.tap(find.text('这类都会').first);
     await tester.pump();
+    final selectedChips =
+        find.byWidgetPredicate((w) => w is FilterChip && w.selected);
+    expect(selectedChips, findsNWidgets(5));
+
+    // 第 1 个「清空本类」= 只清食物类：若它是 no-op 或误清全部，此处即失败。
     await tester.tap(find.text('清空本类').first);
     await tester.pump();
-    await tester.tap(find.text('这类都会').first);
-    await tester.pump();
+    expect(selectedChips, findsOneWidget);
+    expect(
+      tester.widget<FilterChip>(selectedChips).label,
+      isA<Text>().having((t) => t.data, 'data', '苹果'),
+    );
+
     await tester.tap(find.text('开始今天的训练'));
     await tester.pumpAndSettle();
 
     final seeded = container
         .read(sharedPrefsProvider)
         .getStringList(StorageKeys.seedMasteredWords);
-    expect(seeded.toSet(), {
-      for (final w in testWordBank().ofCategory('food')) w.wordId,
-    });
+    expect(seeded.toSet(), {testWordBank().ofCategory('fruit').first.wordId});
   });
 }
