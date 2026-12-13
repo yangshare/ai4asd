@@ -4,6 +4,7 @@ import '../../../../content/models/card_info.dart';
 import '../../../../core/ui/placeholder_image.dart';
 import '../../engine/answer_payload.dart';
 import '../../engine/round_callbacks.dart';
+import '../../widgets/card_order.dart';
 import '../../widgets/mixins/hint_animation_mixin.dart';
 
 /// 模板1：点选配对（覆盖 G101/G3xx 主体——「哪个是 X？」候选卡点选）。
@@ -82,7 +83,7 @@ class _TapSelectViewState extends State<_TapSelectView>
             runSpacing: 20,
             alignment: WrapAlignment.center,
             children: [
-              for (final card in round.questionCards)
+              for (final card in orderedCards(round))
                 _AnswerCard(
                   card: card,
                   blink: card.isCorrect ? _blink : null,

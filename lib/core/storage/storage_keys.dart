@@ -45,6 +45,10 @@ class StorageKeys {
   // ---- settings.tier ----
   static const settingsTier = 'settings.tier';
 
+  // ---- settings.instructionSteps ----
+  /// 听指令当前步数（1 一步 / 2 两步），只在生成新计划时改写。
+  static const settingsInstructionSteps = 'settings.instructionSteps';
+
   // ---- today.*（当日计划与进度，跨天重算） ----
   static const todayDay = 'today.day';
   static const todayPlan = 'today.plan';
@@ -54,5 +58,8 @@ class StorageKeys {
   static const todayMandSkipped = 'today.mandSkipped';
   static const todayMandLog = 'today.mandLog';
   static const todayMandReinforcers = 'today.mandReinforcers';
+  static const todayInstructionCursor = 'today.instructionCursor';
+  static const todayInstructionDone = 'today.instructionDone';
+  static const todayInstructionSkipped = 'today.instructionSkipped';
   static const todayCompletions = 'today.completions';
 }

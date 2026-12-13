@@ -41,6 +41,7 @@ class TodayState {
     this.plan,
     this.say = const TaskProgress(),
     this.mand = const TaskProgress(),
+    this.instruction = const TaskProgress(),
     this.mandLog = const [],
     this.mandReinforcers = const [],
     this.recentEvents = const [],
@@ -55,6 +56,7 @@ class TodayState {
   final DailyPlan? plan;
   final TaskProgress say;
   final TaskProgress mand;
+  final TaskProgress instruction;
   final List<MandRoundLog> mandLog;
   final List<String> mandReinforcers;
   final List<PracticeEvent> recentEvents;
@@ -81,15 +83,32 @@ class TodayState {
   int get spontaneousCount =>
       mandLog.where((e) => e.level == PromptLevel.p).length;
 
-  /// 已完成/已跳过的任务数（跳过不计失败）。
+  /// 听指令的目标词 id（来自当日计划，顺序即出题顺序）。
+  List<String> get instructionItemIds =>
+      plan?.taskOf(TaskType.instruction)?.items ?? const <String>[];
+
+  int get instructionItemCount => instructionItemIds.length;
+
+  /// 听指令步数（1 一步 / 2 两步）。
+  int get instructionSteps => plan?.taskOf(TaskType.instruction)?.steps ?? 1;
+
+  /// 某个计划任务的进度。
+  TaskProgress progressOf(TaskType type) => switch (type) {
+        TaskType.say => say,
+        TaskType.mand => mand,
+        TaskType.instruction => instruction,
+      };
+
+  /// 已完成/已跳过的任务数（跳过不计失败；按计划任务逐一统计，
+  /// 旧版两件事计划不会把不存在的 instruction 算进来）。
   int get completedCount =>
-      (say.finished ? 1 : 0) + (mand.finished ? 1 : 0);
+      plan?.tasks.where((t) => progressOf(t.type).finished).length ?? 0;
 
   int get plannedCount => plan?.tasks.length ?? 0;
 
-  /// 今日是否收工（所有任务完成或跳过）。
+  /// 今日是否收工（计划内所有任务结束——完成或跳过）。
   bool get isComplete =>
-      plan != null && say.finished && mand.finished;
+      plan != null && plan!.tasks.every((t) => progressOf(t.type).finished);
 
   TodayState copyWith({
     String? day,
@@ -99,6 +118,7 @@ class TodayState {
     DailyPlan? plan,
     TaskProgress? say,
     TaskProgress? mand,
+    TaskProgress? instruction,
     List<MandRoundLog>? mandLog,
     List<String>? mandReinforcers,
     List<PracticeEvent>? recentEvents,
@@ -113,6 +133,7 @@ class TodayState {
         plan: plan ?? this.plan,
         say: say ?? this.say,
         mand: mand ?? this.mand,
+        instruction: instruction ?? this.instruction,
         mandLog: mandLog ?? this.mandLog,
         mandReinforcers: mandReinforcers ?? this.mandReinforcers,
         recentEvents: recentEvents ?? this.recentEvents,

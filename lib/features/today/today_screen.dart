@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/plan/plan_models.dart';
 import '../../core/ui/double_back_exit.dart';
 import 'onboarding_view.dart';
 import 'today_complete_view.dart';
@@ -122,6 +123,51 @@ class _TodayBody extends StatelessWidget {
     final sayCursor = today.say.cursor;
     final mandRounds = today.mandLog.length;
 
+    final cards = <Widget>[
+      _TaskCard(
+        index: 1,
+        title: '认一认',
+        subtitle: '${today.sayWordCount} 个词 · 约 5 分钟',
+        status: today.say.done
+            ? '已完成'
+            : sayCursor > 0
+            ? '进行中 $sayCursor/${today.sayWordCount}'
+            : '未开始',
+        finished: today.say.finished,
+        onTap: () => context.push('/today/say'),
+      ),
+      _TaskCard(
+        index: 2,
+        title: '要哪个',
+        subtitle: '${today.mandRoundTarget} 轮 · 约 5 分钟',
+        status: today.mand.done
+            ? '已完成'
+            : today.mand.skipped
+            ? '已跳过'
+            : mandRounds > 0
+            ? '进行中 $mandRounds/${today.mandRoundTarget}'
+            : '未开始',
+        finished: today.mand.finished,
+        onTap: () => context.push('/today/mand'),
+      ),
+      // 旧版当天计划（2 件事）保持原样：计划里没有 instruction 就不显示。
+      if (plan.taskOf(TaskType.instruction) != null)
+        _TaskCard(
+          index: 3,
+          title: '听指令',
+          subtitle: '${today.instructionItemCount} 个指令 · 约 5 分钟',
+          status: today.instruction.done
+              ? '已完成'
+              : today.instruction.skipped
+              ? '已跳过'
+              : today.instruction.cursor > 0
+              ? '进行中 ${today.instruction.cursor}/${today.instructionItemCount}'
+              : '未开始',
+          finished: today.instruction.finished,
+          onTap: () => context.push('/today/instruction'),
+        ),
+    ];
+
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -138,41 +184,29 @@ class _TodayBody extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _TaskCard(
-                    index: 1,
-                    title: '认一认',
-                    subtitle: '${today.sayWordCount} 个词 · 约 5 分钟',
-                    status: today.say.done
-                        ? '已完成'
-                        : sayCursor > 0
-                        ? '进行中 $sayCursor/${today.sayWordCount}'
-                        : '未开始',
-                    finished: today.say.finished,
-                    onTap: () => context.push('/today/say'),
-                  ),
-                ),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: _TaskCard(
-                    index: 2,
-                    title: '要哪个',
-                    subtitle: '${today.mandRoundTarget} 轮 · 约 5 分钟',
-                    status: today.mand.done
-                        ? '已完成'
-                        : today.mand.skipped
-                        ? '已跳过'
-                        : mandRounds > 0
-                        ? '进行中 $mandRounds/${today.mandRoundTarget}'
-                        : '未开始',
-                    finished: today.mand.finished,
-                    onTap: () => context.push('/today/mand'),
-                  ),
-                ),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // 宽窗口三张卡横排；窄窗口（手机竖屏）纵向排列可滚动。
+                if (constraints.maxWidth >= 700) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < cards.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 20),
+                        Expanded(child: cards[i]),
+                      ],
+                    ],
+                  );
+                }
+                return ListView(
+                  children: [
+                    for (var i = 0; i < cards.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 12),
+                      SizedBox(height: 220, child: cards[i]),
+                    ],
+                  ],
+                );
+              },
             ),
           ),
         ],

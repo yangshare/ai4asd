@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/ui/number_pad.dart';
 import '../features/eval/eval_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/instruction/instruction_screen.dart';
 import '../features/mand/mand_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/say/say_screen.dart';
@@ -37,6 +38,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/today/mand',
       builder: (ctx, state) => const MandScreen(),
+    ),
+    GoRoute(
+      path: '/today/instruction',
+      builder: (ctx, state) => const InstructionScreen(),
     ),
     GoRoute(
       path: '/training/:courseId',

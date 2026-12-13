@@ -12,6 +12,7 @@ import '../../core/plan/reinforcers.dart';
 import '../../core/plan/scheduler.dart';
 import '../../core/record/mand_round_log.dart';
 import '../../core/record/mastery_evaluator.dart';
+import '../../core/record/practice_event.dart';
 import '../../core/record/record_store.dart';
 import '../../core/storage/prefs_service.dart';
 import '../../core/storage/storage_keys.dart';
@@ -71,17 +72,13 @@ class TodayController extends AsyncNotifier<TodayState> {
     final dayIndex = dayIndexSince(firstDay, day);
     var plan = _readSavedPlan(prefs, day);
     if (plan == null) {
-      plan = planFor(
+      plan = await _generatePlan(
         day: day,
         dayIndex: dayIndex,
-        child: ChildState(
-          tier: prefs.getInt(StorageKeys.settingsTier, fallback: 2),
-          wordStatus: statuses,
-          reinforcers: reinforcers,
-        ),
-        recent: events,
         bank: bank,
-        recentCompletions: _readCompletions(prefs),
+        statuses: statuses,
+        recent: events,
+        reinforcers: reinforcers,
       );
       await _resetTodayKeys(prefs, plan);
       await _writeCompletion(prefs, plan, 0);
@@ -102,6 +99,11 @@ class TodayController extends AsyncNotifier<TodayState> {
         done: prefs.getBool(StorageKeys.todayMandDone),
         skipped: prefs.getBool(StorageKeys.todayMandSkipped),
       ),
+      instruction: TaskProgress(
+        done: prefs.getBool(StorageKeys.todayInstructionDone),
+        skipped: prefs.getBool(StorageKeys.todayInstructionSkipped),
+        cursor: prefs.getInt(StorageKeys.todayInstructionCursor),
+      ),
       mandLog: mandLog,
       mandReinforcers:
           prefs.getStringList(StorageKeys.todayMandReinforcers),
@@ -117,17 +119,13 @@ class TodayController extends AsyncNotifier<TodayState> {
     final prefs = ref.read(sharedPrefsProvider);
     final statuses =
         MasteryEvaluator.evaluateAll(s.bank.words, s.recentEvents, seededWordIds);
-    final plan = planFor(
+    final plan = await _generatePlan(
       day: s.day,
       dayIndex: 1,
-      child: ChildState(
-        tier: prefs.getInt(StorageKeys.settingsTier, fallback: 2),
-        wordStatus: statuses,
-        reinforcers: s.reinforcers,
-      ),
-      recent: s.recentEvents,
       bank: s.bank,
-      recentCompletions: _readCompletions(prefs),
+      statuses: statuses,
+      recent: s.recentEvents,
+      reinforcers: s.reinforcers,
     );
     await prefs.setString(StorageKeys.profileFirstDay, s.day);
     await prefs.setStringList(
@@ -238,6 +236,51 @@ class TodayController extends AsyncNotifier<TodayState> {
         .setStringList(StorageKeys.todayMandReinforcers, ids);
   }
 
+  /// 听指令判定一次：游标 +1；走完自动置完成。
+  Future<void> advanceInstruction() async {
+    final s = state.value;
+    if (s == null || s.plan == null) return;
+    final total = s.instructionItemCount;
+    final cursor = math.min(s.instruction.cursor + 1, total);
+    final instruction = s.instruction.copyWith(
+      cursor: cursor,
+      done: s.instruction.done || cursor >= total,
+    );
+    final next = s.copyWith(instruction: instruction);
+    state = AsyncData(next);
+    final prefs = ref.read(sharedPrefsProvider);
+    await prefs.setInt(StorageKeys.todayInstructionCursor, cursor);
+    if (instruction.done) {
+      await prefs.setBool(StorageKeys.todayInstructionDone, true);
+    }
+    await _writeCompletion(prefs, s.plan!, next.completedCount);
+  }
+
+  Future<void> completeInstruction() async {
+    final s = state.value;
+    if (s == null || s.plan == null || s.instruction.done) return;
+    final next = s.copyWith(
+      instruction: s.instruction.copyWith(done: true),
+    );
+    state = AsyncData(next);
+    final prefs = ref.read(sharedPrefsProvider);
+    await prefs.setBool(StorageKeys.todayInstructionDone, true);
+    await _writeCompletion(prefs, s.plan!, next.completedCount);
+  }
+
+  /// 跳过顺延：当天不做听指令，不计失败（算今日任务结束）。
+  Future<void> skipInstruction() async {
+    final s = state.value;
+    if (s == null || s.plan == null) return;
+    final next = s.copyWith(
+      instruction: s.instruction.copyWith(skipped: true),
+    );
+    state = AsyncData(next);
+    final prefs = ref.read(sharedPrefsProvider);
+    await prefs.setBool(StorageKeys.todayInstructionSkipped, true);
+    await _writeCompletion(prefs, s.plan!, next.completedCount);
+  }
+
   /// 重置今日计划：当作今天没练过（设计文档 §4）。
   ///
   /// 保留 today.day / today.plan（同一批词、同一个 dayIndex），清进度与
@@ -290,6 +333,44 @@ class TodayController extends AsyncNotifier<TodayState> {
     await prefs.setBool(StorageKeys.todayMandSkipped, false);
     await prefs.setString(StorageKeys.todayMandLog, '[]');
     await prefs.setStringList(StorageKeys.todayMandReinforcers, const []);
+    await prefs.setInt(StorageKeys.todayInstructionCursor, 0);
+    await prefs.setBool(StorageKeys.todayInstructionDone, false);
+    await prefs.setBool(StorageKeys.todayInstructionSkipped, false);
+  }
+
+  /// 生成当日计划（引导完成与跨天重排共用）。
+  ///
+  /// 听指令步数：读 prefs 当前值传给排课，并把排课结果的 steps 写回
+  /// （升级/回退只在生成计划时发生，当天已存的计划不重排）。
+  Future<DailyPlan> _generatePlan({
+    required String day,
+    required int dayIndex,
+    required WordBank bank,
+    required Map<String, WordStatus> statuses,
+    required List<PracticeEvent> recent,
+    required List<Reinforcer> reinforcers,
+  }) async {
+    final prefs = ref.read(sharedPrefsProvider);
+    final currentSteps =
+        prefs.getInt(StorageKeys.settingsInstructionSteps, fallback: 1);
+    final plan = planFor(
+      day: day,
+      dayIndex: dayIndex,
+      child: ChildState(
+        tier: prefs.getInt(StorageKeys.settingsTier, fallback: 2),
+        wordStatus: statuses,
+        reinforcers: reinforcers,
+      ),
+      recent: recent,
+      bank: bank,
+      recentCompletions: _readCompletions(prefs),
+      instructionSteps: currentSteps,
+    );
+    await prefs.setInt(
+      StorageKeys.settingsInstructionSteps,
+      plan.taskOf(TaskType.instruction)?.steps ?? currentSteps,
+    );
+    return plan;
   }
 
   /// 写当日完成度（done/total），并只保留近 30 天。

@@ -121,6 +121,33 @@ void main() {
     expect(state.mand.finished, isTrue);
   });
 
+  test('听指令：逐条推进，走完即完成；跳过也算结束', () async {
+    final container = await makeContainer();
+    await container.read(todayProvider.future);
+    await container.read(todayProvider.notifier).completeOnboarding(
+          {for (final w in testWordBank().words) w.wordId},
+        );
+
+    final total = container.read(todayProvider).value!.instructionItemCount;
+    expect(total, 5);
+    for (var i = 0; i < total; i++) {
+      await container.read(todayProvider.notifier).advanceInstruction();
+    }
+    var state = container.read(todayProvider).value!;
+    expect(state.instruction.cursor, total);
+    expect(state.instruction.done, isTrue);
+
+    final container2 = await makeContainer();
+    await container2.read(todayProvider.future);
+    await container2.read(todayProvider.notifier).completeOnboarding(
+          {for (final w in testWordBank().words) w.wordId},
+        );
+    await container2.read(todayProvider.notifier).skipInstruction();
+    state = container2.read(todayProvider).value!;
+    expect(state.instruction.skipped, isTrue);
+    expect(state.instruction.finished, isTrue);
+  });
+
   test('跨天：重新生成计划，dayIndex+1，旧完成记录留档', () async {
     var now = DateTime(2026, 12, 12, 9);
     final container = await makeContainer(clock: () => now);
@@ -184,7 +211,7 @@ void main() {
       reason: '命中的是今天已存的 today.plan，不重排',
     );
 
-    // 做完两件事：认一认走满 + 要哪个 8 轮。
+    // 做完三件事：认一认走满 + 要哪个 8 轮 + 听指令完成。
     for (var i = 0; i < state.sayWordCount; i++) {
       await container.read(todayProvider.notifier).advanceSay();
     }
@@ -195,8 +222,9 @@ void main() {
           .read(todayProvider.notifier)
           .recordMandRound(List.of(log), const []);
     }
+    await container.read(todayProvider.notifier).completeInstruction();
     expect(container.read(todayProvider).value!.isComplete, isTrue);
-    expect(readCompletions(container)['2026-12-12']!.done, 2);
+    expect(readCompletions(container)['2026-12-12']!.done, 3);
 
     // 主场景之一：家长点了「跳过顺延」后才重置。
     await container.read(todayProvider.notifier).setMandReinforcers(const ['food_0']);
@@ -215,7 +243,10 @@ void main() {
     expect(state.mand.skipped, isFalse);
     expect(state.mandLog, isEmpty);
     expect(state.mandReinforcers, isEmpty);
-    expect(state.isComplete, isFalse, reason: '两件事重新可做');
+    expect(state.instruction.done, isFalse);
+    expect(state.instruction.skipped, isFalse);
+    expect(state.instruction.cursor, 0);
+    expect(state.isComplete, isFalse, reason: '三件事重新可做');
     expect(store.events.map((e) => e.day), ['2026-12-11'],
         reason: '今天记录清空，昨天保留');
     expect(state.recentEvents.map((e) => e.day), ['2026-12-11']);

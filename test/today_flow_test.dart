@@ -43,7 +43,7 @@ Future<InMemoryRecordStore> _pumpApp(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('今日计划 → 认一认 → 要哪个 → 结算页', (tester) async {
+  testWidgets('今日计划 → 认一认 → 要哪个 → 听指令 → 结算页', (tester) async {
     final store = await _pumpApp(tester);
 
     // 首次使用：不勾任何词，直接开始。
@@ -53,6 +53,7 @@ void main() {
 
     expect(find.text('认一认'), findsOneWidget);
     expect(find.text('要哪个'), findsOneWidget);
+    expect(find.text('听指令'), findsOneWidget);
 
     // 认一认：8 次「说对了」（默认 8 个新词）。
     await tester.tap(find.text('认一认'));
@@ -84,7 +85,14 @@ void main() {
     await tester.tap(find.text('返回今日计划'));
     await tester.pumpAndSettle();
 
-    // 结算页：两个任务都打勾，不提供再来一轮。
+    // 听指令：未勾选已会词 → 词池为空，进入即完成。
+    await tester.tap(find.text('听指令'));
+    await tester.pumpAndSettle();
+    expect(find.text('听指令完成！'), findsOneWidget);
+    await tester.tap(find.text('返回今日计划'));
+    await tester.pumpAndSettle();
+
+    // 结算页：三个任务都打勾，不提供再来一轮。
     expect(find.text('今天完成啦！'), findsOneWidget);
     expect(find.textContaining('主动说出 8 次'), findsOneWidget);
     expect(find.text('再来一轮'), findsNothing);
@@ -149,9 +157,18 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // 第一遍：做完两件事 → 结算页，今天落盘 8 + 8 条。
+    Future<void> runInstruction() async {
+      await tester.tap(find.text('听指令'));
+      await tester.pumpAndSettle();
+      expect(find.text('听指令完成！'), findsOneWidget);
+      await tester.tap(find.text('返回今日计划'));
+      await tester.pumpAndSettle();
+    }
+
+    // 第一遍：做完三件事 → 结算页，今天落盘 8 + 8 条。
     await runSay();
     await runMand();
+    await runInstruction();
     expect(find.text('今天完成啦！'), findsOneWidget);
     expect(store.events.where((e) => e.taskType == 'say').length, 8);
     expect(store.events.where((e) => e.taskType == 'mand').length, 8);
@@ -168,6 +185,7 @@ void main() {
     expect(find.text('今天完成啦！'), findsNothing);
     expect(find.text('认一认'), findsOneWidget);
     expect(find.text('要哪个'), findsOneWidget);
+    expect(find.text('听指令'), findsOneWidget);
     expect(store.events, isEmpty, reason: '今天的记录被清空');
 
     // 等 SnackBar 自动消失，避免遮挡后续点击。
@@ -177,6 +195,7 @@ void main() {
     // 第二遍：同样的词、同样的流程再做一次。
     await runSay();
     await runMand();
+    await runInstruction();
     expect(find.text('今天完成啦！'), findsOneWidget);
     expect(store.events.where((e) => e.taskType == 'say').length, 8);
     expect(store.events.where((e) => e.taskType == 'mand').length, 8);

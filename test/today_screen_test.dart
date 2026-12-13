@@ -56,6 +56,7 @@ void main() {
     expect(find.text('第一次使用'), findsNothing);
     expect(find.text('认一认'), findsOneWidget);
     expect(find.text('要哪个'), findsOneWidget);
+    expect(find.text('听指令'), findsOneWidget);
     expect(find.textContaining('第 1 天'), findsOneWidget);
     expect(
       container.read(todayProvider).value!.wordStatus['food_0'],
@@ -74,7 +75,7 @@ void main() {
     expect(find.textContaining('进行中 1/'), findsOneWidget);
   });
 
-  testWidgets('两件事完成 → 今日完成页', (tester) async {
+  testWidgets('三件事完成 → 今日完成页', (tester) async {
     final container = await _pumpToday(tester);
     await tester.tap(find.text('开始今天的训练'));
     await tester.pumpAndSettle();
@@ -84,6 +85,7 @@ void main() {
       await container.read(todayProvider.notifier).advanceSay();
     }
     await container.read(todayProvider.notifier).completeMand();
+    await container.read(todayProvider.notifier).completeInstruction();
     await tester.pumpAndSettle();
 
     expect(find.text('今天完成啦！'), findsOneWidget);
@@ -106,6 +108,9 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('认一认'), findsOneWidget);
     expect(find.text('要哪个'), findsOneWidget);
+    // 第三张卡在 360x640 下位于首屏折叠线以下（ListView 懒构建），
+    // 默认 finder 跳过视口外子项；这里把 offstage 一并计入。
+    expect(find.text('听指令', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('宽屏 800x600：右侧图标贴卡片右缘', (tester) async {
@@ -132,6 +137,7 @@ void main() {
       await container.read(todayProvider.notifier).advanceSay();
     }
     await container.read(todayProvider.notifier).completeMand();
+    await container.read(todayProvider.notifier).completeInstruction();
     await tester.pumpAndSettle();
     expect(find.text('今天完成啦！'), findsOneWidget);
 
@@ -164,6 +170,7 @@ void main() {
       await container.read(todayProvider.notifier).advanceSay();
     }
     await container.read(todayProvider.notifier).completeMand();
+    await container.read(todayProvider.notifier).completeInstruction();
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('更多'));
@@ -225,5 +232,19 @@ void main() {
         .read(sharedPrefsProvider)
         .getStringList(StorageKeys.seedMasteredWords);
     expect(seeded.toSet(), {testWordBank().ofCategory('fruit').first.wordId});
+  });
+
+  testWidgets('听指令卡片显示进行中 N/M', (tester) async {
+    final container = await _pumpToday(tester);
+    // 只勾食物类 4 词 → 听指令词池 4 个 → 5 条上限取 4。
+    await tester.tap(find.text('这类都会').first);
+    await tester.pump();
+    await tester.tap(find.text('开始今天的训练'));
+    await tester.pumpAndSettle();
+
+    await container.read(todayProvider.notifier).advanceInstruction();
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('进行中 1/'), findsOneWidget);
   });
 }
