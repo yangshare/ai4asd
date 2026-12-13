@@ -39,24 +39,62 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           const SizedBox(height: 16),
           Expanded(
             child: SingleChildScrollView(
-              child: Wrap(
-                spacing: 12,
-                runSpacing: 12,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final word in today.bank.words)
-                    FilterChip(
-                      label: Text(word.name),
-                      selected: _selected.contains(word.wordId),
-                      onSelected: (value) {
-                        setState(() {
-                          if (value) {
-                            _selected.add(word.wordId);
-                          } else {
-                            _selected.remove(word.wordId);
-                          }
-                        });
-                      },
+                  for (final category in today.bank.categories) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12, bottom: 4),
+                      child: Row(
+                        children: [
+                          Text(
+                            category.name,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Spacer(),
+                          TextButton(
+                            onPressed: () => setState(() {
+                              _selected.addAll(
+                                category.words.map((w) => w.wordId),
+                              );
+                            }),
+                            child: const Text('这类都会'),
+                          ),
+                          TextButton(
+                            onPressed: () => setState(() {
+                              _selected.removeAll(
+                                category.words.map((w) => w.wordId),
+                              );
+                            }),
+                            child: const Text('清空本类'),
+                          ),
+                        ],
+                      ),
                     ),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        for (final word in category.words)
+                          FilterChip(
+                            label: Text(word.name),
+                            selected: _selected.contains(word.wordId),
+                            onSelected: (value) {
+                              setState(() {
+                                if (value) {
+                                  _selected.add(word.wordId);
+                                } else {
+                                  _selected.remove(word.wordId);
+                                }
+                              });
+                            },
+                          ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

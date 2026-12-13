@@ -8,6 +8,7 @@ import 'package:ai4asd/core/clock.dart';
 import 'package:ai4asd/core/record/mastery_evaluator.dart';
 import 'package:ai4asd/core/record/record_store.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
+import 'package:ai4asd/core/storage/storage_keys.dart';
 import 'package:ai4asd/features/today/today_controller.dart';
 import 'package:ai4asd/features/today/today_screen.dart';
 
@@ -187,5 +188,31 @@ void main() {
 
     expect(find.text('第一次使用'), findsOneWidget);
     expect(find.byTooltip('更多'), findsNothing);
+  });
+
+  testWidgets('勾选页按类别分组：这类都会 / 清空本类', (tester) async {
+    final container = await _pumpToday(tester);
+
+    expect(find.text('食物'), findsOneWidget);
+    expect(find.text('水果'), findsOneWidget);
+    expect(find.text('这类都会'), findsNWidgets(8));
+    expect(find.text('清空本类'), findsNWidgets(8));
+
+    // 第 1 个「这类都会」= 食物类 4 词；随后清空本类应把它移除。
+    await tester.tap(find.text('这类都会').first);
+    await tester.pump();
+    await tester.tap(find.text('清空本类').first);
+    await tester.pump();
+    await tester.tap(find.text('这类都会').first);
+    await tester.pump();
+    await tester.tap(find.text('开始今天的训练'));
+    await tester.pumpAndSettle();
+
+    final seeded = container
+        .read(sharedPrefsProvider)
+        .getStringList(StorageKeys.seedMasteredWords);
+    expect(seeded.toSet(), {
+      for (final w in testWordBank().ofCategory('food')) w.wordId,
+    });
   });
 }
