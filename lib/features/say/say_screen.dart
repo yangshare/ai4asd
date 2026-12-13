@@ -22,7 +22,6 @@ import '../training/engine/round_engine.dart';
 import '../training/engine/round_engine_state.dart';
 import '../training/engine/session_assembler.dart';
 import '../training/templates/say_word/say_word_template.dart';
-import '../training/widgets/light_feedback_overlay.dart';
 
 /// 认一认任务页（规格 §5.1）：把计划里的词做成 sayWord 回合，
 /// 家长逐词判定 P/E/F，事件立即落盘，游标推进 → 退出可续做。
@@ -153,8 +152,6 @@ class _SayScreenState extends ConsumerState<SayScreen> {
                           engineState.answerLocked,
                       child: template.build(context, args),
                     ),
-                    if (engineState.phase == RoundPhase.hintRound)
-                      const LightFeedbackOverlay(),
                   ],
                 ),
               ),

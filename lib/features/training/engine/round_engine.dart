@@ -71,10 +71,7 @@ class RoundEngine extends Notifier<RoundEngineState>
     _audio = ref.read(audioServiceProvider);
     _autoHintEnabled = ref.read(settingsProvider).autoHint;
     _guard = AnswerGuard();
-    state = state.copyWith(
-      phase: RoundPhase.awaitingSetup,
-      lightFeedback: lightFeedback,
-    );
+    state = state.copyWith(phase: RoundPhase.awaitingSetup);
     if (settingSaved) {
       _beginSession();
     }
