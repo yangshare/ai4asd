@@ -159,9 +159,15 @@ void main() {
 
     await tester.tap(find.text('说对了'));
     await tester.pump();
-    // 300ms 去抖已过、900ms 锁定未结束：这一下会被引擎锁定拒绝，不得落盘。
+    // 第一次作答被接受后引擎进入 900ms 锁定，本页 IgnorePointer 会吞掉锁定期间
+    // 的真实触点（命中测试阶段即丢弃），真实 tap 到不了记录钩子。为观测
+    // 「锁定内的第二次提交不得落盘」这条不变量，这里直驱按钮回调绕过 UI 门禁：
+    // 400ms > 模板 300ms 冷却，调用会经 _RecordingEngine → _submitPrompt 到达引擎。
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.text('说对了'));
+    final button = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, '说对了'),
+    );
+    button.onPressed!();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1000));
 
