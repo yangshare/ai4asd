@@ -133,7 +133,7 @@ class _SayScreenState extends ConsumerState<SayScreen> {
           final template = SayWordTemplate(onHint: _playHint);
           final args = RoundTemplateArgs(
             round: round,
-            engine: _RecordingEngine(_engine, _record),
+            engine: _RecordingEngine(_engine, _submitPrompt),
             guard: _engine.guardOrNull ?? _fallbackGuard,
             toast: _toast,
             hintVisible: engineState.hintVisible,
@@ -237,10 +237,8 @@ class _SayScreenState extends ConsumerState<SayScreen> {
     _tryAutoJudge();
   }
 
-  void _record(PromptLevel level) {
-    final round = ref.read(roundEngineProvider).currentRound;
-    if (round == null) return;
-    final wordId = round.extra['wordId']?.toString() ?? '';
+  /// 落盘一条认一认记录（wordId / 耗时在提交前捕获，F 会推进回合）。
+  void _record(PromptLevel level, String wordId, int durationMs) {
     final now = DateTime.now();
     unawaited(ref.read(recordStoreProvider).append(PracticeEvent(
           ts: now.toIso8601String(),
@@ -249,10 +247,31 @@ class _SayScreenState extends ConsumerState<SayScreen> {
           targetId: wordId,
           promptLevel: level,
           attempts: 1,
-          durationMs: now.difference(_shownAt).inMilliseconds,
+          durationMs: durationMs,
           skipped: level == PromptLevel.f,
         )));
     unawaited(ref.read(todayProvider.notifier).advanceSay());
+  }
+
+  /// 提交家长判定：**引擎接受后**才落盘。
+  ///
+  /// 提交前先读引擎状态：非作答阶段 / 已锁定（含 F 之外的 900ms 正确反馈窗口）
+  /// 一律不落盘；提交后 state 没变化（防抖锁拒绝）也不落盘。
+  void _submitPrompt(PromptLevel level) {
+    final before = ref.read(roundEngineProvider);
+    final wordId = before.currentRound?.extra['wordId']?.toString() ?? '';
+    final durationMs = DateTime.now().difference(_shownAt).inMilliseconds;
+    if (before.phase != RoundPhase.roundActive || before.answerLocked) {
+      // 仍转交引擎（它自己会拒绝），只是不产生记录。
+      _engine.submitAnswer(PromptAnswer(level));
+      return;
+    }
+    _engine.submitAnswer(PromptAnswer(level));
+    final after = ref.read(roundEngineProvider);
+    final accepted = after.answerLocked ||
+        after.roundIndex != before.roundIndex ||
+        after.phase != before.phase;
+    if (accepted) _record(level, wordId, durationMs);
   }
 
   Future<void> _tryAutoJudge() async {
@@ -293,8 +312,7 @@ class _SayScreenState extends ConsumerState<SayScreen> {
         latest.roundIndex != roundIndex) {
       return;
     }
-    _record(level);
-    _engine.submitAnswer(PromptAnswer(level));
+    _submitPrompt(level);
   }
 
   /// 「给提示」：播该词的示范音（不是题干音，避免把词音当成提示提前播）。
@@ -333,22 +351,20 @@ class _SayScreenState extends ConsumerState<SayScreen> {
   }
 }
 
-/// 记录钩子：模板提交 PromptAnswer 之前先落盘（引擎不感知记录层）。
-///
-/// 顺序安全依赖一条不变量：认一认的三种判定（P/E/F）都会被引擎接受并推进
-/// 回合，而 `_enterRound` 每次进新回合都会 reset 防抖锁——所以「先落盘、
-/// 引擎后拒绝」的错位在当前流程里不可达（见 say_screen_test 的
-/// 「1.5 秒内连续判定两个词」）。若将来复用本模式（听指令 / ASR 自动判定），
-/// 必须先确认引擎一定接受该提交，否则改成「引擎接受后再落盘」。
+/// 记录钩子：把模板提交的家长判定转成 `_submitPrompt`（引擎接受后才落盘）。
+/// 引擎不感知记录层，其余载荷原样透传。
 class _RecordingEngine implements RoundEngineApi {
-  _RecordingEngine(this._inner, this._onPrompt);
+  _RecordingEngine(this._inner, this._submitPrompt);
 
   final RoundEngineApi _inner;
-  final void Function(PromptLevel level) _onPrompt;
+  final void Function(PromptLevel level) _submitPrompt;
 
   @override
   void submitAnswer(AnswerPayload payload) {
-    if (payload is PromptAnswer) _onPrompt(payload.level);
+    if (payload is PromptAnswer) {
+      _submitPrompt(payload.level);
+      return;
+    }
     _inner.submitAnswer(payload);
   }
 
