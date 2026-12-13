@@ -64,7 +64,7 @@ class _InstructionScreenState extends ConsumerState<InstructionScreen> {
   @override
   void dispose() {
     // 非按钮退出（系统返回/手势/路由替换）不会经过 _exit：这里兜底停引擎，
-    // 否则旧的 feedback/light 计时器会在下次进入的新会话中推进回合。
+    // 否则旧的 feedback 计时器会在下次进入的新会话中推进回合。
     _sessionEngine.exitSession();
     super.dispose();
   }
