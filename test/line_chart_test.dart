@@ -36,4 +36,15 @@ void main() {
     ));
     expect(find.text('数据还不够'), findsOneWidget);
   });
+
+  test('lineSegments 跨 null 连接相邻非 null 点', () {
+    expect(lineSegments(const [0.2, null, 0.8]), [(0, 2)]);
+    expect(lineSegments(const [null, 0.5, null]), isEmpty);
+    expect(
+      lineSegments(const [0.1, 0.2, null, 0.4]),
+      [(0, 1), (1, 3)],
+    );
+    expect(lineSegments(const []), isEmpty);
+    expect(lineSegments(const [null, null]), isEmpty);
+  });
 }

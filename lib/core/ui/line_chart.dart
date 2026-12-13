@@ -2,6 +2,23 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+/// 需要连线的下标对：相邻两个非 null 点相连，null 只表示该日无点、不打断
+/// 时间轴（规格 §3.3「折线连接相邻有效点」）。
+///
+/// 例：`[0.2, null, 0.8]` → `[(0, 2)]`；`[null, 0.5, null]` → `[]`；
+/// `[0.1, 0.2, null, 0.4]` → `[(0, 1), (1, 3)]`。
+List<(int, int)> lineSegments(List<double?> values) {
+  final segments = <(int, int)>[];
+  int? previous;
+  for (var i = 0; i < values.length; i++) {
+    if (values[i] == null) continue;
+    final prev = previous;
+    if (prev != null) segments.add((prev, i));
+    previous = i;
+  }
+  return segments;
+}
+
 /// 折线图数据系列。[values] 与 [LineChart.labels] 按下标对齐，null 表示该日无点。
 class LineSeries {
   const LineSeries({
@@ -146,19 +163,13 @@ class _LineChartPainter extends CustomPainter {
         ..color = s.color
         ..style = PaintingStyle.fill;
 
-      // 相邻非 null 点之间连线；遇 null 断开。
-      Offset? previous;
-      for (var i = 0; i < s.values.length; i++) {
-        final v = s.values[i];
-        if (v == null) {
-          previous = null;
-          continue;
-        }
-        final p = _pointFor(i, v, chart);
-        if (previous != null) {
-          canvas.drawLine(previous, p, linePaint);
-        }
-        previous = p;
+      // 跨过 null 连接相邻非 null 点：无数据的日子只是没有点，不断线。
+      for (final (from, to) in lineSegments(s.values)) {
+        canvas.drawLine(
+          _pointFor(from, s.values[from]!, chart),
+          _pointFor(to, s.values[to]!, chart),
+          linePaint,
+        );
       }
 
       for (var i = 0; i < s.values.length; i++) {

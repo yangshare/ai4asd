@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/eval/eval_models.dart';
+import '../../core/plan/day_utils.dart';
 import '../../core/progress/progress_models.dart';
 import '../../core/ui/line_chart.dart';
 import 'progress_controller.dart';
@@ -64,7 +65,7 @@ class _OverviewTab extends ConsumerWidget {
   }
 }
 
-class _OverviewBody extends StatelessWidget {
+class _OverviewBody extends ConsumerWidget {
   const _OverviewBody({required this.data});
 
   static const Color _sayRateColor = Color(0xFF63B8FF);
@@ -73,13 +74,21 @@ class _OverviewBody extends StatelessWidget {
   final ProgressData data;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final snapshot = data.snapshot;
     final summary = snapshot.summary;
     final evalDue = isEvalDue(
       today: snapshot.today,
       history: data.evalHistory,
     );
+    // 没有任何记录时两张图都传空数据，各自显示「数据还不够」占位（§6.1）。
+    final labels =
+        data.hasRecords ? _last30Labels(snapshot.today) : const <String>[];
+    final List<double?> sayRateValues =
+        data.hasRecords ? _sayRateValues(snapshot) : const [];
+    final List<double?> masteryValues = data.hasRecords
+        ? [for (final p in snapshot.masterySeries) p.value]
+        : const [];
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -94,7 +103,11 @@ class _OverviewBody extends StatelessWidget {
               title: const Text('该复评了'),
               subtitle: const Text('距上次评估超过 4 周，点击去评估'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/eval'),
+              // 复评保存后回来重新加载，到期的横幅随新历史消失。
+              onTap: () async {
+                await context.push('/eval');
+                ref.invalidate(progressProvider);
+              },
             ),
           ),
           const SizedBox(height: 12),
@@ -147,13 +160,14 @@ class _OverviewBody extends StatelessWidget {
         _ChartCard(
           title: '主动说出率（近 30 天）',
           child: LineChart(
-            labels: _labels(snapshot.sayRateSeries),
+            key: const ValueKey('say-rate-chart'),
+            labels: labels,
             maxY: 1.0,
             series: [
               LineSeries(
                 name: '主动说出率',
                 color: _sayRateColor,
-                values: [for (final p in snapshot.sayRateSeries) p.value],
+                values: sayRateValues,
               ),
             ],
           ),
@@ -162,12 +176,13 @@ class _OverviewBody extends StatelessWidget {
         _ChartCard(
           title: '累计掌握词数（近 30 天）',
           child: LineChart(
-            labels: _labels(snapshot.masterySeries),
+            key: const ValueKey('mastery-chart'),
+            labels: labels,
             series: [
               LineSeries(
                 name: '累计掌握词数',
                 color: _masteryColor,
-                values: [for (final p in snapshot.masterySeries) p.value],
+                values: masteryValues,
               ),
             ],
           ),
@@ -176,10 +191,23 @@ class _OverviewBody extends StatelessWidget {
     );
   }
 
-  /// x 轴标签统一 `MM-DD`。
-  static List<String> _labels(List<DailyPoint> points) => [
-        for (final p in points) p.day.length >= 10 ? p.day.substring(5) : p.day,
+  /// 近 30 天日期标签（`MM-DD`），从 today-29 到 today。
+  static List<String> _last30Labels(String today) => [
+        for (var i = 29; i >= 0; i--) _mmdd(shiftDay(today, -i)),
       ];
+
+  /// 主动说出率对齐 30 天日期轴：没有 mand 事件的日子补 null。
+  static List<double?> _sayRateValues(ProgressSnapshot snapshot) {
+    final byDay = {
+      for (final p in snapshot.sayRateSeries) p.day: p.value,
+    };
+    return [
+      for (var i = 29; i >= 0; i--) byDay[shiftDay(snapshot.today, -i)],
+    ];
+  }
+
+  static String _mmdd(String day) =>
+      day.length >= 10 ? day.substring(5) : day;
 }
 
 class _StatCard extends StatelessWidget {

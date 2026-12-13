@@ -94,8 +94,36 @@ void main() {
     expect(find.text('这周还没有训练记录，先完成一次今日计划吧。'), findsOneWidget);
     expect(find.text('0'), findsNWidgets(3));
     expect(find.byType(LineChart), findsNWidgets(2));
-    // 主动说出率没有 mand 事件 → 0 个点 → 占位；累计掌握曲线总有 30 个点。
-    expect(find.text('数据还不够'), findsOneWidget);
+    // 没有任何记录时两张图都传空数据，各自显示占位文案（§6.1 空状态）。
+    expect(find.text('数据还不够'), findsNWidgets(2));
+  });
+
+  testWidgets('主动说出率曲线使用 30 天日期轴，缺失日补 null', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await _pumpProgress(tester);
+
+    final sayChart = tester.widget<LineChart>(
+      find.byKey(const ValueKey('say-rate-chart')),
+    );
+    expect(sayChart.labels.length, 30);
+    expect(sayChart.labels.first, '11-13');
+    expect(sayChart.labels.last, '12-12');
+    expect(sayChart.series.single.values.length, 30);
+    expect(sayChart.series.single.values, contains(null));
+    expect(sayChart.series.single.values.last, 1.0);
+
+    final masteryChart = tester.widget<LineChart>(
+      find.byKey(const ValueKey('mastery-chart')),
+    );
+    expect(masteryChart.labels.length, 30);
+    expect(masteryChart.series.single.values.length, 30);
+    expect(masteryChart.series.single.values, isNot(contains(null)));
   });
 
   testWidgets('评估到期：顶部显示「该复评了」', (tester) async {
