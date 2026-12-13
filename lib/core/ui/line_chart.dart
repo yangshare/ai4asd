@@ -1,0 +1,207 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+/// 折线图数据系列。[values] 与 [LineChart.labels] 按下标对齐，null 表示该日无点。
+class LineSeries {
+  const LineSeries({
+    required this.name,
+    required this.color,
+    required this.values,
+  });
+
+  final String name;
+  final Color color;
+  final List<double?> values;
+}
+
+/// 轻量折线图（自绘，无第三方图表依赖）。
+///
+/// 所有系列的可见点（非 null）总数不足 2 时只显示占位文案「数据还不够」。
+class LineChart extends StatelessWidget {
+  const LineChart({
+    super.key,
+    required this.labels,
+    required this.series,
+    this.maxY,
+    this.height = 160,
+  });
+
+  /// x 轴标签（如 `MM-DD`），长度与各 series 的 values 一致。
+  final List<String> labels;
+  final List<LineSeries> series;
+
+  /// y 轴最大值；默认取 1.0 与所有非 null 值的较大者。比率图调用方传 1.0。
+  final double? maxY;
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    var pointCount = 0;
+    var valueMax = 1.0;
+    for (final s in series) {
+      for (final v in s.values) {
+        if (v != null) {
+          pointCount++;
+          if (v > valueMax) valueMax = v;
+        }
+      }
+    }
+    if (pointCount < 2) {
+      return const Center(child: Text('数据还不够'));
+    }
+
+    // 显式传入的 maxY 也至少覆盖实际最大值，避免曲线被裁到画布外。
+    final effectiveMax = math.max(maxY ?? 1.0, valueMax);
+    return SizedBox(
+      width: double.infinity,
+      height: height,
+      child: CustomPaint(
+        painter: _LineChartPainter(
+          labels: labels,
+          series: series,
+          maxY: effectiveMax,
+        ),
+      ),
+    );
+  }
+}
+
+class _LineChartPainter extends CustomPainter {
+  _LineChartPainter({
+    required this.labels,
+    required this.series,
+    required this.maxY,
+  });
+
+  final List<String> labels;
+  final List<LineSeries> series;
+  final double maxY;
+
+  static const Color _gridColor = Color(0x5563B8FF); // 与雷达图网格一致
+  static const double _leftPad = 38;
+  static const double _rightPad = 14;
+  static const double _topPad = 18;
+  static const double _bottomPad = 24;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.width <= _leftPad + _rightPad ||
+        size.height <= _topPad + _bottomPad) {
+      return;
+    }
+    final chart = Rect.fromLTRB(
+      _leftPad,
+      _topPad,
+      size.width - _rightPad,
+      size.height - _bottomPad,
+    );
+
+    _paintGrid(canvas, chart);
+    _paintYMaxLabel(canvas, chart);
+    _paintSeries(canvas, chart);
+    _paintXLabels(canvas, chart);
+  }
+
+  /// 3 条水平网格线：0 / 50% / 100%。
+  void _paintGrid(Canvas canvas, Rect chart) {
+    final gridPaint = Paint()
+      ..color = _gridColor
+      ..strokeWidth = 1;
+    for (final fraction in const [0.0, 0.5, 1.0]) {
+      final y = chart.bottom - chart.height * fraction;
+      canvas.drawLine(Offset(chart.left, y), Offset(chart.right, y), gridPaint);
+    }
+  }
+
+  /// y 轴最大值标签：比率为 100%，其余为整数（小数保留一位）。
+  void _paintYMaxLabel(Canvas canvas, Rect chart) {
+    final text = maxY == 1.0
+        ? '100%'
+        : (maxY == maxY.roundToDouble()
+            ? maxY.toInt().toString()
+            : maxY.toStringAsFixed(1));
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: const TextStyle(fontSize: 11, color: Colors.black54),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(
+      canvas,
+      Offset(chart.left - tp.width - 4, chart.top - tp.height / 2),
+    );
+  }
+
+  void _paintSeries(Canvas canvas, Rect chart) {
+    for (final s in series) {
+      final linePaint = Paint()
+        ..color = s.color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round;
+      final pointPaint = Paint()
+        ..color = s.color
+        ..style = PaintingStyle.fill;
+
+      // 相邻非 null 点之间连线；遇 null 断开。
+      Offset? previous;
+      for (var i = 0; i < s.values.length; i++) {
+        final v = s.values[i];
+        if (v == null) {
+          previous = null;
+          continue;
+        }
+        final p = _pointFor(i, v, chart);
+        if (previous != null) {
+          canvas.drawLine(previous, p, linePaint);
+        }
+        previous = p;
+      }
+
+      for (var i = 0; i < s.values.length; i++) {
+        final v = s.values[i];
+        if (v == null) continue;
+        canvas.drawCircle(_pointFor(i, v, chart), 3, pointPaint);
+      }
+    }
+  }
+
+  Offset _pointFor(int i, double value, Rect chart) {
+    final ratio = (value / maxY).clamp(0.0, 1.0);
+    return Offset(_xFor(i, chart), chart.bottom - chart.height * ratio);
+  }
+
+  double _xFor(int i, Rect chart) {
+    final n = labels.length;
+    if (n <= 1) return chart.center.dx;
+    final index = i.clamp(0, n - 1);
+    return chart.left + chart.width * index / (n - 1);
+  }
+
+  /// x 轴只标第一、中间、最后一个标签（下标去重，避免 2 个标签时重复）。
+  void _paintXLabels(Canvas canvas, Rect chart) {
+    final n = labels.length;
+    if (n == 0) return;
+    for (final i in <int>{0, n ~/ 2, n - 1}) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: labels[i],
+          style: const TextStyle(fontSize: 11, color: Colors.black54),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final x = _xFor(i, chart);
+      final dx = i == 0
+          ? x
+          : (i == n - 1 ? x - tp.width : x - tp.width / 2);
+      tp.paint(canvas, Offset(dx, chart.bottom + 6));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LineChartPainter old) =>
+      old.labels != labels || old.series != series || old.maxY != maxY;
+}
