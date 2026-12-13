@@ -93,12 +93,8 @@ String _targetName(ProviderContainer container, int index) {
 /// 缺图时卡面走 [PlaceholderImage]（显示标签首字），单字词会出现两个
 /// 同名 Text（占位图 30 号 + 卡面标签 20 号）——两者都在同一张卡的
 /// GestureDetector 内，取第一个即可，点击效果相同。
-Future<void> _tapCard(
-  WidgetTester tester,
-  String label, {
-  bool warnIfMissed = true,
-}) =>
-    tester.tap(find.text(label).first, warnIfMissed: warnIfMissed);
+Future<void> _tapCard(WidgetTester tester, String label) =>
+    tester.tap(find.text(label).first);
 
 void main() {
   testWidgets('一次点对 → P；进回合播指令音', (tester) async {
@@ -186,20 +182,23 @@ void main() {
     expect(find.text('第 2/5 条'), findsOneWidget);
   });
 
-  testWidgets('正确反馈窗口内再点一次：不落第二条记录', (tester) async {
+  testWidgets('反馈窗口内点『没说』：锁定分支不落第二条记录', (tester) async {
     final store = InMemoryRecordStore();
     final container = await _pumpInstruction(tester, store: store);
 
     await _tapCard(tester, _targetName(container, 0));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    // 锁定期间页面被 IgnorePointer 吞掉触点，点击到不了卡片——正是本用例
-    // 要验证的不变量（第二次点不落第二条记录），故不报「未命中」警告。
-    await _tapCard(
-      tester,
-      _targetName(container, 0),
-      warnIfMissed: false,
+    expect(container.read(roundEngineProvider).answerLocked, isTrue);
+    // 正确反馈窗口内（取窗口一半，随 feedbackWindow 同步伸缩）：卡片被
+    // IgnorePointer 挡住，但家长条在忽略区之外——点「没说」是用户真实可达
+    // 的路径，必须走到 _submitAnswer 的锁定分支（引擎直接拒绝，不落第二条
+    // 记录）。若实现被回退成「先落盘再提交」，这里会多出一条 F 记录。
+    await tester.pump(
+      Duration(
+        milliseconds: RoundEngine.feedbackWindow.inMilliseconds ~/ 2,
+      ),
     );
+    await tester.tap(find.text('没说'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1000));
 
