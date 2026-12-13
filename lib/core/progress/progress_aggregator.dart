@@ -150,7 +150,8 @@ class ProgressAggregator {
     return points;
   }
 
-  /// 每个词的当前状态与卡住标记；停用词也返回，仅标记 `disabled`。
+  /// 每个词的当前状态与卡住标记；停用词也返回，仅标记 `disabled`，
+  /// 且不计为卡住（停用词不参与统计）。
   static List<WordProgress> wordProgress({
     required String today,
     required WordBank bank,
@@ -180,10 +181,12 @@ class ProgressAggregator {
           word: word,
           categoryName: categoryNames[word.wordId] ?? word.categoryId,
           status: statuses[word.wordId] ?? WordStatus.unlearned,
-          stuck: _isStuck(
-            statuses[word.wordId] ?? WordStatus.unlearned,
-            sayByWord[word.wordId],
-          ),
+          stuck:
+              !word.disabled &&
+              _isStuck(
+                statuses[word.wordId] ?? WordStatus.unlearned,
+                sayByWord[word.wordId],
+              ),
           disabled: word.disabled,
         ),
     ];

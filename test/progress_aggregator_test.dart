@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/core/plan/plan_models.dart';
 import 'package:ai4asd/core/progress/progress_aggregator.dart';
+import 'package:ai4asd/core/record/mastery_evaluator.dart';
 import 'package:ai4asd/core/record/practice_event.dart';
 import 'package:ai4asd/core/speech/prompt_level.dart';
 
@@ -23,6 +24,15 @@ PracticeEvent _mand(String day, String id, PromptLevel level) => PracticeEvent(
   promptLevel: level,
   reinforcerId: id,
 );
+
+PracticeEvent _instruction(String day, String id, PromptLevel level) =>
+    PracticeEvent(
+      ts: '${day}T10:10:00.000',
+      day: day,
+      taskType: 'instruction',
+      targetId: id,
+      promptLevel: level,
+    );
 
 void main() {
   test('本周：第 7 天计入、第 8 天不计，已会词不计新增', () {
@@ -240,5 +250,63 @@ void main() {
       disabledWordIds: const {},
     );
     expect(words.map((w) => w.wordId), ['food_0', 'food_1']);
+  });
+
+  test('卡住词排序只看 say 事件', () {
+    final words = ProgressAggregator.stuckWords(
+      today: '2026-12-13',
+      bank: testWordBank(),
+      events: [
+        _say('2026-12-09', 'food_0', PromptLevel.e),
+        _say('2026-12-10', 'food_0', PromptLevel.e),
+        _say('2026-12-12', 'food_0', PromptLevel.f),
+        _say('2026-12-09', 'food_1', PromptLevel.e),
+        _say('2026-12-10', 'food_1', PromptLevel.f),
+        _say('2026-12-11', 'food_1', PromptLevel.e),
+        // 更晚的非 P instruction 事件不应影响 say 口径的排序。
+        _instruction('2026-12-13', 'food_1', PromptLevel.f),
+      ],
+      seededWordIds: const {},
+      disabledWordIds: const {},
+    );
+    expect(words.map((w) => w.wordId), ['food_0', 'food_1']);
+  });
+
+  test('掌握曲线不统计停用词', () {
+    final series = ProgressAggregator.masterySeries(
+      today: '2026-12-13',
+      bank: testWordBank(),
+      events: [
+        _say('2026-12-12', 'food_0', PromptLevel.p),
+        _say('2026-12-13', 'food_0', PromptLevel.p),
+        _say('2026-12-12', 'food_1', PromptLevel.p),
+        _say('2026-12-13', 'food_1', PromptLevel.p),
+      ],
+      seededWordIds: const {},
+      disabledWordIds: const {'food_0'},
+    );
+    expect(series.last.value, 1); // 只计入未停用的 food_1
+  });
+
+  test('停用词不进入卡住词', () {
+    final snapshot = ProgressAggregator.snapshot(
+      today: '2026-12-13',
+      bank: testWordBank(),
+      events: [
+        _say('2026-12-10', 'food_0', PromptLevel.e),
+        _say('2026-12-11', 'food_0', PromptLevel.f),
+        _say('2026-12-12', 'food_0', PromptLevel.e),
+      ],
+      completions: const [],
+      seededWordIds: const {},
+      disabledWordIds: const {'food_0'},
+    );
+    final progress = snapshot.words.firstWhere(
+      (w) => w.word.wordId == 'food_0',
+    );
+    expect(progress.status, WordStatus.learning);
+    expect(progress.disabled, isTrue);
+    expect(progress.stuck, isFalse);
+    expect(snapshot.stuckWords, isEmpty);
   });
 }
