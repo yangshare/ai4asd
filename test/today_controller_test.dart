@@ -347,4 +347,23 @@ void main() {
     expect(decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
         isNot(contains('2026-12-12')));
   });
+
+  test('跨零点重置：仍按计划日移除跳过记录', () async {
+    var now = DateTime(2026, 12, 12, 9);
+    final container = await makeContainer(clock: () => now);
+    await container.read(todayProvider.future);
+    await container.read(todayProvider.notifier).completeOnboarding({});
+    await container.read(todayProvider.notifier).skipMand();
+
+    final prefs = container.read(sharedPrefsProvider);
+    expect(decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
+        contains('2026-12-12'));
+
+    // App 未重载，跨零点后直接点「重置今日计划」。
+    now = DateTime(2026, 12, 13, 0, 30);
+    await container.read(todayProvider.notifier).resetToday();
+    expect(decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
+        isNot(contains('2026-12-12')),
+        reason: '按计划日（2026-12-12）清理，而不是按时钟日');
+  });
 }

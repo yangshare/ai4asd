@@ -297,7 +297,7 @@ class TodayController extends AsyncNotifier<TodayState> {
     final s = state.value;
     if (s == null || s.plan == null) return;
     final prefs = ref.read(sharedPrefsProvider);
-    await _clearTodayProgress(prefs);
+    await _clearTodayProgress(prefs, s.day);
     // 完成数归零与 30 天裁剪复用日常打卡同一条路径。
     await _writeCompletion(prefs, s.plan!, 0);
     await ref.read(recordStoreProvider).deleteDay(s.day);
@@ -329,12 +329,15 @@ class TodayController extends AsyncNotifier<TodayState> {
       StorageKeys.todayPlan,
       jsonEncode(plan.toJson()),
     );
-    await _clearTodayProgress(prefs);
+    await _clearTodayProgress(prefs, plan.day);
   }
 
   /// 清空今日进度键（两条重置路径共用：跨天重排与手动重置）。
-  Future<void> _clearTodayProgress(PrefsService prefs) async {
-    final today = dayString(ref.read(nowProvider)());
+  ///
+  /// [day] 是要清理的「计划日」，由调用方传入：跨天重排传 `plan.day`，
+  /// 手动重置传状态的 `s.day`。不能按时钟日清理——App 跨零点未重载时，
+  /// 两者可能不一致，会漏删计划日写下的跳过记录。
+  Future<void> _clearTodayProgress(PrefsService prefs, String day) async {
     await prefs.setInt(StorageKeys.todaySayCursor, 0);
     await prefs.setBool(StorageKeys.todaySayDone, false);
     await prefs.setBool(StorageKeys.todayMandDone, false);
@@ -344,10 +347,10 @@ class TodayController extends AsyncNotifier<TodayState> {
     await prefs.setInt(StorageKeys.todayInstructionCursor, 0);
     await prefs.setBool(StorageKeys.todayInstructionDone, false);
     await prefs.setBool(StorageKeys.todayInstructionSkipped, false);
-    // 「重置今日计划」撤回今天的跳过记录；跨天重排不会误删往日记录。
+    // 「重置今日计划」撤回计划日的跳过记录；跨天重排不会误删往日记录。
     final skipDays = removeSkipDay(
       decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
-      today,
+      day,
     );
     await prefs.setString(StorageKeys.mandSkipDays, encodeSkipDays(skipDays));
   }
