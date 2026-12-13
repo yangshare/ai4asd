@@ -10,6 +10,7 @@ import 'package:ai4asd/core/record/mand_round_log.dart';
 import 'package:ai4asd/core/record/mastery_evaluator.dart';
 import 'package:ai4asd/core/record/practice_event.dart';
 import 'package:ai4asd/core/record/record_store.dart';
+import 'package:ai4asd/core/record/skip_day_log.dart';
 import 'package:ai4asd/core/speech/prompt_level.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
 import 'package:ai4asd/core/storage/storage_keys.dart';
@@ -330,5 +331,20 @@ void main() {
           .getInt(StorageKeys.settingsInstructionSteps),
       2,
     );
+  });
+
+  test('跳过提要求写入 skipDays，重置移除当天', () async {
+    final container = await makeContainer();
+    await container.read(todayProvider.future);
+    await container.read(todayProvider.notifier).completeOnboarding({});
+    await container.read(todayProvider.notifier).skipMand();
+
+    final prefs = container.read(sharedPrefsProvider);
+    expect(decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
+        contains('2026-12-12'));
+
+    await container.read(todayProvider.notifier).resetToday();
+    expect(decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
+        isNot(contains('2026-12-12')));
   });
 }

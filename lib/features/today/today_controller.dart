@@ -14,6 +14,7 @@ import '../../core/record/mand_round_log.dart';
 import '../../core/record/mastery_evaluator.dart';
 import '../../core/record/practice_event.dart';
 import '../../core/record/record_store.dart';
+import '../../core/record/skip_day_log.dart';
 import '../../core/storage/prefs_service.dart';
 import '../../core/storage/storage_keys.dart';
 import 'today_state.dart';
@@ -224,6 +225,12 @@ class TodayController extends AsyncNotifier<TodayState> {
     state = AsyncData(next);
     final prefs = ref.read(sharedPrefsProvider);
     await prefs.setBool(StorageKeys.todayMandSkipped, true);
+    // 跨天保留跳过日，用于「连续跳过 3 天」的饱和判断。
+    final skipDays = addSkipDay(
+      decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
+      s.day,
+    );
+    await prefs.setString(StorageKeys.mandSkipDays, encodeSkipDays(skipDays));
     await _writeCompletion(prefs, s.plan!, next.completedCount);
   }
 
@@ -327,6 +334,7 @@ class TodayController extends AsyncNotifier<TodayState> {
 
   /// 清空今日进度键（两条重置路径共用：跨天重排与手动重置）。
   Future<void> _clearTodayProgress(PrefsService prefs) async {
+    final today = dayString(ref.read(nowProvider)());
     await prefs.setInt(StorageKeys.todaySayCursor, 0);
     await prefs.setBool(StorageKeys.todaySayDone, false);
     await prefs.setBool(StorageKeys.todayMandDone, false);
@@ -336,6 +344,12 @@ class TodayController extends AsyncNotifier<TodayState> {
     await prefs.setInt(StorageKeys.todayInstructionCursor, 0);
     await prefs.setBool(StorageKeys.todayInstructionDone, false);
     await prefs.setBool(StorageKeys.todayInstructionSkipped, false);
+    // 「重置今日计划」撤回今天的跳过记录；跨天重排不会误删往日记录。
+    final skipDays = removeSkipDay(
+      decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
+      today,
+    );
+    await prefs.setString(StorageKeys.mandSkipDays, encodeSkipDays(skipDays));
   }
 
   /// 生成当日计划（引导完成与跨天重排共用）。
