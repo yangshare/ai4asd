@@ -196,7 +196,7 @@ class _RoundView extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '第 ${state.completedRounds + 1}/${state.roundTarget} 轮',
+            '第 ${state.currentRoundNumber}/${state.roundTarget} 轮',
             style: const TextStyle(fontSize: 18, color: Color(0xFF8D6E63)),
           ),
           const SizedBox(height: 12),

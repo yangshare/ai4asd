@@ -38,6 +38,12 @@ class MandState {
   final bool skipped;
 
   int get completedRounds => log.length;
+
+  /// 当前轮次（1 基）。feedback 阶段本轮已写入 log，不能再 +1，
+  /// 否则末轮会显示成第 9/8 轮。
+  int get currentRoundNumber =>
+      phase == MandPhase.feedback ? completedRounds : completedRounds + 1;
+
   int get pCount => log.where((e) => e.level == PromptLevel.p).length;
   int get eCount => log.where((e) => e.level == PromptLevel.e).length;
   int get fCount => log.where((e) => e.level == PromptLevel.f).length;
