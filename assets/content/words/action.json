@@ -1,0 +1,14 @@
+{
+  "categoryId": "action",
+  "name": "动作词",
+  "words": [
+    {"wordId": "action_chi", "name": "吃", "aliases": [], "image": "assets/content/cards/action_chi.png", "audio": "assets/audio/words/action_chi.mp3", "tier": 2},
+    {"wordId": "action_he", "name": "喝", "aliases": [], "image": "assets/content/cards/action_he.png", "audio": "assets/audio/words/action_he.mp3", "tier": 2},
+    {"wordId": "action_zou", "name": "走", "aliases": [], "image": "assets/content/cards/action_zou.png", "audio": "assets/audio/words/action_zou.mp3", "tier": 2},
+    {"wordId": "action_pao", "name": "跑", "aliases": [], "image": "assets/content/cards/action_pao.png", "audio": "assets/audio/words/action_pao.mp3", "tier": 2},
+    {"wordId": "action_zuo", "name": "坐", "aliases": [], "image": "assets/content/cards/action_zuo.png", "audio": "assets/audio/words/action_zuo.mp3", "tier": 2},
+    {"wordId": "action_shui", "name": "睡", "aliases": [], "image": "assets/content/cards/action_shui.png", "audio": "assets/audio/words/action_shui.mp3", "tier": 2},
+    {"wordId": "action_xishou", "name": "洗手", "aliases": [], "image": "assets/content/cards/action_xishou.png", "audio": "assets/audio/words/action_xishou.mp3", "tier": 2},
+    {"wordId": "action_bao", "name": "抱", "aliases": [], "image": "assets/content/cards/action_bao.png", "audio": "assets/audio/words/action_bao.mp3", "tier": 2}
+  ]
+}

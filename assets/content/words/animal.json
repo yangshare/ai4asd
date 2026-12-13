@@ -1,0 +1,14 @@
+{
+  "categoryId": "animal",
+  "name": "动物",
+  "words": [
+    {"wordId": "animal_mao", "name": "猫", "aliases": [], "image": "assets/content/cards/animal_mao.png", "audio": "assets/audio/words/animal_mao.mp3", "tier": 2},
+    {"wordId": "animal_gou", "name": "狗", "aliases": [], "image": "assets/content/cards/animal_gou.png", "audio": "assets/audio/words/animal_gou.mp3", "tier": 2},
+    {"wordId": "animal_yu", "name": "鱼", "aliases": [], "image": "assets/content/cards/animal_yu.png", "audio": "assets/audio/words/animal_yu.mp3", "tier": 2},
+    {"wordId": "animal_niao", "name": "鸟", "aliases": [], "image": "assets/content/cards/animal_niao.png", "audio": "assets/audio/words/animal_niao.mp3", "tier": 2},
+    {"wordId": "animal_tuzi", "name": "兔子", "aliases": [], "image": "assets/content/cards/animal_tuzi.png", "audio": "assets/audio/words/animal_tuzi.mp3", "tier": 2},
+    {"wordId": "animal_zhu", "name": "猪", "aliases": [], "image": "assets/content/cards/animal_zhu.png", "audio": "assets/audio/words/animal_zhu.mp3", "tier": 2},
+    {"wordId": "animal_niu", "name": "牛", "aliases": [], "image": "assets/content/cards/animal_niu.png", "audio": "assets/audio/words/animal_niu.mp3", "tier": 2},
+    {"wordId": "animal_yazi", "name": "鸭子", "aliases": [], "image": "assets/content/cards/animal_yazi.png", "audio": "assets/audio/words/animal_yazi.mp3", "tier": 2}
+  ]
+}

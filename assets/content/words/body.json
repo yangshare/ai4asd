@@ -1,0 +1,14 @@
+{
+  "categoryId": "body",
+  "name": "身体部位",
+  "words": [
+    {"wordId": "body_shou", "name": "手", "aliases": [], "image": "assets/content/cards/body_shou.png", "audio": "assets/audio/words/body_shou.mp3", "tier": 2},
+    {"wordId": "body_jiao", "name": "脚", "aliases": [], "image": "assets/content/cards/body_jiao.png", "audio": "assets/audio/words/body_jiao.mp3", "tier": 2},
+    {"wordId": "body_yanjing", "name": "眼睛", "aliases": [], "image": "assets/content/cards/body_yanjing.png", "audio": "assets/audio/words/body_yanjing.mp3", "tier": 2},
+    {"wordId": "body_erduo", "name": "耳朵", "aliases": [], "image": "assets/content/cards/body_erduo.png", "audio": "assets/audio/words/body_erduo.mp3", "tier": 2},
+    {"wordId": "body_bizi", "name": "鼻子", "aliases": [], "image": "assets/content/cards/body_bizi.png", "audio": "assets/audio/words/body_bizi.mp3", "tier": 2},
+    {"wordId": "body_zuiba", "name": "嘴巴", "aliases": [], "image": "assets/content/cards/body_zuiba.png", "audio": "assets/audio/words/body_zuiba.mp3", "tier": 2},
+    {"wordId": "body_toufa", "name": "头发", "aliases": [], "image": "assets/content/cards/body_toufa.png", "audio": "assets/audio/words/body_toufa.mp3", "tier": 2},
+    {"wordId": "body_duzi", "name": "肚子", "aliases": [], "image": "assets/content/cards/body_duzi.png", "audio": "assets/audio/words/body_duzi.mp3", "tier": 2}
+  ]
+}

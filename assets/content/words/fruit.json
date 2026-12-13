@@ -33,6 +33,38 @@
       "image": "assets/content/cards/fruit_putao.png",
       "audio": "assets/audio/words/fruit_putao.mp3",
       "tier": 2
+    },
+    {
+      "wordId": "fruit_xigua",
+      "name": "西瓜",
+      "aliases": [],
+      "image": "assets/content/cards/fruit_xigua.png",
+      "audio": "assets/audio/words/fruit_xigua.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "fruit_caomei",
+      "name": "草莓",
+      "aliases": [],
+      "image": "assets/content/cards/fruit_caomei.png",
+      "audio": "assets/audio/words/fruit_caomei.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "fruit_li",
+      "name": "梨",
+      "aliases": [],
+      "image": "assets/content/cards/fruit_li.png",
+      "audio": "assets/audio/words/fruit_li.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "fruit_tao",
+      "name": "桃",
+      "aliases": [],
+      "image": "assets/content/cards/fruit_tao.png",
+      "audio": "assets/audio/words/fruit_tao.mp3",
+      "tier": 2
     }
   ]
 }

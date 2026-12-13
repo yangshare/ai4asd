@@ -34,12 +34,23 @@ void main() {
     expect(bank.ofTier(2).map((w) => w.wordId), ['food_binggan']);
   });
 
-  test('真实 assets：加载 8 个词、2 个类别', () async {
+  test('真实 assets：加载 8 个类别、67 个词', () async {
     final bank = await const AssetWordBankRepository().load();
-    expect(bank.categories.length, 2);
-    expect(bank.words.length, 8);
+    expect(bank.categories.length, 8);
+    expect(bank.words.length, 67);
+    expect(
+      bank.categories.map((c) => c.categoryId).toSet(),
+      {'food', 'fruit', 'daily', 'animal', 'body', 'cloth', 'vehicle', 'action'},
+    );
     expect(bank.words.every((w) => w.tier == 2), isTrue);
     expect(bank.words.every((w) => w.image != null), isTrue);
-    expect(bank.categories.map((c) => c.categoryId).toSet(), {'food', 'fruit'});
+    expect(bank.words.map((w) => w.wordId).toSet().length, 67);
+    // 每类的 wordId 都以类别 id 为前缀。
+    for (final category in bank.categories) {
+      for (final word in category.words) {
+        expect(word.wordId.startsWith('${category.categoryId}_'), isTrue,
+            reason: word.wordId);
+      }
+    }
   });
 }

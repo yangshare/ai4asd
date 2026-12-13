@@ -1,0 +1,14 @@
+{
+  "categoryId": "cloth",
+  "name": "衣物",
+  "words": [
+    {"wordId": "cloth_yifu", "name": "衣服", "aliases": [], "image": "assets/content/cards/cloth_yifu.png", "audio": "assets/audio/words/cloth_yifu.mp3", "tier": 2},
+    {"wordId": "cloth_kuzi", "name": "裤子", "aliases": [], "image": "assets/content/cards/cloth_kuzi.png", "audio": "assets/audio/words/cloth_kuzi.mp3", "tier": 2},
+    {"wordId": "cloth_xie", "name": "鞋", "aliases": [], "image": "assets/content/cards/cloth_xie.png", "audio": "assets/audio/words/cloth_xie.mp3", "tier": 2},
+    {"wordId": "cloth_wazi", "name": "袜子", "aliases": [], "image": "assets/content/cards/cloth_wazi.png", "audio": "assets/audio/words/cloth_wazi.mp3", "tier": 2},
+    {"wordId": "cloth_maozi", "name": "帽子", "aliases": [], "image": "assets/content/cards/cloth_maozi.png", "audio": "assets/audio/words/cloth_maozi.mp3", "tier": 2},
+    {"wordId": "cloth_waitao", "name": "外套", "aliases": [], "image": "assets/content/cards/cloth_waitao.png", "audio": "assets/audio/words/cloth_waitao.mp3", "tier": 2},
+    {"wordId": "cloth_shoutao", "name": "手套", "aliases": [], "image": "assets/content/cards/cloth_shoutao.png", "audio": "assets/audio/words/cloth_shoutao.mp3", "tier": 2},
+    {"wordId": "cloth_weijin", "name": "围巾", "aliases": [], "image": "assets/content/cards/cloth_weijin.png", "audio": "assets/audio/words/cloth_weijin.mp3", "tier": 2}
+  ]
+}

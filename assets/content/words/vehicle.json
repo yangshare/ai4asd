@@ -1,0 +1,14 @@
+{
+  "categoryId": "vehicle",
+  "name": "交通工具",
+  "words": [
+    {"wordId": "vehicle_qiche", "name": "汽车", "aliases": [], "image": "assets/content/cards/vehicle_qiche.png", "audio": "assets/audio/words/vehicle_qiche.mp3", "tier": 2},
+    {"wordId": "vehicle_gongjiao", "name": "公交车", "aliases": [], "image": "assets/content/cards/vehicle_gongjiao.png", "audio": "assets/audio/words/vehicle_gongjiao.mp3", "tier": 2},
+    {"wordId": "vehicle_zixingche", "name": "自行车", "aliases": [], "image": "assets/content/cards/vehicle_zixingche.png", "audio": "assets/audio/words/vehicle_zixingche.mp3", "tier": 2},
+    {"wordId": "vehicle_huoche", "name": "火车", "aliases": [], "image": "assets/content/cards/vehicle_huoche.png", "audio": "assets/audio/words/vehicle_huoche.mp3", "tier": 2},
+    {"wordId": "vehicle_feiji", "name": "飞机", "aliases": [], "image": "assets/content/cards/vehicle_feiji.png", "audio": "assets/audio/words/vehicle_feiji.mp3", "tier": 2},
+    {"wordId": "vehicle_chuan", "name": "船", "aliases": [], "image": "assets/content/cards/vehicle_chuan.png", "audio": "assets/audio/words/vehicle_chuan.mp3", "tier": 2},
+    {"wordId": "vehicle_motuoche", "name": "摩托车", "aliases": [], "image": "assets/content/cards/vehicle_motuoche.png", "audio": "assets/audio/words/vehicle_motuoche.mp3", "tier": 2},
+    {"wordId": "vehicle_xiaofangche", "name": "消防车", "aliases": [], "image": "assets/content/cards/vehicle_xiaofangche.png", "audio": "assets/audio/words/vehicle_xiaofangche.mp3", "tier": 2}
+  ]
+}

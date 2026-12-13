@@ -54,7 +54,7 @@ void main() {
     final state = await container.read(todayProvider.future);
     expect(state.onboarding, isTrue);
     expect(state.plan, isNull);
-    expect(state.bank.words.length, 8);
+    expect(state.bank.words.length, 20);
   });
 
   test('完成引导：写入首日与已会词，生成两件事计划', () async {
