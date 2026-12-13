@@ -202,7 +202,7 @@ class _SayScreenState extends ConsumerState<SayScreen> {
         'contentKey': 'say',
         'questionString': '这是什么？',
         // 题干音是通用问句；词音只在「给提示」时播（避免变成提示）。
-        'questionAudio': 'assets/audio/questions/what_is_this.mp3',
+        'questionAudio': AudioAssets.questionWhatIsThis,
         'questionCards': [
           {
             'label': word.name,

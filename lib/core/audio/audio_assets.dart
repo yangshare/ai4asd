@@ -4,25 +4,38 @@ import 'audio_service.dart';
 
 /// 音频资源路径常量（assets/audio/ 下）。
 ///
-/// 素材未到位期间路径不存在 → AudioService 静默降级 no-op；
-/// 素材补齐后此处零改动生效。命名沿用原版证据串
-/// （sound/zhangsheng=掌声、sound/click 等，见情报 05 §9.3）。
+/// 路径统一带 `assets/` 前缀（与词库 JSON 的 audio 字段一致）；
+/// `AudioplayersService` 播放时会去掉前缀转成 assets 根相对 key。
+/// 资源缺失时实现静默降级（no-op），不打断训练。
 class AudioAssets {
   AudioAssets._();
 
-  static const bgm = 'audio/bgm.mp3';
-  static const click = 'audio/click.mp3';
-  static const correct = 'audio/correct.mp3';
-  static const incorrect = 'audio/incorrect.mp3';
-  static const applause = 'audio/zhangsheng.mp3';
+  static const bgm = 'assets/audio/bgm.mp3';
+
+  static const click = 'assets/audio/click.wav';
+  static const correct = 'assets/audio/correct.wav';
+  static const incorrect = 'assets/audio/incorrect.wav';
+
+  /// 掌声一期不做（规格 §5.2）：空串 → 播放器静默降级。
+  static const applause = '';
+
+  /// 认一认 / 听指令的通用问句音「这是什么？」。
+  static const questionWhatIsThis = 'assets/audio/questions/what_is_this.mp3';
+
+  /// 词音（认一认「给提示」的示范音）。
+  static String word(String wordId) => 'assets/audio/words/$wordId.mp3';
+
+  /// 听指令题音：steps=1「把X给妈妈」/ steps=2「先拿X，再给妈妈」。
+  static String instruction(String wordId, int steps) =>
+      'assets/audio/instructions/${wordId}_$steps.mp3';
 
   /// praiseAudios 表扬语音池（随机抽一条，避免每次相同）。
   static const List<String> praise = [
-    'audio/praise_1.mp3',
-    'audio/praise_2.mp3',
-    'audio/praise_3.mp3',
-    'audio/praise_4.mp3',
-    'audio/praise_5.mp3',
+    'assets/audio/praise_1.mp3',
+    'assets/audio/praise_2.mp3',
+    'assets/audio/praise_3.mp3',
+    'assets/audio/praise_4.mp3',
+    'assets/audio/praise_5.mp3',
   ];
 }
 
