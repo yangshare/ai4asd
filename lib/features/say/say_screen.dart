@@ -145,14 +145,10 @@ class _SayScreenState extends ConsumerState<SayScreen> {
                 minHeight: 6,
               ),
               Expanded(
-                child: Stack(
-                  children: [
-                    IgnorePointer(
-                      ignoring: engineState.phase != RoundPhase.roundActive ||
-                          engineState.answerLocked,
-                      child: template.build(context, args),
-                    ),
-                  ],
+                child: IgnorePointer(
+                  ignoring: engineState.phase != RoundPhase.roundActive ||
+                      engineState.answerLocked,
+                  child: template.build(context, args),
                 ),
               ),
             ],

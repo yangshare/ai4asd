@@ -188,8 +188,8 @@ class RoundEngine extends Notifier<RoundEngineState>
       _feedbackTimer = Timer(feedbackWindow, () {
         if (_disposed) return;
         if (_lightFeedback) {
-          // 轻反馈（今日计划内任务）：只有声音，立刻下一题，不弹任何东西。
-          state = state.copyWith(answerLocked: false);
+          // 轻反馈（今日计划内任务）：只有声音，立刻下一题，不弹任何东西
+          //（answerLocked 由 _enterRound / sessionFinished 分支置回 false）。
           _advanceFromActive();
           return;
         }
