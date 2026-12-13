@@ -440,11 +440,20 @@ class _EvalScreenState extends ConsumerState<EvalScreen> {
       values: evalDimensionValues(_answers),
       answers: Map<String, PromptLevel>.of(_answers),
     );
+    var saved = false;
     try {
       await ref.read(evalStoreProvider).append(result);
+      saved = true;
+    } catch (_) {
+      // 落盘失败：留在结果页，允许重试（评估历史是唯一持久化路径，
+      // 静默失败会让家长误以为已保存）。
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('保存失败，请重试')));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
-    if (mounted) Navigator.of(context).maybePop();
+    if (saved && mounted) Navigator.of(context).maybePop();
   }
 }
