@@ -55,7 +55,7 @@
 
 ---
 
-### 任务 1：迁移 `CourseRoundSet` 到独立模型文件
+### Task 1：迁移 `CourseRoundSet` 到独立模型文件
 
 **文件：**
 - 创建：`lib/content/models/course_round_set.dart`
@@ -174,7 +174,7 @@ git commit -m "refactor(content): 将 CourseRoundSet 迁移到独立模型文件
 
 ---
 
-### 任务 2：补练题型枚举与回合生成纯函数
+### Task 2：补练题型枚举与回合生成纯函数
 
 **文件：**
 - 创建：`lib/features/practice/practice_template.dart`、`lib/features/practice/practice_rounds.dart`
@@ -594,7 +594,7 @@ git commit -m "feat(practice): 新增补练题型与回合生成" -m "Co-Authore
 
 ---
 
-### 任务 3：模板适配——拖拽目标区图图配对 + 听音去重
+### Task 3：模板适配——拖拽目标区图图配对 + 听音去重
 
 **文件：**
 - 修改：`lib/features/training/templates/drag_drop/drag_drop_template.dart:74-182`、`lib/features/training/templates/listen_tap/listen_tap_template.dart:34-55`
@@ -957,7 +957,7 @@ git commit -m "fix(training): 拖拽目标区支持图片配对并去掉听音�
 
 ---
 
-### 任务 4：补练类别选择页与 `/practice` 路由
+### Task 4：补练类别选择页与 `/practice` 路由
 
 **文件：**
 - 创建：`lib/features/practice/practice_screen.dart`
@@ -1492,7 +1492,7 @@ git commit -m "feat(practice): 新增补练类别选择页" -m "Co-Authored-By: 
 
 ---
 
-### 任务 5：补练会话页、训练壳与结算
+### Task 5：补练会话页、训练壳与结算
 
 **文件：**
 - 创建：`lib/features/practice/practice_scaffold.dart`、`lib/features/practice/practice_session_screen.dart`
@@ -2267,7 +2267,7 @@ git commit -m "feat(practice): 新增补练会话页与结算" -m "Co-Authored-B
 
 ---
 
-### 任务 6：清理旧课程墙、内容仓库与配置
+### Task 6：清理旧课程墙、内容仓库与配置
 
 **文件：**
 - 修改：`lib/app/router.dart`、`lib/main.dart`、`pubspec.yaml`、`lib/core/storage/storage_keys.dart`、`lib/content/models/training_mode.dart`、`lib/features/training/engine/round_callbacks.dart:13`、`lib/features/eval/eval_screen.dart:478`、`test/parent_auth_sheet_test.dart`、`test/today_flow_test.dart`、`test/widget_test.dart`、`test/session_assembler_test.dart`
@@ -2699,7 +2699,7 @@ git commit -m "refactor(cleanup): 删除旧课程墙与内容仓库" -m "Co-Auth
 
 ---
 
-### 任务 7：README 口径更新与最终验收
+### Task 7：README 口径更新与最终验收
 
 **文件：**
 - 修改：`README.md:32-84`
