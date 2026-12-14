@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ai4asd/content/content_repository.dart';
 import 'package:ai4asd/content/models/course_models.dart';
+import 'package:ai4asd/content/models/course_round_set.dart';
 import 'package:ai4asd/content/models/training_round.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
 import 'package:ai4asd/features/training/setting_panel.dart';

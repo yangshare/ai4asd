@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ai4asd/content/content_repository.dart';
+import 'package:ai4asd/content/models/course_round_set.dart';
 import 'package:ai4asd/content/mock/mock_content_repository.dart';
 import 'package:ai4asd/content/models/training_mode.dart';
 import 'package:ai4asd/content/models/training_round.dart';

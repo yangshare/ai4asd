@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../content/content_repository.dart';
+import '../../../content/models/course_round_set.dart';
 import '../../../core/audio/audio_assets.dart';
 import '../../../core/audio/audio_service.dart';
 import '../../settings/settings_controller.dart';

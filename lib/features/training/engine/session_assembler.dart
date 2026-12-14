@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import '../../../content/content_repository.dart';
+import '../../../content/models/course_round_set.dart';
 import '../../../content/models/answer_type.dart';
 import '../../../content/models/training_mode.dart';
 import '../../../content/models/training_round.dart';

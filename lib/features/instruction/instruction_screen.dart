@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../content/content_repository.dart';
+import '../../content/models/course_round_set.dart';
 import '../../content/models/training_mode.dart';
 import '../../content/models/training_round.dart';
 import '../../core/audio/audio_assets.dart';

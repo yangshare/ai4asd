@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../content_repository.dart';
 import '../models/course_models.dart';
+import '../models/course_round_set.dart';
 import '../models/training_round.dart';
 
 /// 样例课（`assets/content/courses/<courseId>.json`）数据形状。

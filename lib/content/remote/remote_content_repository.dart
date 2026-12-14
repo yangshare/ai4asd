@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../core/net/dio_factory.dart';
 import '../content_repository.dart';
 import '../models/course_models.dart';
+import '../models/course_round_set.dart';
 import '../models/training_round.dart';
 
 /// 远端内容仓库：getroundres 风格 API（对应原版三个数据端点）。

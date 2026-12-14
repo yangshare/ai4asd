@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../content/content_repository.dart';
+import '../../content/models/course_round_set.dart';
 import '../../content/models/course_models.dart' show CatalogBundle;
 import '../../content/models/training_mode.dart';
 import '../../core/storage/prefs_service.dart';
