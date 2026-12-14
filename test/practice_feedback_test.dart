@@ -10,8 +10,10 @@ import 'package:ai4asd/core/audio/audio_assets.dart';
 import 'package:ai4asd/core/audio/silent_audio_service.dart';
 import 'package:ai4asd/core/clock.dart';
 import 'package:ai4asd/core/record/record_store.dart';
+import 'package:ai4asd/core/speech/speech_judge.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
 import 'package:ai4asd/features/instruction/instruction_screen.dart';
+import 'package:ai4asd/features/say/say_screen.dart';
 import 'package:ai4asd/features/today/today_controller.dart';
 import 'package:ai4asd/features/training/engine/answer_payload.dart';
 import 'package:ai4asd/features/training/engine/judging.dart';
@@ -51,6 +53,32 @@ void _expectIconInside(WidgetTester tester, Finder card, Finder icon) {
   final iconRect = tester.getRect(icon);
   expect(cardRect.contains(iconRect.topLeft), isTrue);
   expect(cardRect.contains(iconRect.bottomRight), isTrue);
+}
+
+/// 进入认一认任务页（今日计划首次引导后直接进入，ManualSpeechJudge 不自动判定）。
+Future<ProviderContainer> _pumpSayScreen(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues({});
+  final prefs = PrefsService(await SharedPreferences.getInstance());
+  final container = ProviderContainer(overrides: [
+    sharedPrefsProvider.overrideWithValue(prefs),
+    recordStoreProvider.overrideWithValue(InMemoryRecordStore()),
+    wordBankRepositoryProvider.overrideWithValue(const FakeWordBankRepository()),
+    audioServiceProvider.overrideWithValue(SilentAudioService()),
+    nowProvider.overrideWithValue(() => DateTime(2026, 12, 12, 9)),
+    speechJudgeProvider.overrideWithValue(const ManualSpeechJudge()),
+  ]);
+  addTearDown(container.dispose);
+
+  await container.read(todayProvider.future);
+  await container.read(todayProvider.notifier).completeOnboarding({});
+
+  await tester.pumpWidget(UncontrolledProviderScope(
+    container: container,
+    child: const MaterialApp(home: SayScreen()),
+  ));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+  return container;
 }
 
 /// 模板级宿主：固定卡片顺序并回填生产判定结果，避免路由随机洗牌。
@@ -384,6 +412,73 @@ void main() {
       expect(find.text('第 2/4 题'), findsOneWidget);
       expect(find.byIcon(Icons.check_circle), findsNothing);
       expect(container.read(roundEngineProvider).roundIndex, 1);
+    });
+  });
+
+  group('认一认（sayWord）', () {
+    testWidgets('说对了/提示后说对：✓ 锚定在图卡上，900ms 后进入下一题', (tester) async {
+      final container = await _pumpPracticeSession(tester, 'sayWord');
+      const cardKey = ValueKey('say-word-card');
+
+      await tester.tap(find.text('说对了'));
+      await tester.pump();
+
+      expect(find.byIcon(Icons.cancel), findsNothing);
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      final check = find.descendant(
+        of: find.byKey(cardKey),
+        matching: find.byIcon(Icons.check_circle),
+      );
+      expect(check, findsOneWidget);
+      _expectIconInside(tester, find.byKey(cardKey), check);
+
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(find.text('第 2/4 题'), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+
+      // 「提示后说对」同样判 correct。
+      await tester.tap(find.text('提示后说对'));
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byKey(cardKey),
+          matching: find.byIcon(Icons.check_circle),
+        ),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(find.text('第 3/4 题'), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+      expect(container.read(roundEngineProvider).roundIndex, 2);
+    });
+
+    testWidgets('没说：不显示图标并直接进入下一题', (tester) async {
+      final container = await _pumpPracticeSession(tester, 'sayWord');
+
+      await tester.tap(find.text('没说'));
+      await tester.pump();
+
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+      expect(find.byIcon(Icons.cancel), findsNothing);
+      expect(find.text('第 2/4 题'), findsOneWidget);
+      expect(container.read(roundEngineProvider).roundIndex, 1);
+      expect(container.read(roundEngineProvider).lastVerdict, isNull);
+    });
+  });
+
+  group('认一认任务页回归', () {
+    testWidgets('判定后不出现 ✓/✗ 锚定图标', (tester) async {
+      final container = await _pumpSayScreen(tester);
+
+      await tester.tap(find.text('说对了'));
+      await tester.pump();
+
+      expect(
+        container.read(roundEngineProvider).lastVerdict,
+        VerdictKind.correct,
+      );
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+      expect(find.byIcon(Icons.cancel), findsNothing);
     });
   });
 

@@ -7,6 +7,7 @@ import '../../../../core/speech/prompt_level.dart';
 import '../../../../core/ui/placeholder_image.dart';
 import '../../engine/answer_payload.dart';
 import '../../engine/round_callbacks.dart';
+import '../../widgets/verdict_badge.dart';
 
 /// 认一认模板（规格 §5.1）：一张大图卡 + 家长判定条。
 ///
@@ -72,6 +73,7 @@ class _SayWordViewState extends State<_SayWordView> {
     final card = round.questionCards.isNotEmpty ? round.questionCards.first : null;
     final name = card?.label ?? round.answerString ?? '';
     final hinted = args.hintVisible;
+    final verdict = args.verdict;
 
     return Column(
       children: [
@@ -89,31 +91,38 @@ class _SayWordViewState extends State<_SayWordView> {
                       constraints.maxHeight,
                     ) *
                     0.72;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: hinted
-                          ? const Color(0xFFFF9800)
-                          : const Color(0xFFE0E0E0),
-                      width: hinted ? 6 : 2,
-                    ),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x1A000000),
-                        blurRadius: 10,
-                        offset: Offset(0, 5),
+                return Stack(
+                  key: const ValueKey('say-word-card'),
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: hinted
+                              ? const Color(0xFFFF9800)
+                              : const Color(0xFFE0E0E0),
+                          width: hinted ? 6 : 2,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x1A000000),
+                            blurRadius: 10,
+                            offset: Offset(0, 5),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: CardImage(
-                    url: card?.url,
-                    label: name,
-                    size: size,
-                  ),
+                      child: CardImage(
+                        url: card?.url,
+                        label: name,
+                        size: size,
+                      ),
+                    ),
+                    if (verdict != null)
+                      Positioned.fill(child: VerdictBadge(kind: verdict)),
+                  ],
                 );
               },
             ),
