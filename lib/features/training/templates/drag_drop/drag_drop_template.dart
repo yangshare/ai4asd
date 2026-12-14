@@ -5,7 +5,9 @@ import '../../../../content/models/card_info.dart';
 import '../../../../core/audio/audio_assets.dart';
 import '../../../../core/ui/placeholder_image.dart';
 import '../../engine/answer_payload.dart';
+import '../../engine/judging.dart';
 import '../../engine/round_callbacks.dart';
+import '../../widgets/verdict_badge.dart';
 
 /// 模板2：拖拽配对（全 App 最主流题型——16 个场景含 dragCard，
 /// 覆盖 G201~G212/G403/G404/G602/G606/G702~G716 等）。
@@ -74,6 +76,7 @@ class _DragDropViewState extends ConsumerState<_DragDropView> {
   @override
   Widget build(BuildContext context) {
     final round = widget.args.round;
+    final verdict = widget.args.verdict;
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -89,10 +92,13 @@ class _DragDropViewState extends ConsumerState<_DragDropView> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: _DropZone(
+                        key: ValueKey('drop-zone-${dest.label}'),
                         dest: dest,
                         placed: _placed[dest.label],
                         highlighted: widget.args.hintVisible &&
                             !_placed.containsKey(dest.label),
+                        showCorrect: verdict == VerdictKind.correct &&
+                            _placed.containsKey(dest.label),
                         onAccept: (dragged) => _onAccept(dragged, dest),
                       ),
                     ),
@@ -148,15 +154,20 @@ class _DragDropViewState extends ConsumerState<_DragDropView> {
 
 class _DropZone extends StatelessWidget {
   const _DropZone({
+    super.key,
     required this.dest,
     required this.placed,
     required this.highlighted,
+    required this.showCorrect,
     required this.onAccept,
   });
 
   final CardInfo dest;
   final CardInfo? placed;
   final bool highlighted;
+
+  /// 判对反馈：仅本目标区已配对且整组判对时为 true（叠加 ✓）。
+  final bool showCorrect;
   final ValueChanged<CardInfo> onAccept;
 
   @override
@@ -168,55 +179,66 @@ class _DropZone extends StatelessWidget {
           !hasPlaced && details.data.label == dest.label,
       onAcceptWithDetails: (details) => onAccept(details.data),
       builder: (ctx, candidate, rejected) {
-        return Container(
-          height: 230,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: candidate.isNotEmpty
-                ? const Color(0xFFFFF3E0)
-                : Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: highlighted
-                  ? const Color(0xFFFF9800)
-                  : (candidate.isNotEmpty
-                      ? const Color(0xFFFFB74D)
-                      : const Color(0xFFBDBDBD)),
-              width: highlighted || candidate.isNotEmpty ? 4 : 2,
+        return Stack(
+          children: [
+            Container(
+              height: 230,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: candidate.isNotEmpty
+                    ? const Color(0xFFFFF3E0)
+                    : Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: highlighted
+                      ? const Color(0xFFFF9800)
+                      : (candidate.isNotEmpty
+                          ? const Color(0xFFFFB74D)
+                          : const Color(0xFFBDBDBD)),
+                  width: highlighted || candidate.isNotEmpty ? 4 : 2,
+                ),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: hasPlaced
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CardImage(
+                              url: placed!.url,
+                              label: placed!.label,
+                              size: 120),
+                          const SizedBox(height: 6),
+                          Text(placed!.label,
+                              style: const TextStyle(fontSize: 18)),
+                        ],
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // 目标卡带图时显示目标图片，支持非阅读儿童做图图配对；
+                          // 无图（旧数据）保持篮子图标 + 文字。
+                          if (dest.url != null)
+                            CardImage(
+                                url: dest.url, label: dest.label, size: 100)
+                          else
+                            const Icon(Icons.shopping_basket,
+                                size: 64, color: Color(0xFFBDBDBD)),
+                          const SizedBox(height: 6),
+                          Text(dest.label,
+                              style: const TextStyle(
+                                  fontSize: 18, color: Color(0xFF757575))),
+                        ],
+                      ),
+              ),
             ),
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: hasPlaced
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CardImage(
-                          url: placed!.url, label: placed!.label, size: 120),
-                      const SizedBox(height: 6),
-                      Text(placed!.label,
-                          style: const TextStyle(fontSize: 18)),
-                    ],
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // 目标卡带图时显示目标图片，支持非阅读儿童做图图配对；
-                      // 无图（旧数据）保持篮子图标 + 文字。
-                      if (dest.url != null)
-                        CardImage(url: dest.url, label: dest.label, size: 100)
-                      else
-                        const Icon(Icons.shopping_basket,
-                            size: 64, color: Color(0xFFBDBDBD)),
-                      const SizedBox(height: 6),
-                      Text(dest.label,
-                          style: const TextStyle(
-                              fontSize: 18, color: Color(0xFF757575))),
-                    ],
-                  ),
-          ),
+            if (showCorrect)
+              const Positioned.fill(
+                child: VerdictBadge(kind: VerdictKind.correct),
+              ),
+          ],
         );
       },
     );
