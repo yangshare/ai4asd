@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/plan/plan_models.dart';
+import '../../core/storage/prefs_service.dart';
 import '../../core/ui/double_back_exit.dart';
+import 'hint_banner.dart';
 import 'onboarding_view.dart';
 import 'today_complete_view.dart';
 import 'today_controller.dart';
+import 'today_hints.dart';
 import 'today_state.dart';
 
 /// 今日计划首屏（规格 §5）：第 N 天 + 任务卡片 + 打勾 + 完成页。
@@ -117,16 +120,20 @@ Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
   );
 }
 
-class _TodayBody extends StatelessWidget {
+class _TodayBody extends ConsumerWidget {
   const _TodayBody({required this.today});
 
   final TodayState today;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final plan = today.plan!;
     final sayCursor = today.say.cursor;
     final mandRounds = today.mandLog.length;
+    final prefs = ref.watch(sharedPrefsProvider);
+    // 提示是附加信息：加载中/失败一律按空列表兜底，绝不挡住任务卡片。
+    final hints =
+        ref.watch(todayHintsProvider).value ?? const <TodayHint>[];
 
     final cards = <Widget>[
       _TaskCard(
@@ -178,6 +185,20 @@ class _TodayBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          for (final hint in hints) ...[
+            HintBanner(
+              message: hint.message,
+              onTap: switch (hint.kind) {
+                TodayHintKind.reeval => () => context.push('/eval'),
+                TodayHintKind.saturation => () => context.push('/today/mand'),
+              },
+              onDismiss: () async {
+                await dismissTodayHint(prefs, hint.kind, today.day);
+                ref.invalidate(todayHintsProvider);
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
           Text(
             '第 ${today.dayIndex} 天 · 今日${plan.tasks.length}件事',
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),

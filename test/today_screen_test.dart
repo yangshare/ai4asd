@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/clock.dart';
+import 'package:ai4asd/core/eval/eval_store.dart';
 import 'package:ai4asd/core/record/mastery_evaluator.dart';
 import 'package:ai4asd/core/record/record_store.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
@@ -23,6 +24,7 @@ Future<ProviderContainer> _pumpToday(
   final container = ProviderContainer(
     overrides: [
       sharedPrefsProvider.overrideWithValue(prefs),
+      evalStoreProvider.overrideWithValue(InMemoryEvalStore()),
       recordStoreProvider.overrideWithValue(store ?? InMemoryRecordStore()),
       wordBankRepositoryProvider.overrideWithValue(
         const FakeWordBankRepository(),

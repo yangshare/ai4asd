@@ -66,4 +66,8 @@ class StorageKeys {
   // ---- mand.*（提要求跨天记录） ----
   /// 最近跳过提要求的日期（JSON 数组，只保留近 30 天），用于连续跳过判断。
   static const mandSkipDays = 'mand.skipDays';
+
+  // ---- hints.*（今日页轻提示，按天关闭） ----
+  static const hintsReevalDismissed = 'hints.reevalDismissed';
+  static const hintsSaturationDismissed = 'hints.saturationDismissed';
 }

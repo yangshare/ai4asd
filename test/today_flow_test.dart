@@ -10,6 +10,7 @@ import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';
 import 'package:ai4asd/core/audio/silent_audio_service.dart';
 import 'package:ai4asd/core/clock.dart';
+import 'package:ai4asd/core/eval/eval_store.dart';
 import 'package:ai4asd/core/record/record_store.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
 import 'package:ai4asd/features/training/training_screen.dart';
@@ -25,6 +26,7 @@ Future<InMemoryRecordStore> _pumpApp(WidgetTester tester) async {
       overrides: [
         sharedPrefsProvider.overrideWithValue(prefs),
         contentRepositoryProvider.overrideWithValue(MockContentRepository()),
+        evalStoreProvider.overrideWithValue(InMemoryEvalStore()),
         recordStoreProvider.overrideWithValue(store),
         wordBankRepositoryProvider.overrideWithValue(
           const FakeWordBankRepository(),
