@@ -129,11 +129,17 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                         ? template.description
                         : '可用词不足（至少 ${PracticeTemplate.minWords} 个）',
                   ),
-                  onTap: () {
+                  onTap: () async {
                     Navigator.of(sheetContext).pop();
-                    context.push(
+                    final result = await context.push<String>(
                       '/practice/${category.categoryId}/${template.id}',
                     );
+                    if (!mounted) return;
+                    // 从结算页「换个题型」pop 回来：留在本页并重开该类别弹层，
+                    // 不重建路由栈（保留今日页在下层）。
+                    if (result == practiceChangeTemplateResult) {
+                      _openTemplateSheet(category);
+                    }
                   },
                 ),
               const SizedBox(height: 8),

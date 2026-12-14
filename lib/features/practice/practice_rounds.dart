@@ -48,7 +48,7 @@ CourseRoundSet buildPracticeRounds({
     PracticeTemplate.sayWord => _sayWordRounds(words),
     PracticeTemplate.listenTap || PracticeTemplate.tapSelect =>
       _choiceRounds(template, words),
-    PracticeTemplate.dragDrop => _dragDropRounds(words),
+    PracticeTemplate.dragDrop => _dragDropRounds(words, random),
   };
   return CourseRoundSet(
     courseId: courseId,
@@ -109,7 +109,7 @@ List<TrainingRound> _choiceRounds(
     ];
 
 /// 拖一拖：按 3 词分组，余数 1 并入上一组（组大小 2～4），图图配对。
-List<TrainingRound> _dragDropRounds(List<Word> words) {
+List<TrainingRound> _dragDropRounds(List<Word> words, math.Random random) {
   final groups = <List<Word>>[];
   for (var i = 0; i < words.length; i += 3) {
     groups.add(words.sublist(i, math.min(i + 3, words.length)));
@@ -118,29 +118,23 @@ List<TrainingRound> _dragDropRounds(List<Word> words) {
     final last = groups.removeLast();
     groups.last.addAll(last);
   }
-  return [
-    for (final group in groups)
-      TrainingRound.fromJson({
-        'templateKey': PracticeTemplate.dragDrop.id,
-        'contentKey': practiceContentKey,
-        'questionString': practiceDragQuestion,
-        'questionCards': [
-          for (final word in group)
-            {
-              'label': word.name,
-              'url': word.image,
-              'isCorrect': true,
-            },
-        ],
-        'destCards': [
-          for (final word in group)
-            {
-              'label': word.name,
-              'url': word.image,
-              'isCorrect': true,
-            },
-        ],
-        'answerType': 'region',
-      }),
-  ];
+  final rounds = <TrainingRound>[];
+  for (final group in groups) {
+    final dragCards = [...group]..shuffle(random);
+    rounds.add(TrainingRound.fromJson({
+      'templateKey': PracticeTemplate.dragDrop.id,
+      'contentKey': practiceContentKey,
+      'questionString': practiceDragQuestion,
+      'questionCards': [
+        for (final word in dragCards)
+          {'label': word.name, 'url': word.image, 'isCorrect': true},
+      ],
+      'destCards': [
+        for (final word in group)
+          {'label': word.name, 'url': word.image, 'isCorrect': true},
+      ],
+      'answerType': 'region',
+    }));
+  }
+  return rounds;
 }

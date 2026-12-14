@@ -21,58 +21,55 @@ class _FakeEngine implements RoundEngineApi {
   void requestHint() {}
 }
 
-TrainingRound _round({required bool withUrls}) => TrainingRound.fromJson({
+TrainingRound _round({
+  required bool withUrls,
+  List<String> labels = const ['苹果', '香蕉'],
+}) =>
+    TrainingRound.fromJson({
       'templateKey': 'dragDrop',
       'contentKey': 'practice',
       'questionString': '把图片拖到一样的位置',
       'questionCards': [
-        {
-          'label': '苹果',
-          'url': withUrls ? 'assets/content/cards/fruit_0.png' : null,
-          'isCorrect': true,
-        },
-        {
-          'label': '香蕉',
-          'url': withUrls ? 'assets/content/cards/fruit_1.png' : null,
-          'isCorrect': true,
-        },
+        for (var i = 0; i < labels.length; i++)
+          {
+            'label': labels[i],
+            'url': withUrls ? 'assets/content/cards/fruit_$i.png' : null,
+            'isCorrect': true,
+          },
       ],
       'destCards': [
-        {
-          'label': '苹果',
-          'url': withUrls ? 'assets/content/cards/fruit_0.png' : null,
-          'isCorrect': true,
-        },
-        {
-          'label': '香蕉',
-          'url': withUrls ? 'assets/content/cards/fruit_1.png' : null,
-          'isCorrect': true,
-        },
+        for (var i = 0; i < labels.length; i++)
+          {
+            'label': labels[i],
+            'url': withUrls ? 'assets/content/cards/fruit_$i.png' : null,
+            'isCorrect': true,
+          },
       ],
       'answerType': 'region',
     });
 
-Future<void> _pump(
-  WidgetTester tester,
-  TrainingRound round,
-  RoundEngineApi engine,
-) async {
+ProviderContainer _container() {
   final container = ProviderContainer(overrides: [
     audioServiceProvider.overrideWithValue(SilentAudioService()),
   ]);
   addTearDown(container.dispose);
+  return container;
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  ProviderContainer container,
+  TrainingRound round,
+  RoundEngineApi engine,
+) async {
   await tester.pumpWidget(UncontrolledProviderScope(
     container: container,
     child: MaterialApp(
       home: Scaffold(
         body: Builder(
-          builder: (context) => SizedBox(
-            width: 800,
-            height: 600,
-            child: const DragDropTemplate().build(
-              context,
-              RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
-            ),
+          builder: (context) => const DragDropTemplate().build(
+            context,
+            RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
           ),
         ),
       ),
@@ -96,7 +93,7 @@ Future<void> _dragTo(
 
 void main() {
   testWidgets('目标卡带 url：空目标区显示目标图片（图图配对）', (tester) async {
-    await _pump(tester, _round(withUrls: true), _FakeEngine());
+    await _pump(tester, _container(), _round(withUrls: true), _FakeEngine());
 
     // 2 张目标图 + 2 张拖卡图。
     expect(find.byType(CardImage), findsNWidgets(4));
@@ -104,7 +101,7 @@ void main() {
   });
 
   testWidgets('目标卡无 url：保持篮子图标 + 文字', (tester) async {
-    await _pump(tester, _round(withUrls: false), _FakeEngine());
+    await _pump(tester, _container(), _round(withUrls: false), _FakeEngine());
 
     expect(find.byIcon(Icons.shopping_basket), findsNWidgets(2));
     expect(find.byType(CardImage), findsNWidgets(2));
@@ -112,7 +109,7 @@ void main() {
 
   testWidgets('拖到 label 不同的目标区不吸附，拖卡留在池中', (tester) async {
     final engine = _FakeEngine();
-    await _pump(tester, _round(withUrls: true), engine);
+    await _pump(tester, _container(), _round(withUrls: true), engine);
 
     final targets = find.byType(DragTarget<CardInfo>);
     expect(targets, findsNWidgets(2));
@@ -127,7 +124,7 @@ void main() {
 
   testWidgets('同 label 吸附，全组配齐才提交', (tester) async {
     final engine = _FakeEngine();
-    await _pump(tester, _round(withUrls: true), engine);
+    await _pump(tester, _container(), _round(withUrls: true), engine);
 
     final targets = find.byType(DragTarget<CardInfo>);
 
@@ -140,5 +137,45 @@ void main() {
     final payload = engine.submitted.single;
     expect(payload, isA<DropAnswer>());
     expect((payload as DropAnswer).placements.length, 2);
+  });
+
+  testWidgets('回合切换复用 State：清空上一回合吸附并重建拖卡池', (tester) async {
+    final container = _container();
+    final engine = _FakeEngine();
+    await _pump(tester, container, _round(withUrls: true), engine);
+
+    final targets = find.byType(DragTarget<CardInfo>);
+    await _dragTo(tester, find.text('苹果').last, targets.at(0));
+    await _dragTo(tester, find.text('香蕉').last, targets.at(1));
+    expect(engine.submitted.length, 1);
+
+    // 同一槽位换下一回合：State 被复用，必须重建拖卡池并清空吸附。
+    await _pump(
+      tester,
+      container,
+      _round(withUrls: true, labels: const ['橘子', '葡萄']),
+      engine,
+    );
+
+    expect(find.text('橘子'), findsNWidgets(2), reason: '目标区文字 + 拖卡');
+    expect(find.text('苹果'), findsNothing);
+    expect(find.byType(Draggable<CardInfo>), findsNWidgets(2));
+  });
+
+  testWidgets('窄屏横屏 640x360：4 张卡不溢出', (tester) async {
+    tester.view.physicalSize = const Size(640, 360);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await _pump(
+      tester,
+      _container(),
+      _round(withUrls: true, labels: const ['苹果', '香蕉', '橘子', '葡萄']),
+      _FakeEngine(),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DragTarget<CardInfo>), findsNWidgets(4));
+    expect(find.byType(Draggable<CardInfo>), findsNWidgets(4));
   });
 }

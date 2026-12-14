@@ -114,6 +114,27 @@ void main() {
     }
   });
 
+  test('dragDrop：拖卡顺序独立洗牌，与目标卡顺序不同', () {
+    final pool = buildPracticeRounds(
+      category: categoryOf(9),
+      template: PracticeTemplate.dragDrop,
+      cardCount: 3,
+      rng: Random(1),
+    );
+    expect(pool.roundPool.length, 3);
+
+    var anyDiffers = false;
+    for (final round in pool.roundPool) {
+      final destLabels = round.destCards.map((c) => c.label).toSet();
+      final questionLabels = round.questionCards.map((c) => c.label).toSet();
+      expect(questionLabels, destLabels);
+      final destOrder = round.destCards.map((c) => c.label).join(',');
+      final questionOrder = round.questionCards.map((c) => c.label).join(',');
+      if (questionOrder != destOrder) anyDiffers = true;
+    }
+    expect(anyDiffers, isTrue, reason: '至少一回合拖卡顺序与目标卡顺序不同');
+  });
+
   test('停用词过滤：回合数与候选卡同步减少', () {
     final category = WordCategory(
       categoryId: 'food',

@@ -44,7 +44,7 @@ flutter build apk --debug
 
 ```
 lib/
-  app/          路由(go_router) / 主题 / 16:9 舞台适配（1280×720 横屏）
+  app/          路由(go_router) / 主题
   core/         storage(键域) / audio(音频实现) / ui(通用组件)
   content/      词库模型（宽松 fromJson）/ WordBankRepository（assets/content/words/）
   features/
@@ -72,7 +72,7 @@ lib/
 
 ### 3. 音频素材
 
-放入 `assets/audio/`（命名见 `core/audio/audio_assets.dart`），`main.dart` 把 `SilentAudioService` 换成 `AudioplayersService()` 一行生效。题面图片放 `assets/content/cards/`，回合数据 `url` 字段填相对路径即可。
+放入 `assets/audio/`（命名见 `core/audio/audio_assets.dart`）；`main.dart` 已注入 `AudioplayersService`（资源缺失时静默降级，单测使用 `SilentAudioService`）。题面图片放 `assets/content/cards/`，回合数据 `url` 字段填相对路径即可。
 
 ## 素材来源与口径（重要）
 

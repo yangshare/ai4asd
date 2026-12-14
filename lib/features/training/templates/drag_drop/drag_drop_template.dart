@@ -45,6 +45,17 @@ class _DragDropViewState extends ConsumerState<_DragDropView> {
     _pool = [...widget.args.round.questionCards];
   }
 
+  @override
+  void didUpdateWidget(covariant _DragDropView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 引擎切到下一回合（或再练一次）时重建同一槽位的 State：
+    // 必须清空上一回合的吸附/拖卡池，否则新回合无拖卡可拖。
+    if (!identical(oldWidget.args.round, widget.args.round)) {
+      _placed.clear();
+      _pool = [...widget.args.round.questionCards];
+    }
+  }
+
   void _onAccept(CardInfo dragged, CardInfo target) {
     setState(() {
       _placed[target.label] = dragged;
@@ -97,21 +108,34 @@ class _DragDropViewState extends ConsumerState<_DragDropView> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 for (final card in _pool)
-                  Draggable<CardInfo>(
-                    data: card,
-                    feedback: _DragCard(card: card, dragging: true),
-                    childWhenDragging: Opacity(
-                        opacity: 0.35, child: _DragCard(card: card)),
-                    onDragStarted: () {
-                      try {
-                        ref
-                            .read(audioServiceProvider)
-                            .playClick(AudioAssets.click);
-                      } catch (_) {
-                        // audioServiceProvider 未注入（单测环境）：静默。
-                      }
-                    },
-                    child: _DragCard(card: card),
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Draggable<CardInfo>(
+                        data: card,
+                        feedback: _DragCard(card: card, dragging: true),
+                        childWhenDragging: Opacity(
+                          opacity: 0.35,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _DragCard(card: card),
+                          ),
+                        ),
+                        onDragStarted: () {
+                          try {
+                            ref
+                                .read(audioServiceProvider)
+                                .playClick(AudioAssets.click);
+                          } catch (_) {
+                            // audioServiceProvider 未注入（单测环境）：静默。
+                          }
+                        },
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _DragCard(card: card),
+                        ),
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -146,6 +170,7 @@ class _DropZone extends StatelessWidget {
       builder: (ctx, candidate, rejected) {
         return Container(
           height: 230,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: candidate.isNotEmpty
                 ? const Color(0xFFFFF3E0)
@@ -160,32 +185,38 @@ class _DropZone extends StatelessWidget {
               width: highlighted || candidate.isNotEmpty ? 4 : 2,
             ),
           ),
-          child: hasPlaced
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CardImage(url: placed!.url, label: placed!.label, size: 120),
-                    const SizedBox(height: 6),
-                    Text(placed!.label,
-                        style: const TextStyle(fontSize: 18)),
-                  ],
-                )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // 目标卡带图时显示目标图片，支持非阅读儿童做图图配对；
-                    // 无图（旧数据）保持篮子图标 + 文字。
-                    if (dest.url != null)
-                      CardImage(url: dest.url, label: dest.label, size: 100)
-                    else
-                      const Icon(Icons.shopping_basket,
-                          size: 64, color: Color(0xFFBDBDBD)),
-                    const SizedBox(height: 6),
-                    Text(dest.label,
-                        style: const TextStyle(
-                            fontSize: 18, color: Color(0xFF757575))),
-                  ],
-                ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: hasPlaced
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CardImage(
+                          url: placed!.url, label: placed!.label, size: 120),
+                      const SizedBox(height: 6),
+                      Text(placed!.label,
+                          style: const TextStyle(fontSize: 18)),
+                    ],
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // 目标卡带图时显示目标图片，支持非阅读儿童做图图配对；
+                      // 无图（旧数据）保持篮子图标 + 文字。
+                      if (dest.url != null)
+                        CardImage(url: dest.url, label: dest.label, size: 100)
+                      else
+                        const Icon(Icons.shopping_basket,
+                            size: 64, color: Color(0xFFBDBDBD)),
+                      const SizedBox(height: 6),
+                      Text(dest.label,
+                          style: const TextStyle(
+                              fontSize: 18, color: Color(0xFF757575))),
+                    ],
+                  ),
+          ),
         );
       },
     );

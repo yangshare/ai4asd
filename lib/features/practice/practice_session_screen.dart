@@ -35,6 +35,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
   late final RoundEngine _sessionEngine;
   late final PracticeTemplate? _template;
   bool _started = false;
+  bool _startScheduled = false;
 
   @override
   void initState() {
@@ -84,18 +85,32 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
             );
           }
           if (!_started) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) _startSession(category, template);
-            });
+            if (!_startScheduled) {
+              _startScheduled = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _startSession(category, template);
+              });
+            }
             return const Center(child: CircularProgressIndicator());
           }
           return PracticeScaffold(
             categoryName: category.name,
             template: template,
             onRestart: () => _startSession(category, template),
-            onChangeTemplate: () =>
-                context.go('/practice?category=${category.categoryId}'),
-            onBackToCategories: () => context.go('/practice'),
+            onChangeTemplate: () {
+              if (context.canPop()) {
+                context.pop(practiceChangeTemplateResult);
+              } else {
+                context.go('/practice?category=${category.categoryId}');
+              }
+            },
+            onBackToCategories: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/practice');
+              }
+            },
           );
         },
       ),
@@ -122,6 +137,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
       template: template,
       cardCount: cardCount,
     );
+    _startScheduled = false;
     _started = true;
     _sessionEngine.start(
       pool: pool,

@@ -168,3 +168,13 @@ class FakeWordBankRepository implements WordBankRepository {
   @override
   Future<WordBank> load() async => testWordBank();
 }
+
+/// 固定词库仓库：测试自定义类别/词数时使用。
+class FixedWordBankRepository implements WordBankRepository {
+  const FixedWordBankRepository(this.bank);
+
+  final WordBank bank;
+
+  @override
+  Future<WordBank> load() async => bank;
+}
