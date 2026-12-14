@@ -32,13 +32,10 @@ class _ListenTapView extends ConsumerStatefulWidget {
 }
 
 class _ListenTapViewState extends ConsumerState<_ListenTapView> {
-  @override
-  void initState() {
-    super.initState();
-    // 进回合自动播题音（听音辨声入口动作）。
-    WidgetsBinding.instance.addPostFrameCallback((_) => _play());
-  }
-
+  /// 手动重播题干音（「再听一遍」按钮）。
+  ///
+  /// 进入回合的题干音统一由引擎播放（规格 §5.6）；模板不再自动播，
+  /// 否则补练的 listenTap 回合会连续播两遍。
   void _play() {
     final round = widget.args.round;
     try {

@@ -74,12 +74,17 @@ class _DragDropViewState extends ConsumerState<_DragDropView> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 for (final dest in round.destCards)
-                  _DropZone(
-                    dest: dest,
-                    placed: _placed[dest.label],
-                    highlighted: widget.args.hintVisible &&
-                        !_placed.containsKey(dest.label),
-                    onAccept: (dragged) => _onAccept(dragged, dest),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: _DropZone(
+                        dest: dest,
+                        placed: _placed[dest.label],
+                        highlighted: widget.args.hintVisible &&
+                            !_placed.containsKey(dest.label),
+                        onAccept: (dragged) => _onAccept(dragged, dest),
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -134,11 +139,12 @@ class _DropZone extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasPlaced = placed != null;
     return DragTarget<CardInfo>(
-      onWillAcceptWithDetails: (details) => !hasPlaced,
+      // 只接受 label 相同的拖卡：放错不吸附，避免一次误放占满目标后无法纠正。
+      onWillAcceptWithDetails: (details) =>
+          !hasPlaced && details.data.label == dest.label,
       onAcceptWithDetails: (details) => onAccept(details.data),
       builder: (ctx, candidate, rejected) {
         return Container(
-          width: 220,
           height: 230,
           decoration: BoxDecoration(
             color: candidate.isNotEmpty
@@ -167,8 +173,13 @@ class _DropZone extends StatelessWidget {
               : Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.shopping_basket,
-                        size: 64, color: Color(0xFFBDBDBD)),
+                    // 目标卡带图时显示目标图片，支持非阅读儿童做图图配对；
+                    // 无图（旧数据）保持篮子图标 + 文字。
+                    if (dest.url != null)
+                      CardImage(url: dest.url, label: dest.label, size: 100)
+                    else
+                      const Icon(Icons.shopping_basket,
+                          size: 64, color: Color(0xFFBDBDBD)),
                     const SizedBox(height: 6),
                     Text(dest.label,
                         style: const TextStyle(
