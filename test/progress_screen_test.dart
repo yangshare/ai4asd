@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +9,7 @@ import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/clock.dart';
 import 'package:ai4asd/core/eval/eval_models.dart';
 import 'package:ai4asd/core/eval/eval_store.dart';
+import 'package:ai4asd/core/record/file_sharer.dart';
 import 'package:ai4asd/core/record/practice_event.dart';
 import 'package:ai4asd/core/record/record_store.dart';
 import 'package:ai4asd/core/speech/prompt_level.dart';
@@ -16,6 +19,13 @@ import 'package:ai4asd/core/ui/line_chart.dart';
 import 'package:ai4asd/features/progress/progress_screen.dart';
 
 import 'support/test_data.dart';
+
+class _RecordingSharer implements FileSharer {
+  final List<String> paths = [];
+
+  @override
+  Future<void> shareFile(String path, {String? subject}) async => paths.add(path);
+}
 
 Future<ProviderContainer> _pumpProgress(
   WidgetTester tester, {
@@ -48,6 +58,8 @@ Future<ProviderContainer> _pumpProgress(
     ),
   ],
   List<EvalResult> evalHistory = const [],
+  FileSharer? sharer,
+  Future<Directory> Function()? tempDir,
 }) async {
   SharedPreferences.setMockInitialValues(initialPrefs);
   final prefs = PrefsService(await SharedPreferences.getInstance());
@@ -58,6 +70,9 @@ Future<ProviderContainer> _pumpProgress(
     recordStoreProvider.overrideWithValue(store),
     wordBankRepositoryProvider.overrideWithValue(const FakeWordBankRepository()),
     evalStoreProvider.overrideWithValue(evalStore),
+    fileSharerProvider.overrideWithValue(sharer ?? _RecordingSharer()),
+    exportTempDirProvider
+        .overrideWithValue(tempDir ?? () async => Directory.systemTemp),
     nowProvider.overrideWithValue(() => DateTime(2026, 12, 12, 9)),
   ]);
   addTearDown(container.dispose);
@@ -151,5 +166,21 @@ void main() {
     expect(find.widgetWithText(FilterChip, '全部'), findsOneWidget);
     expect(find.text('食物'), findsOneWidget);
     expect(find.text('饼干'), findsOneWidget);
+  });
+
+  testWidgets('无内容时点击导出只提示不分享', (tester) async {
+    final sharer = _RecordingSharer();
+    await _pumpProgress(
+      tester,
+      initialPrefs: const {},
+      events: const [],
+      sharer: sharer,
+    );
+
+    await tester.tap(find.byIcon(Icons.ios_share));
+    await tester.pump();
+
+    expect(find.text('还没有可导出的内容'), findsOneWidget);
+    expect(sharer.paths, isEmpty);
   });
 }

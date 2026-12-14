@@ -16,6 +16,7 @@ import 'core/eval/json_eval_store.dart';
 import 'content/mock/mock_content_repository.dart';
 // 切换远端仓库时取消下面注释：
 // import 'content/remote/remote_content_repository.dart';
+import 'core/record/file_sharer.dart';
 import 'core/record/json_record_store.dart';
 import 'core/record/record_store.dart';
 import 'core/storage/prefs_service.dart';
@@ -90,6 +91,8 @@ Future<void> main() async {
       contentRepositoryProvider.overrideWithValue(repository),
       recordStoreProvider.overrideWithValue(recordStore),
       evalStoreProvider.overrideWithValue(evalStore),
+      fileSharerProvider.overrideWithValue(const SharePlusFileSharer()),
+      exportTempDirProvider.overrideWithValue(getTemporaryDirectory),
     ],
     child: const Ai4asdApp(),
   ));

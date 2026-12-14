@@ -2,26 +2,39 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/clock.dart';
 import '../../core/eval/eval_models.dart';
+import '../../core/eval/eval_store.dart';
 import '../../core/plan/day_utils.dart';
 import '../../core/progress/progress_models.dart';
+import '../../core/record/export_service.dart';
+import '../../core/record/file_sharer.dart';
+import '../../core/record/record_store.dart';
 import '../../core/ui/line_chart.dart';
 import 'progress_controller.dart';
 import 'word_list_tab.dart';
 
-/// 进步页（规格 §6.1）：概览 / 词表两个 Tab。
-///
-/// 导出图标由 Task 11 加入 AppBar。
+/// 进步页（规格 §6.1）：概览 / 词表两个 Tab；AppBar 提供记录导出。
 class ProgressScreen extends ConsumerWidget {
   const ProgressScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(progressProvider).value;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('进步'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.ios_share),
+              tooltip: '导出记录',
+              // 数据未就绪（加载中/失败）时无内容可判断，先禁用。
+              onPressed:
+                  data == null ? null : () => _export(context, ref, data),
+            ),
+          ],
           bottom: const TabBar(
             tabs: [
               Tab(text: '概览'),
@@ -37,6 +50,35 @@ class ProgressScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// 导出全部记录与评估历史（规格 §7）。
+  ///
+  /// 空数据只提示、不触发系统分享面板；成功时分享面板本身就是反馈。
+  Future<void> _export(
+    BuildContext context,
+    WidgetRef ref,
+    ProgressData data,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!data.hasRecords && data.evalHistory.isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('还没有可导出的内容')),
+      );
+      return;
+    }
+    final service = ExportService(
+      recordStore: ref.read(recordStoreProvider),
+      evalStore: ref.read(evalStoreProvider),
+      fileSharer: ref.read(fileSharerProvider),
+      tempDir: ref.read(exportTempDirProvider),
+      now: ref.read(nowProvider),
+    );
+    try {
+      await service.exportAll();
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('导出失败：$e')));
+    }
   }
 }
 
