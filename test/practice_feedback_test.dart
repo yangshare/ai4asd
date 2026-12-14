@@ -320,6 +320,73 @@ void main() {
     });
   });
 
+  group('听一听（listenTap）', () {
+    testWidgets('点错：✗ 锚定在被点卡上，700ms 后消失', (tester) async {
+      final container = await _pumpPracticeSession(tester, 'listenTap');
+      final round = container.read(roundEngineProvider).currentRound!;
+      final wrong = round.questionCards.firstWhere((c) => !c.isCorrect).label;
+      final wrongKey = ValueKey('listen-card-$wrong');
+
+      await tester.tap(find.byKey(wrongKey));
+      await tester.pump();
+
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+      final cancel = find.descendant(
+        of: find.byKey(wrongKey),
+        matching: find.byIcon(Icons.cancel),
+      );
+      expect(cancel, findsOneWidget);
+      _expectIconInside(tester, find.byKey(wrongKey), cancel);
+      for (final card in round.questionCards.where((c) => c.label != wrong)) {
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey('listen-card-${card.label}')),
+            matching: find.byIcon(Icons.cancel),
+          ),
+          findsNothing,
+          reason: card.label,
+        );
+      }
+
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(find.byIcon(Icons.cancel), findsNothing);
+    });
+
+    testWidgets('点对：✓ 锚定在点对的卡上，900ms 后进入下一题', (tester) async {
+      final container = await _pumpPracticeSession(tester, 'listenTap');
+      final round = container.read(roundEngineProvider).currentRound!;
+      final correct = round.questionCards.firstWhere((c) => c.isCorrect).label;
+      final correctKey = ValueKey('listen-card-$correct');
+
+      await tester.tap(find.byKey(correctKey));
+      await tester.pump();
+
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.byIcon(Icons.cancel), findsNothing);
+      final check = find.descendant(
+        of: find.byKey(correctKey),
+        matching: find.byIcon(Icons.check_circle),
+      );
+      expect(check, findsOneWidget);
+      _expectIconInside(tester, find.byKey(correctKey), check);
+      for (final card in round.questionCards.where((c) => c.label != correct)) {
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey('listen-card-${card.label}')),
+            matching: find.byIcon(Icons.check_circle),
+          ),
+          findsNothing,
+          reason: card.label,
+        );
+      }
+
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(find.text('第 2/4 题'), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+      expect(container.read(roundEngineProvider).roundIndex, 1);
+    });
+  });
+
   group('听指令页回归', () {
     testWidgets('作答后不出现 ✓/✗ 锚定图标', (tester) async {
       SharedPreferences.setMockInitialValues({});
