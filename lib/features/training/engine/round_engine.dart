@@ -77,9 +77,6 @@ class RoundEngine extends Notifier<RoundEngineState>
     }
   }
 
-  /// 防抖锁访问器（TrainingScaffold 组装 RoundTemplateArgs 用）。
-  AnswerGuard? get guardOrNull => _guard;
-
   /// 设置面板「开始」：面板负责持久化 progress.* 键族，引擎只管开跑。
   void confirmSetup(TrainingConfig config) {
     _config = config;

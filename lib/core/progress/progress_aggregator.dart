@@ -25,6 +25,20 @@ class ProgressAggregator {
     required Set<String> seededWordIds,
     required Set<String> disabledWordIds,
   }) {
+    final newlyMastered = newlyMasteredWords(
+      today: today,
+      bank: bank,
+      events: events,
+      seededWordIds: seededWordIds,
+      disabledWordIds: disabledWordIds,
+    );
+    final words = wordProgress(
+      today: today,
+      bank: bank,
+      events: events,
+      seededWordIds: seededWordIds,
+      disabledWordIds: disabledWordIds,
+    );
     return ProgressSnapshot(
       today: today,
       summary: weeklySummary(
@@ -34,6 +48,7 @@ class ProgressAggregator {
         completions: completions,
         seededWordIds: seededWordIds,
         disabledWordIds: disabledWordIds,
+        newlyMasteredOverride: newlyMastered,
       ),
       sayRateSeries: sayRateSeries(today: today, events: events),
       masterySeries: masterySeries(
@@ -43,26 +58,15 @@ class ProgressAggregator {
         seededWordIds: seededWordIds,
         disabledWordIds: disabledWordIds,
       ),
-      words: wordProgress(
-        today: today,
-        bank: bank,
-        events: events,
-        seededWordIds: seededWordIds,
-        disabledWordIds: disabledWordIds,
-      ),
-      newlyMasteredWords: newlyMasteredWords(
-        today: today,
-        bank: bank,
-        events: events,
-        seededWordIds: seededWordIds,
-        disabledWordIds: disabledWordIds,
-      ),
+      words: words,
+      newlyMasteredWords: newlyMastered,
       stuckWords: stuckWords(
         today: today,
         bank: bank,
         events: events,
         seededWordIds: seededWordIds,
         disabledWordIds: disabledWordIds,
+        progressOverride: words,
       ),
     );
   }
@@ -75,6 +79,7 @@ class ProgressAggregator {
     required List<DayCompletion> completions,
     required Set<String> seededWordIds,
     required Set<String> disabledWordIds,
+    List<Word>? newlyMasteredOverride,
   }) {
     final start = shiftDay(today, -6);
     final visible = _visible(events, today);
@@ -86,13 +91,16 @@ class ProgressAggregator {
         .where((c) => _inWindow(c.day, start, today) && c.isComplete)
         .length;
     return WeeklySummary(
-      newlyMastered: newlyMasteredWords(
-        today: today,
-        bank: bank,
-        events: events,
-        seededWordIds: seededWordIds,
-        disabledWordIds: disabledWordIds,
-      ).length,
+      // snapshot 已算过一份，传入时直接复用，避免重复计算。
+      newlyMastered: (newlyMasteredOverride ??
+              newlyMasteredWords(
+                today: today,
+                bank: bank,
+                events: events,
+                seededWordIds: seededWordIds,
+                disabledWordIds: disabledWordIds,
+              ))
+          .length,
       spontaneousCount: spontaneousCount,
       completedDays: completedDays,
     );
@@ -238,14 +246,18 @@ class ProgressAggregator {
     required List<PracticeEvent> events,
     required Set<String> seededWordIds,
     required Set<String> disabledWordIds,
+    List<WordProgress>? progressOverride,
   }) {
-    final progress = wordProgress(
-      today: today,
-      bank: bank,
-      events: events,
-      seededWordIds: seededWordIds,
-      disabledWordIds: disabledWordIds,
-    );
+    // snapshot 已算过一份 wordProgress，传入时直接复用。
+    final progress =
+        progressOverride ??
+        wordProgress(
+          today: today,
+          bank: bank,
+          events: events,
+          seededWordIds: seededWordIds,
+          disabledWordIds: disabledWordIds,
+        );
     final index = <String, int>{
       for (var i = 0; i < progress.length; i++) progress[i].word.wordId: i,
     };

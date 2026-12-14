@@ -35,10 +35,10 @@ int nextInstructionSteps({
     return allP ? 2 : 1;
   }
   if (current == 2) {
-    final anyF = days.every(
+    final allDaysHaveF = days.every(
       (d) => byDay[d]!.any((e) => e.promptLevel == PromptLevel.f),
     );
-    return anyF ? 1 : 2;
+    return allDaysHaveF ? 1 : 2;
   }
   return current;
 }

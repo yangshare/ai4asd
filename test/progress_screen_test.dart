@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ai4asd/content/models/word.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/clock.dart';
 import 'package:ai4asd/core/eval/eval_models.dart';
@@ -27,6 +28,14 @@ class _RecordingSharer implements FileSharer {
   @override
   Future<void> shareFile(String path, {String? subject}) async =>
       paths.add(path);
+}
+
+/// 词库加载即抛错：让 `progressProvider` 进入错误态。
+class _FailingWordBankRepository implements WordBankRepository {
+  const _FailingWordBankRepository();
+
+  @override
+  Future<WordBank> load() async => throw StateError('bank load failed');
 }
 
 Future<ProviderContainer> _pumpProgress(
@@ -62,6 +71,7 @@ Future<ProviderContainer> _pumpProgress(
   List<EvalResult> evalHistory = const [],
   FileSharer? sharer,
   Future<Directory> Function()? tempDir,
+  WordBankRepository bankRepository = const FakeWordBankRepository(),
 }) async {
   SharedPreferences.setMockInitialValues(initialPrefs);
   final prefs = PrefsService(await SharedPreferences.getInstance());
@@ -71,9 +81,7 @@ Future<ProviderContainer> _pumpProgress(
     overrides: [
       sharedPrefsProvider.overrideWithValue(prefs),
       recordStoreProvider.overrideWithValue(store),
-      wordBankRepositoryProvider.overrideWithValue(
-        const FakeWordBankRepository(),
-      ),
+      wordBankRepositoryProvider.overrideWithValue(bankRepository),
       evalStoreProvider.overrideWithValue(evalStore),
       fileSharerProvider.overrideWithValue(sharer ?? _RecordingSharer()),
       exportTempDirProvider.overrideWithValue(
@@ -230,5 +238,36 @@ void main() {
 
     expect(find.text('还没有可导出的内容'), findsOneWidget);
     expect(sharer.paths, isEmpty);
+  });
+
+  testWidgets('聚合失败时导出仍可用', (tester) async {
+    final sharer = _RecordingSharer();
+    await _pumpProgress(
+      tester,
+      bankRepository: const _FailingWordBankRepository(),
+      sharer: sharer,
+    );
+    expect(find.textContaining('进步数据加载失败'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.ios_share));
+    // 导出会写真实临时文件：runAsync 让当前 dart:io 的 Future 在真实时间
+    // 里完成，pump 再推进依赖它的后续步骤；交替进行直到分享被调用。
+    for (var i = 0; i < 50 && sharer.paths.isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    // 导出会写真实临时文件：只清理本用例创建的那一份。
+    addTearDown(() async {
+      for (final path in sharer.paths) {
+        final file = File(path);
+        if (await file.exists()) await file.delete();
+      }
+    });
+
+    expect(sharer.paths, hasLength(1));
   });
 }

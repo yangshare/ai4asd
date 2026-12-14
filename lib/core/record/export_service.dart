@@ -6,7 +6,8 @@ import 'export_builder.dart';
 import 'file_sharer.dart';
 import 'record_store.dart';
 
-/// 导出失败：无内容、写文件失败或分享失败。
+/// 导出空内容时抛出（调用方据此显示「还没有可导出的内容」）；
+/// 写文件/分享失败原样抛出原始异常。
 class ExportException implements Exception {
   const ExportException(this.message);
 

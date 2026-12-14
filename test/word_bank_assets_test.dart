@@ -55,4 +55,20 @@ void main() {
       );
     }
   });
+
+  test('词库 name 全局唯一', () async {
+    final bank = await const AssetWordBankRepository().load();
+    expect(bank.words, isNotEmpty);
+    final seen = <String, String>{};
+    final duplicates = <String>[];
+    for (final word in bank.words) {
+      final previous = seen[word.name];
+      if (previous != null) {
+        duplicates.add('${word.name} ($previous / ${word.wordId})');
+      } else {
+        seen[word.name] = word.wordId;
+      }
+    }
+    expect(duplicates, isEmpty, reason: '重复词名：${duplicates.join(', ')}');
+  });
 }

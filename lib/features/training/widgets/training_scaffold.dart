@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../content/models/training_mode.dart';
 import '../../../content/models/training_round.dart';
 import '../../../core/ui/app_button.dart';
-import '../engine/answer_guard.dart';
 import '../engine/round_callbacks.dart';
 import '../engine/round_engine.dart';
 import '../engine/round_engine_state.dart';
@@ -51,7 +50,6 @@ class TrainingScaffold extends ConsumerWidget {
         final args = RoundTemplateArgs(
           round: round,
           engine: engine,
-          guard: engine.guardOrNull ?? _fallbackGuard,
           toast: (msg) => _toast(context, msg),
           hintVisible: state.hintVisible,
         );
@@ -83,8 +81,6 @@ class TrainingScaffold extends ConsumerWidget {
         return _SessionFinished(state: state);
     }
   }
-
-  static final AnswerGuard _fallbackGuard = AnswerGuard();
 
   void _toast(BuildContext context, String message) {
     ScaffoldMessenger.of(context)

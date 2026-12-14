@@ -10,8 +10,6 @@ import 'audio_service.dart';
 class AudioAssets {
   AudioAssets._();
 
-  static const bgm = 'assets/audio/bgm.mp3';
-
   static const click = 'assets/audio/click.wav';
   static const correct = 'assets/audio/correct.wav';
   static const incorrect = 'assets/audio/incorrect.wav';

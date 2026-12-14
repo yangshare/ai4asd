@@ -15,41 +15,8 @@ import 'package:ai4asd/features/instruction/instruction_screen.dart';
 import 'package:ai4asd/features/today/today_controller.dart';
 import 'package:ai4asd/features/training/engine/round_engine.dart';
 
+import 'support/fake_audio.dart';
 import 'support/test_data.dart';
-
-/// 记录音频调用的假实现（断言指令音 / 正误音 / 表扬）。
-class _FakeAudio implements AudioService {
-  final List<List<String?>> questions = [];
-  int correct = 0;
-  int incorrect = 0;
-  int praise = 0;
-
-  @override
-  Future<void> playQuestion(List<String?> assetPaths) async =>
-      questions.add(assetPaths);
-  @override
-  Future<void> playCorrect(String? assetPath) async => correct++;
-  @override
-  Future<void> playIncorrect(String? assetPath) async => incorrect++;
-  @override
-  Future<void> playPraise(List<String?> assetPaths) async => praise++;
-  @override
-  Future<void> playBgm(String? assetPath) async {}
-  @override
-  Future<void> stopBgm() async {}
-  @override
-  Future<void> stopQuestion() async {}
-  @override
-  Future<void> playApplause(String? assetPath) async {}
-  @override
-  Future<void> playClick(String? assetPath) async {}
-  @override
-  Future<void> pauseAll() async {}
-  @override
-  Future<void> resumeAll() async {}
-  @override
-  Future<void> disposeAll() async {}
-}
 
 Future<ProviderContainer> _pumpInstruction(
   WidgetTester tester, {
@@ -100,7 +67,7 @@ Future<void> _tapCard(WidgetTester tester, String label) =>
 void main() {
   testWidgets('一次点对 → P；进回合播指令音', (tester) async {
     final store = InMemoryRecordStore();
-    final audio = _FakeAudio();
+    final audio = FakeAudio();
     final container = await _pumpInstruction(tester, store: store, audio: audio);
 
     expect(find.text('第 1/5 条'), findsOneWidget);
@@ -129,7 +96,7 @@ void main() {
 
   testWidgets('点错后点对 → E，attempts=2', (tester) async {
     final store = InMemoryRecordStore();
-    final audio = _FakeAudio();
+    final audio = FakeAudio();
     final container =
         await _pumpInstruction(tester, store: store, audio: audio);
 
@@ -316,7 +283,7 @@ void main() {
   });
 
   testWidgets('两步：进回合播 _2 指令音', (tester) async {
-    final audio = _FakeAudio();
+    final audio = FakeAudio();
     final container = await _pumpInstruction(
       tester,
       store: InMemoryRecordStore(),

@@ -4,11 +4,12 @@ import 'package:ai4asd/content/models/word.dart';
 import 'package:ai4asd/core/plan/instruction_specs.dart';
 import 'package:ai4asd/core/record/mastery_evaluator.dart';
 
-Word _w(String id, String category) => Word(
+Word _w(String id, String category, {bool disabled = false}) => Word(
       wordId: id,
       name: id,
       categoryId: category,
       image: 'assets/content/cards/$id.png',
+      disabled: disabled,
     );
 
 WordBank _bank() => WordBank([
@@ -153,5 +154,37 @@ void main() {
     ).single;
     expect(spec.question, '先拿food_0，再给妈妈');
     expect(spec.audio, 'assets/audio/instructions/food_0_2.mp3');
+  });
+
+  test('targets 含停用词：跳过停用词', () {
+    final bank = WordBank([
+      WordCategory(categoryId: 'food', name: '食物', words: [
+        _w('food_0', 'food'),
+        _w('food_1', 'food', disabled: true),
+        _w('food_2', 'food'),
+      ]),
+    ]);
+    final specs = buildInstructionSpecs(
+      day: '2026-12-12',
+      steps: 1,
+      bank: bank,
+      wordStatus: _mastered(bank),
+      sayWordIds: const [],
+      targets: const ['food_0', 'food_1'],
+    );
+    expect(specs.map((s) => s.word.wordId), ['food_0']);
+  });
+
+  test('targets 只含未知 id：返回空且不抛异常', () {
+    final bank = _bank();
+    final specs = buildInstructionSpecs(
+      day: '2026-12-12',
+      steps: 1,
+      bank: bank,
+      wordStatus: _mastered(bank),
+      sayWordIds: const [],
+      targets: const ['no_such_word'],
+    );
+    expect(specs, isEmpty);
   });
 }

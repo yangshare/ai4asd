@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:ai4asd/content/models/training_round.dart';
-import 'package:ai4asd/features/training/engine/answer_guard.dart';
 import 'package:ai4asd/features/training/engine/answer_payload.dart';
 import 'package:ai4asd/features/training/engine/round_callbacks.dart';
 import 'package:ai4asd/features/training/templates/sequence_tap/sequence_tap_template.dart';
@@ -45,7 +44,6 @@ Future<void> _pump(
           RoundTemplateArgs(
             round: _round(),
             engine: engine,
-            guard: AnswerGuard(),
             toast: (_) {},
             hintVisible: hintVisible,
           ),

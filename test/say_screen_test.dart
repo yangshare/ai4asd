@@ -17,6 +17,7 @@ import 'package:ai4asd/features/today/today_controller.dart';
 import 'package:ai4asd/features/training/engine/round_engine.dart';
 import 'package:ai4asd/features/training/engine/round_engine_state.dart';
 
+import 'support/fake_audio.dart';
 import 'support/test_data.dart';
 
 Future<ProviderContainer> _pumpSay(
@@ -176,7 +177,7 @@ void main() {
   });
 
   testWidgets('给提示播当前词的词音', (tester) async {
-    final audio = _FakeAudio();
+    final audio = FakeAudio();
     await _pumpSay(tester, store: InMemoryRecordStore(), audio: audio);
 
     await tester.tap(find.text('给提示'));
@@ -196,38 +197,4 @@ class _AutoPJudge implements SpeechJudge {
     required List<String> aliases,
   }) async =>
       PromptLevel.p;
-}
-
-/// 记录音频调用的假实现（断言题干音 / 词音 / 正误音）。
-class _FakeAudio implements AudioService {
-  final List<List<String?>> questions = [];
-  int correct = 0;
-  int incorrect = 0;
-  int praise = 0;
-
-  @override
-  Future<void> playQuestion(List<String?> assetPaths) async =>
-      questions.add(assetPaths);
-  @override
-  Future<void> playCorrect(String? assetPath) async => correct++;
-  @override
-  Future<void> playIncorrect(String? assetPath) async => incorrect++;
-  @override
-  Future<void> playPraise(List<String?> assetPaths) async => praise++;
-  @override
-  Future<void> playBgm(String? assetPath) async {}
-  @override
-  Future<void> stopBgm() async {}
-  @override
-  Future<void> stopQuestion() async {}
-  @override
-  Future<void> playApplause(String? assetPath) async {}
-  @override
-  Future<void> playClick(String? assetPath) async {}
-  @override
-  Future<void> pauseAll() async {}
-  @override
-  Future<void> resumeAll() async {}
-  @override
-  Future<void> disposeAll() async {}
 }
