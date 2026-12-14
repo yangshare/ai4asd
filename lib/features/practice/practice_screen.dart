@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -151,51 +153,89 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   }
 }
 
-/// 类别网格：宽屏 4 列 × 2 行；窄屏 2 列可滚动。
+/// 类别网格：宽度 >= 700 用 4 列；空间合适时 2 行铺满一屏不滚动，
+/// 否则 1:1 卡片可滚动；窄屏 2 列 1:1 可滚动。
 class _CategoryGrid extends StatelessWidget {
   const _CategoryGrid({required this.bank, required this.onCategoryTap});
 
   final WordBank bank;
   final void Function(WordCategory category) onCategoryTap;
 
+  static const double _columnBreakpoint = 700;
+  static const double _spacing = 12;
+  static const double _horizontalPadding = 20;
+  static const double _bottomPadding = 16;
+  static const double _minFitHeight = 140;
+
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 900;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(24, 16, 24, 0),
-              child: Text(
-                '选一类，陪孩子多练几轮',
-                style: TextStyle(fontSize: 18, color: Color(0xFF8D6E63)),
-              ),
-            ),
-            Expanded(
-              child: GridView.builder(
-                padding: const EdgeInsets.all(24),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 10, 20, 8),
+          child: Text(
+            '选一类，陪孩子多练几轮',
+            style: TextStyle(fontSize: 15, color: Color(0xFF8D6E63)),
+          ),
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final height = constraints.maxHeight;
+              final columns = width >= _columnBreakpoint ? 4 : 2;
+              final cellW = (width -
+                      _horizontalPadding * 2 -
+                      _spacing * (columns - 1)) /
+                  columns;
+
+              // 4 列时若 2 行高度合适，就铺满一屏并禁止滚动；
+              // 过高（大屏 / 竖屏）或过矮时退回 1:1 卡片滚动。
+              double? fitCellH;
+              if (columns == 4) {
+                final fitH = (height - _bottomPadding - _spacing) / 2;
+                if (fitH >= _minFitHeight && fitH <= cellW * 1.1) {
+                  fitCellH = fitH;
+                }
+              }
+              final cardH = fitCellH ?? cellW;
+              final coverSize = (math.min(cellW, cardH) * 0.55)
+                  .floor()
+                  .clamp(56, 140)
+                  .toDouble();
+
+              return GridView.builder(
+                padding: const EdgeInsets.fromLTRB(
+                  _horizontalPadding,
+                  0,
+                  _horizontalPadding,
+                  _bottomPadding,
+                ),
+                physics: fitCellH != null
+                    ? const NeverScrollableScrollPhysics()
+                    : null,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: wide ? 4 : 2,
-                  mainAxisSpacing: 16,
-                  crossAxisSpacing: 16,
-                  childAspectRatio: wide ? 1.15 : 0.8,
+                  crossAxisCount: columns,
+                  mainAxisSpacing: _spacing,
+                  crossAxisSpacing: _spacing,
+                  mainAxisExtent: fitCellH,
+                  childAspectRatio: 1,
                 ),
                 itemCount: bank.categories.length,
                 itemBuilder: (context, index) {
                   final category = bank.categories[index];
                   return _CategoryCard(
                     category: category,
-                    coverSize: wide ? 96 : 64,
+                    coverSize: coverSize,
                     onTap: () => onCategoryTap(category),
                   );
                 },
-              ),
-            ),
-          ],
-        );
-      },
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
@@ -218,44 +258,45 @@ class _CategoryCard extends StatelessWidget {
     final cover = usable.isEmpty ? null : usable.first.image;
 
     return Card(
-      color: enabled ? null : const Color(0xFFEEEEEE),
+      margin: EdgeInsets.zero,
+      color: enabled ? const Color(0xFFFFFDF9) : const Color(0xFFEEEEEE),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Expanded(
-                child: Center(
-                  child: cover == null
-                      ? const Icon(
-                          Icons.image,
-                          size: 64,
-                          color: Color(0xFFBDBDBD),
-                        )
-                      : CardImage(
-                          url: cover,
-                          label: category.name,
-                          size: coverSize,
-                        ),
+              if (cover == null)
+                Icon(
+                  Icons.image,
+                  size: coverSize,
+                  color: const Color(0xFFBDBDBD),
+                )
+              else
+                CardImage(
+                  url: cover,
+                  label: category.name,
+                  size: coverSize,
                 ),
-              ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Text(
                 category.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 19,
                   fontWeight: FontWeight.bold,
                   color: enabled ? null : const Color(0xFF9E9E9E),
                 ),
               ),
+              const SizedBox(height: 3),
               Text(
                 '${usable.length} 个词',
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
                   color: Color(0xFF8D6E63),
                 ),
               ),

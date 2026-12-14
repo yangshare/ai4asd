@@ -46,6 +46,13 @@ void _wideViewport(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+/// 横屏平板 845×480：4 列 × 2 行铺满一屏，不滚动。
+void _landscapeTabletViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(845, 480);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   testWidgets('8 个类别卡片：名称与可用词数正确', (tester) async {
     _wideViewport(tester);
@@ -166,6 +173,75 @@ void main() {
     await tester.tap(find.text('认一认'));
     await tester.pumpAndSettle();
     expect(find.text('食物 · 选一种练法'), findsOneWidget);
+  });
+
+  testWidgets('845×480 横屏：4 列 × 2 行铺满一屏不滚动', (tester) async {
+    _landscapeTabletViewport(tester);
+    await _pumpPractice(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(Card), findsNWidgets(8));
+
+    for (final name in [
+      '食物',
+      '水果',
+      '日常用品',
+      '动物',
+      '身体部位',
+      '衣物',
+      '交通工具',
+      '动作词',
+    ]) {
+      final rect = tester.getRect(find.text(name));
+      expect(rect.bottom, lessThanOrEqualTo(480), reason: name);
+    }
+
+    // 4 列 × 2 行：前 4 类同一行，后 4 类在同一行的更下方。
+    final firstRowTop = tester.getTopLeft(find.text('食物')).dy;
+    for (final name in ['水果', '日常用品', '动物']) {
+      expect(
+        tester.getTopLeft(find.text(name)).dy,
+        closeTo(firstRowTop, 0.5),
+        reason: name,
+      );
+    }
+    final secondRowTop = tester.getTopLeft(find.text('身体部位')).dy;
+    expect(secondRowTop, greaterThan(firstRowTop));
+    for (final name in ['衣物', '交通工具', '动作词']) {
+      expect(
+        tester.getTopLeft(find.text(name)).dy,
+        closeTo(secondRowTop, 0.5),
+        reason: name,
+      );
+    }
+
+    final grid = tester.widget<GridView>(find.byType(GridView));
+    expect(grid.physics, isA<NeverScrollableScrollPhysics>());
+    expect(grid.padding, const EdgeInsets.fromLTRB(20, 0, 20, 16));
+  });
+
+  testWidgets('卡片与副标题视觉规格：暖白、圆角 18、无外边距、大封面', (tester) async {
+    _landscapeTabletViewport(tester);
+    await _pumpPractice(tester);
+
+    final cards = tester.widgetList<Card>(find.byType(Card)).toList();
+    expect(cards, hasLength(8));
+    expect(cards.every((c) => c.margin == EdgeInsets.zero), isTrue);
+    expect(cards.first.color, const Color(0xFFFFFDF9));
+    final shape = cards.first.shape as RoundedRectangleBorder;
+    expect(shape.borderRadius, BorderRadius.circular(18));
+
+    final subtitle = tester.widget<Text>(find.text('选一类，陪孩子多练几轮'));
+    expect(subtitle.style?.fontSize, 15);
+
+    final nameText = tester.widget<Text>(find.text('食物'));
+    expect(nameText.style?.fontSize, 19);
+
+    final countText = tester.widget<Text>(find.text('4 个词').first);
+    expect(countText.style?.fontSize, 13);
+
+    final cover = tester.widgetList<CardImage>(find.byType(CardImage)).first;
+    expect(cover.size, inInclusiveRange(90, 105));
   });
 
   testWidgets('窄屏 360x640：页面可滚动且不溢出', (tester) async {
