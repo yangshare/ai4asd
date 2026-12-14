@@ -21,26 +21,42 @@ class HintBanner extends StatelessWidget {
     return Material(
       color: const Color(0xFFFFF3E0),
       borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-          child: Row(
-            children: [
-              const Icon(Icons.info_outline, color: Color(0xFFE65100)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(message, style: const TextStyle(fontSize: 16)),
+      child: Row(
+        children: [
+          // 只有文案区域可跳转：关闭按钮（及其点击判定）独立于父级
+          // InkWell，避免点关闭图标边缘时被父级抢走手势跳到别的页面。
+          Expanded(
+            child: InkWell(
+              borderRadius: const BorderRadius.horizontal(
+                left: Radius.circular(12),
               ),
-              IconButton(
-                tooltip: '关闭提示',
-                icon: const Icon(Icons.close),
-                onPressed: onDismiss,
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 8, 4),
+                child: Row(
+                  children: [
+                    const Icon(Icons.info_outline, color: Color(0xFFE65100)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        message,
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: IconButton(
+              tooltip: '关闭提示',
+              icon: const Icon(Icons.close),
+              onPressed: onDismiss,
+            ),
+          ),
+        ],
       ),
     );
   }

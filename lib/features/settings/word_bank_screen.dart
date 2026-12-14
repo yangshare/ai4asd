@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../content/word_bank_repository.dart';
 import '../../core/storage/prefs_service.dart';
 import '../../core/storage/storage_keys.dart';
+import '../progress/progress_controller.dart';
 
 /// 词库管理（规格 §4.4）：按类别列出全部词，每词「停用」与「已会」两个开关。
 /// 改动只写 prefs，在下次生成计划时生效（页面顶部明示）。
@@ -26,13 +27,20 @@ class _WordBankScreenState extends ConsumerState<WordBankScreen> {
     _mastered = prefs.getStringList(StorageKeys.seedMasteredWords).toSet();
   }
 
-  Future<void> _saveDisabled() => ref
-      .read(sharedPrefsProvider)
-      .setStringList(StorageKeys.wordsDisabled, _disabled.toList());
+  Future<void> _saveDisabled() async {
+    await ref
+        .read(sharedPrefsProvider)
+        .setStringList(StorageKeys.wordsDisabled, _disabled.toList());
+    // 停用集合参与进步页统计与词表状态，改动后让旧快照失效。
+    ref.invalidate(progressProvider);
+  }
 
-  Future<void> _saveMastered() => ref
-      .read(sharedPrefsProvider)
-      .setStringList(StorageKeys.seedMasteredWords, _mastered.toList());
+  Future<void> _saveMastered() async {
+    await ref
+        .read(sharedPrefsProvider)
+        .setStringList(StorageKeys.seedMasteredWords, _mastered.toList());
+    ref.invalidate(progressProvider);
+  }
 
   @override
   Widget build(BuildContext context) {

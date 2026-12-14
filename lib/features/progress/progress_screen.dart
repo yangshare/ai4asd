@@ -31,8 +31,9 @@ class ProgressScreen extends ConsumerWidget {
               icon: const Icon(Icons.ios_share),
               tooltip: '导出记录',
               // 数据未就绪（加载中/失败）时无内容可判断，先禁用。
-              onPressed:
-                  data == null ? null : () => _export(context, ref, data),
+              onPressed: data == null
+                  ? null
+                  : () => _export(context, ref, data),
             ),
           ],
           bottom: const TabBar(
@@ -42,12 +43,7 @@ class ProgressScreen extends ConsumerWidget {
             ],
           ),
         ),
-        body: const TabBarView(
-          children: [
-            _OverviewTab(),
-            _WordTab(),
-          ],
-        ),
+        body: const TabBarView(children: [_OverviewTab(), _WordTab()]),
       ),
     );
   }
@@ -62,9 +58,7 @@ class ProgressScreen extends ConsumerWidget {
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     if (!data.hasRecords && data.evalHistory.isEmpty) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('还没有可导出的内容')),
-      );
+      messenger.showSnackBar(const SnackBar(content: Text('还没有可导出的内容')));
       return;
     }
     final service = ExportService(
@@ -146,15 +140,14 @@ class _OverviewBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final snapshot = data.snapshot;
     final summary = snapshot.summary;
-    final evalDue = isEvalDue(
-      today: snapshot.today,
-      history: data.evalHistory,
-    );
+    final evalDue = isEvalDue(today: snapshot.today, history: data.evalHistory);
     // 没有任何记录时两张图都传空数据，各自显示「数据还不够」占位（§6.1）。
-    final labels =
-        data.hasRecords ? _last30Labels(snapshot.today) : const <String>[];
-    final List<double?> sayRateValues =
-        data.hasRecords ? _sayRateValues(snapshot) : const [];
+    final labels = data.hasRecords
+        ? _last30Labels(snapshot.today)
+        : const <String>[];
+    final List<double?> sayRateValues = data.hasRecords
+        ? _sayRateValues(snapshot)
+        : const [];
     final List<double?> masteryValues = data.hasRecords
         ? [for (final p in snapshot.masterySeries) p.value]
         : const [];
@@ -175,7 +168,7 @@ class _OverviewBody extends ConsumerWidget {
               // 复评保存后回来重新加载，到期的横幅随新历史消失。
               onTap: () async {
                 await context.push('/eval');
-                ref.invalidate(progressProvider);
+                if (context.mounted) ref.invalidate(progressProvider);
               },
             ),
           ),
@@ -204,24 +197,15 @@ class _OverviewBody extends ConsumerWidget {
         Row(
           children: [
             Expanded(
-              child: _StatCard(
-                value: summary.newlyMastered,
-                label: '新掌握',
-              ),
+              child: _StatCard(value: summary.newlyMastered, label: '新掌握'),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _StatCard(
-                value: summary.spontaneousCount,
-                label: '主动表达',
-              ),
+              child: _StatCard(value: summary.spontaneousCount, label: '主动表达'),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _StatCard(
-                value: summary.completedDays,
-                label: '完成天数',
-              ),
+              child: _StatCard(value: summary.completedDays, label: '完成天数'),
             ),
           ],
         ),
@@ -263,21 +247,16 @@ class _OverviewBody extends ConsumerWidget {
 
   /// 近 30 天日期标签（`MM-DD`），从 today-29 到 today。
   static List<String> _last30Labels(String today) => [
-        for (var i = 29; i >= 0; i--) _mmdd(shiftDay(today, -i)),
-      ];
+    for (var i = 29; i >= 0; i--) _mmdd(shiftDay(today, -i)),
+  ];
 
   /// 主动说出率对齐 30 天日期轴：没有 mand 事件的日子补 null。
   static List<double?> _sayRateValues(ProgressSnapshot snapshot) {
-    final byDay = {
-      for (final p in snapshot.sayRateSeries) p.day: p.value,
-    };
-    return [
-      for (var i = 29; i >= 0; i--) byDay[shiftDay(snapshot.today, -i)],
-    ];
+    final byDay = {for (final p in snapshot.sayRateSeries) p.day: p.value};
+    return [for (var i = 29; i >= 0; i--) byDay[shiftDay(snapshot.today, -i)]];
   }
 
-  static String _mmdd(String day) =>
-      day.length >= 10 ? day.substring(5) : day;
+  static String _mmdd(String day) => day.length >= 10 ? day.substring(5) : day;
 }
 
 class _StatCard extends StatelessWidget {

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 /// 需要连线的下标对：相邻两个非 null 点相连，null 只表示该日无点、不打断
@@ -217,17 +218,28 @@ class _LineChartPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
       )..layout();
       final x = _xFor(i, chart);
-      final dx = i == 0
-          ? x
-          : (i == n - 1 ? x - tp.width : x - tp.width / 2);
+      final dx = i == 0 ? x : (i == n - 1 ? x - tp.width : x - tp.width / 2);
       tp.paint(canvas, Offset(dx, chart.bottom + 6));
     }
   }
 
   @override
   bool shouldRepaint(covariant _LineChartPainter old) =>
-      old.labels != labels ||
-      old.series != series ||
+      !listEquals(old.labels, labels) ||
+      !_seriesEquals(old.series, series) ||
       old.maxY != maxY ||
       old.percent != percent;
+}
+
+/// 系列按内容比较：父级重建会新建列表与 LineSeries，引用比较恒为不同。
+bool _seriesEquals(List<LineSeries> a, List<LineSeries> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i].name != b[i].name ||
+        a[i].color != b[i].color ||
+        !listEquals(a[i].values, b[i].values)) {
+      return false;
+    }
+  }
+  return true;
 }

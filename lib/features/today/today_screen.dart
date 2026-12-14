@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,70 +23,118 @@ class TodayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(todayProvider);
-    return DoubleBackExit(
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('今日计划'),
-          actions: [
-            IconButton(
-              tooltip: '进步',
-              icon: const Icon(Icons.insights),
-              onPressed: () => context.push('/progress'),
-            ),
-            IconButton(
-              tooltip: '课程库',
-              icon: const Icon(Icons.grid_view),
-              onPressed: () => context.push('/library'),
-            ),
-            IconButton(
-              tooltip: '设置',
-              icon: const Icon(Icons.settings),
-              onPressed: () => context.push('/settings'),
-            ),
-            IconButton(
-              tooltip: '家长中心',
-              icon: const Icon(Icons.family_restroom),
-              onPressed: () => context.push('/profile'),
-            ),
-            // 重置入口藏在 ⋮ 菜单里（设计文档 §3）：纠错与测试工具，
-            // 不放孩子的主动线上；无计划时（引导 / 加载中 / 失败）不显示。
-            if (async.value?.plan != null)
-              PopupMenuButton<String>(
-                tooltip: '更多',
-                icon: const Icon(Icons.more_vert),
-                onSelected: (value) {
-                  if (value == 'reset') _confirmReset(context, ref);
-                },
-                itemBuilder: (context) => const [
-                  PopupMenuItem(value: 'reset', child: Text('重置今日计划')),
+    return _MidnightHintRefresher(
+      child: DoubleBackExit(
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('今日计划'),
+            actions: [
+              IconButton(
+                tooltip: '进步',
+                icon: const Icon(Icons.insights),
+                onPressed: () => context.push('/progress'),
+              ),
+              IconButton(
+                tooltip: '课程库',
+                icon: const Icon(Icons.grid_view),
+                onPressed: () => context.push('/library'),
+              ),
+              IconButton(
+                tooltip: '设置',
+                icon: const Icon(Icons.settings),
+                onPressed: () => context.push('/settings'),
+              ),
+              IconButton(
+                tooltip: '家长中心',
+                icon: const Icon(Icons.family_restroom),
+                onPressed: () => context.push('/profile'),
+              ),
+              // 重置入口藏在 ⋮ 菜单里（设计文档 §3）：纠错与测试工具，
+              // 不放孩子的主动线上；无计划时（引导 / 加载中 / 失败）不显示。
+              if (async.value?.plan != null)
+                PopupMenuButton<String>(
+                  tooltip: '更多',
+                  icon: const Icon(Icons.more_vert),
+                  onSelected: (value) {
+                    if (value == 'reset') _confirmReset(context, ref);
+                  },
+                  itemBuilder: (context) => const [
+                    PopupMenuItem(value: 'reset', child: Text('重置今日计划')),
+                  ],
+                ),
+            ],
+          ),
+          body: async.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) => Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('今日计划加载失败：$e'),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed: () => ref.invalidate(todayProvider),
+                    child: const Text('重试'),
+                  ),
                 ],
               ),
-          ],
-        ),
-        body: async.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('今日计划加载失败：$e'),
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: () => ref.invalidate(todayProvider),
-                  child: const Text('重试'),
-                ),
-              ],
             ),
+            data: (today) {
+              if (today.onboarding) return OnboardingView(today: today);
+              if (today.isComplete) return TodayCompleteView(today: today);
+              return _TodayBody(today: today);
+            },
           ),
-          data: (today) {
-            if (today.onboarding) return OnboardingView(today: today);
-            if (today.isComplete) return TodayCompleteView(today: today);
-            return _TodayBody(today: today);
-          },
         ),
       ),
     );
   }
+}
+
+/// 跨午夜自动让今日提示重算。
+///
+/// App 整夜开着时，复评/饱和提示按昨天的日期算出来后会一直缓存；
+/// 到点刷新一次，保证过了 0 点能看到新一天的提示。
+class _MidnightHintRefresher extends ConsumerStatefulWidget {
+  const _MidnightHintRefresher({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_MidnightHintRefresher> createState() =>
+      _MidnightHintRefresherState();
+}
+
+class _MidnightHintRefresherState
+    extends ConsumerState<_MidnightHintRefresher> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  void _schedule() {
+    _timer?.cancel();
+    final now = ref.read(nowProvider)();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    final wait = nextMidnight.difference(now);
+    if (wait <= Duration.zero) return;
+    _timer = Timer(wait, () {
+      ref.invalidate(todayHintsProvider);
+      _schedule();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// 重置今日计划：二次确认 → 清进度与今天的记录 → SnackBar。
@@ -117,9 +167,8 @@ Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) return;
   await ref.read(todayProvider.notifier).resetToday();
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(content: Text('今日计划已重置')),
-  );
+  ScaffoldMessenger.of(context)
+      .showSnackBar(const SnackBar(content: Text('今日计划已重置')));
 }
 
 class _TodayBody extends ConsumerWidget {
@@ -134,8 +183,7 @@ class _TodayBody extends ConsumerWidget {
     final mandRounds = today.mandLog.length;
     final prefs = ref.watch(sharedPrefsProvider);
     // 提示是附加信息：加载中/失败一律按空列表兜底，绝不挡住任务卡片。
-    final hints =
-        ref.watch(todayHintsProvider).value ?? const <TodayHint>[];
+    final hints = ref.watch(todayHintsProvider).value ?? const <TodayHint>[];
 
     final cards = <Widget>[
       _TaskCard(

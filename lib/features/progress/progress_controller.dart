@@ -34,7 +34,10 @@ class ProgressData {
 }
 
 /// 进步页数据：按需全量加载记录（规格 §9.2 调整）。
-final progressProvider = FutureProvider<ProgressData>((ref) async {
+///
+/// autoDispose：离开进步页即释放缓存，下次进入重新加载。否则训练记录、
+/// 词库停用/已会、评估历史变化后，返回进步页仍会看到离开前的旧快照。
+final progressProvider = FutureProvider.autoDispose<ProgressData>((ref) async {
   final now = ref.read(nowProvider)();
   final today = dayString(now);
   final rawBank = await ref.watch(wordBankProvider.future);

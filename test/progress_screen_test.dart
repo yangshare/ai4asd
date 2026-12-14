@@ -16,6 +16,7 @@ import 'package:ai4asd/core/speech/prompt_level.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
 import 'package:ai4asd/core/storage/storage_keys.dart';
 import 'package:ai4asd/core/ui/line_chart.dart';
+import 'package:ai4asd/features/progress/progress_controller.dart';
 import 'package:ai4asd/features/progress/progress_screen.dart';
 
 import 'support/test_data.dart';
@@ -24,7 +25,8 @@ class _RecordingSharer implements FileSharer {
   final List<String> paths = [];
 
   @override
-  Future<void> shareFile(String path, {String? subject}) async => paths.add(path);
+  Future<void> shareFile(String path, {String? subject}) async =>
+      paths.add(path);
 }
 
 Future<ProviderContainer> _pumpProgress(
@@ -65,21 +67,28 @@ Future<ProviderContainer> _pumpProgress(
   final prefs = PrefsService(await SharedPreferences.getInstance());
   final store = InMemoryRecordStore()..events.addAll(events);
   final evalStore = InMemoryEvalStore()..results.addAll(evalHistory);
-  final container = ProviderContainer(overrides: [
-    sharedPrefsProvider.overrideWithValue(prefs),
-    recordStoreProvider.overrideWithValue(store),
-    wordBankRepositoryProvider.overrideWithValue(const FakeWordBankRepository()),
-    evalStoreProvider.overrideWithValue(evalStore),
-    fileSharerProvider.overrideWithValue(sharer ?? _RecordingSharer()),
-    exportTempDirProvider
-        .overrideWithValue(tempDir ?? () async => Directory.systemTemp),
-    nowProvider.overrideWithValue(() => DateTime(2026, 12, 12, 9)),
-  ]);
+  final container = ProviderContainer(
+    overrides: [
+      sharedPrefsProvider.overrideWithValue(prefs),
+      recordStoreProvider.overrideWithValue(store),
+      wordBankRepositoryProvider.overrideWithValue(
+        const FakeWordBankRepository(),
+      ),
+      evalStoreProvider.overrideWithValue(evalStore),
+      fileSharerProvider.overrideWithValue(sharer ?? _RecordingSharer()),
+      exportTempDirProvider.overrideWithValue(
+        tempDir ?? () async => Directory.systemTemp,
+      ),
+      nowProvider.overrideWithValue(() => DateTime(2026, 12, 12, 9)),
+    ],
+  );
   addTearDown(container.dispose);
-  await tester.pumpWidget(UncontrolledProviderScope(
-    container: container,
-    child: const MaterialApp(home: ProgressScreen()),
-  ));
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: ProgressScreen()),
+    ),
+  );
   await tester.pumpAndSettle();
   return container;
 }
@@ -166,6 +175,45 @@ void main() {
     expect(find.widgetWithText(FilterChip, '全部'), findsOneWidget);
     expect(find.text('食物'), findsOneWidget);
     expect(find.text('饼干'), findsOneWidget);
+  });
+
+  test('无监听后释放缓存：重新读取会反映新训练记录', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = PrefsService(await SharedPreferences.getInstance());
+    final store = InMemoryRecordStore();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPrefsProvider.overrideWithValue(prefs),
+        recordStoreProvider.overrideWithValue(store),
+        wordBankRepositoryProvider.overrideWithValue(
+          const FakeWordBankRepository(),
+        ),
+        evalStoreProvider.overrideWithValue(InMemoryEvalStore()),
+        nowProvider.overrideWithValue(() => DateTime(2026, 12, 12, 9)),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    // 模拟进步页挂载：保持监听让 provider 常驻。
+    final sub = container.listen(progressProvider, (_, _) {});
+    final before = await container.read(progressProvider.future);
+    expect(before.hasRecords, isFalse);
+
+    await store.append(
+      PracticeEvent(
+        ts: '2026-12-12T10:00:00.000',
+        day: '2026-12-12',
+        taskType: 'say',
+        targetId: 'food_0',
+        promptLevel: PromptLevel.p,
+      ),
+    );
+
+    // 离开进步页：监听关闭后 provider 释放缓存，下次进入重新加载。
+    sub.close();
+    await Future<void>.delayed(Duration.zero);
+    final after = await container.read(progressProvider.future);
+    expect(after.hasRecords, isTrue);
   });
 
   testWidgets('无内容时点击导出只提示不分享', (tester) async {
