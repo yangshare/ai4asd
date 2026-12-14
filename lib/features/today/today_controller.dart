@@ -118,8 +118,12 @@ class TodayController extends AsyncNotifier<TodayState> {
     final s = state.value;
     if (s == null) return;
     final prefs = ref.read(sharedPrefsProvider);
+    // 词库页勾选的「已会」可能早于引导完成写入，合并而非覆盖，避免丢失。
+    final existingSeeded =
+        prefs.getStringList(StorageKeys.seedMasteredWords).toSet();
+    final mergedSeeded = {...existingSeeded, ...seededWordIds};
     final statuses =
-        MasteryEvaluator.evaluateAll(s.bank.words, s.recentEvents, seededWordIds);
+        MasteryEvaluator.evaluateAll(s.bank.words, s.recentEvents, mergedSeeded);
     final plan = await _generatePlan(
       day: s.day,
       dayIndex: 1,
@@ -131,7 +135,7 @@ class TodayController extends AsyncNotifier<TodayState> {
     await prefs.setString(StorageKeys.profileFirstDay, s.day);
     await prefs.setStringList(
       StorageKeys.seedMasteredWords,
-      seededWordIds.toList(),
+      mergedSeeded.toList(),
     );
     await _resetTodayKeys(prefs, plan);
     await _writeCompletion(prefs, plan, 0);

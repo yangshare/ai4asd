@@ -366,4 +366,22 @@ void main() {
         isNot(contains('2026-12-12')),
         reason: '按计划日（2026-12-12）清理，而不是按时钟日');
   });
+
+  test('引导完成合并已有已会词，不覆盖', () async {
+    final container = await makeContainer(
+      prefsValues: {
+        StorageKeys.seedMasteredWords: ['food_0'],
+      },
+    );
+    await container.read(todayProvider.future);
+    await container.read(todayProvider.notifier).completeOnboarding({'food_1'});
+
+    final prefs = container.read(sharedPrefsProvider);
+    final seeded = prefs.getStringList(StorageKeys.seedMasteredWords).toSet();
+    expect(seeded, containsAll(['food_0', 'food_1']));
+
+    final state = container.read(todayProvider).value!;
+    expect(state.wordStatus['food_0'], WordStatus.mastered);
+    expect(state.wordStatus['food_1'], WordStatus.mastered);
+  });
 }
