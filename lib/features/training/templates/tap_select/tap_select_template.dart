@@ -31,8 +31,10 @@ class _TapSelectView extends StatefulWidget {
   State<_TapSelectView> createState() => _TapSelectViewState();
 }
 
+// 听指令一屏多回合复用同一 State，每个回合的「给提示」都会新建 blink
+// controller（旧的已 dispose），必须用可多 ticker 的 TickerProviderStateMixin。
 class _TapSelectViewState extends State<_TapSelectView>
-    with SingleTickerProviderStateMixin, HintAnimationMixin {
+    with TickerProviderStateMixin, HintAnimationMixin {
   Animation<double>? _blink;
   bool _blinking = false;
 

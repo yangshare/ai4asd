@@ -136,6 +136,40 @@ void main() {
     expect(store.events.single.promptLevel.code, 'E');
   });
 
+  testWidgets('同一会话跨回合再次给提示：不抛多 ticker 异常且能继续推进', (tester) async {
+    final store = InMemoryRecordStore();
+    final container = await _pumpInstruction(tester, store: store);
+
+    // 第 1 回合给提示（首次创建 blink ticker）。
+    await tester.tap(find.text('给提示'));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    await _tapCard(tester, _targetName(container, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(find.text('第 2/5 条'), findsOneWidget);
+    final fadesBefore = find.byType(FadeTransition).evaluate().length;
+
+    // 第 2 回合再给提示：_TapSelectViewState 跨回合复用，若 mixin 只允许
+    // 单 ticker 会抛「multiple tickers were created」并破坏渲染树。
+    await tester.tap(find.text('给提示'));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(
+      find.byType(FadeTransition).evaluate().length,
+      fadesBefore + 1,
+      reason: '高亮卡闪烁生效',
+    );
+
+    await _tapCard(tester, _targetName(container, 1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(find.text('第 3/5 条'), findsOneWidget);
+    expect(store.events.length, 2);
+    expect(store.events.last.promptLevel.code, 'E');
+  });
+
   testWidgets('「没说」→ F 并跳下一条', (tester) async {
     final store = InMemoryRecordStore();
     final container = await _pumpInstruction(tester, store: store);
