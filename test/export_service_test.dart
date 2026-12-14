@@ -12,20 +12,20 @@ import 'package:ai4asd/core/speech/prompt_level.dart';
 import 'support/test_data.dart';
 
 PracticeEvent _event(String ts, String day) => PracticeEvent(
-      ts: ts,
-      day: day,
-      taskType: 'say',
-      targetId: 'food_0',
-      promptLevel: PromptLevel.p,
-    );
+  ts: ts,
+  day: day,
+  taskType: 'say',
+  targetId: 'food_0',
+  promptLevel: PromptLevel.p,
+);
 
 EvalResult _eval(String ts, String day) => EvalResult(
-      ts: ts,
-      day: day,
-      ageBand: '3岁',
-      values: List.filled(6, 0.5),
-      answers: const {},
-    );
+  ts: ts,
+  day: day,
+  ageBand: '3岁',
+  values: List.filled(6, 0.5),
+  answers: const {},
+);
 
 class _RecordingSharer implements FileSharer {
   final List<String> paths = [];
@@ -65,13 +65,43 @@ void main() {
 
     expect(sharer.paths.single, endsWith('ai4asd-export-2026-12-13.json'));
     expect(sharer.subjects.single, 'ai4asd 训练记录');
-    final decoded =
-        jsonDecode(File(sharer.paths.single).readAsStringSync())
-            as Map<String, dynamic>;
+    final decoded = jsonDecode(
+      File(sharer.paths.single).readAsStringSync(),
+    ) as Map<String, dynamic>;
     expect(decoded['app'], 'ai4asd');
     expect(decoded['exportedAt'], '2026-12-13T21:30:00.000');
     expect((decoded['records'] as List).length, 1);
     expect(decoded['evaluations'], isEmpty);
+  });
+
+  test('同日第二次导出使用不同文件名，第一次文件保持不变', () async {
+    final dir = Directory.systemTemp.createTempSync('export_twice');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final store = InMemoryRecordStore()
+      ..events.add(_event('2026-12-13T10:00:00.000', '2026-12-13'));
+    final sharer = _RecordingSharer();
+    final service = ExportService(
+      recordStore: store,
+      evalStore: InMemoryEvalStore(),
+      fileSharer: sharer,
+      tempDir: () async => dir,
+      now: () => DateTime(2026, 12, 13, 9),
+    );
+
+    await service.exportAll();
+    final firstPath = sharer.paths.single;
+    final firstContent = File(firstPath).readAsStringSync();
+    expect(firstPath, endsWith('ai4asd-export-2026-12-13.json'));
+
+    await service.exportAll();
+
+    expect(sharer.paths, hasLength(2));
+    expect(sharer.paths[1], isNot(firstPath));
+    expect(
+      File(firstPath).readAsStringSync(),
+      firstContent,
+      reason: '第一次导出的文件可能仍被分享目标异步读取',
+    );
   });
 
   test('只有评估历史也可导出', () async {
@@ -90,9 +120,9 @@ void main() {
     );
     await service.exportAll();
 
-    final decoded =
-        jsonDecode(File(sharer.paths.single).readAsStringSync())
-            as Map<String, dynamic>;
+    final decoded = jsonDecode(
+      File(sharer.paths.single).readAsStringSync(),
+    ) as Map<String, dynamic>;
     expect(decoded['records'], isEmpty);
     expect((decoded['evaluations'] as List).length, 1);
   });
@@ -131,9 +161,7 @@ void main() {
   test('临时目录不存在时自动创建', () async {
     final parent = Directory.systemTemp.createTempSync('export_mkdir');
     addTearDown(() => parent.deleteSync(recursive: true));
-    final nested = Directory(
-      '${parent.path}${Platform.pathSeparator}not-yet',
-    );
+    final nested = Directory('${parent.path}${Platform.pathSeparator}not-yet');
     final store = InMemoryRecordStore()
       ..events.add(_event('2026-12-13T10:00:00.000', '2026-12-13'));
     final sharer = _RecordingSharer();

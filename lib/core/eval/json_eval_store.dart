@@ -12,9 +12,15 @@ import 'eval_store.dart';
 /// 写入安全：追加走「临时文件 + 原子改名」并串行排队——写到一半被杀不会
 /// 留下截断的评估文件，并发追加也不会因「读全文→覆写」交错而丢结果。
 class JsonEvalStore implements EvalStore {
-  JsonEvalStore({required this.file});
+  JsonEvalStore({required this.file, String Function(File file)? readRaw})
+    : _readRaw = readRaw ?? _defaultReadRaw;
 
   final File file;
+
+  /// 原始读取函数；测试可注入以模拟瞬时 I/O 错误。
+  final String Function(File file) _readRaw;
+
+  static String _defaultReadRaw(File file) => file.readAsStringSync();
 
   /// 追加队列尾：后一条追加等前一条写完再读改写，避免 last-writer-wins。
   Future<void> _tail = Future<void>.value();
@@ -45,20 +51,27 @@ class JsonEvalStore implements EvalStore {
     await tmp.rename(file.path);
   }
 
-  /// 读取全部结果；损坏 → 重命名 .bad + 返回空列表。
+  /// 读取全部结果；**解析失败**才重命名 .bad + 返回空列表。
+  ///
+  /// I/O 错误（文件被占用、权限问题等）必须向上抛：若当成损坏隔离，
+  /// `append` 会基于空历史覆写主文件，把全部评估历史静默清空。
   ///
   /// 返回的列表必须是可增长的：append 会在其结果上直接 `add`。
   List<EvalResult> _read() {
+    final raw = _readRaw(file);
+    if (raw.trim().isEmpty) return <EvalResult>[];
     try {
-      final raw = file.readAsStringSync();
-      if (raw.trim().isEmpty) return <EvalResult>[];
       final decoded = jsonDecode(raw);
       if (decoded is! List) throw const FormatException('评估文件不是数组');
       return decoded
           .whereType<Map<String, dynamic>>()
           .map(EvalResult.fromJson)
           .toList();
-    } catch (_) {
+    } on FormatException {
+      _quarantine();
+      return <EvalResult>[];
+    } on TypeError {
+      // JSON 合法但字段类型不对：同样视为损坏数据。
       _quarantine();
       return <EvalResult>[];
     }

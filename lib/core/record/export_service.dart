@@ -54,10 +54,16 @@ class ExportService {
     if (!await dir.exists()) {
       await dir.create(recursive: true);
     }
-    final file = File(
-      '${dir.path}${Platform.pathSeparator}'
-      'ai4asd-export-${dayString(timestamp)}.json',
-    );
+    // 首次用规格文件名；同日重复导出追加序号，避免覆盖仍被系统分享
+    // 异步读取的上一次文件。
+    final baseName = 'ai4asd-export-${dayString(timestamp)}';
+    var file = File('${dir.path}${Platform.pathSeparator}$baseName.json');
+    var suffix = 1;
+    while (await file.exists()) {
+      file = File(
+        '${dir.path}${Platform.pathSeparator}$baseName-${suffix++}.json',
+      );
+    }
     try {
       await file.writeAsString(json, flush: true);
       await fileSharer.shareFile(file.path, subject: 'ai4asd 训练记录');

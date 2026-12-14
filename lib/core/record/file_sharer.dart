@@ -10,15 +10,34 @@ abstract class FileSharer {
   Future<void> shareFile(String path, {String? subject});
 }
 
+/// 分享不可用：设备上没有能接收内容的应用（与用户主动取消区分）。
+class ShareUnavailableException implements Exception {
+  const ShareUnavailableException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// share_plus 的 `unavailable` 表示系统没有可接收内容的应用，属于失败；
+/// `dismissed` 是用户主动取消，不算异常。
+void ensureShareSucceeded(ShareResult result) {
+  if (result.status == ShareResultStatus.unavailable) {
+    throw const ShareUnavailableException('没有可用的分享应用');
+  }
+}
+
 /// 系统分享实现（share_plus）。
 class SharePlusFileSharer implements FileSharer {
   const SharePlusFileSharer();
 
   @override
   Future<void> shareFile(String path, {String? subject}) async {
-    await SharePlus.instance.share(
+    final result = await SharePlus.instance.share(
       ShareParams(files: [XFile(path)], subject: subject),
     );
+    ensureShareSucceeded(result);
   }
 }
 

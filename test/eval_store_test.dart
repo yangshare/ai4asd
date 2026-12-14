@@ -14,14 +14,13 @@ EvalResult evalResult({
   required String day,
   double score = 0.5,
   Map<String, PromptLevel> answers = const {},
-}) =>
-    EvalResult(
-      ts: ts,
-      day: day,
-      ageBand: '3岁',
-      values: List.filled(6, score),
-      answers: answers,
-    );
+}) => EvalResult(
+  ts: ts,
+  day: day,
+  ageBand: '3岁',
+  values: List.filled(6, score),
+  answers: answers,
+);
 
 void main() {
   late Directory dir;
@@ -40,8 +39,11 @@ void main() {
     final store = JsonEvalStore(file: evalFile());
 
     final later = evalResult(ts: '2026-12-13T10:00:00.000', day: '2026-12-13');
-    final earlier =
-        evalResult(ts: '2026-11-15T10:00:00.000', day: '2026-11-15', score: 0.3);
+    final earlier = evalResult(
+      ts: '2026-11-15T10:00:00.000',
+      day: '2026-11-15',
+      score: 0.3,
+    );
     await store.append(later);
     await store.append(earlier);
 
@@ -99,6 +101,18 @@ void main() {
     expect(all.single.day, '2026-12-13');
   });
 
+  test('读取 I/O 错误向上抛，不当成损坏隔离', () async {
+    final file = evalFile()..writeAsStringSync('[]');
+    final store = JsonEvalStore(
+      file: file,
+      readRaw: (_) => throw const FileSystemException('文件被占用'),
+    );
+
+    await expectLater(store.loadAll(), throwsA(isA<FileSystemException>()));
+    expect(file.existsSync(), isTrue, reason: '原文件不得被改名');
+    expect(File('${file.path}.bad').existsSync(), isFalse);
+  });
+
   test('空白文件按空历史处理且不隔离', () async {
     final store = JsonEvalStore(file: evalFile());
 
@@ -137,15 +151,14 @@ void main() {
 
   test('values 与 answers 往返保留', () async {
     final store = JsonEvalStore(file: evalFile());
-    await store.append(evalResult(
-      ts: '2026-12-13T10:00:00.000',
-      day: '2026-12-13',
-      score: 0.6,
-      answers: const {
-        'q_num_1': PromptLevel.p,
-        'q_num_2': PromptLevel.e,
-      },
-    ));
+    await store.append(
+      evalResult(
+        ts: '2026-12-13T10:00:00.000',
+        day: '2026-12-13',
+        score: 0.6,
+        answers: const {'q_num_1': PromptLevel.p, 'q_num_2': PromptLevel.e},
+      ),
+    );
 
     final all = await store.loadAll();
     expect(all.single.values, everyElement(closeTo(0.6, 1e-9)));
