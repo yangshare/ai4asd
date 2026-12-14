@@ -232,6 +232,7 @@ class _OverviewBody extends ConsumerWidget {
             key: const ValueKey('say-rate-chart'),
             labels: labels,
             maxY: 1.0,
+            percent: true,
             series: [
               LineSeries(
                 name: '主动说出率',

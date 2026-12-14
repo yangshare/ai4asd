@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ai4asd/content/models/word.dart';
 import 'package:ai4asd/core/progress/progress_models.dart';
 import 'package:ai4asd/core/progress/weekly_report.dart';
+import 'package:ai4asd/core/record/mastery_evaluator.dart';
 import 'package:ai4asd/core/record/practice_event.dart';
 import 'package:ai4asd/core/speech/prompt_level.dart';
 
@@ -64,6 +65,7 @@ ProgressSnapshot _snapshot({
   int completedDays = 0,
   List<Word> newlyMastered = const [],
   List<Word> stuck = const [],
+  List<WordProgress> words = const [],
 }) => ProgressSnapshot(
   today: '2026-12-13',
   summary: WeeklySummary(
@@ -73,7 +75,7 @@ ProgressSnapshot _snapshot({
   ),
   sayRateSeries: const [],
   masterySeries: const [],
-  words: const [],
+  words: words,
   newlyMasteredWords: newlyMastered,
   stuckWords: stuck,
 );
@@ -208,7 +210,8 @@ void main() {
     expect(input.completedDays, 4);
     expect(input.newMasteredCount, 2);
     expect(input.topCategoryName, '食物');
-    expect(input.topMasteredWordNames, ['苹果', '饼干']);
+    // 类别胜出后词名只取该类别内的词，不再跨类别凑数。
+    expect(input.topMasteredWordNames, ['饼干']);
   });
 
   test('buildWeeklyReportInput：新掌握词最多的类别胜出', () {
@@ -227,6 +230,26 @@ void main() {
     );
     expect(input.topCategoryName, '水果');
     expect(input.topMasteredWordNames, ['香蕉', '橘子']);
+  });
+
+  test('buildWeeklyReportInput：新掌握词名只取选出类别内的词', () {
+    final bank = testWordBank();
+    final input = buildWeeklyReportInput(
+      today: '2026-12-13',
+      bank: bank,
+      snapshot: _snapshot(
+        // 类别计数：水果 2、食物 1，胜出的是水果。
+        // 词库顺序把食物词排在前面，旧实现会把它混进词名。
+        newlyMastered: [
+          bank.byId('food_0')!,
+          bank.byId('fruit_0')!,
+          bank.byId('fruit_1')!,
+        ],
+      ),
+      events: [_say('2026-12-13', 'food_0', PromptLevel.p)],
+    );
+    expect(input.topCategoryName, '水果');
+    expect(input.topMasteredWordNames, ['苹果', '香蕉']);
   });
 
   test('buildWeeklyReportInput：无新掌握词时类别为 null', () {
@@ -282,6 +305,32 @@ void main() {
       ],
     );
     expect(input.mostActiveCategoryName, '食物');
+  });
+
+  test('buildWeeklyReportInput：停用词不参与最活跃类别', () {
+    final bank = testWordBank();
+    final input = buildWeeklyReportInput(
+      today: '2026-12-13',
+      bank: bank,
+      snapshot: _snapshot(
+        words: [
+          WordProgress(
+            word: bank.byId('food_0')!,
+            categoryName: '食物',
+            status: WordStatus.mastered,
+            stuck: false,
+            disabled: true,
+          ),
+        ],
+      ),
+      events: [
+        // 停用词的事件更多，但按约束不计入统计。
+        _say('2026-12-13', 'food_0', PromptLevel.p),
+        _say('2026-12-13', 'food_0', PromptLevel.p),
+        _say('2026-12-13', 'fruit_0', PromptLevel.p),
+      ],
+    );
+    expect(input.mostActiveCategoryName, '水果');
   });
 
   test('buildWeeklyReportInput：无 say/instruction 时取第一个类别', () {

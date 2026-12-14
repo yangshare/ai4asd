@@ -378,7 +378,7 @@ void main() {
 
     final prefs = container.read(sharedPrefsProvider);
     final seeded = prefs.getStringList(StorageKeys.seedMasteredWords).toSet();
-    expect(seeded, containsAll(['food_0', 'food_1']));
+    expect(seeded, {'food_0', 'food_1'});
 
     final state = container.read(todayProvider).value!;
     expect(state.wordStatus['food_0'], WordStatus.mastered);

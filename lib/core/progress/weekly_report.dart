@@ -126,13 +126,19 @@ WeeklyReportInput buildWeeklyReportInput({
   }
 
   final newlyMastered = snapshot.newlyMasteredWords;
+  final topCategoryId = _topCategoryId(newlyMastered, bank);
+  // 停用词不参与统计（全局口径）：最活跃类别要跳过它们的 say/instruction 事件。
+  final disabledIds = {
+    for (final progress in snapshot.words)
+      if (progress.disabled) progress.word.wordId,
+  };
   return WeeklyReportInput(
     hasAnyEvent: window.isNotEmpty,
     completedDays: snapshot.summary.completedDays,
     newMasteredCount: newlyMastered.length,
-    topCategoryName: _topCategoryName(newlyMastered, bank),
-    topMasteredWordNames: [for (final w in newlyMastered.take(2)) w.name],
-    mostActiveCategoryName: _mostActiveCategoryName(window, bank),
+    topCategoryName: _categoryNameFor(topCategoryId, bank),
+    topMasteredWordNames: _topMasteredNames(newlyMastered, topCategoryId),
+    mostActiveCategoryName: _mostActiveCategoryName(window, bank, disabledIds),
     stuckWordNames: [for (final w in snapshot.stuckWords.take(2)) w.name],
     mandPCount: mandPCount,
     mandTotal: mandTotal,
@@ -143,8 +149,8 @@ WeeklyReportInput buildWeeklyReportInput({
 bool _inWindow(String day, String start, String end) =>
     day.compareTo(start) >= 0 && day.compareTo(end) <= 0;
 
-/// 新掌握词按 `categoryId` 分组后数量最多的类别名；并列按词库顺序。
-String? _topCategoryName(List<Word> words, WordBank bank) {
+/// 新掌握词按 `categoryId` 分组后数量最多的类别 id；并列按词库顺序。
+String? _topCategoryId(List<Word> words, WordBank bank) {
   if (words.isEmpty) return null;
   final counts = <String, int>{};
   for (final word in words) {
@@ -169,17 +175,38 @@ String? _topCategoryName(List<Word> words, WordBank bank) {
       bestId = entry.key;
     }
   }
-  final id = bestId;
-  if (id == null) return null;
-  for (final category in bank.categories) {
-    if (category.categoryId == id) return category.name;
-  }
-  return id;
+  return bestId;
 }
 
-/// 窗口内 say/instruction 事件目标词所属类别中计数最多者；并列或没有事件时
-/// 取词库第一个类别。
-String _mostActiveCategoryName(List<PracticeEvent> window, WordBank bank) {
+/// 类别 id → 展示名；词库外 id 原样展示，null 保持 null。
+String? _categoryNameFor(String? categoryId, WordBank bank) {
+  if (categoryId == null) return null;
+  for (final category in bank.categories) {
+    if (category.categoryId == categoryId) return category.name;
+  }
+  return categoryId;
+}
+
+/// 新掌握词名（最多 2 个）：只取 [topCategoryId] 内的词，保证文案里
+///「进步最快的是 X，Y 已不用提示」的类别与词名属于同一个类别。
+List<String> _topMasteredNames(List<Word> words, String? topCategoryId) {
+  if (topCategoryId == null) return const [];
+  final names = <String>[];
+  for (final word in words) {
+    if (word.categoryId != topCategoryId) continue;
+    names.add(word.name);
+    if (names.length == 2) break;
+  }
+  return names;
+}
+
+/// 窗口内 say/instruction 事件目标词（不含停用词）所属类别中计数最多者；
+/// 并列或没有事件时取词库第一个类别。
+String _mostActiveCategoryName(
+  List<PracticeEvent> window,
+  WordBank bank,
+  Set<String> disabledIds,
+) {
   final categoryOf = <String, String>{
     for (final category in bank.categories)
       for (final word in category.words) word.wordId: category.categoryId,
@@ -187,6 +214,7 @@ String _mostActiveCategoryName(List<PracticeEvent> window, WordBank bank) {
   final counts = <String, int>{};
   for (final e in window) {
     if (e.taskType != 'say' && e.taskType != 'instruction') continue;
+    if (disabledIds.contains(e.targetId)) continue;
     final categoryId = categoryOf[e.targetId];
     if (categoryId == null) continue;
     counts[categoryId] = (counts[categoryId] ?? 0) + 1;

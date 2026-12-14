@@ -10,6 +10,8 @@ import '../../core/storage/prefs_service.dart';
 import '../../core/storage/storage_keys.dart';
 import '../../core/ui/app_button.dart';
 import '../../core/ui/radar_chart.dart';
+import '../progress/progress_controller.dart';
+import '../today/today_hints.dart';
 import 'eval_questions.dart';
 
 /// 评估流程阶段：读历史 → 选年龄段（含历史对比）→ 逐题作答 → 结果。
@@ -454,6 +456,13 @@ class _EvalScreenState extends ConsumerState<EvalScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
-    if (saved && mounted) Navigator.of(context).maybePop();
+    if (saved && mounted) {
+      // 评估历史已变：今日页复评提示与进步页数据都要按新历史重算。
+      // 因此从课程库进入并保存后，回到今日页的复评横幅也会清除。
+      // 只在成功分支触发：失败时保持原样，允许重试；卸载后不碰 ref。
+      ref.invalidate(todayHintsProvider);
+      ref.invalidate(progressProvider);
+      Navigator.of(context).maybePop();
+    }
   }
 }

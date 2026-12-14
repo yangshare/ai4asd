@@ -19,6 +19,14 @@ List<(int, int)> lineSegments(List<double?> values) {
   return segments;
 }
 
+/// y 轴最大值标签：百分比图输出 `NN%`，计数图为整数（必要时保留一位小数）。
+String lineChartYMaxLabel(double value, {required bool percent}) {
+  if (percent) return '${(value * 100).round()}%';
+  return value == value.roundToDouble()
+      ? value.toInt().toString()
+      : value.toStringAsFixed(1);
+}
+
 /// 折线图数据系列。[values] 与 [LineChart.labels] 按下标对齐，null 表示该日无点。
 class LineSeries {
   const LineSeries({
@@ -41,6 +49,7 @@ class LineChart extends StatelessWidget {
     required this.labels,
     required this.series,
     this.maxY,
+    this.percent = false,
     this.height = 160,
   });
 
@@ -50,6 +59,10 @@ class LineChart extends StatelessWidget {
 
   /// y 轴最大值；默认取 1.0 与所有非 null 值的较大者。比率图调用方传 1.0。
   final double? maxY;
+
+  /// y 轴标签是否按百分比展示。只影响标签，不影响坐标换算——
+  /// 计数图的最大值恰好为 1 时也不会被标成 100%。
+  final bool percent;
 
   final double height;
 
@@ -79,6 +92,7 @@ class LineChart extends StatelessWidget {
           labels: labels,
           series: series,
           maxY: effectiveMax,
+          percent: percent,
         ),
       ),
     );
@@ -90,11 +104,13 @@ class _LineChartPainter extends CustomPainter {
     required this.labels,
     required this.series,
     required this.maxY,
+    required this.percent,
   });
 
   final List<String> labels;
   final List<LineSeries> series;
   final double maxY;
+  final bool percent;
 
   static const Color _gridColor = Color(0x5563B8FF); // 与雷达图网格一致
   static const double _leftPad = 38;
@@ -132,13 +148,9 @@ class _LineChartPainter extends CustomPainter {
     }
   }
 
-  /// y 轴最大值标签：比率为 100%，其余为整数（小数保留一位）。
+  /// y 轴最大值标签：由 [LineChart.percent] 决定百分比还是计数口径。
   void _paintYMaxLabel(Canvas canvas, Rect chart) {
-    final text = maxY == 1.0
-        ? '100%'
-        : (maxY == maxY.roundToDouble()
-            ? maxY.toInt().toString()
-            : maxY.toStringAsFixed(1));
+    final text = lineChartYMaxLabel(maxY, percent: percent);
     final tp = TextPainter(
       text: TextSpan(
         text: text,
@@ -214,5 +226,8 @@ class _LineChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _LineChartPainter old) =>
-      old.labels != labels || old.series != series || old.maxY != maxY;
+      old.labels != labels ||
+      old.series != series ||
+      old.maxY != maxY ||
+      old.percent != percent;
 }

@@ -10,6 +10,7 @@ import '../../core/record/reinforcer_saturation.dart';
 import '../../core/record/skip_day_log.dart';
 import '../../core/storage/prefs_service.dart';
 import '../../core/storage/storage_keys.dart';
+import 'today_controller.dart';
 
 /// 今日页轻提示类型（规格 step3 §4）：复评到期 / 强化物饱和。
 enum TodayHintKind { reeval, saturation }
@@ -27,6 +28,15 @@ class TodayHint {
 /// 关闭是「按天」的：当天关掉后当天不再出现，次日重新评估是否提示。
 /// 读取失败时上层按空列表兜底，提示永不阻塞任务卡片。
 final todayHintsProvider = FutureProvider<List<TodayHint>>((ref) async {
+  // 今日状态里的提要求进度变化（每轮判定 / 跳过 / 重置）时重算提示。
+  // FutureProvider 会一直缓存首次结果：若不在这里绑定，常规任务卡流程
+  // 走完提要求后饱和提示永远不会出现（只有提示横幅自身的点击/关闭
+  // 才会触发 invalidate）。select 只取这两个值，认一认与听指令的进度
+  // 变化不会带来多余重算。
+  ref.watch(todayProvider.select((s) {
+    final v = s.value;
+    return (v?.mandLog.length ?? 0, v?.mand.skipped ?? false);
+  }));
   final prefs = ref.watch(sharedPrefsProvider);
   final today = dayString(ref.watch(nowProvider)());
   final hints = <TodayHint>[];

@@ -37,6 +37,14 @@ void main() {
     expect(find.text('数据还不够'), findsOneWidget);
   });
 
+  test('lineChartYMaxLabel：百分比图与计数图的 y 轴标签', () {
+    expect(lineChartYMaxLabel(1.0, percent: true), '100%');
+    expect(lineChartYMaxLabel(0.8, percent: true), '80%');
+    expect(lineChartYMaxLabel(1.0, percent: false), '1');
+    expect(lineChartYMaxLabel(12.0, percent: false), '12');
+    expect(lineChartYMaxLabel(12.5, percent: false), '12.5');
+  });
+
   test('lineSegments 跨 null 连接相邻非 null 点', () {
     expect(lineSegments(const [0.2, null, 0.8]), [(0, 2)]);
     expect(lineSegments(const [null, 0.5, null]), isEmpty);
