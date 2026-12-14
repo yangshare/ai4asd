@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:ai4asd/content/models/training_round.dart';
 import 'package:ai4asd/core/speech/prompt_level.dart';
-import 'package:ai4asd/features/training/engine/answer_guard.dart';
 import 'package:ai4asd/features/training/engine/answer_payload.dart';
 import 'package:ai4asd/features/training/engine/round_callbacks.dart';
 import 'package:ai4asd/features/training/templates/say_word/say_word_template.dart';
@@ -43,7 +42,6 @@ Future<void> _pump(
           RoundTemplateArgs(
             round: _round(),
             engine: engine,
-            guard: AnswerGuard(),
             toast: (_) {},
           ),
         ),

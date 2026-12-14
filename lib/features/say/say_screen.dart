@@ -15,7 +15,6 @@ import '../../core/speech/prompt_level.dart';
 import '../../core/speech/speech_judge.dart';
 import '../today/today_controller.dart';
 import '../today/today_state.dart';
-import '../training/engine/answer_guard.dart';
 import '../training/engine/answer_payload.dart';
 import '../training/engine/round_callbacks.dart';
 import '../training/engine/round_engine.dart';
@@ -33,8 +32,6 @@ class SayScreen extends ConsumerStatefulWidget {
 }
 
 class _SayScreenState extends ConsumerState<SayScreen> {
-  static final AnswerGuard _fallbackGuard = AnswerGuard();
-
   bool _started = false;
   bool _alreadyDone = false;
   bool _completedMarked = false;
@@ -133,7 +130,6 @@ class _SayScreenState extends ConsumerState<SayScreen> {
           final args = RoundTemplateArgs(
             round: round,
             engine: _RecordingEngine(_engine, _submitPrompt),
-            guard: _engine.guardOrNull ?? _fallbackGuard,
             toast: _toast,
             hintVisible: engineState.hintVisible,
           );

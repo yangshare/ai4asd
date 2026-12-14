@@ -9,7 +9,6 @@ import 'package:ai4asd/content/models/training_round.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';
 import 'package:ai4asd/core/audio/silent_audio_service.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
-import 'package:ai4asd/features/training/engine/answer_guard.dart';
 import 'package:ai4asd/features/training/engine/round_callbacks.dart';
 import 'package:ai4asd/features/training/engine/round_engine.dart';
 import 'package:ai4asd/features/training/engine/session_assembler.dart';
@@ -57,7 +56,6 @@ class _Host extends ConsumerWidget {
       RoundTemplateArgs(
         round: round,
         engine: engine,
-        guard: engine.guardOrNull ?? AnswerGuard(),
         toast: (_) {},
       ),
     );

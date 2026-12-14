@@ -66,8 +66,8 @@ class _TapSelectViewState extends State<_TapSelectView>
 
   void _onTap(CardInfo card) {
     // 防抖唯一由引擎负责（引擎 submitAnswer 内部持锁 + toast）。
-    // 模板再预取一次 args.guard 会导致同一时间戳的第二次 tryAcquire 必败，
-    // 真实点击被静默拒绝（「点了没反应」）。
+    // 模板不要自行再加锁，否则同一时间戳的第二次 tryAcquire 会静默拒绝
+    // 真实点击（「点了没反应」）。
     widget.args.engine.submitAnswer(TapAnswer(card));
   }
 

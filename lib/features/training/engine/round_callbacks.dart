@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'answer_guard.dart';
 import '../../../content/models/training_round.dart';
 import 'answer_payload.dart';
 
@@ -17,16 +16,12 @@ class RoundTemplateArgs {
   const RoundTemplateArgs({
     required this.round,
     required this.engine,
-    required this.guard,
     required this.toast,
     this.hintVisible = false,
   });
 
   final TrainingRound round;
   final RoundEngineApi engine;
-
-  /// 2 秒防抖锁（引擎持有、各模板共用）。
-  final AnswerGuard guard;
 
   /// 轻提示（防抖文案/校验文案用）。
   final void Function(String message) toast;
@@ -37,7 +32,6 @@ class RoundTemplateArgs {
   RoundTemplateArgs copyWith({bool? hintVisible}) => RoundTemplateArgs(
         round: round,
         engine: engine,
-        guard: guard,
         toast: toast,
         hintVisible: hintVisible ?? this.hintVisible,
       );

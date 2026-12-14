@@ -14,7 +14,6 @@ import '../../core/record/record_store.dart';
 import '../../core/speech/prompt_level.dart';
 import '../today/today_controller.dart';
 import '../today/today_state.dart';
-import '../training/engine/answer_guard.dart';
 import '../training/engine/answer_payload.dart';
 import '../training/engine/judging.dart';
 import '../training/engine/round_callbacks.dart';
@@ -34,8 +33,6 @@ class InstructionScreen extends ConsumerStatefulWidget {
 }
 
 class _InstructionScreenState extends ConsumerState<InstructionScreen> {
-  static final AnswerGuard _fallbackGuard = AnswerGuard();
-
   /// 两步指令的收件人卡标签。
   static const String _momLabel = '妈妈';
 
@@ -136,7 +133,6 @@ class _InstructionScreenState extends ConsumerState<InstructionScreen> {
           final args = RoundTemplateArgs(
             round: round,
             engine: _RecordingEngine(_engine, _submitAnswer),
-            guard: _engine.guardOrNull ?? _fallbackGuard,
             toast: _toast,
             hintVisible: engineState.hintVisible,
           );
