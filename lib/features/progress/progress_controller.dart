@@ -29,7 +29,7 @@ class ProgressData {
 
   final List<EvalResult> evalHistory;
 
-  /// 是否有任何训练记录（导出禁用判断用）。
+  /// 是否有任何训练记录（进步页图表空态判断用）。
   final bool hasRecords;
 }
 

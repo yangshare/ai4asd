@@ -20,20 +20,18 @@ class ProgressScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(progressProvider).value;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('进步'),
           actions: [
+            // 导出只依赖 RecordStore / EvalStore：聚合失败（词库加载异常等）
+            // 时原始记录仍可导出，按钮保持可用。
             IconButton(
               icon: const Icon(Icons.ios_share),
               tooltip: '导出记录',
-              // 数据未就绪（加载中/失败）时无内容可判断，先禁用。
-              onPressed: data == null
-                  ? null
-                  : () => _export(context, ref, data),
+              onPressed: () => _export(context, ref),
             ),
           ],
           bottom: const TabBar(
@@ -50,17 +48,10 @@ class ProgressScreen extends ConsumerWidget {
 
   /// 导出全部记录与评估历史（规格 §7）。
   ///
-  /// 空数据只提示、不触发系统分享面板；成功时分享面板本身就是反馈。
-  Future<void> _export(
-    BuildContext context,
-    WidgetRef ref,
-    ProgressData data,
-  ) async {
+  /// 直接读两个 store，不依赖聚合结果；空内容由 `ExportService` 抛出的
+  /// [ExportException] 判定，只提示、不触发系统分享面板。
+  Future<void> _export(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
-    if (!data.hasRecords && data.evalHistory.isEmpty) {
-      messenger.showSnackBar(const SnackBar(content: Text('还没有可导出的内容')));
-      return;
-    }
     final service = ExportService(
       recordStore: ref.read(recordStoreProvider),
       evalStore: ref.read(evalStoreProvider),
@@ -70,6 +61,8 @@ class ProgressScreen extends ConsumerWidget {
     );
     try {
       await service.exportAll();
+    } on ExportException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('导出失败：$e')));
     }
