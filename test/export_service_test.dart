@@ -105,7 +105,7 @@ void main() {
       tempDir: () async => Directory.systemTemp,
       now: () => DateTime(2026, 12, 13),
     );
-    expect(service.exportAll(), throwsA(isA<ExportException>()));
+    await expectLater(service.exportAll(), throwsA(isA<ExportException>()));
   });
 
   test('分享失败时删除已写文件', () async {
@@ -120,7 +120,8 @@ void main() {
       tempDir: () async => dir,
       now: () => DateTime(2026, 12, 13),
     );
-    expect(service.exportAll(), throwsA(isA<StateError>()));
+    // 必须 await：否则下一行会在 exportAll 仍挂起时检查目录，断言恒真。
+    await expectLater(service.exportAll(), throwsA(isA<StateError>()));
     expect(
       dir.listSync().whereType<File>().where((f) => f.path.endsWith('.json')),
       isEmpty,

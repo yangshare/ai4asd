@@ -29,12 +29,13 @@ void main() {
       _event('2026-12-13T10:00:00.000', '2026-12-13'),
       _event('2026-12-12T10:00:00.000', '2026-12-12'),
     ];
+    final evaluations = [
+      _eval('2026-12-13T11:00:00.000', '2026-12-13'),
+      _eval('2026-12-01T09:00:00.000', '2026-12-01'),
+    ];
     final json = buildExportJson(
       records: records,
-      evaluations: [
-        _eval('2026-12-13T11:00:00.000', '2026-12-13'),
-        _eval('2026-12-01T09:00:00.000', '2026-12-01'),
-      ],
+      evaluations: evaluations,
       exportedAt: '2026-12-13T21:30:00.000',
     );
     final decoded = jsonDecode(json) as Map<String, dynamic>;
@@ -58,6 +59,7 @@ void main() {
 
     // 纯函数不改变调用方传入的顺序。
     expect(records.first.day, '2026-12-13');
+    expect(evaluations.first.day, '2026-12-13');
   });
 
   test('顶层字段顺序：app/version/exportedAt/records/evaluations', () {
