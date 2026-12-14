@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../content/models/training_round.dart';
 import '../../core/audio/audio_assets.dart';
 import '../../core/ui/app_button.dart';
-import '../training/engine/judging.dart';
 import '../training/engine/round_callbacks.dart';
 import '../training/engine/round_engine.dart';
 import '../training/engine/round_engine_state.dart';
@@ -12,7 +11,7 @@ import '../training/engine/template_registry.dart';
 import '../training/templates/say_word/say_word_template.dart';
 import 'practice_template.dart';
 
-/// 补练专用训练壳（规格 §4.4）：顶部信息条 + 模板分派 + 瞬时反馈 + 结算。
+/// 补练专用训练壳（规格 §4.4）：顶部信息条 + 模板分派（反馈图标由模板锚定在卡片上）+ 结算。
 ///
 /// 与旧 TrainingScaffold 的差异：不挂设置面板、不弹鼓励层；
 /// 结算页提供「再练一次 / 换个题型 / 返回类别」。
@@ -61,6 +60,7 @@ class PracticeScaffold extends ConsumerWidget {
           engine: engine,
           toast: (msg) => _toast(context, msg),
           hintVisible: state.hintVisible,
+          verdict: state.lastVerdict,
         );
         final body = round.templateKey == PracticeTemplate.sayWord.id
             ? SayWordTemplate(onHint: () => _playHint(ref)).build(context, args)
@@ -69,22 +69,15 @@ class PracticeScaffold extends ConsumerWidget {
                     .byKey(round.templateKey)
                     ?.build(context, args) ??
                 const Center(child: Text('未知题型'));
-        return Stack(
+        return Column(
           children: [
-            Column(
-              children: [
-                _TopBar(
-                  categoryName: categoryName,
-                  templateTitle: template.title,
-                  state: state,
-                  round: round,
-                ),
-                Expanded(child: body),
-              ],
+            _TopBar(
+              categoryName: categoryName,
+              templateTitle: template.title,
+              state: state,
+              round: round,
             ),
-            // 答对/答错的瞬时视觉反馈（复用引擎 VerdictKind）。
-            if (state.lastVerdict != null)
-              _VerdictFlash(kind: state.lastVerdict!),
+            Expanded(child: body),
           ],
         );
 
@@ -166,28 +159,6 @@ class _TopBar extends StatelessWidget {
             style: const TextStyle(fontSize: 16, color: Color(0xFF8D6E63)),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// 答对/答错瞬时反馈（对=绿色勾；错=红色叉）。
-class _VerdictFlash extends StatelessWidget {
-  const _VerdictFlash({required this.kind});
-
-  final VerdictKind kind;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Center(
-        child: Icon(
-          kind == VerdictKind.correct ? Icons.check_circle : Icons.cancel,
-          size: 120,
-          color: kind == VerdictKind.correct
-              ? const Color(0xAA4CAF50)
-              : const Color(0x99E53935),
-        ),
       ),
     );
   }
