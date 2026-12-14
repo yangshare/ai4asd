@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../content/models/card_info.dart';
 import '../../../../core/ui/placeholder_image.dart';
 import '../../engine/answer_payload.dart';
+import '../../engine/judging.dart';
 import '../../engine/round_callbacks.dart';
 import '../../widgets/card_order.dart';
 import '../../widgets/mixins/hint_animation_mixin.dart';
+import '../../widgets/verdict_badge.dart';
 
 /// 模板1：点选配对（覆盖 G101/G3xx 主体——「哪个是 X？」候选卡点选）。
 ///
@@ -38,9 +40,15 @@ class _TapSelectViewState extends State<_TapSelectView>
   Animation<double>? _blink;
   bool _blinking = false;
 
+  /// 本次点击的卡片：用于把 ✓/✗ 锚定在被点卡上。
+  CardInfo? _picked;
+
   @override
   void didUpdateWidget(covariant _TapSelectView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.args.round, widget.args.round)) {
+      _picked = null; // 回合切换清空，防止旧点击串到新回合。
+    }
     _syncHint(widget.args.hintVisible);
   }
 
@@ -70,12 +78,17 @@ class _TapSelectViewState extends State<_TapSelectView>
     // 防抖唯一由引擎负责（引擎 submitAnswer 内部持锁 + toast）。
     // 模板不要自行再加锁，否则同一时间戳的第二次 tryAcquire 会静默拒绝
     // 真实点击（「点了没反应」）。
+    // 反馈窗口内（verdict != null）不更新 _picked：图标不随连点漂移。
+    if (widget.args.verdict == null) {
+      setState(() => _picked = card);
+    }
     widget.args.engine.submitAnswer(TapAnswer(card));
   }
 
   @override
   Widget build(BuildContext context) {
     final round = widget.args.round;
+    final verdict = widget.args.verdict;
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Center(
@@ -87,9 +100,13 @@ class _TapSelectViewState extends State<_TapSelectView>
             children: [
               for (final card in orderedCards(round))
                 _AnswerCard(
+                  key: ValueKey('answer-card-${card.label}'),
                   card: card,
                   blink: card.isCorrect ? _blink : null,
                   highlighted: card.isCorrect && _blinking,
+                  badge: verdict != null && card.label == _picked?.label
+                      ? verdict
+                      : null,
                   onTap: () => _onTap(card),
                 ),
             ],
@@ -102,15 +119,20 @@ class _TapSelectViewState extends State<_TapSelectView>
 
 class _AnswerCard extends StatelessWidget {
   const _AnswerCard({
+    super.key,
     required this.card,
     required this.highlighted,
     required this.blink,
+    required this.badge,
     required this.onTap,
   });
 
   final CardInfo card;
   final bool highlighted;
   final Animation<double>? blink;
+
+  /// 非空时在卡片内叠加 ✓/✗（不改变卡片尺寸）。
+  final VerdictKind? badge;
   final VoidCallback onTap;
 
   @override
@@ -150,10 +172,17 @@ class _AnswerCard extends StatelessWidget {
     final animated = highlighted && blink != null
         ? FadeTransition(opacity: blink, child: cardWidget)
         : cardWidget;
+    final badge = this.badge;
 
     return GestureDetector(
       onTap: onTap,
-      child: animated,
+      child: Stack(
+        children: [
+          animated,
+          if (badge != null)
+            Positioned.fill(child: VerdictBadge(kind: badge)),
+        ],
+      ),
     );
   }
 }
