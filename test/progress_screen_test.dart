@@ -143,11 +143,13 @@ void main() {
     expect(find.text('该复评了'), findsOneWidget);
   });
 
-  testWidgets('词表 Tab 显示占位内容', (tester) async {
+  testWidgets('词表 Tab 显示筛选与词表内容', (tester) async {
     await _pumpProgress(tester);
     await tester.tap(find.text('词表'));
     await tester.pumpAndSettle();
 
-    expect(find.text('词表内容'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, '全部'), findsOneWidget);
+    expect(find.text('食物'), findsOneWidget);
+    expect(find.text('饼干'), findsOneWidget);
   });
 }

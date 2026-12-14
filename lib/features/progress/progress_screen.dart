@@ -7,10 +7,11 @@ import '../../core/plan/day_utils.dart';
 import '../../core/progress/progress_models.dart';
 import '../../core/ui/line_chart.dart';
 import 'progress_controller.dart';
+import 'word_list_tab.dart';
 
 /// 进步页（规格 §6.1）：概览 / 词表两个 Tab。
 ///
-/// 导出图标由 Task 11 加入 AppBar；词表内容由 Task 9 替换占位。
+/// 导出图标由 Task 11 加入 AppBar。
 class ProgressScreen extends ConsumerWidget {
   const ProgressScreen({super.key});
 
@@ -31,7 +32,7 @@ class ProgressScreen extends ConsumerWidget {
         body: const TabBarView(
           children: [
             _OverviewTab(),
-            Center(child: Text('词表内容')),
+            _WordTab(),
           ],
         ),
       ),
@@ -61,6 +62,32 @@ class _OverviewTab extends ConsumerWidget {
         ),
       ),
       data: (data) => _OverviewBody(data: data),
+    );
+  }
+}
+
+class _WordTab extends ConsumerWidget {
+  const _WordTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(progressProvider);
+    return async.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('词表加载失败：$error'),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () => ref.invalidate(progressProvider),
+              child: const Text('重试'),
+            ),
+          ],
+        ),
+      ),
+      data: (data) => WordListTab(words: data.snapshot.words),
     );
   }
 }
