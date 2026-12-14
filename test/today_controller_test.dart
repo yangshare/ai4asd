@@ -26,20 +26,25 @@ Future<ProviderContainer> makeContainer({
 }) async {
   SharedPreferences.setMockInitialValues(prefsValues);
   final prefs = PrefsService(await SharedPreferences.getInstance());
-  final container = ProviderContainer(overrides: [
-    sharedPrefsProvider.overrideWithValue(prefs),
-    recordStoreProvider.overrideWithValue(store ?? InMemoryRecordStore()),
-    wordBankRepositoryProvider.overrideWithValue(const FakeWordBankRepository()),
-    nowProvider.overrideWithValue(clock ?? () => DateTime(2026, 12, 12, 9)),
-  ]);
+  final container = ProviderContainer(
+    overrides: [
+      sharedPrefsProvider.overrideWithValue(prefs),
+      recordStoreProvider.overrideWithValue(store ?? InMemoryRecordStore()),
+      wordBankRepositoryProvider.overrideWithValue(
+        const FakeWordBankRepository(),
+      ),
+      nowProvider.overrideWithValue(clock ?? () => DateTime(2026, 12, 12, 9)),
+    ],
+  );
   addTearDown(container.dispose);
   return container;
 }
 
 /// 读回 today.completions（与 _writeCompletion 落盘格式一致）。
 Map<String, DayCompletion> readCompletions(ProviderContainer container) {
-  final raw =
-      container.read(sharedPrefsProvider).getString(StorageKeys.todayCompletions);
+  final raw = container
+      .read(sharedPrefsProvider)
+      .getString(StorageKeys.todayCompletions);
   final json = jsonDecode(raw) as Map<String, dynamic>;
   return {
     for (final e in json.entries)
@@ -68,7 +73,10 @@ void main() {
     expect(state.dayIndex, 1);
     expect(state.plan, isNotNull);
     expect(state.plan!.tasks.length, 3);
-    expect(state.plan!.taskOf(TaskType.say)!.items.length, greaterThanOrEqualTo(1));
+    expect(
+      state.plan!.taskOf(TaskType.say)!.items.length,
+      greaterThanOrEqualTo(1),
+    );
     expect(state.plan!.taskOf(TaskType.mand)!.roundTarget, 8);
     expect(state.plan!.taskOf(TaskType.instruction), isNotNull);
 
@@ -100,14 +108,17 @@ void main() {
     final total = container.read(todayProvider).value!.mandRoundTarget;
     final log = <MandRoundLog>[];
     for (var i = 0; i < total; i++) {
-      log.add(MandRoundLog(
-        level: PromptLevel.p,
-        reinforcerId: 'r_biscuit',
-        ts: '2026-12-12T10:0$i:00.000',
-      ));
-      await container
-          .read(todayProvider.notifier)
-          .recordMandRound(List.of(log), const ['r_biscuit', 'r_bubble']);
+      log.add(
+        MandRoundLog(
+          level: PromptLevel.p,
+          reinforcerId: 'r_biscuit',
+          ts: '2026-12-12T10:0$i:00.000',
+        ),
+      );
+      await container.read(todayProvider.notifier).recordMandRound(
+        List.of(log),
+        const ['r_biscuit', 'r_bubble'],
+      );
     }
     var state = container.read(todayProvider).value!;
     expect(state.mand.done, isTrue);
@@ -125,9 +136,9 @@ void main() {
   test('听指令：逐条推进，走完即完成；跳过也算结束', () async {
     final container = await makeContainer();
     await container.read(todayProvider.future);
-    await container.read(todayProvider.notifier).completeOnboarding(
-          {for (final w in testWordBank().words) w.wordId},
-        );
+    await container.read(todayProvider.notifier).completeOnboarding({
+      for (final w in testWordBank().words) w.wordId,
+    });
 
     final total = container.read(todayProvider).value!.instructionItemCount;
     expect(total, 5);
@@ -140,9 +151,9 @@ void main() {
 
     final container2 = await makeContainer();
     await container2.read(todayProvider.future);
-    await container2.read(todayProvider.notifier).completeOnboarding(
-          {for (final w in testWordBank().words) w.wordId},
-        );
+    await container2.read(todayProvider.notifier).completeOnboarding({
+      for (final w in testWordBank().words) w.wordId,
+    });
     await container2.read(todayProvider.notifier).skipInstruction();
     state = container2.read(todayProvider).value!;
     expect(state.instruction.skipped, isTrue);
@@ -164,7 +175,10 @@ void main() {
     expect(state.say.done, isFalse);
 
     final prefs = container.read(sharedPrefsProvider);
-    expect(prefs.getString(StorageKeys.todayCompletions), contains('2026-12-12'));
+    expect(
+      prefs.getString(StorageKeys.todayCompletions),
+      contains('2026-12-12'),
+    );
   });
 
   test('重置今日计划：清进度与今天记录，词不变，词状态按剩余记录重推', () async {
@@ -182,22 +196,26 @@ void main() {
     final first = sayIds.first;
 
     // 昨天 1 次 P（词已进入学习中）+ 今天每个词 2 次 P（推成已掌握）。
-    await store.append(PracticeEvent(
-      ts: '2026-12-11T10:00:00.000',
-      day: '2026-12-11',
-      taskType: 'say',
-      targetId: first,
-      promptLevel: PromptLevel.p,
-    ));
+    await store.append(
+      PracticeEvent(
+        ts: '2026-12-11T10:00:00.000',
+        day: '2026-12-11',
+        taskType: 'say',
+        targetId: first,
+        promptLevel: PromptLevel.p,
+      ),
+    );
     for (final id in sayIds) {
       for (var i = 0; i < 2; i++) {
-        await store.append(PracticeEvent(
-          ts: '2026-12-12T10:0$i:00.000',
-          day: '2026-12-12',
-          taskType: 'say',
-          targetId: id,
-          promptLevel: PromptLevel.p,
-        ));
+        await store.append(
+          PracticeEvent(
+            ts: '2026-12-12T10:0$i:00.000',
+            day: '2026-12-12',
+            taskType: 'say',
+            targetId: id,
+            promptLevel: PromptLevel.p,
+          ),
+        );
       }
     }
 
@@ -218,7 +236,9 @@ void main() {
     }
     final log = <MandRoundLog>[];
     for (var i = 0; i < state.mandRoundTarget; i++) {
-      log.add(MandRoundLog(level: PromptLevel.p, ts: '2026-12-12T11:00:0$i.000'));
+      log.add(
+        MandRoundLog(level: PromptLevel.p, ts: '2026-12-12T11:00:0$i.000'),
+      );
       await container
           .read(todayProvider.notifier)
           .recordMandRound(List.of(log), const []);
@@ -228,7 +248,9 @@ void main() {
     expect(readCompletions(container)['2026-12-12']!.done, 3);
 
     // 主场景之一：家长点了「跳过顺延」后才重置。
-    await container.read(todayProvider.notifier).setMandReinforcers(const ['food_0']);
+    await container.read(todayProvider.notifier).setMandReinforcers(const [
+      'food_0',
+    ]);
     await container.read(todayProvider.notifier).skipMand();
     final before = container.read(todayProvider).value!;
     expect(before.mand.skipped, isTrue);
@@ -248,8 +270,9 @@ void main() {
     expect(state.instruction.skipped, isFalse);
     expect(state.instruction.cursor, 0);
     expect(state.isComplete, isFalse, reason: '三件事重新可做');
-    expect(store.events.map((e) => e.day), ['2026-12-11'],
-        reason: '今天记录清空，昨天保留');
+    expect(store.events.map((e) => e.day), [
+      '2026-12-11',
+    ], reason: '今天记录清空，昨天保留');
     expect(state.recentEvents.map((e) => e.day), ['2026-12-11']);
     expect(readCompletions(container)['2026-12-12']!.done, 0);
     expect(readCompletions(container)['2026-12-12']!.total, 3);
@@ -263,7 +286,9 @@ void main() {
       reason: '同一批词，顺序不变',
     );
     expect(
-      container.read(sharedPrefsProvider).getString(StorageKeys.profileFirstDay),
+      container
+          .read(sharedPrefsProvider)
+          .getString(StorageKeys.profileFirstDay),
       '2026-12-12',
     );
 
@@ -295,9 +320,11 @@ void main() {
   });
 
   test('停用词不进入今日计划，词库状态可见', () async {
-    final container = await makeContainer(prefsValues: {
-      StorageKeys.wordsDisabled: ['food_0'],
-    });
+    final container = await makeContainer(
+      prefsValues: {
+        StorageKeys.wordsDisabled: ['food_0'],
+      },
+    );
     await container.read(todayProvider.future);
     await container.read(todayProvider.notifier).completeOnboarding({});
 
@@ -309,19 +336,21 @@ void main() {
   test('生成计划时计算并持久化听指令步数', () async {
     final store = InMemoryRecordStore();
     for (final day in ['2026-12-09', '2026-12-10', '2026-12-11']) {
-      await store.append(PracticeEvent(
-        ts: '${day}T10:00:00.000',
-        day: day,
-        taskType: 'instruction',
-        targetId: 'food_0',
-        promptLevel: PromptLevel.p,
-      ));
+      await store.append(
+        PracticeEvent(
+          ts: '${day}T10:00:00.000',
+          day: day,
+          taskType: 'instruction',
+          targetId: 'food_0',
+          promptLevel: PromptLevel.p,
+        ),
+      );
     }
     final container = await makeContainer(store: store);
     await container.read(todayProvider.future);
-    await container.read(todayProvider.notifier).completeOnboarding(
-          {for (final w in testWordBank().words) w.wordId},
-        );
+    await container.read(todayProvider.notifier).completeOnboarding({
+      for (final w in testWordBank().words) w.wordId,
+    });
 
     final plan = container.read(todayProvider).value!.plan!;
     expect(plan.taskOf(TaskType.instruction)!.steps, 2);
@@ -340,12 +369,16 @@ void main() {
     await container.read(todayProvider.notifier).skipMand();
 
     final prefs = container.read(sharedPrefsProvider);
-    expect(decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
-        contains('2026-12-12'));
+    expect(
+      decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
+      contains('2026-12-12'),
+    );
 
     await container.read(todayProvider.notifier).resetToday();
-    expect(decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
-        isNot(contains('2026-12-12')));
+    expect(
+      decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
+      isNot(contains('2026-12-12')),
+    );
   });
 
   test('跨零点重置：仍按计划日移除跳过记录', () async {
@@ -356,15 +389,41 @@ void main() {
     await container.read(todayProvider.notifier).skipMand();
 
     final prefs = container.read(sharedPrefsProvider);
-    expect(decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
-        contains('2026-12-12'));
+    expect(
+      decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
+      contains('2026-12-12'),
+    );
 
     // App 未重载，跨零点后直接点「重置今日计划」。
     now = DateTime(2026, 12, 13, 0, 30);
     await container.read(todayProvider.notifier).resetToday();
-    expect(decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
-        isNot(contains('2026-12-12')),
-        reason: '按计划日（2026-12-12）清理，而不是按时钟日');
+    expect(
+      decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
+      isNot(contains('2026-12-12')),
+      reason: '按计划日（2026-12-12）清理，而不是按时钟日',
+    );
+  });
+
+  test('跨零点跳过：记录时钟日，重置同时清理计划日与时钟日', () async {
+    var now = DateTime(2026, 12, 12, 23, 59);
+    final container = await makeContainer(clock: () => now);
+    await container.read(todayProvider.future);
+    await container.read(todayProvider.notifier).completeOnboarding({});
+
+    // 计划仍停在 12-12（未重载），时钟已到 12-13。
+    now = DateTime(2026, 12, 13, 0, 5);
+    await container.read(todayProvider.notifier).skipMand();
+
+    final prefs = container.read(sharedPrefsProvider);
+    final skipDays = decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays));
+    expect(skipDays, contains('2026-12-13'), reason: '跳过日按饱和判断的时钟日记录');
+    expect(skipDays, isNot(contains('2026-12-12')));
+
+    await container.read(todayProvider.notifier).resetToday();
+    expect(
+      decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
+      isNot(contains('2026-12-13')),
+    );
   });
 
   test('引导完成合并已有已会词，不覆盖', () async {

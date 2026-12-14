@@ -33,10 +33,12 @@ final todayHintsProvider = FutureProvider<List<TodayHint>>((ref) async {
   // 走完提要求后饱和提示永远不会出现（只有提示横幅自身的点击/关闭
   // 才会触发 invalidate）。select 只取这两个值，认一认与听指令的进度
   // 变化不会带来多余重算。
-  ref.watch(todayProvider.select((s) {
-    final v = s.value;
-    return (v?.mandLog.length ?? 0, v?.mand.skipped ?? false);
-  }));
+  ref.watch(
+    todayProvider.select((s) {
+      final v = s.value;
+      return (v?.mandLog.length ?? 0, v?.mand.skipped ?? false);
+    }),
+  );
   final prefs = ref.watch(sharedPrefsProvider);
   final today = dayString(ref.watch(nowProvider)());
   final hints = <TodayHint>[];
@@ -45,20 +47,18 @@ final todayHintsProvider = FutureProvider<List<TodayHint>>((ref) async {
   final history = await ref.watch(evalStoreProvider).loadAll();
   if (isEvalDue(today: today, history: history) &&
       prefs.getString(StorageKeys.hintsReevalDismissed) != today) {
-    final days = _daysSinceLatestEval(today, history);
+    final days = daysSinceLatestEval(today: today, history: history);
     if (days != null) {
-      hints.add(TodayHint(
-        kind: TodayHintKind.reeval,
-        message: '该复评了：距上次评估已 $days 天',
-      ));
+      hints.add(
+        TodayHint(kind: TodayHintKind.reeval, message: '该复评了：距上次评估已 $days 天'),
+      );
     }
   }
 
   // 饱和判断（近 7 天记录足够覆盖「连续 3 天」窗口）。
-  final events = await ref.watch(recordStoreProvider).loadRange(
-        fromDay: shiftDay(today, -7),
-        toDay: today,
-      );
+  final events = await ref
+      .watch(recordStoreProvider)
+      .loadRange(fromDay: shiftDay(today, -7), toDay: today);
   final advice = detectSaturation(
     today: today,
     events: events,
@@ -67,10 +67,9 @@ final todayHintsProvider = FutureProvider<List<TodayHint>>((ref) async {
   );
   if (advice != null &&
       prefs.getString(StorageKeys.hintsSaturationDismissed) != today) {
-    hints.add(TodayHint(
-      kind: TodayHintKind.saturation,
-      message: advice.message,
-    ));
+    hints.add(
+      TodayHint(kind: TodayHintKind.saturation, message: advice.message),
+    );
   }
 
   return hints;
@@ -87,28 +86,4 @@ Future<void> dismissTodayHint(
     TodayHintKind.saturation => StorageKeys.hintsSaturationDismissed,
   };
   return prefs.setString(key, day);
-}
-
-/// 距最近一次可解析评估的天数；损坏日期跳过（与 [isEvalDue] 口径一致）。
-int? _daysSinceLatestEval(String today, List<EvalResult> history) {
-  final todayDate = _tryParseDay(today);
-  if (todayDate == null) return null;
-  DateTime? latest;
-  for (final result in history) {
-    final day = _tryParseDay(result.day);
-    if (day == null) continue;
-    if (latest == null || day.isAfter(latest)) latest = day;
-  }
-  if (latest == null) return null;
-  return todayDate.difference(latest).inDays;
-}
-
-DateTime? _tryParseDay(String day) {
-  final parts = day.split('-');
-  if (parts.length != 3) return null;
-  try {
-    return parseDay(day);
-  } on FormatException {
-    return null;
-  }
 }

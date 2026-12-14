@@ -9,6 +9,7 @@ import '../../core/record/practice_event.dart';
 import '../../core/record/record_store.dart';
 import '../../core/speech/prompt_level.dart';
 import '../today/today_controller.dart';
+import '../today/today_hints.dart';
 
 /// 要哪个任务的阶段（规格 §5.2）：
 /// setup（选强化物）→ waiting（5 秒等待）→ prompted（5 秒后给提示建议）
@@ -58,19 +59,16 @@ class MandState {
     String? message,
     bool clearMessage = false,
     bool? skipped,
-  }) =>
-      MandState(
-        phase: phase ?? this.phase,
-        roundTarget: roundTarget ?? this.roundTarget,
-        secondsLeft: secondsLeft ?? this.secondsLeft,
-        selectedReinforcers:
-            selectedReinforcers ?? this.selectedReinforcers,
-        log: log ?? this.log,
-        currentReinforcerId:
-            currentReinforcerId ?? this.currentReinforcerId,
-        message: clearMessage ? null : (message ?? this.message),
-        skipped: skipped ?? this.skipped,
-      );
+  }) => MandState(
+    phase: phase ?? this.phase,
+    roundTarget: roundTarget ?? this.roundTarget,
+    secondsLeft: secondsLeft ?? this.secondsLeft,
+    selectedReinforcers: selectedReinforcers ?? this.selectedReinforcers,
+    log: log ?? this.log,
+    currentReinforcerId: currentReinforcerId ?? this.currentReinforcerId,
+    message: clearMessage ? null : (message ?? this.message),
+    skipped: skipped ?? this.skipped,
+  );
 }
 
 /// 要哪个：5 秒等待 + 8 轮或 5 分钟结束（规格 §5.2）。
@@ -136,9 +134,11 @@ class MandController extends Notifier<MandState> {
   void confirmSetup() {
     if (state.phase != MandPhase.setup) return;
     if (state.selectedReinforcers.length < 2) return;
-    unawaited(ref
-        .read(todayProvider.notifier)
-        .setMandReinforcers(state.selectedReinforcers));
+    unawaited(
+      ref
+          .read(todayProvider.notifier)
+          .setMandReinforcers(state.selectedReinforcers),
+    );
     _beginSession();
     _beginRound();
   }
@@ -152,8 +152,7 @@ class MandController extends Notifier<MandState> {
 
   /// 家长判定本轮：P 主动说出 / E 提示后说出 / F 没说（下一轮再试）。
   void judge(PromptLevel level) {
-    if (state.phase != MandPhase.waiting &&
-        state.phase != MandPhase.prompted) {
+    if (state.phase != MandPhase.waiting && state.phase != MandPhase.prompted) {
       return;
     }
     _ticker?.cancel();
@@ -171,19 +170,26 @@ class MandController extends Notifier<MandState> {
     );
 
     final day = ref.read(todayProvider).value?.day ?? '';
-    unawaited(ref.read(recordStoreProvider).append(PracticeEvent(
-          ts: now.toIso8601String(),
-          day: day,
-          taskType: TaskType.mand.name,
-          targetId: log.reinforcerId ?? '',
-          promptLevel: level,
-          attempts: 1,
-          durationMs: now.difference(_roundStartedAt).inMilliseconds,
-          reinforcerId: log.reinforcerId,
-        )));
-    unawaited(ref
+    final appendFuture = ref
+        .read(recordStoreProvider)
+        .append(
+          PracticeEvent(
+            ts: now.toIso8601String(),
+            day: day,
+            taskType: TaskType.mand.name,
+            targetId: log.reinforcerId ?? '',
+            promptLevel: level,
+            attempts: 1,
+            durationMs: now.difference(_roundStartedAt).inMilliseconds,
+            reinforcerId: log.reinforcerId,
+          ),
+        );
+    final recordFuture = ref
         .read(todayProvider.notifier)
-        .recordMandRound(nextLog, state.selectedReinforcers));
+        .recordMandRound(nextLog, state.selectedReinforcers);
+    // 饱和提示的数据源是落盘事件：状态更新会立即触发重算，但 append 还在
+    // 异步队列里；等两个写入都完成后主动再算一次，避免「连续 3 天」当次丢失。
+    unawaited(_invalidateHintsAfter(appendFuture, recordFuture));
 
     _feedbackTimer?.cancel();
     _feedbackTimer = Timer(feedbackWindow, () {
@@ -225,8 +231,9 @@ class MandController extends Notifier<MandState> {
     state = state.copyWith(
       phase: MandPhase.waiting,
       secondsLeft: roundWindow.inSeconds,
-      currentReinforcerId: state.selectedReinforcers[
-          state.completedRounds % state.selectedReinforcers.length],
+      currentReinforcerId:
+          state.selectedReinforcers[state.completedRounds %
+              state.selectedReinforcers.length],
       clearMessage: true,
     );
     _ticker?.cancel();
@@ -253,6 +260,24 @@ class MandController extends Notifier<MandState> {
     state = state.copyWith(phase: MandPhase.finished);
   }
 
+  /// 等事件落盘与今日状态写入都结束后，再重算一次今日提示。
+  Future<void> _invalidateHintsAfter(
+    Future<void> appendFuture,
+    Future<void> recordFuture,
+  ) async {
+    try {
+      await Future.wait([appendFuture, recordFuture], eagerError: false);
+    } catch (_) {
+      // 写入失败不打断提要求流程；提示仍重算一次（读到的是已落盘部分）。
+    } finally {
+      try {
+        ref.invalidate(todayHintsProvider);
+      } catch (_) {
+        // 页面已销毁时无需刷新。
+      }
+    }
+  }
+
   void _cleanup() {
     _ticker?.cancel();
     _feedbackTimer?.cancel();
@@ -263,5 +288,6 @@ class MandController extends Notifier<MandState> {
   }
 }
 
-final mandProvider =
-    NotifierProvider<MandController, MandState>(MandController.new);
+final mandProvider = NotifierProvider<MandController, MandState>(
+  MandController.new,
+);

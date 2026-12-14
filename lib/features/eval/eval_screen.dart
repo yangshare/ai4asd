@@ -15,7 +15,7 @@ import '../today/today_hints.dart';
 import 'eval_questions.dart';
 
 /// 评估流程阶段：读历史 → 选年龄段（含历史对比）→ 逐题作答 → 结果。
-enum _EvalPhase { loading, agePick, questions, result }
+enum _EvalPhase { loading, error, agePick, questions, result }
 
 /// 认知评估页（规格 §5）。
 ///
@@ -44,6 +44,10 @@ class _EvalScreenState extends ConsumerState<EvalScreen> {
   int _questionIndex = 0;
   final Map<String, PromptLevel> _answers = {}; // qid → P/E/F
   bool _saving = false;
+  String _loadError = '';
+
+  /// 「重新评估」后收起历史对比，回到年龄段选择（规格 §6.3）。
+  bool _hideHistory = false;
 
   @override
   void initState() {
@@ -52,16 +56,44 @@ class _EvalScreenState extends ConsumerState<EvalScreen> {
   }
 
   Future<void> _load() async {
-    final history = await ref.read(evalStoreProvider).loadAll();
-    if (!mounted) return;
-    final savedBand = ref
-        .read(sharedPrefsProvider)
-        .getString(StorageKeys.profileAgeBand);
-    setState(() {
-      _history = history;
-      _selectedAgeBand = evalAgeBands.contains(savedBand) ? savedBand : null;
-      _phase = _EvalPhase.agePick;
-    });
+    try {
+      final history = await ref.read(evalStoreProvider).loadAll();
+      if (!mounted) return;
+      final savedBand = ref
+          .read(sharedPrefsProvider)
+          .getString(StorageKeys.profileAgeBand);
+      setState(() {
+        _history = history;
+        _selectedAgeBand = evalAgeBands.contains(savedBand) ? savedBand : null;
+        _phase = _EvalPhase.agePick;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loadError = '$e';
+        _phase = _EvalPhase.error;
+      });
+    }
+  }
+
+  /// 读取失败：给出错误与重试，避免永久停在 loading。
+  Widget _buildError() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text('评估历史加载失败：$_loadError'),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () {
+              setState(() => _phase = _EvalPhase.loading);
+              _load();
+            },
+            child: const Text('重试'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -70,6 +102,7 @@ class _EvalScreenState extends ConsumerState<EvalScreen> {
       appBar: AppBar(title: const Text('认知评估')),
       body: switch (_phase) {
         _EvalPhase.loading => const Center(child: CircularProgressIndicator()),
+        _EvalPhase.error => _buildError(),
         _EvalPhase.agePick => _buildAgePick(),
         _EvalPhase.questions => _buildQuestions(),
         _EvalPhase.result => _buildResult(),
@@ -84,7 +117,7 @@ class _EvalScreenState extends ConsumerState<EvalScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        if (_history.isNotEmpty) ...[
+        if (_history.isNotEmpty && !_hideHistory) ...[
           _buildHistorySection(today),
           const Divider(height: 32),
         ],
@@ -128,8 +161,11 @@ class _EvalScreenState extends ConsumerState<EvalScreen> {
   Widget _buildHistorySection(String today) {
     final canCompare = _history.length >= 2;
     final first = _history.first;
-    final latest = _history.last;
+    // 「本次」与复评到期同口径：取 day <= today 的最近一次有效评估。
+    final latest =
+        latestEvalOnOrBefore(today: today, history: _history) ?? _history.last;
     final due = isEvalDue(today: today, history: _history);
+    final days = daysSinceLatestEval(today: today, history: _history);
     final series = canCompare
         ? [
             RadarSeries(name: '首次评估', values: first.values, color: _firstColor),
@@ -159,7 +195,7 @@ class _EvalScreenState extends ConsumerState<EvalScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              '距上次评估已 ${_daysSinceLatestEval(today)} 天，建议复评',
+              '距上次评估已 ${days ?? 0} 天，建议复评',
               style: const TextStyle(color: Color(0xFFE65100)),
             ),
           ),
@@ -233,28 +269,6 @@ class _EvalScreenState extends ConsumerState<EvalScreen> {
     );
   }
 
-  int _daysSinceLatestEval(String today) {
-    DateTime? latest;
-    for (final result in _history) {
-      final day = _tryParseDay(result.day);
-      if (day == null) continue;
-      if (latest == null || day.isAfter(latest)) latest = day;
-    }
-    final todayDate = _tryParseDay(today);
-    if (latest == null || todayDate == null) return 0;
-    return todayDate.difference(latest).inDays;
-  }
-
-  /// 损坏日期不参与比较（与 [isEvalDue] 口径一致）。
-  static DateTime? _tryParseDay(String day) {
-    if (day.split('-').length != 3) return null;
-    try {
-      return parseDay(day);
-    } on FormatException {
-      return null;
-    }
-  }
-
   // ---- 作答 ----
 
   void _onStartPressed() {
@@ -274,16 +288,19 @@ class _EvalScreenState extends ConsumerState<EvalScreen> {
     });
   }
 
-  /// 重新评估：沿用已选年龄段，缺省时回落到最近一次评估的年龄段。
+  /// 重新评估：按规格 §6.3 先回到年龄段选择，并预选上次评估的年龄段。
   void _startReassessment() {
-    final latestBand = _history.isNotEmpty ? _history.last.ageBand : '';
+    final today = dayString(ref.read(nowProvider)());
+    final latest = latestEvalOnOrBefore(today: today, history: _history);
+    final latestBand = latest?.ageBand ?? '';
     setState(() {
-      if (_selectedAgeBand == null && evalAgeBands.contains(latestBand)) {
+      _hideHistory = true;
+      if (evalAgeBands.contains(latestBand)) {
         _selectedAgeBand = latestBand;
       }
       _answers.clear();
       _questionIndex = 0;
-      _phase = _EvalPhase.questions;
+      _phase = _EvalPhase.agePick;
     });
   }
 

@@ -143,33 +143,65 @@ class EvalResult {
   }
 }
 
-/// 复评到期（规格 §5.4）：历史为空返回 false；取历史中最大可解析
-/// [EvalResult.day]，与 [today] 相差 `>= days` 天即为到期。
+/// 复评到期（规格 §5.4）：历史为空返回 false；取历史中 `day <= today`
+/// 的最大可解析 [EvalResult.day]，与 [today] 相差 `>= days` 天即为到期。
 ///
-/// 损坏日期（缺失/非数字/格式不对）不参与比较：`evals.json` 中出现部分损坏
-/// 但 JSON 合法的条目时，复评提示应退化而不是崩溃。
+/// 损坏日期（缺失/非数字/格式不对/越界归一化）与未来日期不参与比较：
+/// `evals.json` 中出现部分损坏但 JSON 合法的条目时，复评提示应退化而不是
+/// 被一条脏数据永久掩盖。
 bool isEvalDue({
   required String today,
   required List<EvalResult> history,
   int days = 28,
 }) {
-  final todayDate = _tryParseDay(today);
-  if (todayDate == null) return false;
-  DateTime? latest;
-  for (final result in history) {
-    final day = _tryParseDay(result.day);
-    if (day == null) continue;
-    if (latest == null || day.isAfter(latest)) latest = day;
-  }
-  if (latest == null) return false;
-  return todayDate.difference(latest).inDays >= days;
+  final elapsed = daysSinceLatestEval(today: today, history: history);
+  return elapsed != null && elapsed >= days;
 }
 
-DateTime? _tryParseDay(String day) {
+/// 距最近一次有效评估的天数；没有 `day <= today` 的可解析评估时返回 null。
+int? daysSinceLatestEval({
+  required String today,
+  required List<EvalResult> history,
+}) {
+  final todayDate = parseEvalDay(today);
+  if (todayDate == null) return null;
+  final latest = latestEvalOnOrBefore(today: today, history: history);
+  if (latest == null) return null;
+  return todayDate.difference(parseEvalDay(latest.day)!).inDays;
+}
+
+/// 历史中 `day <= today` 的最大可解析日期对应的评估；没有则返回 null。
+///
+/// 复评到期、评估页横幅与「重新评估」的年龄段回落共用这一口径。
+EvalResult? latestEvalOnOrBefore({
+  required String today,
+  required List<EvalResult> history,
+}) {
+  final todayDate = parseEvalDay(today);
+  if (todayDate == null) return null;
+  EvalResult? latest;
+  DateTime? latestDay;
+  for (final result in history) {
+    final day = parseEvalDay(result.day);
+    if (day == null || day.isAfter(todayDate)) continue;
+    if (latestDay == null || day.isAfter(latestDay)) {
+      latest = result;
+      latestDay = day;
+    }
+  }
+  return latest;
+}
+
+/// 解析评估日期：必须是 `YYYY-MM-DD` 且为真实日期。
+///
+/// `DateTime.utc` 会把越界日期（如 `2026-13-01`）静默归一化到下一年，
+/// 解析后回写比较可识别这类损坏，避免它们参与复评比较。
+DateTime? parseEvalDay(String day) {
   final parts = day.split('-');
   if (parts.length != 3) return null;
   try {
-    return parseDay(day);
+    final parsed = parseDay(day);
+    return dayString(parsed) == day ? parsed : null;
   } on FormatException {
     return null;
   }

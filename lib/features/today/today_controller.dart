@@ -54,8 +54,7 @@ class TodayController extends AsyncNotifier<TodayState> {
       fromDay: shiftDay(day, -90),
       toDay: day,
     );
-    final statuses =
-        MasteryEvaluator.evaluateAll(bank.words, events, seeded);
+    final statuses = MasteryEvaluator.evaluateAll(bank.words, events, seeded);
     final reinforcers = defaultReinforcers;
 
     if (firstDay.isEmpty) {
@@ -106,8 +105,7 @@ class TodayController extends AsyncNotifier<TodayState> {
         cursor: prefs.getInt(StorageKeys.todayInstructionCursor),
       ),
       mandLog: mandLog,
-      mandReinforcers:
-          prefs.getStringList(StorageKeys.todayMandReinforcers),
+      mandReinforcers: prefs.getStringList(StorageKeys.todayMandReinforcers),
       recentEvents: events,
       reinforcers: reinforcers,
     );
@@ -119,11 +117,15 @@ class TodayController extends AsyncNotifier<TodayState> {
     if (s == null) return;
     final prefs = ref.read(sharedPrefsProvider);
     // 词库页勾选的「已会」可能早于引导完成写入，合并而非覆盖，避免丢失。
-    final existingSeeded =
-        prefs.getStringList(StorageKeys.seedMasteredWords).toSet();
+    final existingSeeded = prefs
+        .getStringList(StorageKeys.seedMasteredWords)
+        .toSet();
     final mergedSeeded = {...existingSeeded, ...seededWordIds};
-    final statuses =
-        MasteryEvaluator.evaluateAll(s.bank.words, s.recentEvents, mergedSeeded);
+    final statuses = MasteryEvaluator.evaluateAll(
+      s.bank.words,
+      s.recentEvents,
+      mergedSeeded,
+    );
     final plan = await _generatePlan(
       day: s.day,
       dayIndex: 1,
@@ -139,15 +141,17 @@ class TodayController extends AsyncNotifier<TodayState> {
     );
     await _resetTodayKeys(prefs, plan);
     await _writeCompletion(prefs, plan, 0);
-    state = AsyncData(s.copyWith(
-      onboarding: false,
-      dayIndex: 1,
-      plan: plan,
-      wordStatus: statuses,
-      say: const TaskProgress(),
-      mand: const TaskProgress(),
-      mandLog: const [],
-    ));
+    state = AsyncData(
+      s.copyWith(
+        onboarding: false,
+        dayIndex: 1,
+        plan: plan,
+        wordStatus: statuses,
+        say: const TaskProgress(),
+        mand: const TaskProgress(),
+        mandLog: const [],
+      ),
+    );
   }
 
   /// 认一认判定一次：游标 +1；走完自动置完成。
@@ -201,10 +205,7 @@ class TodayController extends AsyncNotifier<TodayState> {
       StorageKeys.todayMandLog,
       jsonEncode(log.map((e) => e.toJson()).toList()),
     );
-    await prefs.setStringList(
-      StorageKeys.todayMandReinforcers,
-      reinforcers,
-    );
+    await prefs.setStringList(StorageKeys.todayMandReinforcers, reinforcers);
     if (mand.done) {
       await prefs.setBool(StorageKeys.todayMandDone, true);
     }
@@ -222,19 +223,27 @@ class TodayController extends AsyncNotifier<TodayState> {
   }
 
   /// 跳过顺延：当天不做，不计失败（算今日任务结束）。
+  ///
+  /// 跳过日按**时钟日**记录（与饱和判断同一口径）：跨零点未重载时，
+  /// 计划日可能还是昨天，但用户是在今天跳过。
+  ///
+  /// 先落盘再更新状态：`todayHintsProvider` 监听状态变化重算饱和提示，
+  /// 若先改状态，重算会读到尚未写入的旧 skipDays，连续 3 天提示当次丢失。
   Future<void> skipMand() async {
     final s = state.value;
     if (s == null || s.plan == null) return;
-    final next = s.copyWith(mand: s.mand.copyWith(skipped: true));
-    state = AsyncData(next);
     final prefs = ref.read(sharedPrefsProvider);
-    await prefs.setBool(StorageKeys.todayMandSkipped, true);
     // 跨天保留跳过日，用于「连续跳过 3 天」的饱和判断。
+    final day = dayString(ref.read(nowProvider)());
     final skipDays = addSkipDay(
       decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
-      s.day,
+      day,
     );
     await prefs.setString(StorageKeys.mandSkipDays, encodeSkipDays(skipDays));
+    await prefs.setBool(StorageKeys.todayMandSkipped, true);
+
+    final next = s.copyWith(mand: s.mand.copyWith(skipped: true));
+    state = AsyncData(next);
     await _writeCompletion(prefs, s.plan!, next.completedCount);
   }
 
@@ -270,9 +279,7 @@ class TodayController extends AsyncNotifier<TodayState> {
   Future<void> completeInstruction() async {
     final s = state.value;
     if (s == null || s.plan == null || s.instruction.done) return;
-    final next = s.copyWith(
-      instruction: s.instruction.copyWith(done: true),
-    );
+    final next = s.copyWith(instruction: s.instruction.copyWith(done: true));
     state = AsyncData(next);
     final prefs = ref.read(sharedPrefsProvider);
     await prefs.setBool(StorageKeys.todayInstructionDone, true);
@@ -283,9 +290,7 @@ class TodayController extends AsyncNotifier<TodayState> {
   Future<void> skipInstruction() async {
     final s = state.value;
     if (s == null || s.plan == null) return;
-    final next = s.copyWith(
-      instruction: s.instruction.copyWith(skipped: true),
-    );
+    final next = s.copyWith(instruction: s.instruction.copyWith(skipped: true));
     state = AsyncData(next);
     final prefs = ref.read(sharedPrefsProvider);
     await prefs.setBool(StorageKeys.todayInstructionSkipped, true);
@@ -329,18 +334,15 @@ class TodayController extends AsyncNotifier<TodayState> {
 
   Future<void> _resetTodayKeys(PrefsService prefs, DailyPlan plan) async {
     await prefs.setString(StorageKeys.todayDay, plan.day);
-    await prefs.setString(
-      StorageKeys.todayPlan,
-      jsonEncode(plan.toJson()),
-    );
+    await prefs.setString(StorageKeys.todayPlan, jsonEncode(plan.toJson()));
     await _clearTodayProgress(prefs, plan.day);
   }
 
   /// 清空今日进度键（两条重置路径共用：跨天重排与手动重置）。
   ///
   /// [day] 是要清理的「计划日」，由调用方传入：跨天重排传 `plan.day`，
-  /// 手动重置传状态的 `s.day`。不能按时钟日清理——App 跨零点未重载时，
-  /// 两者可能不一致，会漏删计划日写下的跳过记录。
+  /// 手动重置传状态的 `s.day`。跳过日既可能写在计划日（旧数据/同日），
+  /// 也可能写在时钟日（跨零点后跳过），两处都清，避免重置后提示复活。
   Future<void> _clearTodayProgress(PrefsService prefs, String day) async {
     await prefs.setInt(StorageKeys.todaySayCursor, 0);
     await prefs.setBool(StorageKeys.todaySayDone, false);
@@ -351,11 +353,13 @@ class TodayController extends AsyncNotifier<TodayState> {
     await prefs.setInt(StorageKeys.todayInstructionCursor, 0);
     await prefs.setBool(StorageKeys.todayInstructionDone, false);
     await prefs.setBool(StorageKeys.todayInstructionSkipped, false);
-    // 「重置今日计划」撤回计划日的跳过记录；跨天重排不会误删往日记录。
-    final skipDays = removeSkipDay(
+    // 「重置今日计划」撤回计划日与时钟日的跳过记录；跨天重排时两者相同。
+    final clockDay = dayString(ref.read(nowProvider)());
+    var skipDays = removeSkipDay(
       decodeSkipDays(prefs.getString(StorageKeys.mandSkipDays)),
       day,
     );
+    if (clockDay != day) skipDays = removeSkipDay(skipDays, clockDay);
     await prefs.setString(StorageKeys.mandSkipDays, encodeSkipDays(skipDays));
   }
 
@@ -372,8 +376,10 @@ class TodayController extends AsyncNotifier<TodayState> {
     required List<Reinforcer> reinforcers,
   }) async {
     final prefs = ref.read(sharedPrefsProvider);
-    final currentSteps =
-        prefs.getInt(StorageKeys.settingsInstructionSteps, fallback: 1);
+    final currentSteps = prefs.getInt(
+      StorageKeys.settingsInstructionSteps,
+      fallback: 1,
+    );
     final plan = planFor(
       day: day,
       dayIndex: dayIndex,
@@ -407,8 +413,11 @@ class TodayController extends AsyncNotifier<TodayState> {
       for (final completion in _readCompletions(prefs))
         completion.day: completion,
     };
-    map[plan.day] =
-        DayCompletion(day: plan.day, done: done, total: plan.tasks.length);
+    map[plan.day] = DayCompletion(
+      day: plan.day,
+      done: done,
+      total: plan.tasks.length,
+    );
     final cutoff = shiftDay(plan.day, -30);
     map.removeWhere((day, _) => day.compareTo(cutoff) < 0);
     await prefs.setString(
@@ -435,5 +444,6 @@ class TodayController extends AsyncNotifier<TodayState> {
   }
 }
 
-final todayProvider =
-    AsyncNotifierProvider<TodayController, TodayState>(TodayController.new);
+final todayProvider = AsyncNotifierProvider<TodayController, TodayState>(
+  TodayController.new,
+);

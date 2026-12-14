@@ -95,7 +95,10 @@ void main() {
       answers: const {},
     );
     expect(isEvalDue(today: '2026-12-13', history: [at('2026-11-15')]), isTrue);
-    expect(isEvalDue(today: '2026-12-13', history: [at('2026-11-16')]), isFalse);
+    expect(
+      isEvalDue(today: '2026-12-13', history: [at('2026-11-16')]),
+      isFalse,
+    );
     expect(isEvalDue(today: '2026-12-13', history: const []), isFalse);
   });
 
@@ -123,11 +126,7 @@ void main() {
     );
     expect(isEvalDue(today: '2026-12-29', history: [at('2026-12-01')]), isTrue);
     expect(
-      isEvalDue(
-        today: '2026-12-13',
-        history: [at('2026-11-15')],
-        days: 29,
-      ),
+      isEvalDue(today: '2026-12-13', history: [at('2026-11-15')], days: 29),
       isFalse,
     );
   });
@@ -158,6 +157,62 @@ void main() {
         history: [at('not-a-day'), at('2026-11-15')],
       ),
       isTrue,
+    );
+  });
+
+  test('复评到期忽略未来日期与越界日期，不掩盖较早的有效评估', () {
+    EvalResult at(String day) => EvalResult(
+      ts: '${day}T10:00:00.000',
+      day: day,
+      ageBand: '3岁（25~36月）',
+      values: const [0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+      answers: const {},
+    );
+    // 只有未来日期：不算到期。
+    expect(
+      isEvalDue(today: '2026-12-13', history: [at('2026-12-20')]),
+      isFalse,
+    );
+    // 未来日期不得掩盖 28 天前的有效评估。
+    expect(
+      isEvalDue(
+        today: '2026-12-13',
+        history: [at('2026-11-15'), at('2026-12-20')],
+      ),
+      isTrue,
+    );
+    // 越界日期（DateTime.utc 会归一化为 2027-01-01）同样不得参与比较。
+    expect(
+      isEvalDue(
+        today: '2026-12-13',
+        history: [at('2026-11-15'), at('2026-13-01')],
+      ),
+      isTrue,
+    );
+  });
+
+  test('daysSinceLatestEval 与 isEvalDue 同口径', () {
+    EvalResult at(String day) => EvalResult(
+      ts: '${day}T10:00:00.000',
+      day: day,
+      ageBand: '3岁（25~36月）',
+      values: const [0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+      answers: const {},
+    );
+    expect(
+      daysSinceLatestEval(today: '2026-12-13', history: [at('2026-11-15')]),
+      28,
+    );
+    expect(
+      daysSinceLatestEval(today: '2026-12-13', history: [at('2026-12-20')]),
+      isNull,
+    );
+    expect(
+      daysSinceLatestEval(
+        today: '2026-12-13',
+        history: [at('2026-11-15'), at('2026-12-20')],
+      ),
+      28,
     );
   });
 

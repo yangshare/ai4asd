@@ -22,6 +22,15 @@ void main() {
     expect(decodeDayCompletions('"text"'), isEmpty);
   });
 
+  test('外层 key 与内层 day 不一致时以外层 key 为准', () {
+    final back = decodeDayCompletions(
+      '{"2026-12-13":{"day":"2026-12-12","done":2,"total":3}}',
+    );
+    expect(back.single.day, '2026-12-13');
+    expect(back.single.done, 2);
+    expect(back.single.total, 3);
+  });
+
   test('忽略值不是对象的条目', () {
     final back = decodeDayCompletions(
       '{"2026-12-12":{"day":"2026-12-12","done":2,"total":3},'
