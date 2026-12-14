@@ -35,9 +35,9 @@ class TodayScreen extends ConsumerWidget {
                 onPressed: () => context.push('/progress'),
               ),
               IconButton(
-                tooltip: '课程库',
+                tooltip: '补练',
                 icon: const Icon(Icons.grid_view),
-                onPressed: () => context.push('/library'),
+                onPressed: () => context.push('/practice'),
               ),
               IconButton(
                 tooltip: '设置',

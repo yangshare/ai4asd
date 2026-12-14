@@ -7,6 +7,7 @@ import '../features/eval/eval_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/instruction/instruction_screen.dart';
 import '../features/mand/mand_screen.dart';
+import '../features/practice/practice_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/progress/progress_screen.dart';
 import '../features/say/say_screen.dart';
@@ -18,6 +19,7 @@ import '../features/training/training_screen.dart';
 /// 路由表（对应原版 SceneMgr/SceneConfig 注册表）。
 ///
 /// /                 今日计划（新首页）
+/// /practice         补练：类别选择（原课程墙位置）
 /// /library          课程墙（原主界面）
 /// /today/say        认一认
 /// /today/mand       要哪个
@@ -31,6 +33,13 @@ final appRouter = GoRouter(
   routes: [
     // 首页 = 今日计划（规格 §11.3）。
     GoRoute(path: '/', builder: (ctx, state) => const TodayScreen()),
+    // 补练（原课程墙位置）：8 类词库 × 4 种题型（规格 §4）。
+    GoRoute(
+      path: '/practice',
+      builder: (ctx, state) => PracticeScreen(
+        initialCategoryId: state.uri.queryParameters['category'],
+      ),
+    ),
     // 原课程墙整体搬到 /library，代码保留，随时可回去玩。
     GoRoute(path: '/library', builder: (ctx, state) => const HomeScreen()),
     GoRoute(
