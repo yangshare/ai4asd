@@ -173,7 +173,12 @@ class _CategoryGrid extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Padding(
-          padding: EdgeInsets.fromLTRB(20, 10, 20, 8),
+          padding: EdgeInsets.fromLTRB(
+            _horizontalPadding,
+            10,
+            _horizontalPadding,
+            8,
+          ),
           child: Text(
             '选一类，陪孩子多练几轮',
             style: TextStyle(fontSize: 15, color: Color(0xFF8D6E63)),
@@ -190,10 +195,11 @@ class _CategoryGrid extends StatelessWidget {
                       _spacing * (columns - 1)) /
                   columns;
 
-              // 4 列时若 2 行高度合适，就铺满一屏并禁止滚动；
-              // 过高（大屏 / 竖屏）或过矮时退回 1:1 卡片滚动。
+              // 4 列时若类别数不超过 2 行（≤ 8 类）且 2 行高度合适，
+              // 就铺满一屏并禁止滚动；类别更多、过高（大屏 / 竖屏）或
+              // 过矮时退回 1:1 卡片滚动。
               double? fitCellH;
-              if (columns == 4) {
+              if (columns == 4 && bank.categories.length <= columns * 2) {
                 final fitH = (height - _bottomPadding - _spacing) / 2;
                 if (fitH >= _minFitHeight && fitH <= cellW * 1.1) {
                   fitCellH = fitH;
@@ -269,18 +275,24 @@ class _CategoryCard extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (cover == null)
-                Icon(
-                  Icons.image,
-                  size: coverSize,
-                  color: const Color(0xFFBDBDBD),
-                )
-              else
-                CardImage(
-                  url: cover,
-                  label: category.name,
-                  size: coverSize,
+              // 高度不足（窄屏 / 矮卡片 / 大字体）时封面按剩余高度等比缩小，
+              // 固定文字不被挤压，避免 RenderFlex 溢出。
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: cover == null
+                      ? Icon(
+                          Icons.image,
+                          size: coverSize,
+                          color: const Color(0xFFBDBDBD),
+                        )
+                      : CardImage(
+                          url: cover,
+                          label: category.name,
+                          size: coverSize,
+                        ),
                 ),
+              ),
               const SizedBox(height: 4),
               Text(
                 category.name,

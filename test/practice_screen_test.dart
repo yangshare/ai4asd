@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ai4asd/app/router.dart';
+import 'package:ai4asd/content/models/word.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';
 import 'package:ai4asd/core/audio/silent_audio_service.dart';
@@ -17,14 +18,13 @@ Future<ProviderContainer> _pumpPractice(
   WidgetTester tester, {
   String location = '/practice',
   Map<String, Object> prefsValues = const {},
+  WordBankRepository repository = const FakeWordBankRepository(),
 }) async {
   SharedPreferences.setMockInitialValues(prefsValues);
   final prefs = PrefsService(await SharedPreferences.getInstance());
   final container = ProviderContainer(overrides: [
     sharedPrefsProvider.overrideWithValue(prefs),
-    wordBankRepositoryProvider.overrideWithValue(
-      const FakeWordBankRepository(),
-    ),
+    wordBankRepositoryProvider.overrideWithValue(repository),
     audioServiceProvider.overrideWithValue(SilentAudioService()),
   ]);
   addTearDown(container.dispose);
@@ -180,20 +180,16 @@ void main() {
     await _pumpPractice(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.byType(Card), findsNWidgets(8));
+    final cardFinder = find.byType(Card);
+    expect(cardFinder, findsNWidgets(8));
 
-    for (final name in [
-      '食物',
-      '水果',
-      '日常用品',
-      '动物',
-      '身体部位',
-      '衣物',
-      '交通工具',
-      '动作词',
-    ]) {
-      final rect = tester.getRect(find.text(name));
-      expect(rect.bottom, lessThanOrEqualTo(480), reason: name);
+    // 每张卡片的整卡底边都不超过 480（而不是仅文字底边）。
+    for (var i = 0; i < 8; i++) {
+      final rect = tester.getRect(cardFinder.at(i));
+      expect(rect.bottom, lessThanOrEqualTo(480), reason: 'card $i');
+      expect(rect.top, greaterThanOrEqualTo(0), reason: 'card $i');
+      expect(rect.left, greaterThanOrEqualTo(0), reason: 'card $i');
+      expect(rect.right, lessThanOrEqualTo(845), reason: 'card $i');
     }
 
     // 4 列 × 2 行：前 4 类同一行，后 4 类在同一行的更下方。
@@ -227,21 +223,113 @@ void main() {
     final cards = tester.widgetList<Card>(find.byType(Card)).toList();
     expect(cards, hasLength(8));
     expect(cards.every((c) => c.margin == EdgeInsets.zero), isTrue);
-    expect(cards.first.color, const Color(0xFFFFFDF9));
+    expect(
+      cards.every((c) => c.color == const Color(0xFFFFFDF9)),
+      isTrue,
+    );
     final shape = cards.first.shape as RoundedRectangleBorder;
     expect(shape.borderRadius, BorderRadius.circular(18));
 
     final subtitle = tester.widget<Text>(find.text('选一类，陪孩子多练几轮'));
     expect(subtitle.style?.fontSize, 15);
+    expect(subtitle.style?.color, const Color(0xFF8D6E63));
 
     final nameText = tester.widget<Text>(find.text('食物'));
     expect(nameText.style?.fontSize, 19);
 
     final countText = tester.widget<Text>(find.text('4 个词').first);
     expect(countText.style?.fontSize, 13);
+    expect(countText.style?.color, const Color(0xFF8D6E63));
 
     final cover = tester.widgetList<CardImage>(find.byType(CardImage)).first;
     expect(cover.size, inInclusiveRange(90, 105));
+  });
+
+  testWidgets('全部词停用类别：灰底 #EEEEEE、名称 #9E9E9E、显示 0 个词', (tester) async {
+    _landscapeTabletViewport(tester);
+    await _pumpPractice(tester, prefsValues: {
+      'words.disabled': ['food_0', 'food_1', 'food_2', 'food_3'],
+    });
+
+    final foodCard = tester.widget<Card>(find.ancestor(
+      of: find.text('食物'),
+      matching: find.byType(Card),
+    ));
+    expect(foodCard.color, const Color(0xFFEEEEEE));
+
+    final foodName = tester.widget<Text>(find.text('食物'));
+    expect(foodName.style?.color, const Color(0xFF9E9E9E));
+    expect(find.text('0 个词'), findsOneWidget);
+
+    final enabledCards = tester
+        .widgetList<Card>(find.byType(Card))
+        .where((c) => c.color == const Color(0xFFFFFDF9))
+        .length;
+    expect(enabledCards, 7);
+  });
+
+  testWidgets('845×480 且类别数 > 8：退回可滚动 1:1 网格（不隐藏第 3 行）', (tester) async {
+    _landscapeTabletViewport(tester);
+    await _pumpPractice(
+      tester,
+      repository: FixedWordBankRepository(WordBank([
+        ...testWordBank().categories,
+        const WordCategory(categoryId: 'extra', name: '自然', words: [
+          Word(wordId: 'extra_0', name: '树', categoryId: 'extra'),
+          Word(wordId: 'extra_1', name: '花', categoryId: 'extra'),
+        ]),
+      ])),
+    );
+
+    expect(tester.takeException(), isNull);
+    final grid = tester.widget<GridView>(find.byType(GridView));
+    expect(grid.physics, isNot(isA<NeverScrollableScrollPhysics>()));
+    final firstRect = tester.getRect(find.byType(Card).first);
+    expect(firstRect.width, closeTo(firstRect.height, 0.5));
+  });
+
+  testWidgets('窄屏 320x640 + 字体放大 1.5：卡片内容等比缩小不溢出', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await _pumpPractice(tester);
+
+    expect(tester.takeException(), isNull);
+    for (final name in [
+      '食物',
+      '水果',
+      '日常用品',
+      '动物',
+      '身体部位',
+      '衣物',
+      '交通工具',
+      '动作词',
+    ]) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+  });
+
+  testWidgets('700x420 + 字体放大 1.5：铺满模式卡片内容不溢出', (tester) async {
+    tester.view.physicalSize = const Size(700, 420);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await _pumpPractice(tester);
+
+    expect(tester.takeException(), isNull);
+    final cardFinder = find.byType(Card);
+    expect(cardFinder, findsNWidgets(8));
+    for (var i = 0; i < 8; i++) {
+      final rect = tester.getRect(cardFinder.at(i));
+      expect(rect.bottom, lessThanOrEqualTo(420), reason: 'card $i');
+    }
+    final grid = tester.widget<GridView>(find.byType(GridView));
+    expect(grid.physics, isA<NeverScrollableScrollPhysics>());
   });
 
   testWidgets('窄屏 360x640：页面可滚动且不溢出', (tester) async {
