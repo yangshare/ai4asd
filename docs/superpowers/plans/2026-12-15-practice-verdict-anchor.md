@@ -26,7 +26,7 @@
 
 ---
 
-### 任务 1：共享判定徽标与参数透传
+### Task 1：共享判定徽标与参数透传
 
 **文件：**
 - 创建：`lib/features/training/widgets/verdict_badge.dart`
@@ -231,7 +231,7 @@ git commit -m "feat(practice): 新增 VerdictBadge 并向模板透传判定" -m 
 
 ---
 
-### 任务 2：找一找（tapSelect）锚定 + 听指令页回归
+### Task 2：找一找（tapSelect）锚定 + 听指令页回归
 
 **文件：**
 - 修改：`lib/features/training/templates/tap_select/tap_select_template.dart`
@@ -756,7 +756,7 @@ git commit -m "feat(practice): 找一找判定图标锚定到被点卡" -m "Co-A
 
 ---
 
-### 任务 3：听一听（listenTap）锚定
+### Task 3：听一听（listenTap）锚定
 
 **文件：**
 - 修改：`lib/features/training/templates/listen_tap/listen_tap_template.dart`
@@ -1027,7 +1027,7 @@ git commit -m "feat(practice): 听一听判定图标锚定到被点卡" -m "Co-A
 
 ---
 
-### 任务 4：认一认（sayWord）锚定 + 认一认任务页回归
+### Task 4：认一认（sayWord）锚定 + 认一认任务页回归
 
 **文件：**
 - 修改：`lib/features/training/templates/say_word/say_word_template.dart`
@@ -1224,7 +1224,7 @@ git commit -m "feat(practice): 认一认判定图标锚定到图卡" -m "Co-Auth
 
 ---
 
-### 任务 5：拖一拖（dragDrop）锚定 + 全量回归
+### Task 5：拖一拖（dragDrop）锚定 + 全量回归
 
 **文件：**
 - 修改：`lib/features/training/templates/drag_drop/drag_drop_template.dart`
