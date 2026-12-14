@@ -28,13 +28,6 @@ class RoundTemplateArgs {
 
   /// autoHint 高亮（hintVisible=true 时模板高亮正确项）。
   final bool hintVisible;
-
-  RoundTemplateArgs copyWith({bool? hintVisible}) => RoundTemplateArgs(
-        round: round,
-        engine: engine,
-        toast: toast,
-        hintVisible: hintVisible ?? this.hintVisible,
-      );
 }
 
 /// 题型模板抽象：后续题型（遮罩/篮子/方向/数字/序列/拼图/描红/填色/迷宫）

@@ -260,8 +260,6 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    expect(sharer.paths, hasLength(1));
-
     // 导出会写真实临时文件：只清理本用例创建的那一份。
     addTearDown(() async {
       for (final path in sharer.paths) {
@@ -269,5 +267,7 @@ void main() {
         if (await file.exists()) await file.delete();
       }
     });
+
+    expect(sharer.paths, hasLength(1));
   });
 }

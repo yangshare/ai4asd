@@ -58,6 +58,7 @@ void main() {
 
   test('词库 name 全局唯一', () async {
     final bank = await const AssetWordBankRepository().load();
+    expect(bank.words, isNotEmpty);
     final seen = <String, String>{};
     final duplicates = <String>[];
     for (final word in bank.words) {
