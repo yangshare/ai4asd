@@ -22,7 +22,6 @@ import '../training/engine/round_engine.dart';
 import '../training/engine/round_engine_state.dart';
 import '../training/engine/session_assembler.dart';
 import '../training/templates/say_word/say_word_template.dart';
-import '../training/widgets/light_feedback_overlay.dart';
 
 /// 认一认任务页（规格 §5.1）：把计划里的词做成 sayWord 回合，
 /// 家长逐词判定 P/E/F，事件立即落盘，游标推进 → 退出可续做。
@@ -68,7 +67,7 @@ class _SayScreenState extends ConsumerState<SayScreen> {
   @override
   void dispose() {
     // 非按钮退出（系统返回/手势/路由替换）不会经过 _exit：这里兜底停引擎，
-    // 否则旧的 feedback/light 计时器会在下次进入的新会话中推进回合。
+    // 否则旧的 feedback 计时器会在下次进入的新会话中推进回合。
     _sessionEngine.exitSession();
     super.dispose();
   }
@@ -133,7 +132,7 @@ class _SayScreenState extends ConsumerState<SayScreen> {
           final template = SayWordTemplate(onHint: _playHint);
           final args = RoundTemplateArgs(
             round: round,
-            engine: _RecordingEngine(_engine, _record),
+            engine: _RecordingEngine(_engine, _submitPrompt),
             guard: _engine.guardOrNull ?? _fallbackGuard,
             toast: _toast,
             hintVisible: engineState.hintVisible,
@@ -146,16 +145,10 @@ class _SayScreenState extends ConsumerState<SayScreen> {
                 minHeight: 6,
               ),
               Expanded(
-                child: Stack(
-                  children: [
-                    IgnorePointer(
-                      ignoring: engineState.phase != RoundPhase.roundActive ||
-                          engineState.answerLocked,
-                      child: template.build(context, args),
-                    ),
-                    if (engineState.phase == RoundPhase.hintRound)
-                      const LightFeedbackOverlay(),
-                  ],
+                child: IgnorePointer(
+                  ignoring: engineState.phase != RoundPhase.roundActive ||
+                      engineState.answerLocked,
+                  child: template.build(context, args),
                 ),
               ),
             ],
@@ -202,7 +195,7 @@ class _SayScreenState extends ConsumerState<SayScreen> {
         'contentKey': 'say',
         'questionString': '这是什么？',
         // 题干音是通用问句；词音只在「给提示」时播（避免变成提示）。
-        'questionAudio': 'assets/audio/questions/what_is_this.mp3',
+        'questionAudio': AudioAssets.questionWhatIsThis,
         'questionCards': [
           {
             'label': word.name,
@@ -237,10 +230,8 @@ class _SayScreenState extends ConsumerState<SayScreen> {
     _tryAutoJudge();
   }
 
-  void _record(PromptLevel level) {
-    final round = ref.read(roundEngineProvider).currentRound;
-    if (round == null) return;
-    final wordId = round.extra['wordId']?.toString() ?? '';
+  /// 落盘一条认一认记录（wordId / 耗时在提交前捕获，F 会推进回合）。
+  void _record(PromptLevel level, String wordId, int durationMs) {
     final now = DateTime.now();
     unawaited(ref.read(recordStoreProvider).append(PracticeEvent(
           ts: now.toIso8601String(),
@@ -249,10 +240,31 @@ class _SayScreenState extends ConsumerState<SayScreen> {
           targetId: wordId,
           promptLevel: level,
           attempts: 1,
-          durationMs: now.difference(_shownAt).inMilliseconds,
+          durationMs: durationMs,
           skipped: level == PromptLevel.f,
         )));
     unawaited(ref.read(todayProvider.notifier).advanceSay());
+  }
+
+  /// 提交家长判定：**引擎接受后**才落盘。
+  ///
+  /// 提交前先读引擎状态：非作答阶段 / 已锁定（含 F 之外的 900ms 正确反馈窗口）
+  /// 一律不落盘；提交后 state 没变化（防抖锁拒绝）也不落盘。
+  void _submitPrompt(PromptLevel level) {
+    final before = ref.read(roundEngineProvider);
+    final wordId = before.currentRound?.extra['wordId']?.toString() ?? '';
+    final durationMs = DateTime.now().difference(_shownAt).inMilliseconds;
+    if (before.phase != RoundPhase.roundActive || before.answerLocked) {
+      // 仍转交引擎（它自己会拒绝），只是不产生记录。
+      _engine.submitAnswer(PromptAnswer(level));
+      return;
+    }
+    _engine.submitAnswer(PromptAnswer(level));
+    final after = ref.read(roundEngineProvider);
+    final accepted = after.answerLocked ||
+        after.roundIndex != before.roundIndex ||
+        after.phase != before.phase;
+    if (accepted) _record(level, wordId, durationMs);
   }
 
   Future<void> _tryAutoJudge() async {
@@ -293,8 +305,7 @@ class _SayScreenState extends ConsumerState<SayScreen> {
         latest.roundIndex != roundIndex) {
       return;
     }
-    _record(level);
-    _engine.submitAnswer(PromptAnswer(level));
+    _submitPrompt(level);
   }
 
   /// 「给提示」：播该词的示范音（不是题干音，避免把词音当成提示提前播）。
@@ -333,16 +344,20 @@ class _SayScreenState extends ConsumerState<SayScreen> {
   }
 }
 
-/// 记录钩子：模板提交 PromptAnswer 之前先落盘（引擎不感知记录层）。
+/// 记录钩子：把模板提交的家长判定转成 `_submitPrompt`（引擎接受后才落盘）。
+/// 引擎不感知记录层，其余载荷原样透传。
 class _RecordingEngine implements RoundEngineApi {
-  _RecordingEngine(this._inner, this._onPrompt);
+  _RecordingEngine(this._inner, this._submitPrompt);
 
   final RoundEngineApi _inner;
-  final void Function(PromptLevel level) _onPrompt;
+  final void Function(PromptLevel level) _submitPrompt;
 
   @override
   void submitAnswer(AnswerPayload payload) {
-    if (payload is PromptAnswer) _onPrompt(payload.level);
+    if (payload is PromptAnswer) {
+      _submitPrompt(payload.level);
+      return;
+    }
     _inner.submitAnswer(payload);
   }
 

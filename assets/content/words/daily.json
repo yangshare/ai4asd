@@ -1,0 +1,15 @@
+{
+  "categoryId": "daily",
+  "name": "日常用品",
+  "words": [
+    {"wordId": "daily_beizi", "name": "杯子", "aliases": [], "image": "assets/content/cards/daily_beizi.png", "audio": "assets/audio/words/daily_beizi.mp3", "tier": 2},
+    {"wordId": "daily_shaozi", "name": "勺子", "aliases": [], "image": "assets/content/cards/daily_shaozi.png", "audio": "assets/audio/words/daily_shaozi.mp3", "tier": 2},
+    {"wordId": "daily_wan", "name": "碗", "aliases": [], "image": "assets/content/cards/daily_wan.png", "audio": "assets/audio/words/daily_wan.mp3", "tier": 2},
+    {"wordId": "daily_maojin", "name": "毛巾", "aliases": [], "image": "assets/content/cards/daily_maojin.png", "audio": "assets/audio/words/daily_maojin.mp3", "tier": 2},
+    {"wordId": "daily_yashua", "name": "牙刷", "aliases": [], "image": "assets/content/cards/daily_yashua.png", "audio": "assets/audio/words/daily_yashua.mp3", "tier": 2},
+    {"wordId": "daily_shuzi", "name": "梳子", "aliases": [], "image": "assets/content/cards/daily_shuzi.png", "audio": "assets/audio/words/daily_shuzi.mp3", "tier": 2},
+    {"wordId": "daily_xiangzao", "name": "香皂", "aliases": [], "image": "assets/content/cards/daily_xiangzao.png", "audio": "assets/audio/words/daily_xiangzao.mp3", "tier": 2},
+    {"wordId": "daily_zhijin", "name": "纸巾", "aliases": [], "image": "assets/content/cards/daily_zhijin.png", "audio": "assets/audio/words/daily_zhijin.mp3", "tier": 2},
+    {"wordId": "daily_qiu", "name": "球", "aliases": [], "image": "assets/content/cards/daily_qiu.png", "audio": "assets/audio/words/daily_qiu.mp3", "tier": 2}
+  ]
+}

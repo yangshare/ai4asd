@@ -4,6 +4,7 @@ import '../../../../content/models/card_info.dart';
 import '../../../../core/ui/placeholder_image.dart';
 import '../../engine/answer_payload.dart';
 import '../../engine/round_callbacks.dart';
+import '../../widgets/card_order.dart';
 import '../../widgets/mixins/hint_animation_mixin.dart';
 
 /// 模板1：点选配对（覆盖 G101/G3xx 主体——「哪个是 X？」候选卡点选）。
@@ -64,13 +65,10 @@ class _TapSelectViewState extends State<_TapSelectView>
   }
 
   void _onTap(CardInfo card) {
-    final args = widget.args;
-    // 2 秒防抖锁：窗口内点击 → toast（对应 enableAnswer + lastClickTime）。
-    if (!args.guard.tryAcquire()) {
-      args.toast('不要点太快哦，请稍等2秒！');
-      return;
-    }
-    args.engine.submitAnswer(TapAnswer(card));
+    // 防抖唯一由引擎负责（引擎 submitAnswer 内部持锁 + toast）。
+    // 模板再预取一次 args.guard 会导致同一时间戳的第二次 tryAcquire 必败，
+    // 真实点击被静默拒绝（「点了没反应」）。
+    widget.args.engine.submitAnswer(TapAnswer(card));
   }
 
   @override
@@ -85,7 +83,7 @@ class _TapSelectViewState extends State<_TapSelectView>
             runSpacing: 20,
             alignment: WrapAlignment.center,
             children: [
-              for (final card in round.questionCards)
+              for (final card in orderedCards(round))
                 _AnswerCard(
                   card: card,
                   blink: card.isCorrect ? _blink : null,

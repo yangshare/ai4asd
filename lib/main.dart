@@ -10,12 +10,13 @@ import 'app/app.dart';
 import 'content/content_repository.dart';
 import 'core/audio/audio_assets.dart';
 import 'core/audio/audio_service.dart';
-// 切换音频实现时取消下面注释：
-// import 'core/audio/audioplayers_service.dart';
-import 'core/audio/silent_audio_service.dart';
+import 'core/audio/audioplayers_service.dart';
+import 'core/eval/eval_store.dart';
+import 'core/eval/json_eval_store.dart';
 import 'content/mock/mock_content_repository.dart';
 // 切换远端仓库时取消下面注释：
 // import 'content/remote/remote_content_repository.dart';
+import 'core/record/file_sharer.dart';
 import 'core/record/json_record_store.dart';
 import 'core/record/record_store.dart';
 import 'core/storage/prefs_service.dart';
@@ -63,10 +64,14 @@ Future<void> main() async {
     root: Directory('${documents.path}${Platform.pathSeparator}records'),
   );
 
-  // 音频实现：素材未到位用静默实现（所有 play* 调用 no-op 不打断训练）；
-  // assets/audio/ 素材补齐后切换为 AudioplayersService()，业务代码零改动。
-  final AudioService audio = SilentAudioService();
-  // final AudioService audio = AudioplayersService();
+  // 评估历史落盘：应用文档目录/evals.json（规格 §5.3）。
+  final EvalStore evalStore = JsonEvalStore(
+    file: File('${documents.path}${Platform.pathSeparator}evals.json'),
+  );
+
+  // 音频实现：素材已入库（第 2 步），运行时由 audioplayers 全离线播放；
+  // 资源缺失时 AudioplayersService 内部静默降级，业务代码零改动。
+  final AudioService audio = AudioplayersService();
 
   // 内容仓库：mock（assets JSON）⟷ remote（getroundres 风格 API）。
   // 服务端就位后对调下面两行 + 填 baseUrl 即完成切换。
@@ -85,6 +90,9 @@ Future<void> main() async {
       audioServiceProvider.overrideWithValue(audio),
       contentRepositoryProvider.overrideWithValue(repository),
       recordStoreProvider.overrideWithValue(recordStore),
+      evalStoreProvider.overrideWithValue(evalStore),
+      fileSharerProvider.overrideWithValue(const SharePlusFileSharer()),
+      exportTempDirProvider.overrideWithValue(getTemporaryDirectory),
     ],
     child: const Ai4asdApp(),
   ));

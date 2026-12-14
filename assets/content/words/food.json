@@ -33,6 +33,54 @@
       "image": "assets/content/cards/food_mifan.png",
       "audio": "assets/audio/words/food_mifan.mp3",
       "tier": 2
+    },
+    {
+      "wordId": "food_jidan",
+      "name": "鸡蛋",
+      "aliases": [],
+      "image": "assets/content/cards/food_jidan.png",
+      "audio": "assets/audio/words/food_jidan.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "food_mianbao",
+      "name": "面包",
+      "aliases": [],
+      "image": "assets/content/cards/food_mianbao.png",
+      "audio": "assets/audio/words/food_mianbao.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "food_baozi",
+      "name": "包子",
+      "aliases": [],
+      "image": "assets/content/cards/food_baozi.png",
+      "audio": "assets/audio/words/food_baozi.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "food_tang",
+      "name": "汤",
+      "aliases": [],
+      "image": "assets/content/cards/food_tang.png",
+      "audio": "assets/audio/words/food_tang.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "food_tangguo",
+      "name": "糖果",
+      "aliases": [],
+      "image": "assets/content/cards/food_tangguo.png",
+      "audio": "assets/audio/words/food_tangguo.mp3",
+      "tier": 2
+    },
+    {
+      "wordId": "food_xiangchang",
+      "name": "香肠",
+      "aliases": [],
+      "image": "assets/content/cards/food_xiangchang.png",
+      "audio": "assets/audio/words/food_xiangchang.mp3",
+      "tier": 2
     }
   ]
 }

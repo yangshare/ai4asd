@@ -20,9 +20,10 @@ import 'session_assembler.dart';
 /// 行为规格（全部还原自情报 05）：
 /// - 答错只累计 mistakes，**不结束回合、不清进度**，直到选对；
 /// - 2 秒防抖锁（AnswerGuard），窗口内提交 → toast「不要点太快哦，请稍等2秒！」；
-/// - 答对反馈 = 正确音 + praiseAudios 随机表扬 + 掌声叠加，随后弹 UIHintRound；
+/// - 答对反馈 = 正确音 + praiseAudios 随机表扬 + 掌声叠加；自由练习随后弹
+///   UIHintRound，今日计划（轻反馈）反馈窗后直接下一题，不弹任何东西；
 /// - 无应答超时 / 答错 ≥2 次 → autoHint 高亮正确卡；
-/// - 每回合答对后必弹 UIHintRound（继续学习/更换内容）；
+/// - 自由练习每回合答对后必弹 UIHintRound（继续学习/更换内容）；
 /// - 无成绩上报，totalMistakes 仅本地统计。
 ///
 /// Notifier（Riverpod 3.x，autoDispose 默认）：退出课程即销毁，
@@ -39,14 +40,12 @@ class RoundEngine extends Notifier<RoundEngineState>
   Timer? _noAnswerTimer;
   Timer? _feedbackTimer;
   bool _lightFeedback = false;
-  Timer? _lightTimer;
   bool _disposed = false;
   final math.Random _rng = math.Random();
 
   static const Duration feedbackWindow = Duration(milliseconds: 900);
   static const Duration wrongFeedbackWindow = Duration(milliseconds: 700);
   static const Duration noAnswerTimeout = Duration(seconds: 8);
-  static const Duration lightFeedbackWindow = Duration(milliseconds: 1200);
 
   @override
   RoundEngineState build() {
@@ -72,10 +71,7 @@ class RoundEngine extends Notifier<RoundEngineState>
     _audio = ref.read(audioServiceProvider);
     _autoHintEnabled = ref.read(settingsProvider).autoHint;
     _guard = AnswerGuard();
-    state = state.copyWith(
-      phase: RoundPhase.awaitingSetup,
-      lightFeedback: lightFeedback,
-    );
+    state = state.copyWith(phase: RoundPhase.awaitingSetup);
     if (settingSaved) {
       _beginSession();
     }
@@ -115,13 +111,7 @@ class RoundEngine extends Notifier<RoundEngineState>
     }
   }
 
-  /// 今日计划内的轻反馈：每 [lightRewardEvery] 回合给一次星星动画。
-  static const int lightRewardEvery = 6;
-
-  bool _isRewardRound(int roundIndex) =>
-      (roundIndex + 1) % lightRewardEvery == 0;
-
-  /// 从当前回合直接推进（不经过 hintRound，不播奖励）。
+  /// 从当前回合直接推进（不经过 hintRound）。
   void _advanceFromActive() {
     final next = state.roundIndex + 1;
     if (state.hasMoreRounds) {
@@ -186,7 +176,6 @@ class RoundEngine extends Notifier<RoundEngineState>
     if (verdict.kind == VerdictKind.skipped) {
       // F：不罚、不纠缠，直接下一题（认一认的「没说」档）。
       _feedbackTimer?.cancel();
-      _lightTimer?.cancel();
       _advanceFromActive();
       return;
     }
@@ -198,20 +187,14 @@ class RoundEngine extends Notifier<RoundEngineState>
       state = state.copyWith(lastVerdict: VerdictKind.correct);
       _feedbackTimer = Timer(feedbackWindow, () {
         if (_disposed) return;
-        if (_lightFeedback && !_isRewardRound(state.roundIndex)) {
-          // 反馈要轻（规格 §5.4）：音效已播，立刻下一题，不弹任何东西。
-          state = state.copyWith(answerLocked: false);
+        if (_lightFeedback) {
+          // 轻反馈（今日计划内任务）：只有声音，立刻下一题，不弹任何东西
+          //（answerLocked 由 _enterRound / sessionFinished 分支置回 false）。
           _advanceFromActive();
           return;
         }
         state = state.copyWith(
             phase: RoundPhase.hintRound, answerLocked: false);
-        if (_lightFeedback) {
-          // 每 6 回合一次星星奖励动画，随后自动继续。
-          _lightTimer = Timer(lightFeedbackWindow, () {
-            if (!_disposed) continueToNext();
-          });
-        }
       });
     } else {
       // 答错：累计错误、不清进度、不结束回合，短反馈后解锁继续。
@@ -244,8 +227,6 @@ class RoundEngine extends Notifier<RoundEngineState>
 
   /// UIHintRound「继续学习」→ GameRoundNext。
   void continueToNext() {
-    _lightTimer?.cancel();
-    _lightTimer = null;
     if (_disposed || state.phase != RoundPhase.hintRound) return;
     final next = state.roundIndex + 1;
     if (state.hasMoreRounds) {
@@ -288,10 +269,8 @@ class RoundEngine extends Notifier<RoundEngineState>
     _disposed = true;
     _noAnswerTimer?.cancel();
     _feedbackTimer?.cancel();
-    _lightTimer?.cancel();
     _noAnswerTimer = null;
     _feedbackTimer = null;
-    _lightTimer = null;
     _audio?.stopQuestion();
   }
 }

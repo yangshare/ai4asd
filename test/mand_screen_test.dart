@@ -60,6 +60,42 @@ void main() {
     expect(store.events.single.promptLevel.code, 'P');
   });
 
+  testWidgets('判定后的反馈期仍显示本轮轮次，不提前跳到下一轮', (tester) async {
+    final store = InMemoryRecordStore();
+    await _pumpMand(tester, store: store);
+    await tester.tap(find.text('开始'));
+    await tester.pump();
+
+    expect(find.text('第 1/8 轮'), findsOneWidget);
+    await tester.tap(find.text('主动说出'));
+    await tester.pump();
+
+    // 反馈期「马上给他！」仍属于第 1 轮，轮次不应提前显示 2/8。
+    expect(find.text('马上给他！'), findsOneWidget);
+    expect(find.text('第 1/8 轮'), findsOneWidget);
+    expect(find.text('第 2/8 轮'), findsNothing);
+  });
+
+  testWidgets('第 8 轮判定后的反馈期显示 8/8，不出现 9/8', (tester) async {
+    final store = InMemoryRecordStore();
+    await _pumpMand(tester, store: store);
+    await tester.tap(find.text('开始'));
+    await tester.pump();
+
+    for (var i = 0; i < 8; i++) {
+      await tester.tap(find.text('主动说出'));
+      await tester.pump();
+      if (i < 7) await tester.pump(const Duration(milliseconds: 1600));
+    }
+
+    // 第 8 轮判定后的 1.5 秒反馈窗口内：轮次上限就是 8/8。
+    expect(find.text('第 8/8 轮'), findsOneWidget);
+    expect(find.text('第 9/8 轮'), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 1600));
+    expect(find.text('要哪个完成！'), findsOneWidget);
+  });
+
   testWidgets('中途退出后按日志续做，跳过 setup', (tester) async {
     final store = InMemoryRecordStore();
     final container = await _pumpMand(tester, store: store);
@@ -85,6 +121,40 @@ void main() {
 
     expect(find.text('第 4/8 轮'), findsOneWidget);
     expect(find.text('开始'), findsNothing);
+  });
+
+  testWidgets('轮次页卡片内容在页面上水平居中', (tester) async {
+    final store = InMemoryRecordStore();
+    await _pumpMand(tester, store: store);
+    await tester.tap(find.text('开始'));
+    await tester.pump();
+
+    final pageCenterX = tester.view.physicalSize.width /
+        tester.view.devicePixelRatio /
+        2;
+    expect(
+      tester.getRect(find.textContaining('强化物：')).center.dx,
+      pageCenterX,
+    );
+    expect(
+      tester.getRect(find.text('别急着给，等他开口')).center.dx,
+      pageCenterX,
+    );
+  });
+
+  testWidgets('矮窗口下轮次页内容可滚动，不溢出', (tester) async {
+    // 桌面端窗口被拉矮后的典型尺寸：固定倒计时区会挤压底部按钮行。
+    tester.view.physicalSize = const Size(640, 320);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final store = InMemoryRecordStore();
+    await _pumpMand(tester, store: store);
+    await tester.tap(find.text('开始'));
+    await tester.pump();
+
+    expect(find.text('别急着给，等他开口'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('5 秒没说出 → 提示建议出现', (tester) async {

@@ -55,12 +55,8 @@ class _ListenTapViewState extends ConsumerState<_ListenTapView> {
   }
 
   void _onTap(CardInfo card) {
-    final args = widget.args;
-    if (!args.guard.tryAcquire()) {
-      args.toast('不要点太快哦，请稍等2秒！');
-      return;
-    }
-    args.engine.submitAnswer(TapAnswer(card));
+    // 防抖唯一由引擎负责（同 tapSelect：模板预取会与引擎二次取锁互斥）。
+    widget.args.engine.submitAnswer(TapAnswer(card));
   }
 
   @override

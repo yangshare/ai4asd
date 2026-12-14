@@ -244,7 +244,7 @@ void main() {
       expect(state.phase, RoundPhase.roundActive);
     });
 
-    test('lightFeedback=true：普通回合立即下一题，第 6 回合奖励动画后自动继续', () async {
+    test('lightFeedback=true：全程自动推进，不进入 hintRound，末回合直接结束', () async {
       final container = await makeContainer();
       addTearDown(container.dispose);
       final engine = container.read(roundEngineProvider.notifier);
@@ -256,29 +256,19 @@ void main() {
         toast: (_) {},
       );
 
-      // 前 5 回合：900ms 正确音反馈后直接下一题（不进 hintRound）。
-      for (var i = 0; i < 5; i++) {
+      // 6 回合全部：答对 → 900ms 反馈窗 → 直接下一题，中途不进 hintRound。
+      for (var i = 0; i < 6; i++) {
         engine.submitAnswer(const PromptAnswer(PromptLevel.p));
         await Future<void>.delayed(const Duration(milliseconds: 1000));
-        expect(container.read(roundEngineProvider).roundIndex, i + 1);
+        final state = container.read(roundEngineProvider);
         expect(
-          container.read(roundEngineProvider).phase,
-          RoundPhase.roundActive,
+          state.phase,
+          i < 5 ? RoundPhase.roundActive : RoundPhase.sessionFinished,
         );
+        if (i < 5) {
+          expect(state.roundIndex, i + 1);
+        }
       }
-
-      // 第 6 回合（最后一题）：播轻奖励动画，1.2s 后自动结束会话。
-      engine.submitAnswer(const PromptAnswer(PromptLevel.e));
-      await Future<void>.delayed(const Duration(milliseconds: 1000));
-      expect(
-        container.read(roundEngineProvider).phase,
-        RoundPhase.hintRound,
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 1300));
-      expect(
-        container.read(roundEngineProvider).phase,
-        RoundPhase.sessionFinished,
-      );
     });
   });
 }

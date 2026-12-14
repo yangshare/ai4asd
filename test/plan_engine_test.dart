@@ -50,6 +50,7 @@ DailyPlan plan({
   List<PracticeEvent> recent = const [],
   List<DayCompletion> completions = const [],
   int dayIndex = 1,
+  int instructionSteps = 1,
 }) =>
     planFor(
       day: '2026-12-12',
@@ -61,12 +62,14 @@ DailyPlan plan({
       recent: recent,
       bank: b,
       recentCompletions: completions,
+      instructionSteps: instructionSteps,
       rng: math.Random(42),
     );
 
 void main() {
-  test('每天必有 mand 任务，且只有一个', () {
+  test('每天必有 mand，且都是三件事', () {
     final p = plan(b: bank());
+    expect(p.tasks.length, 3);
     expect(p.taskOf(TaskType.mand), isNotNull);
     expect(p.tasks.where((t) => t.type == TaskType.mand).length, 1);
     expect(p.taskOf(TaskType.mand)!.roundTarget, 8);
@@ -168,13 +171,60 @@ void main() {
     expect(defaultReinforcers.length, greaterThan(3));
   });
 
-  test('空词库 → 不抛错，仍产出 mand，say 为空', () {
+  test('词库非空必产出 instruction；未学词池为空 → 空 items', () {
+    final b = bank();
+    final p = plan(b: b);
+    final task = p.taskOf(TaskType.instruction);
+    expect(task, isNotNull);
+    expect(task!.steps, 1);
+    expect(task.items, isEmpty, reason: '全未学 → 听指令词池为空');
+  });
+
+  test('已掌握词进入听指令：5 个目标不重复、来自词池', () {
+    final b = bank();
+    final p = plan(b: b, status: statuses(b, WordStatus.mastered));
+    final items = p.taskOf(TaskType.instruction)!.items;
+    expect(items.length, 5);
+    expect(items.toSet().length, 5);
+    expect(items.every((id) => b.byId(id) != null), isTrue);
+  });
+
+  test('instructionSteps 透传到 PlanTask.steps', () {
+    final b = bank();
+    final p = plan(b: b, status: statuses(b, WordStatus.mastered), instructionSteps: 2);
+    expect(p.taskOf(TaskType.instruction)!.steps, 2);
+  });
+
+  test('空词库 → 不抛错，三件事都在，say / instruction 为空', () {
     final b = WordBank(const []);
     final p = plan(b: b);
+    expect(p.tasks.length, 3);
     expect(p.taskOf(TaskType.mand), isNotNull);
     expect(p.taskOf(TaskType.mand)!.roundTarget, 8);
     expect(p.taskOf(TaskType.mand)!.reinforcers.length, 3);
     expect(p.taskOf(TaskType.say), isNotNull);
     expect(p.taskOf(TaskType.say)!.items, isEmpty);
+    expect(p.taskOf(TaskType.instruction), isNotNull);
+    expect(p.taskOf(TaskType.instruction)!.items, isEmpty);
+  });
+
+  test('连续 3 天全 P → 生成计划时升为两步', () {
+    final b = bank();
+    final p = plan(
+      b: b,
+      status: statuses(b, WordStatus.mastered),
+      instructionSteps: 1,
+      recent: [
+        for (final d in ['2026-12-09', '2026-12-10', '2026-12-11'])
+          PracticeEvent(
+            ts: '${d}T10:00:00.000',
+            day: d,
+            taskType: 'instruction',
+            targetId: 'food_0',
+            promptLevel: PromptLevel.p,
+          ),
+      ],
+    );
+    expect(p.taskOf(TaskType.instruction)!.steps, 2);
   });
 }

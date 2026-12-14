@@ -1,6 +1,6 @@
 # 图卡素材署名
 
-本目录下的 8 张象形图来自 ARASAAC（https://arasaac.org）：
+本目录下的 68 张象形图来自 ARASAAC（https://arasaac.org）：
 
 - 许可：CC BY-NC-SA 4.0（署名 - 非商业性使用 - 相同方式共享）
 - 作者：Sergio Palao

@@ -4,12 +4,14 @@ import '../../content/models/word.dart';
 import '../record/mastery_evaluator.dart';
 import '../record/practice_event.dart';
 import 'day_utils.dart';
+import 'instruction_rules.dart';
+import 'instruction_specs.dart';
 import 'plan_models.dart';
 import 'reinforcers.dart';
 
 /// 排课规则引擎（规格 §8）：纯函数、无 IO、可独立测试。
 ///
-/// 一期只生成 say + mand 两件事；instruction 在二期加入时扩充分支即可。
+/// 产出当日三件事：say（认一认）+ mand（要哪个）+ instruction（听指令）。
 DailyPlan planFor({
   required String day,
   required int dayIndex,
@@ -17,6 +19,7 @@ DailyPlan planFor({
   required List<PracticeEvent> recent,
   required WordBank bank,
   required List<DayCompletion> recentCompletions,
+  int instructionSteps = 1,
   math.Random? rng,
 }) {
   final random = rng ?? math.Random(day.hashCode);
@@ -30,7 +33,7 @@ DailyPlan planFor({
   }
   if (pool.isEmpty) {
     // 规格 §8 规则 1：mand 雷打不动，词库为空也必须产出当日计划。
-    // say 保留空任务以维持今日页固定渲染两张卡的结构（任务 9）。
+    // say / instruction 保留空任务以维持今日页固定渲染三张卡的结构。
     return DailyPlan(
       day: day,
       dayIndex: dayIndex,
@@ -42,6 +45,7 @@ DailyPlan planFor({
           roundTarget: 8,
           reinforcers: _pickReinforcers(child.reinforcers, dayIndex),
         ),
+        PlanTask(type: TaskType.instruction, steps: instructionSteps),
       ],
     );
   }
@@ -89,6 +93,21 @@ DailyPlan planFor({
   final ordered = _interleaveByCategory(picked);
   final reinforcers = _pickReinforcers(child.reinforcers, dayIndex);
 
+  // 听指令：目标取「已掌握 + 学习中」词池，与认一认的选词规则相互独立；
+  // 步数按升级/回退规则从当前值推导（只在生成计划时计算，当天计划不重排）。
+  final steps = nextInstructionSteps(
+    current: instructionSteps,
+    recent: recent,
+    day: day,
+  );
+  final instructionSpecs = buildInstructionSpecs(
+    day: day,
+    steps: steps,
+    bank: bank,
+    wordStatus: child.wordStatus,
+    sayWordIds: ordered.map((w) => w.wordId).toList(),
+  );
+
   return DailyPlan(
     day: day,
     dayIndex: dayIndex,
@@ -103,6 +122,12 @@ DailyPlan planFor({
         targetMinutes: 5,
         roundTarget: 8,
         reinforcers: reinforcers,
+      ),
+      PlanTask(
+        type: TaskType.instruction,
+        items: instructionSpecs.map((s) => s.word.wordId).toList(),
+        targetMinutes: 5,
+        steps: steps,
       ),
     ],
   );
