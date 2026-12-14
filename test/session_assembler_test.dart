@@ -1,28 +1,54 @@
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:ai4asd/content/models/course_round_set.dart';
-import 'package:ai4asd/content/mock/mock_content_repository.dart';
 import 'package:ai4asd/content/models/training_mode.dart';
 import 'package:ai4asd/content/models/training_round.dart';
 import 'package:ai4asd/features/training/engine/session_assembler.dart';
 
-/// 构造一个 6 词纯 tapSelect 的回合池（走与生产相同的 fromJson 解析路径）。
+/// 构造回合池（走与生产相同的 TrainingRound.fromJson 解析路径）。
+///
+/// 点选类：每词一回合，候选卡 = 全词表；拖拽类：3 词一组（与旧 mock 工厂同形）。
 CourseRoundSet buildPool({
   List<String> templates = const ['tapSelect'],
   List<String> words = const ['白菜', '黄瓜', '南瓜', '辣椒', '土豆', '毛豆'],
 }) {
-  final course = MockCourseData(
-    courseId: '10101',
-    categoryId: '101',
-    name: '蔬菜',
-    words: words,
-    roundTemplates: templates,
-    questionPattern: '哪个是{word}？',
-  );
-  final roundMaps = MockRoundFactory.generateRounds(course);
+  final rounds = <TrainingRound>[];
+  for (final template in templates) {
+    if (template == 'dragDrop') {
+      for (var i = 0; i + 3 <= words.length; i += 3) {
+        final group = words.sublist(i, i + 3);
+        rounds.add(TrainingRound.fromJson({
+          'templateKey': 'dragDrop',
+          'contentKey': group.join('|'),
+          'questionString': '把下面的蔬菜拖到对应的篮子里',
+          'questionCards': [
+            for (final w in group) {'label': w, 'isCorrect': true},
+          ],
+          'destCards': [
+            for (final w in group) {'label': w, 'isCorrect': true},
+          ],
+          'answerType': 'region',
+        }));
+      }
+      continue;
+    }
+    for (final word in words) {
+      rounds.add(TrainingRound.fromJson({
+        'templateKey': template,
+        'contentKey': word,
+        'questionString': '哪个是$word？',
+        'questionCards': [
+          for (final w in words) {'label': w, 'isCorrect': w == word},
+        ],
+        'answerString': word,
+        'answerType': 'stringEqual',
+      }));
+    }
+  }
   return CourseRoundSet(
     courseId: '10101',
     categoryId: '101',
-    roundPool: roundMaps.map(TrainingRound.fromJson).toList(),
+    roundPool: rounds,
   );
 }
 

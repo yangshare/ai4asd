@@ -10,7 +10,7 @@ abstract class RoundEngineApi {
   void requestHint();
 }
 
-/// 模板构建参数：一个回合渲染所需的全部依赖（由 TrainingScaffold 每次
+/// 模板构建参数：一个回合渲染所需的全部依赖（由训练页每次
 /// 引擎 state 变化时重建，数据单向流动）。
 class RoundTemplateArgs {
   const RoundTemplateArgs({
