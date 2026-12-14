@@ -22,6 +22,7 @@ import '../features/today/today_screen.dart';
 /// /practice/:categoryId/:templateKey  补练会话
 /// /today/say        认一认
 /// /today/mand       要哪个
+/// /today/instruction  听指令
 /// /settings         设置页
 /// /profile          家长中心（门禁后）
 /// /eval             认知评估

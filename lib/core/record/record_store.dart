@@ -26,7 +26,7 @@ abstract class RecordStore {
   Future<void> deleteDay(String day);
 }
 
-/// main() 注入（与 ContentRepository 同风格）。
+/// main() 注入（与 evalStoreProvider 同风格）。
 final recordStoreProvider = Provider<RecordStore>((ref) {
   throw UnimplementedError('请在 main() 中 override recordStoreProvider');
 });
