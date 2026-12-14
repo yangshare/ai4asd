@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/clock.dart';
+import '../../core/plan/day_utils.dart';
 import '../../core/plan/plan_models.dart';
 import '../../core/storage/prefs_service.dart';
 import '../../core/ui/double_back_exit.dart';
@@ -188,12 +190,26 @@ class _TodayBody extends ConsumerWidget {
           for (final hint in hints) ...[
             HintBanner(
               message: hint.message,
+              // 返回后重算提示：复评保存后消失，新的提要求记录也能立刻
+              // 触发饱和提示（provider 平时只在关闭时失效）。
               onTap: switch (hint.kind) {
-                TodayHintKind.reeval => () => context.push('/eval'),
-                TodayHintKind.saturation => () => context.push('/today/mand'),
+                TodayHintKind.reeval => () async {
+                  await context.push('/eval');
+                  if (context.mounted) ref.invalidate(todayHintsProvider);
+                },
+                TodayHintKind.saturation => () async {
+                  await context.push('/today/mand');
+                  if (context.mounted) ref.invalidate(todayHintsProvider);
+                },
               },
               onDismiss: () async {
-                await dismissTodayHint(prefs, hint.kind, today.day);
+                // 关闭按「当前时钟日」记录，与 provider 的判断口径一致：
+                // 跨零点未重载时，写状态里的旧日期会让提示第二天复活。
+                await dismissTodayHint(
+                  prefs,
+                  hint.kind,
+                  dayString(ref.read(nowProvider)()),
+                );
                 ref.invalidate(todayHintsProvider);
               },
             ),

@@ -53,6 +53,45 @@ void main() {
     expect(prefs.getString(StorageKeys.hintsReevalDismissed), '2026-12-13');
   });
 
+  testWidgets('跨零点后关闭复评提示，按当前时钟日记录', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = PrefsService(await SharedPreferences.getInstance());
+    var now = DateTime(2026, 12, 13, 9);
+    final evalStore = InMemoryEvalStore()
+      ..results.add(EvalResult(
+        ts: '2026-11-15T10:00:00.000',
+        day: '2026-11-15',
+        ageBand: '3岁（25~36月）',
+        values: List.filled(6, 0.5),
+        answers: const {},
+      ));
+    final container = ProviderContainer(overrides: [
+      sharedPrefsProvider.overrideWithValue(prefs),
+      evalStoreProvider.overrideWithValue(evalStore),
+      recordStoreProvider.overrideWithValue(InMemoryRecordStore()),
+      wordBankRepositoryProvider.overrideWithValue(const FakeWordBankRepository()),
+      nowProvider.overrideWithValue(() => now),
+    ]);
+    addTearDown(container.dispose);
+    await container.read(todayProvider.future);
+    await container.read(todayProvider.notifier).completeOnboarding({});
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: TodayScreen()),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('该复评了'), findsOneWidget);
+
+    // 跨零点：今日状态还停在 12-13 的计划，但时钟已到 12-14。
+    // 关闭必须写 12-14，否则 provider 重算（today=12-14）后提示会复活。
+    now = DateTime(2026, 12, 14, 0, 5);
+    await tester.tap(find.byIcon(Icons.close).first);
+    await tester.pumpAndSettle();
+    expect(prefs.getString(StorageKeys.hintsReevalDismissed), '2026-12-14');
+    expect(find.textContaining('该复评了'), findsNothing);
+  });
+
   testWidgets('连续使用强化物显示饱和提示', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = PrefsService(await SharedPreferences.getInstance());
@@ -84,5 +123,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.textContaining('「饼干」已连续 3 天使用'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close).first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('「饼干」已连续 3 天使用'), findsNothing);
+    expect(prefs.getString(StorageKeys.hintsSaturationDismissed), '2026-12-13');
   });
 }
