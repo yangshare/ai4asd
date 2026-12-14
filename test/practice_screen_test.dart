@@ -179,4 +179,18 @@ void main() {
     expect(find.text('食物'), findsOneWidget);
     expect(find.text('选一类，陪孩子多练几轮'), findsOneWidget);
   });
+
+  testWidgets('点题型选项进入对应练习会话', (tester) async {
+    _wideViewport(tester);
+    await _pumpPractice(tester);
+
+    await tester.tap(find.text('食物'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('认一认'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('食物 · 认一认'), findsOneWidget);
+    expect(find.text('第 1/4 题'), findsOneWidget);
+    expect(find.text('说对了'), findsOneWidget);
+  });
 }

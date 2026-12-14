@@ -8,6 +8,7 @@ import '../features/home/home_screen.dart';
 import '../features/instruction/instruction_screen.dart';
 import '../features/mand/mand_screen.dart';
 import '../features/practice/practice_screen.dart';
+import '../features/practice/practice_session_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/progress/progress_screen.dart';
 import '../features/say/say_screen.dart';
@@ -20,6 +21,7 @@ import '../features/training/training_screen.dart';
 ///
 /// /                 今日计划（新首页）
 /// /practice         补练：类别选择（原课程墙位置）
+/// /practice/:categoryId/:templateKey  补练会话
 /// /library          课程墙（原主界面）
 /// /today/say        认一认
 /// /today/mand       要哪个
@@ -38,6 +40,13 @@ final appRouter = GoRouter(
       path: '/practice',
       builder: (ctx, state) => PracticeScreen(
         initialCategoryId: state.uri.queryParameters['category'],
+      ),
+    ),
+    GoRoute(
+      path: '/practice/:categoryId/:templateKey',
+      builder: (ctx, state) => PracticeSessionScreen(
+        categoryId: state.pathParameters['categoryId'] ?? '',
+        templateKey: state.pathParameters['templateKey'] ?? '',
       ),
     ),
     // 原课程墙整体搬到 /library，代码保留，随时可回去玩。

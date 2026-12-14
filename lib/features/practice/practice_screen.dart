@@ -100,42 +100,45 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
-              child: Text(
-                '${category.name} · 选一种练法',
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+        // 矮窗口（如 600 高）下 4 个选项会超出弹层高度：交给滚动视图。
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
+                child: Text(
+                  '${category.name} · 选一种练法',
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-            ),
-            for (final template in PracticeTemplate.values)
-              ListTile(
-                enabled: usable >= PracticeTemplate.minWords,
-                leading: Icon(template.icon),
-                title: Text(
-                  template.title,
-                  style: const TextStyle(fontSize: 18),
+              for (final template in PracticeTemplate.values)
+                ListTile(
+                  enabled: usable >= PracticeTemplate.minWords,
+                  leading: Icon(template.icon),
+                  title: Text(
+                    template.title,
+                    style: const TextStyle(fontSize: 18),
+                  ),
+                  subtitle: Text(
+                    usable >= PracticeTemplate.minWords
+                        ? template.description
+                        : '可用词不足（至少 ${PracticeTemplate.minWords} 个）',
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    context.push(
+                      '/practice/${category.categoryId}/${template.id}',
+                    );
+                  },
                 ),
-                subtitle: Text(
-                  usable >= PracticeTemplate.minWords
-                      ? template.description
-                      : '可用词不足（至少 ${PracticeTemplate.minWords} 个）',
-                ),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  context.push(
-                    '/practice/${category.categoryId}/${template.id}',
-                  );
-                },
-              ),
-            const SizedBox(height: 8),
-          ],
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );

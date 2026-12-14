@@ -1,11 +1,12 @@
 import 'package:ai4asd/core/audio/audio_service.dart';
 
-/// 记录音频调用的假实现（断言指令音 / 题干音 / 词音 / 正误音 / 表扬）。
+/// 记录音频调用的假实现（断言指令音 / 题干音 / 词音 / 正误音 / 表扬 / 停音）。
 class FakeAudio implements AudioService {
   final List<List<String?>> questions = [];
   int correct = 0;
   int incorrect = 0;
   int praise = 0;
+  int stopQuestionCalls = 0;
 
   @override
   Future<void> playQuestion(List<String?> assetPaths) async =>
@@ -21,7 +22,7 @@ class FakeAudio implements AudioService {
   @override
   Future<void> stopBgm() async {}
   @override
-  Future<void> stopQuestion() async {}
+  Future<void> stopQuestion() async => stopQuestionCalls++;
   @override
   Future<void> playApplause(String? assetPath) async {}
   @override
