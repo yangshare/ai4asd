@@ -304,8 +304,9 @@ class G3Controller extends ChangeNotifier {
     if (_paused || _disposed) return;
     if (_state == G3State.waitTurn) {
       if (config.waitSongVoice.isNotEmpty) {
-        unawaited(
-            audio.playVoice(config.waitSongVoice, queue: false, interrupt: true));
+        // 重播开启新的等待轮播放代际：被 interrupt 的旧 future 失效，
+        // 等待轮只由最新一次短歌播完（或缺失兜底）推进，避免提前进入 T1。
+        _playWaitSong(++_generation);
       }
       return;
     }

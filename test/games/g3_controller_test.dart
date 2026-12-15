@@ -209,11 +209,70 @@ void main() {
     expect(env.audio.voiceLog.length, before + 1);
     expect(env.audio.voiceLog.last, 'voice_g3_song.wav');
     env.scheduler.advance(const Duration(seconds: 1));
-    env.audio.completeNextVoice();
+    env.audio.completeAllVoices();
     await flush();
     expect(c.state, G3State.spawning);
     final afterSpawn = env.audio.voiceLog.length;
     c.replayCurrentVoice();
     expect(env.audio.voiceLog.length, afterSpawn);
+  });
+
+  test('等待轮中段重播短歌：旧短歌被打断不提前出泡，重播播完才进 T1', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L3');
+    addTearDown(c.dispose);
+    c.startTrial();
+    expect(c.state, G3State.waitTurn);
+    env.scheduler.advance(const Duration(seconds: 1));
+
+    final beforeReplay = env.audio.voiceLog.length;
+    c.replayCurrentVoice();
+    expect(env.audio.voiceLog.length, beforeReplay + 1);
+    expect(env.audio.voiceLog.last, 'voice_g3_song.wav');
+
+    // 模拟生产实现：重播以 interrupt 打断原短歌，原 future 立即完成。
+    env.audio.completeNextVoice();
+    await flush();
+    env.scheduler.advance(const Duration(seconds: 2));
+    await flush();
+    expect(c.state, G3State.waitTurn);
+    expect(c.count, 0);
+    expect(env.todayEvents, isEmpty);
+
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.state, G3State.spawning);
+    env.scheduler.advance(const Duration(milliseconds: 500));
+    expect(c.state, G3State.stable);
+    c.tapAt(c.bubbleCenter!);
+    expect(c.count, 1);
+    expect(env.todayEvents.single.trial, 1);
+  });
+
+  test('等待轮开头 50ms 内重播：不留下旧兜底计时，重播播完才进 T1', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L3');
+    addTearDown(c.dispose);
+    c.startTrial();
+    expect(c.state, G3State.waitTurn);
+    final beforeReplay = env.audio.voiceLog.length;
+    c.replayCurrentVoice();
+    expect(env.audio.voiceLog.length, beforeReplay + 1);
+    expect(env.audio.voiceLog.last, 'voice_g3_song.wav');
+
+    // 原 future 在 50ms 内被中断完成，不应触发旧 waitSongSeconds 兜底。
+    env.audio.completeNextVoice();
+    await flush();
+    env.scheduler.advance(const Duration(seconds: 6));
+    await flush();
+    expect(c.state, G3State.waitTurn);
+    expect(c.count, 0);
+    expect(env.todayEvents, isEmpty);
+
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.state, G3State.spawning);
   });
 }
