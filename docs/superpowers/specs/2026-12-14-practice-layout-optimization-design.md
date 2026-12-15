@@ -64,6 +64,9 @@
 - 8 张类别卡片全部构建且在视口内（末尾类别「动作词」的底边不超过 480）；
 - 类别网格为铺满模式：`GridView.physics` 为 `NeverScrollableScrollPhysics`；
 - 无布局异常（`tester.takeException()` 为 null）。
+- `845×480 且类别数 > 8`：退回可滚动 1:1 网格（`physics` 不是 `NeverScrollableScrollPhysics`，首卡宽高相等）；
+- `320×640 + 字体放大 1.5`：卡片内容等比缩小不溢出（`tester.takeException()` 为 null）；
+- `700×420 + 字体放大 1.5`：铺满模式下卡片内容不溢出。
 
 ### 6.3 回归
 
