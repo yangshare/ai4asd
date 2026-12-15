@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/clock.dart';
+import 'assets/game_asset_resolver.dart';
 import 'config/game_config_repository.dart';
 import 'config/game_settings.dart';
 import 'lifecycle/game_scheduler.dart';
@@ -34,3 +35,7 @@ final gameConfigRepositoryProvider = Provider<GameConfigRepository>((ref) {
 });
 
 final gameRandomProvider = Provider<Random>((ref) => Random());
+
+final gameAssetResolverProvider = Provider<GameAssetResolver>((ref) {
+  return GameAssetResolver(gamesDir: ref.watch(gameDocumentsDirProvider));
+});
