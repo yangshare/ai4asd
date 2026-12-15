@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -185,5 +186,99 @@ void main() {
     audio.setSfxEnabled(true);
     await audio.playSfx('sfx_a.wav');
     expect(playedKeys('sfx').length, 1);
+  });
+
+  test('分段播放期间 playVoice 排队等待，分段结束后恢复正常播放', () async {
+    var segDone = false;
+    final seg = audio
+        .playVoiceSegment('g5/songs/star_l01.wav', startMs: 0)
+        .then((_) => segDone = true);
+    await flush();
+    final voice = audio.playVoice('voice_a.wav');
+    await flush();
+    expect(playedKeys('voice'), ['games/g5/songs/star_l01.wav']);
+    expect(segDone, isFalse);
+    backend.complete('voice');
+    await flush();
+    expect(segDone, isTrue);
+    expect(playedKeys('voice'), [
+      'games/g5/songs/star_l01.wav',
+      'games/common/voice/voice_a.wav',
+    ]);
+    backend.complete('voice');
+    await flush();
+    await seg;
+    await voice;
+    final next = audio.playVoice('voice_b.wav');
+    await flush();
+    expect(playedKeys('voice').last, 'games/common/voice/voice_b.wav');
+    backend.complete('voice');
+    await flush();
+    await next;
+  });
+
+  test('playVoiceSegment 定时按 playbackRate 换算（倍速）', () async {
+    var done = false;
+    final seg = audio
+        .playVoiceSegment(
+          'g5/songs/star_l01.wav',
+          startMs: 100,
+          endMs: 500,
+          playbackRate: 2.0,
+        )
+        .then((_) => done = true);
+    await flush();
+    expect(backend.lastRate['voice'], 2.0);
+    expect(backend.played.single['rate'], 2.0);
+    scheduler.advance(const Duration(milliseconds: 199));
+    await flush();
+    expect(done, isFalse);
+    scheduler.advance(const Duration(milliseconds: 1));
+    await flush();
+    expect(done, isTrue);
+    expect(backend.paused, contains('voice'));
+    await seg;
+  });
+
+  test('playVoiceSegment 定时按 playbackRate 换算（半速）', () async {
+    var done = false;
+    final seg = audio
+        .playVoiceSegment(
+          'g5/songs/star_l01.wav',
+          startMs: 100,
+          endMs: 500,
+          playbackRate: 0.5,
+        )
+        .then((_) => done = true);
+    await flush();
+    scheduler.advance(const Duration(milliseconds: 799));
+    await flush();
+    expect(done, isFalse);
+    scheduler.advance(const Duration(milliseconds: 1));
+    await flush();
+    expect(done, isTrue);
+    expect(backend.paused, contains('voice'));
+    await seg;
+  });
+
+  test('旧语音异步 play 返回后不会停止新语音', () async {
+    const keyA = 'games/common/voice/voice_a.wav';
+    const keyC = 'games/common/voice/voice_c.wav';
+    final gateA = Completer<void>();
+    backend.playGates[keyA] = gateA;
+    final first = audio.playVoice('voice_a.wav');
+    await flush();
+    final third = audio.playVoice('voice_c.wav', interrupt: true);
+    await flush();
+    expect(playedKeys('voice'), [keyC]);
+    expect(backend.stopped, ['voice']);
+    gateA.complete();
+    await flush();
+    await first;
+    expect(playedKeys('voice'), [keyC, keyA]);
+    expect(backend.stopped, ['voice']);
+    backend.complete('voice');
+    await flush();
+    await third;
   });
 }

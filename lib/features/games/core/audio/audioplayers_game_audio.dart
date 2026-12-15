@@ -195,7 +195,7 @@ class AudioplayersGameAudio implements GameAudio {
       await item.done.future;
       return;
     }
-    if (_currentVoice != null || _voiceQueue.isNotEmpty) {
+    if (_currentVoice != null || _segment != null || _voiceQueue.isNotEmpty) {
       _voiceQueue.add(item);
       await item.done.future;
       return;
@@ -231,14 +231,16 @@ class AudioplayersGameAudio implements GameAudio {
         volume: _voiceVolume / 100,
         rate: 1.0,
       );
-      final d = await _backend.duration('voice');
-      if (d != null && d > Duration.zero) _lastVoiceDuration = d;
       if (!identical(_currentVoice, item)) {
-        try {
-          await _backend.stop('voice');
-        } catch (_) {}
         if (!item.done.isCompleted) item.done.complete();
+        return;
       }
+      final d = await _backend.duration('voice');
+      if (!identical(_currentVoice, item)) {
+        if (!item.done.isCompleted) item.done.complete();
+        return;
+      }
+      if (d != null && d > Duration.zero) _lastVoiceDuration = d;
     } catch (_) {
       resolver.reportMissing(item.ref);
       if (identical(_currentVoice, item)) {
@@ -257,7 +259,7 @@ class AudioplayersGameAudio implements GameAudio {
   }
 
   void _playNextVoice() {
-    if (_disposed || _currentVoice != null) return;
+    if (_disposed || _currentVoice != null || _segment != null) return;
     if (_voiceQueue.isEmpty) return;
     final next = _voiceQueue.removeAt(0);
     _currentVoice = next;
@@ -285,6 +287,7 @@ class AudioplayersGameAudio implements GameAudio {
     _segment = null;
     seg.pauseTimer?.cancel();
     if (!seg.done.isCompleted) seg.done.complete();
+    _playNextVoice();
   }
 
   Future<void> _pauseAndFinishSegment(_Segment seg) async {
@@ -321,14 +324,20 @@ class AudioplayersGameAudio implements GameAudio {
         return;
       }
       final d = await _backend.duration('voice');
+      if (!identical(_segment, seg)) {
+        await seg.done.future;
+        return;
+      }
       if (d != null && d > Duration.zero) _lastVoiceDuration = d;
       if (endMs != null) {
         final length = endMs - startMs;
         if (length <= 0) {
           _finishSegment();
         } else {
+          final rate = playbackRate > 0 ? playbackRate : 1.0;
+          final delayUs = (length * 1000 / rate).round();
           seg.pauseTimer =
-              scheduler.schedule(Duration(milliseconds: length), () {
+              scheduler.schedule(Duration(microseconds: delayUs), () {
             if (!identical(_segment, seg)) return;
             unawaited(_pauseAndFinishSegment(seg));
           });
@@ -439,13 +448,17 @@ class AudioplayersGameAudio implements GameAudio {
 
   @override
   void setVoiceVolume(int volume) {
+    if (_disposed) return;
     _voiceVolume = volume.clamp(0, 100).toInt();
     unawaited(_backend.setVolume('voice', _voiceVolume / 100));
     unawaited(_backend.setVolume('reward', _voiceVolume / 100));
   }
 
   @override
-  void setSfxEnabled(bool enabled) => _sfxEnabled = enabled;
+  void setSfxEnabled(bool enabled) {
+    if (_disposed) return;
+    _sfxEnabled = enabled;
+  }
 
   @override
   Future<void> dispose() async {

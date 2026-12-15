@@ -115,6 +115,9 @@ class FakeGameAudioBackend implements GameAudioBackend {
   bool failAll = false;
   final Set<String> failKeys = {};
 
+  /// 按 assetKey 延迟 play 完成：测试异步平台通道时序。
+  final Map<String, Completer<void>> playGates = {};
+
   void complete(String channel) => _callbacks[channel]?.call();
 
   @override
@@ -133,6 +136,8 @@ class FakeGameAudioBackend implements GameAudioBackend {
     if (failAll || failKeys.contains(assetKey)) {
       throw StateError('missing or broken asset $assetKey');
     }
+    final gate = playGates[assetKey];
+    if (gate != null) await gate.future;
     played.add({
       'channel': channel,
       'key': assetKey,
