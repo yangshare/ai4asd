@@ -12,12 +12,16 @@ class GameAssetImage extends StatelessWidget {
     required this.width,
     required this.height,
     this.fit = BoxFit.contain,
+    this.gaplessPlayback = false,
+    this.cacheWidth,
   }) : assetRef = ref;
 
   final String assetRef;
   final double width;
   final double height;
   final BoxFit fit;
+  final bool gaplessPlayback;
+  final int? cacheWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +34,8 @@ class GameAssetImage extends StatelessWidget {
           width: width,
           height: height,
           fit: fit,
+          gaplessPlayback: gaplessPlayback,
+          cacheWidth: cacheWidth,
           errorBuilder: (_, _, _) {
             resolver.reportMissing(assetRef);
             return GamePlaceholder(

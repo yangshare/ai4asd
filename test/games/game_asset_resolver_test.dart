@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/painting.dart' show ResizeImage;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -160,10 +161,16 @@ void main() {
     await tester.pumpWidget(build());
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump();
-    expect(find.byKey(const ValueKey('huihui-frame-clap-5')), findsOneWidget);
+    expect(
+      _currentRef(tester),
+      'assets/games/common/huihui/huihui_clap/huihui_clap_0006.png',
+    );
     await tester.pumpWidget(build(after: 'idle'));
     await tester.pump();
-    expect(find.byKey(const ValueKey('huihui-frame-idle-0')), findsOneWidget);
+    expect(
+      _currentRef(tester),
+      'assets/games/common/huihui/huihui_idle/huihui_idle_0001.png',
+    );
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -215,6 +222,26 @@ void main() {
       _currentRef(tester),
       'assets/games/common/huihui/huihui_clap/huihui_clap_0006.png',
     );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiPlayer 渲染参数：gapless 与按尺寸解码', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('ai4asd_huihui_render_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final resolver = GameAssetResolver(gamesDir: dir);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(resolver),
+      ],
+      child: const MaterialApp(
+        home: Center(child: HuihuiPlayer(animId: 'idle', size: 300)),
+      ),
+    ));
+    await tester.pump();
+    final image = tester.widget<Image>(find.byType(Image));
+    expect(image.gaplessPlayback, isTrue);
+    expect(image.image, isA<ResizeImage>());
+    expect((image.image as ResizeImage).width, 450);
     await tester.pumpWidget(const SizedBox());
   });
 }

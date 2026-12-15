@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/painting.dart' show ResizeImage;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,6 +36,9 @@ class _HuihuiPlayerState extends ConsumerState<HuihuiPlayer>
   int _frameIndex = 0;
   bool _finished = false;
 
+  int get _decodePx =>
+      ((widget.size * 1.5).round().clamp(256, 960)).toInt();
+
   @override
   void initState() {
     super.initState();
@@ -40,6 +46,12 @@ class _HuihuiPlayerState extends ConsumerState<HuihuiPlayer>
     _frames = ref.read(gameAssetResolverProvider).huihuiFrames(_anim);
     _ticker = createTicker(_onTick);
     if (_frames.isNotEmpty) _ticker.start();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _precacheFrames();
   }
 
   @override
@@ -55,6 +67,20 @@ class _HuihuiPlayerState extends ConsumerState<HuihuiPlayer>
     }
   }
 
+  void _precacheFrames() {
+    if (!mounted || _frames.isEmpty) return;
+    final decodePx = _decodePx;
+    for (final frame in _frames) {
+      unawaited(
+        precacheImage(
+          ResizeImage(AssetImage(frame), width: decodePx),
+          context,
+          onError: (_, _) {},
+        ),
+      );
+    }
+  }
+
   void _switchAnim(String animId) {
     _anim = animId;
     _frames = ref.read(gameAssetResolverProvider).huihuiFrames(animId);
@@ -62,6 +88,7 @@ class _HuihuiPlayerState extends ConsumerState<HuihuiPlayer>
     _finished = false;
     _ticker.stop();
     if (_frames.isNotEmpty) _ticker.start();
+    _precacheFrames();
     if (mounted) setState(() {});
   }
 
@@ -113,10 +140,11 @@ class _HuihuiPlayerState extends ConsumerState<HuihuiPlayer>
     }
     final index = _frameIndex.clamp(0, _frames.length - 1).toInt();
     return GameAssetImage(
-      key: ValueKey('huihui-frame-$_anim-$index'),
       ref: _frames[index],
       width: widget.size,
       height: widget.size,
+      gaplessPlayback: true,
+      cacheWidth: _decodePx,
     );
   }
 }
