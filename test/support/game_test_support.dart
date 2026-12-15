@@ -11,7 +11,13 @@ import 'package:ai4asd/features/games/core/config/game_settings.dart';
 import 'package:ai4asd/features/games/core/data/game_data_store.dart';
 import 'package:ai4asd/features/games/core/data/game_event.dart';
 import 'package:ai4asd/features/games/core/data/game_progress_store.dart';
+import 'package:ai4asd/features/games/core/games_providers.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_scheduler.dart';
+import 'package:ai4asd/features/games/core/lifecycle/game_shell_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 /// 测试用手动调度器：advance 推进虚拟时钟并按到期顺序触发回调。
 class ManualGameScheduler implements GameScheduler {
@@ -369,4 +375,54 @@ class GameTestEnv {
       gamesDir.deleteSync(recursive: true);
     } catch (_) {}
   }
+}
+
+Future<GoRouter> pumpGameShell(
+  WidgetTester tester, {
+  required String initialLocation,
+  required Directory gamesDir,
+  required GameScheduler scheduler,
+  required GameAudio audio,
+  required AssetTextLoader assetLoader,
+  Random? random,
+  GoRouter? router,
+}) async {
+  final appRouter = router ??
+      GoRouter(
+        initialLocation: initialLocation,
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const Scaffold(body: Text('training-home')),
+          ),
+          GoRoute(
+            path: '/games',
+            builder: (_, _) => const Scaffold(body: Text('games-home-stub')),
+          ),
+          GoRoute(
+            path: '/games/:gameId',
+            builder: (_, state) => GameShellScreen(
+              gameId: state.pathParameters['gameId'] ?? '',
+            ),
+          ),
+        ],
+      );
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      gameDocumentsDirProvider.overrideWithValue(gamesDir),
+      gameConfigRepositoryProvider.overrideWithValue(
+        GameConfigRepository(gamesDir: gamesDir, assetLoader: assetLoader),
+      ),
+      gameSchedulerProvider.overrideWithValue(scheduler),
+      gameAudioProvider.overrideWithValue(audio),
+      gameRandomProvider.overrideWithValue(random ?? Random(1)),
+    ],
+    child: MaterialApp.router(routerConfig: appRouter),
+  ));
+  await tester.pump();
+  await flush();
+  await tester.pump();
+  await flush();
+  await tester.pump(const Duration(milliseconds: 50));
+  return appRouter;
 }
