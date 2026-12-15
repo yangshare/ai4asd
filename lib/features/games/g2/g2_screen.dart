@@ -90,12 +90,18 @@ class _G2ScreenState extends State<G2Screen> {
   String? _hitItem(Offset position) {
     final items = _c.displayItems;
     final rects = G2Layout.itemRects(items.length);
+    String? hit;
+    double bestDistance = double.infinity;
     for (var i = 0; i < items.length; i++) {
       if (inflateByPercent(rects[i], 0.15).contains(position)) {
-        return items[i].id;
+        final distance = (position - rects[i].center).distanceSquared;
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          hit = items[i].id;
+        }
       }
     }
-    return null;
+    return hit;
   }
 
   Offset? _originCenter(String itemId) {
@@ -194,6 +200,9 @@ class _G2ScreenState extends State<G2Screen> {
     final rects = G2Layout.itemRects(items.length);
     final targetIds = prompt?.targetIds ?? const <String>[];
     final demoPulseId = demo && targetIds.isNotEmpty ? targetIds.first : null;
+    final placedIds = prompt?.action == 'seq'
+        ? prompt!.targetIds.take(c.seqStep).toSet()
+        : const <String>{};
     final basketPhoto = c.config.containers.isEmpty
         ? 'g2/containers/g2_container_basket@2x.png'
         : c.config.containers.first.photo;
@@ -242,6 +251,7 @@ class _G2ScreenState extends State<G2Screen> {
                         ? c.shakeToken
                         : 0,
                 scale: demoPulseId == items[i].id ? 1.2 : 1.0,
+                dimmed: placedIds.contains(items[i].id),
               ),
             ),
         Positioned(
@@ -360,36 +370,41 @@ class _ItemCard extends StatelessWidget {
     required this.glow,
     required this.shakeToken,
     required this.scale,
+    this.dimmed = false,
   });
 
   final G2Item item;
   final bool glow;
   final int shakeToken;
   final double scale;
+  final bool dimmed;
 
   @override
   Widget build(BuildContext context) {
     Widget card = AnimatedScale(
       scale: scale,
       duration: const Duration(milliseconds: 200),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: glow
-              ? const [
-                  BoxShadow(
-                    color: Color(0x88FFC107),
-                    blurRadius: 56,
-                    spreadRadius: 16,
-                  ),
-                ]
-              : const [],
-        ),
-        child: GameAssetImage(
-          ref: item.photo,
-          width: G2Layout.itemSize,
-          height: G2Layout.itemSize,
+      child: Opacity(
+        opacity: dimmed ? 0.35 : 1.0,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: glow
+                ? const [
+                    BoxShadow(
+                      color: Color(0x88FFC107),
+                      blurRadius: 56,
+                      spreadRadius: 16,
+                    ),
+                  ]
+                : const [],
+          ),
+          child: GameAssetImage(
+            ref: item.photo,
+            width: G2Layout.itemSize,
+            height: G2Layout.itemSize,
+          ),
         ),
       ),
     );

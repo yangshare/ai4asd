@@ -79,6 +79,8 @@ class G5Controller extends ChangeNotifier {
   GameTimer? _a2FallbackTimer;
   final List<GameEvent> _roundEvents = [];
   final List<GameTimer> _demoTimers = [];
+  final Map<G5SongLine, List<int>> _timingsCache =
+      Map<G5SongLine, List<int>>.identity();
   bool _demoActive = false;
   String? _demoAnimalId;
   bool _demoPraisePulse = false;
@@ -205,12 +207,12 @@ class G5Controller extends ChangeNotifier {
       _enterA3(generation);
     }
 
+    _a2FallbackTimer?.cancel();
+    _a2FallbackTimer = scheduler.schedule(
+      const Duration(milliseconds: 1200),
+      done,
+    );
     if (!settings.animalSoundsEnabled || animal.callSound.isEmpty) {
-      _a2FallbackTimer?.cancel();
-      _a2FallbackTimer = scheduler.schedule(
-        const Duration(milliseconds: 1200),
-        done,
-      );
       return;
     }
     final started = scheduler.now();
@@ -223,14 +225,10 @@ class G5Controller extends ChangeNotifier {
         }
         final elapsed = scheduler.now().difference(started);
         if (elapsed < const Duration(milliseconds: 50)) {
-          _a2FallbackTimer?.cancel();
-          _a2FallbackTimer = scheduler.schedule(
-            const Duration(milliseconds: 1200),
-            done,
-          );
-        } else {
-          done();
+          // 立即完成视为资源缺失：保持兜底计时到固定时长。
+          return;
         }
+        done();
       }),
     );
   }
@@ -409,6 +407,8 @@ class G5Controller extends ChangeNotifier {
   }
 
   List<int> _timingsForLine(G5SongLine line) {
+    final cached = _timingsCache[line];
+    if (cached != null) return cached;
     final n = line.text.length;
     final timings = line.charTimingsMs;
     if (timings.length == n + 1 && timings.isNotEmpty) {
@@ -416,10 +416,15 @@ class G5Controller extends ChangeNotifier {
       for (var i = 1; i < timings.length && valid; i++) {
         if (timings[i] <= timings[i - 1]) valid = false;
       }
-      if (valid) return timings;
+      if (valid) {
+        _timingsCache[line] = timings;
+        return timings;
+      }
     }
     _log('g5 句「${line.text}」charTimingsMs 非法，按字数比例估算');
-    return [for (var i = 0; i <= n; i++) i * 300];
+    final fallback = [for (var i = 0; i <= n; i++) i * 300];
+    _timingsCache[line] = fallback;
+    return fallback;
   }
 
   int _charsForMs(List<int> timings, int ms) {

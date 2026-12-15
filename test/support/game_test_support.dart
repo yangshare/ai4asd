@@ -60,6 +60,7 @@ class ManualGameScheduler implements GameScheduler {
     if (target.isAfter(_now)) _now = target;
   }
 
+  @override
   bool get isPaused => _paused;
 
   @override
@@ -386,6 +387,7 @@ Future<GoRouter> pumpGameShell(
   required AssetTextLoader assetLoader,
   Random? random,
   GoRouter? router,
+  GameConfigRepository? configRepository,
 }) async {
   final appRouter = router ??
       GoRouter(
@@ -411,7 +413,8 @@ Future<GoRouter> pumpGameShell(
     overrides: [
       gameDocumentsDirProvider.overrideWithValue(gamesDir),
       gameConfigRepositoryProvider.overrideWithValue(
-        GameConfigRepository(gamesDir: gamesDir, assetLoader: assetLoader),
+        configRepository ??
+            GameConfigRepository(gamesDir: gamesDir, assetLoader: assetLoader),
       ),
       gameSchedulerProvider.overrideWithValue(scheduler),
       gameAudioProvider.overrideWithValue(audio),

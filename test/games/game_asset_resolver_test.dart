@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:ai4asd/features/games/core/assets/game_asset_image.dart';
 import 'package:ai4asd/features/games/core/assets/game_asset_resolver.dart';
+import 'package:ai4asd/features/games/core/assets/huihui_player.dart';
 import 'package:ai4asd/features/games/core/games_providers.dart';
 import 'package:ai4asd/features/games/core/widgets/game_placeholder.dart';
 
@@ -99,6 +100,52 @@ void main() {
     final log = File('${dir.path}/manifest_missing.log');
     expect(log.existsSync(), isTrue);
     expect(log.readAsStringSync(), contains('缺失素材: ui_not_exist@2x.png'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiPlayer 空帧表停止 ticker 不再调度帧', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('ai4asd_huihui_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final resolver = GameAssetResolver(gamesDir: dir);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(resolver),
+      ],
+      child: const MaterialApp(
+        home: Center(child: HuihuiPlayer(animId: 'unknown', size: 100)),
+      ),
+    ));
+    await tester.pump();
+    expect(find.byType(GamePlaceholder), findsOneWidget);
+    expect(tester.binding.transientCallbackCount, 0);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiPlayer didUpdateWidget 响应 afterAnimId 变化', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('ai4asd_huihui2_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final resolver = GameAssetResolver(gamesDir: dir);
+    Widget build({String? after}) => ProviderScope(
+          overrides: [
+            gameAssetResolverProvider.overrideWithValue(resolver),
+          ],
+          child: MaterialApp(
+            home: Center(
+              child: HuihuiPlayer(
+                animId: 'clap',
+                size: 100,
+                afterAnimId: after,
+              ),
+            ),
+          ),
+        );
+    await tester.pumpWidget(build());
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('huihui-frame-clap-5')), findsOneWidget);
+    await tester.pumpWidget(build(after: 'idle'));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('huihui-frame-idle-0')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

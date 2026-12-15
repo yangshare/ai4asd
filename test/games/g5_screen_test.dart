@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -110,6 +112,67 @@ void main() {
     await tester.pump();
     expect(controller.state, G5State.bPlaying);
     expect(env.todayEvents.length, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('g5 屏幕 A 模式：5 只动物布局不溢出屏幕', (tester) async {
+    tester.view.physicalSize = const Size(1920, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final raw = jsonDecode(File('assets/games/config/g5.json').readAsStringSync())
+        as Map<String, dynamic>;
+    final animals = raw['animals'] as List;
+    final extra =
+        Map<String, dynamic>.from(animals.first as Map<String, dynamic>);
+    extra['id'] = 'bird';
+    extra['label'] = '小鸟';
+    animals.add(extra);
+    final config = await env.loadConfig('g5', overrideText: jsonEncode(raw))
+        as G5Config;
+    final controller = G5Controller(
+      config: config,
+      level: config.levelById('L1'),
+      initialProgress: const GameProgress(levelId: 'L1'),
+      scheduler: env.scheduler,
+      audio: env.audio,
+      dataStore: env.dataStore,
+      progressStore: env.progressStore,
+      settings: env.settings,
+      random: Random(3),
+      onRoundFinished: () {},
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(env.resolver),
+      ],
+      child: MaterialApp(
+        home: GameStage(
+          child: G5Screen(
+            controller: controller,
+            phase: GamePhase.trial,
+          ),
+        ),
+      ),
+    ));
+    controller.startTrial();
+    await tester.pump();
+    expect(controller.activeAnimals.length, 5);
+    final cards = find.byWidgetPredicate((w) {
+      final key = w.key;
+      return key is ValueKey<String> && key.value.startsWith('g5-animal-');
+    });
+    expect(cards, findsNWidgets(5));
+    for (var i = 0; i < 5; i++) {
+      final rect = tester.getRect(cards.at(i));
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(1920));
+    }
     await tester.pumpWidget(const SizedBox());
   });
 }

@@ -21,16 +21,6 @@ class GameStage extends StatelessWidget {
   static const double width = 1920;
   static const double height = 1200;
 
-  /// 全局坐标 → 1920×1200 设计坐标（用于需要从 RenderBox 换算的场景）。
-  static Offset globalToDesign(BuildContext context, Offset globalOffset) {
-    final render = context.findRenderObject();
-    if (render is! RenderBox) return globalOffset;
-    final local = render.globalToLocal(globalOffset);
-    final scaleX = render.size.width / width;
-    final scaleY = render.size.height / height;
-    return Offset(local.dx / scaleX, local.dy / scaleY);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Center(

@@ -37,7 +37,8 @@ class _HuihuiPlayerState extends ConsumerState<HuihuiPlayer>
     super.initState();
     _anim = widget.animId;
     _frames = ref.read(gameAssetResolverProvider).huihuiFrames(_anim);
-    _ticker = createTicker(_onTick)..start();
+    _ticker = createTicker(_onTick);
+    if (_frames.isNotEmpty) _ticker.start();
   }
 
   @override
@@ -45,6 +46,11 @@ class _HuihuiPlayerState extends ConsumerState<HuihuiPlayer>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.animId != widget.animId) {
       _switchAnim(widget.animId);
+    } else if (oldWidget.afterAnimId != widget.afterAnimId &&
+        _finished &&
+        widget.afterAnimId != null &&
+        widget.afterAnimId!.isNotEmpty) {
+      _switchAnim(widget.afterAnimId!);
     }
   }
 
@@ -54,12 +60,15 @@ class _HuihuiPlayerState extends ConsumerState<HuihuiPlayer>
     _frameIndex = 0;
     _finished = false;
     _ticker.stop();
-    _ticker.start();
+    if (_frames.isNotEmpty) _ticker.start();
     if (mounted) setState(() {});
   }
 
   void _onTick(Duration elapsed) {
-    if (_frames.isEmpty) return;
+    if (_frames.isEmpty) {
+      _ticker.stop();
+      return;
+    }
     final rawIndex = (elapsed.inMicroseconds / (1000000 / 12)).floor();
     final loop = GameAssetResolver.isHuihuiLoop(_anim);
     if (!loop && rawIndex >= _frames.length) {

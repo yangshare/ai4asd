@@ -160,12 +160,15 @@ class _G5ScreenState extends State<G5Screen> {
     final animals =
         c.activeAnimals.isEmpty ? c.config.animals : c.activeAnimals;
     if (animals.isEmpty) return const [];
-    const size = 400.0;
-    final gap =
-        ((1920 - animals.length * size) / (animals.length + 1))
-            .clamp(20.0, 120.0)
-            .toDouble();
-    final total = animals.length * size + (animals.length - 1) * gap;
+    const preferredSize = 400.0;
+    const minGap = 30.0;
+    final count = animals.length;
+    final availableSize = (1920 - (count + 1) * minGap) / count;
+    final size = preferredSize < availableSize ? preferredSize : availableSize;
+    final gap = ((1920 - count * size) / (count + 1))
+        .clamp(minGap, 120.0)
+        .toDouble();
+    final total = count * size + (count - 1) * gap;
     final left = (1920 - total) / 2;
     final currentId = demo
         ? c.demoAnimalId
@@ -181,6 +184,7 @@ class _G5ScreenState extends State<G5Screen> {
           child: _AnimalCard(
             key: ValueKey('g5-animal-${animals[i].id}'),
             animal: animals[i],
+            size: size,
             completed: !demo && c.completedAnimalIds.contains(animals[i].id),
             active: useDemoAnimal
                 ? animals[i].id == c.demoAnimalId
@@ -255,6 +259,7 @@ class _AnimalCard extends StatelessWidget {
   const _AnimalCard({
     super.key,
     required this.animal,
+    required this.size,
     required this.completed,
     required this.active,
     required this.useCallFrame,
@@ -264,6 +269,7 @@ class _AnimalCard extends StatelessWidget {
   });
 
   final G5Animal animal;
+  final double size;
   final bool completed;
   final bool active;
   final bool useCallFrame;
@@ -299,8 +305,8 @@ class _AnimalCard extends StatelessWidget {
               ),
               child: GameAssetImage(
                 ref: useCallFrame ? animal.callFrame : animal.photo,
-                width: 400,
-                height: 400,
+                width: size,
+                height: size,
               ),
             ),
           ),

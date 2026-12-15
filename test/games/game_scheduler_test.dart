@@ -25,12 +25,15 @@ void main() {
     final scheduler = ManualGameScheduler();
     var fired = 0;
     scheduler.schedule(const Duration(seconds: 1), () => fired++);
+    expect(scheduler.isPaused, isFalse);
     scheduler.pause();
+    expect(scheduler.isPaused, isTrue);
     final before = scheduler.now();
     scheduler.advance(const Duration(seconds: 5));
     expect(fired, 0);
     expect(scheduler.now(), before);
     scheduler.resume();
+    expect(scheduler.isPaused, isFalse);
     scheduler.advance(const Duration(seconds: 1));
     expect(fired, 1);
   });
@@ -48,13 +51,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
     expect(fired, 1);
 
+    expect(scheduler.isPaused, isFalse);
     scheduler.pause();
+    expect(scheduler.isPaused, isTrue);
     var resumed = 0;
     scheduler.schedule(const Duration(seconds: 2), () => resumed++);
     now = now.add(const Duration(seconds: 5));
     await tester.pump(const Duration(seconds: 5));
     expect(resumed, 0);
     scheduler.resume();
+    expect(scheduler.isPaused, isFalse);
     now = now.add(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     expect(resumed, 0);

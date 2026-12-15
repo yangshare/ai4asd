@@ -74,6 +74,24 @@ void main() {
     expect(c.state, G5State.a1);
   });
 
+  test('A 模式：叫声 future 挂起时 1200ms 兜底进入 A3', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L1');
+    addTearDown(c.dispose);
+    c.startTrial();
+    c.tapAnimal('cat');
+    expect(c.state, G5State.a2);
+    env.scheduler.advance(const Duration(milliseconds: 1199));
+    expect(c.state, G5State.a2);
+    env.scheduler.advance(const Duration(milliseconds: 1));
+    expect(c.state, G5State.a3);
+    // 迟到的 voice future 完成不应重复推进。
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.state, G5State.a3);
+  });
+
   test('A 模式：完成全部启用动物后进 Reward 回调并推进 L2', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
@@ -277,7 +295,16 @@ void main() {
     c.startTrial();
     expect(env.audio.segmentLog.first,
         'g5/songs/star_l01.wav:0-1200@1.0');
+    env.audio.completeNextSegment();
+    await flush();
+    expect(c.state, G5State.bPaused);
+    c.confirmYes();
+    expect(c.state, G5State.bPlaying);
     final log = File('${env.gamesDir.path}/game_error.log').readAsStringSync();
-    expect(log, contains('charTimingsMs 非法'));
+    final invalidLogs = log
+        .split('\n')
+        .where((line) => line.contains('charTimingsMs 非法'))
+        .toList();
+    expect(invalidLogs.length, 1);
   });
 }

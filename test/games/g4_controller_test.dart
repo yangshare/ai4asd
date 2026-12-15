@@ -110,6 +110,21 @@ void main() {
     expect(progress.levelId, 'L2');
   });
 
+  test('startTrial 前调用 selectFood 被忽略，不抛空断言', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L2');
+    addTearDown(c.dispose);
+    c.selectFood('fish');
+    expect(c.step, G4Step.select);
+    expect(c.selectedFood, isNull);
+    expect(env.todayEvents, isEmpty);
+    c.startTrial();
+    expect(c.step, G4Step.select);
+    c.selectFood('fish');
+    expect(c.selectedFood?.id, 'fish');
+  });
+
   test('L2 切线：79% 带内失败、80% 带内成功且行程达标', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);

@@ -24,7 +24,6 @@ class G4Layout {
   static const double cutLineHalfLength = 144; // 卡宽 80% = 288
   static const double cutBandHalfWidth = 40;
   static const double minCutTravel = 230.4; // 288 × 0.8
-  static const Rect blowAreaRect = Rect.fromLTWH(760, 360, 400, 400);
 
   static Rect huihuiMouthRect() {
     final h = huihuiRect;
@@ -160,6 +159,7 @@ class G4Controller extends ChangeNotifier {
   }
 
   void selectFood(String foodId) {
+    if (_stepStartAt == null) return;
     if (_transitioning || _step != G4Step.select) return;
     final food = config.foodById(foodId);
     if (food == null) return;

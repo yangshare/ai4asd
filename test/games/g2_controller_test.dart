@@ -222,6 +222,43 @@ void main() {
     expect(env.todayEvents.single.stimulus, p.key);
   });
 
+  test('L4 顺序：第一步已接受后再点击/拖放不触发 S3b、不增加 wrongCount', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    env.audio.autoCompleteVoice = true;
+    final c = await _make(env, levelId: 'L4');
+    addTearDown(c.dispose);
+    c.startTrial();
+    await flush();
+    final p = c.prompt!;
+    final first = p.targetIds[0];
+    final second = p.targetIds[1];
+    final basket = G2Layout.basketRect.center;
+
+    expect(c.dropItem(first, basket), G2DropResult.placedFirst);
+    expect(c.seqStep, 1);
+
+    c.tapItem(first);
+    expect(c.state, G2State.s2);
+    expect(c.wrongCount, 0);
+    expect(c.seqStep, 1);
+
+    expect(c.dropItem(first, basket), G2DropResult.rebound);
+    expect(c.state, G2State.s2);
+    expect(c.wrongCount, 0);
+    expect(c.seqStep, 1);
+
+    expect(c.dropItem(first, G2Layout.huihuiRect.center), G2DropResult.rebound);
+    expect(c.state, G2State.s2);
+    expect(c.wrongCount, 0);
+
+    expect(c.dropItem(second, basket), G2DropResult.accepted);
+    expect(c.state, G2State.s3);
+    final event = env.todayEvents.single;
+    expect(event.result, GameResult.independent);
+    expect(event.prompt, 0);
+  });
+
   test('L5 类别题任一目标类别物品正确', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);

@@ -244,26 +244,38 @@ class ParentLockHost extends ConsumerStatefulWidget {
 
 class _ParentLockHostState extends ConsumerState<ParentLockHost> {
   bool _open = false;
+  bool _pausedScheduler = false;
 
   void _openPanel() {
     if (_open || !mounted) return;
     setState(() => _open = true);
-    ref.read(gameSchedulerProvider).pause();
-    unawaited(ref.read(gameAudioProvider).pauseAll());
+    final scheduler = ref.read(gameSchedulerProvider);
+    if (!scheduler.isPaused) {
+      scheduler.pause();
+      _pausedScheduler = true;
+      unawaited(ref.read(gameAudioProvider).pauseAll());
+    } else {
+      // 调度器已被 g3 内页暂停/前后台暂停持有：不抢占恢复权。
+      _pausedScheduler = false;
+    }
     widget.onPanelChanged?.call(true);
   }
 
   void _closePanel() {
     if (!_open || !mounted) return;
     setState(() => _open = false);
-    ref.read(gameSchedulerProvider).resume();
-    unawaited(ref.read(gameAudioProvider).resumeAll());
+    if (_pausedScheduler) {
+      _pausedScheduler = false;
+      ref.read(gameSchedulerProvider).resume();
+      unawaited(ref.read(gameAudioProvider).resumeAll());
+    }
     widget.onPanelChanged?.call(false);
   }
 
   void _exitHome() {
     final scheduler = ref.read(gameSchedulerProvider);
     final audio = ref.read(gameAudioProvider);
+    _pausedScheduler = false;
     scheduler.resume();
     audio.stopAll();
     widget.onPanelChanged?.call(false);

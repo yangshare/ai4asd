@@ -234,7 +234,8 @@ void main() {
     // 模拟生产实现：重播以 interrupt 打断原短歌，原 future 立即完成。
     env.audio.completeNextVoice();
     await flush();
-    env.scheduler.advance(const Duration(seconds: 2));
+    // 推进到旧等待轮兜底计时（t=5s）到期后：旧代际兜底被忽略，仍在等待重播。
+    env.scheduler.advance(const Duration(seconds: 4));
     await flush();
     expect(c.state, G3State.waitTurn);
     expect(c.count, 0);
@@ -250,7 +251,7 @@ void main() {
     expect(env.todayEvents.single.trial, 1);
   });
 
-  test('等待轮开头 50ms 内重播：不留下旧兜底计时，重播播完才进 T1', () async {
+  test('等待轮开头 50ms 内重播：旧 future 完成不提前出泡，重播播完才进 T1', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     final c = await _make(env, levelId: 'L3');
@@ -262,15 +263,37 @@ void main() {
     expect(env.audio.voiceLog.length, beforeReplay + 1);
     expect(env.audio.voiceLog.last, 'voice_g3_song.wav');
 
-    // 原 future 在 50ms 内被中断完成，不应触发旧 waitSongSeconds 兜底。
+    // 原 future 在 50ms 内被中断完成，不应立即出泡。
     env.audio.completeNextVoice();
     await flush();
-    env.scheduler.advance(const Duration(seconds: 6));
+    env.scheduler.advance(const Duration(seconds: 1));
     await flush();
     expect(c.state, G3State.waitTurn);
     expect(c.count, 0);
     expect(env.todayEvents, isEmpty);
 
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.state, G3State.spawning);
+  });
+
+  test('等待轮短歌 future 挂起时按 waitSongSeconds 兜底出泡', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L3');
+    addTearDown(c.dispose);
+    c.startTrial();
+    expect(c.state, G3State.waitTurn);
+    env.scheduler.advance(const Duration(seconds: 4));
+    await flush();
+    expect(c.state, G3State.waitTurn);
+    env.scheduler.advance(const Duration(seconds: 1));
+    await flush();
+    expect(c.state, G3State.spawning);
+    expect(c.count, 0);
+    expect(env.todayEvents, isEmpty);
+
+    // 兜底出泡后迟到的 voice future 完成不应重复推进。
     env.audio.completeNextVoice();
     await flush();
     expect(c.state, G3State.spawning);

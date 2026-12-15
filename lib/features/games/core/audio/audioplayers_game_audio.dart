@@ -190,6 +190,8 @@ class AudioplayersGameAudio implements GameAudio {
   }) async {
     if (_disposed) return;
     final item = _VoiceItem(ref, onStarted: onStarted);
+    // queue: false 与 interrupt: true 均表示“立即播放并打断当前语音”：
+    // 会重置 voice 通道（停止当前播放、完成被抢占的 Future/队列）。
     if (interrupt || !queue) {
       await _resetVoiceChannel();
       _currentVoice = item;

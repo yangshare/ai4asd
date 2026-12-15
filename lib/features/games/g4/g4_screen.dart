@@ -312,36 +312,54 @@ class _G4ScreenState extends State<G4Screen> {
             G4Layout.stoveRect.center.dy - 150,
           )
         : G4Layout.potStartRect.topLeft + _potDragDelta;
-    Widget pot = GestureDetector(
-      key: const ValueKey('g4-pot'),
-      onPanStart: l1
+    Widget pot = Listener(
+      onPointerCancel: l1
           ? null
           : (_) {
               setState(() {
+                _potDragDelta = Offset.zero;
                 _potReboundFrom = null;
               });
             },
-      onPanUpdate: l1
-          ? null
-          : (d) => setState(() => _potDragDelta += d.delta),
-      onPanEnd: l1
-          ? null
-          : (_) {
-              final center = G4Layout.potStartRect.center + _potDragDelta;
-              final delta = _potDragDelta;
-              final before = c.reboundToken;
-              setState(() {
-                _potDragDelta = Offset.zero;
-              });
-              c.endPotDrop(center);
-              if (c.reboundToken != before) {
-                setState(() => _potReboundFrom = delta);
-              }
-            },
-      child: GameAssetImage(
-        ref: c.config.tools.pot,
-        width: 300,
-        height: 300,
+      child: GestureDetector(
+        key: const ValueKey('g4-pot'),
+        onPanStart: l1
+            ? null
+            : (_) {
+                setState(() {
+                  _potReboundFrom = null;
+                });
+              },
+        onPanUpdate: l1
+            ? null
+            : (d) => setState(() => _potDragDelta += d.delta),
+        onPanEnd: l1
+            ? null
+            : (_) {
+                final center = G4Layout.potStartRect.center + _potDragDelta;
+                final delta = _potDragDelta;
+                final before = c.reboundToken;
+                setState(() {
+                  _potDragDelta = Offset.zero;
+                });
+                c.endPotDrop(center);
+                if (c.reboundToken != before) {
+                  setState(() => _potReboundFrom = delta);
+                }
+              },
+        onPanCancel: l1
+            ? null
+            : () {
+                setState(() {
+                  _potDragDelta = Offset.zero;
+                  _potReboundFrom = null;
+                });
+              },
+        child: GameAssetImage(
+          ref: c.config.tools.pot,
+          width: 300,
+          height: 300,
+        ),
       ),
     );
     if (_potReboundFrom != null) {
@@ -494,36 +512,54 @@ class _G4ScreenState extends State<G4Screen> {
     final food = c.selectedFood;
     final photo = food?.photo ?? '';
     final topLeft = G4Layout.foodCardRect.topLeft + _feedDragDelta;
-    Widget item = GestureDetector(
-      key: const ValueKey('g4-feed-item'),
-      onPanStart: l1
+    Widget item = Listener(
+      onPointerCancel: l1
           ? null
           : (_) {
               setState(() {
+                _feedDragDelta = Offset.zero;
                 _feedReboundFrom = null;
               });
             },
-      onPanUpdate: l1
-          ? null
-          : (d) => setState(() => _feedDragDelta += d.delta),
-      onPanEnd: l1
-          ? null
-          : (_) {
-              final center = G4Layout.foodCardRect.center + _feedDragDelta;
-              final delta = _feedDragDelta;
-              final before = c.reboundToken;
-              setState(() {
-                _feedDragDelta = Offset.zero;
-              });
-              c.endFeedDrop(center);
-              if (c.reboundToken != before) {
-                setState(() => _feedReboundFrom = delta);
-              }
-            },
-      child: GameAssetImage(
-        ref: photo,
-        width: 360,
-        height: 360,
+      child: GestureDetector(
+        key: const ValueKey('g4-feed-item'),
+        onPanStart: l1
+            ? null
+            : (_) {
+                setState(() {
+                  _feedReboundFrom = null;
+                });
+              },
+        onPanUpdate: l1
+            ? null
+            : (d) => setState(() => _feedDragDelta += d.delta),
+        onPanEnd: l1
+            ? null
+            : (_) {
+                final center = G4Layout.foodCardRect.center + _feedDragDelta;
+                final delta = _feedDragDelta;
+                final before = c.reboundToken;
+                setState(() {
+                  _feedDragDelta = Offset.zero;
+                });
+                c.endFeedDrop(center);
+                if (c.reboundToken != before) {
+                  setState(() => _feedReboundFrom = delta);
+                }
+              },
+        onPanCancel: l1
+            ? null
+            : () {
+                setState(() {
+                  _feedDragDelta = Offset.zero;
+                  _feedReboundFrom = null;
+                });
+              },
+        child: GameAssetImage(
+          ref: photo,
+          width: 360,
+          height: 360,
+        ),
       ),
     );
     if (_feedReboundFrom != null) {

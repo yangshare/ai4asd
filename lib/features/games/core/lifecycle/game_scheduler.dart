@@ -14,6 +14,7 @@ abstract class GameScheduler {
   GameTimer schedule(Duration delay, void Function() callback);
   void pause();
   void resume();
+  bool get isPaused;
   void dispose();
 }
 
@@ -32,6 +33,9 @@ class TimerGameScheduler implements GameScheduler {
     final current = _pausedReal ?? _realNow();
     return current.subtract(_frozen);
   }
+
+  @override
+  bool get isPaused => _pausedReal != null;
 
   /// 仅测试使用：当前仍登记的定时器数量。
   @visibleForTesting

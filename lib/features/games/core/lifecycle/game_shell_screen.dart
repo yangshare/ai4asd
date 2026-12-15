@@ -212,7 +212,15 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
       if (!mounted) return;
       setState(() => _loading = false);
       lifecycle.start();
-    } catch (_) {
+    } catch (e) {
+      debugPrint('游戏装配失败(${widget.gameId}): $e');
+      try {
+        ref
+            .read(gameDataStoreProvider)
+            .logError('游戏装配失败(${widget.gameId}): $e');
+      } catch (_) {
+        // 数据目录不可用等情况下不再二次抛出。
+      }
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -230,8 +238,10 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
       if (_parentOpen) return;
+      final scheduler = _scheduler;
+      if (scheduler == null || scheduler.isPaused) return;
       _appPaused = true;
-      _scheduler?.pause();
+      scheduler.pause();
       final audio = _audio;
       if (audio != null) unawaited(audio.pauseAll());
     } else if (state == AppLifecycleState.resumed) {

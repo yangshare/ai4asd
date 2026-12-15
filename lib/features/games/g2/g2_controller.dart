@@ -273,6 +273,7 @@ class G2Controller extends ChangeNotifier {
     if (_state != G2State.s2 || _prompt == null) return;
     final p = _prompt!;
     if (p.action == 'seq') {
+      if (p.targetIds.take(_seqStep).contains(itemId)) return;
       if (itemId == currentExpectedId) {
         _seqStep++;
         if (_seqStep >= p.targetIds.length) {
@@ -303,6 +304,11 @@ class G2Controller extends ChangeNotifier {
   G2DropResult dropItem(String itemId, Offset dropPosition) {
     if (_state != G2State.s2 || _prompt == null) return G2DropResult.rebound;
     final p = _prompt!;
+    if (p.action == 'seq' && p.targetIds.take(_seqStep).contains(itemId)) {
+      _reboundToken++;
+      notifyListeners();
+      return G2DropResult.rebound;
+    }
     final basketHit =
         inflateByPercent(G2Layout.basketRect, 0.20).contains(dropPosition);
     final huihuiHit =

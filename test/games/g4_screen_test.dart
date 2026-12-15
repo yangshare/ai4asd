@@ -68,4 +68,81 @@ void main() {
     expect(env.todayEvents.length, 5);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('g4 屏幕 L2：拖锅/拖食物手势取消后偏移归零', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final config = await env.loadConfig('g4') as G4Config;
+    final controller = G4Controller(
+      config: config,
+      level: config.levelById('L2'),
+      initialProgress: const GameProgress(levelId: 'L2'),
+      scheduler: env.scheduler,
+      audio: env.audio,
+      dataStore: env.dataStore,
+      progressStore: env.progressStore,
+      settings: env.settings,
+      random: Random(3),
+      onRoundFinished: () {},
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(env.resolver),
+      ],
+      child: MaterialApp(
+        home: GameStage(
+          child: G4Screen(
+            controller: controller,
+            phase: GamePhase.trial,
+          ),
+        ),
+      ),
+    ));
+    controller.startTrial();
+    controller.selectFood('fish');
+    env.scheduler.advance(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(controller.step, G4Step.cut);
+    final cutCenter = G4Layout.foodCardRect.center;
+    controller.beginCutDrag(Offset(cutCenter.dx - 144, cutCenter.dy));
+    controller.updateCutDrag(Offset(cutCenter.dx + 144, cutCenter.dy));
+    controller.endCutDrag();
+    await tester.pump();
+    expect(controller.step, G4Step.cook);
+
+    final pot = find.byKey(const ValueKey('g4-pot'));
+    final potBefore = tester.getTopLeft(pot);
+    final potGesture = await tester.startGesture(tester.getCenter(pot));
+    await potGesture.moveBy(const Offset(40, 0));
+    await tester.pump();
+    await potGesture.moveBy(const Offset(60, 50));
+    await tester.pump();
+    expect(tester.getTopLeft(pot).dx, greaterThan(potBefore.dx));
+    await potGesture.cancel();
+    await tester.pump();
+    expect(tester.getTopLeft(pot), potBefore);
+
+    controller.endPotDrop(G4Layout.stoveRect.center);
+    env.scheduler.advance(const Duration(seconds: 3));
+    await tester.pump();
+    expect(controller.step, G4Step.blow);
+    controller.startBlowHold();
+    env.scheduler.advance(const Duration(milliseconds: 1500));
+    await tester.pump();
+    expect(controller.step, G4Step.feed);
+
+    final feed = find.byKey(const ValueKey('g4-feed-item'));
+    final feedBefore = tester.getTopLeft(feed);
+    final feedGesture = await tester.startGesture(tester.getCenter(feed));
+    await feedGesture.moveBy(const Offset(-40, 0));
+    await tester.pump();
+    await feedGesture.moveBy(const Offset(-40, 40));
+    await tester.pump();
+    expect(tester.getTopLeft(feed).dx, lessThan(feedBefore.dx));
+    await feedGesture.cancel();
+    await tester.pump();
+    expect(tester.getTopLeft(feed), feedBefore);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

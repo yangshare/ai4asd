@@ -144,19 +144,19 @@ class G3Controller extends ChangeNotifier {
       _spawnBubble(generation);
     }
 
+    fallbackTimer = scheduler.schedule(
+      Duration(seconds: config.waitSongSeconds),
+      proceed,
+    );
     unawaited(
       audio.playVoice(config.waitSongVoice, queue: false, interrupt: true).then((_) {
-        if (_disposed || generation != _generation) return;
+        if (done || _disposed || generation != _generation) return;
         final elapsed = scheduler.now().difference(started);
         if (elapsed < const Duration(milliseconds: 50)) {
-          // 缺失兜底：按 waitSongSeconds 计时。
-          fallbackTimer = scheduler.schedule(
-            Duration(seconds: config.waitSongSeconds),
-            proceed,
-          );
-        } else {
-          proceed();
+          // 立即完成视为资源缺失：保持兜底计时到固定时长。
+          return;
         }
+        proceed();
       }),
     );
   }
