@@ -1,0 +1,48 @@
+{
+  "gameId": "g5",
+  "bg": "g5/bg/g5_bg_stage.jpg",
+  "yesVoice": "voice_g5_yes_01.wav",
+  "waitSeconds": 3,
+  "timeoutSeconds": 10,
+  "praiseSfx": "sfx_correct.wav",
+  "animals": [
+    { "id": "cat", "label": "小猫", "enabled": true,
+      "photo": "g5/animals/g5_animal_cat_normal@2x.png",
+      "callFrame": "g5/animals/g5_animal_cat_call@2x.png",
+      "callSound": "g5/animals/sounds/sfx_animal_cat.wav" },
+    { "id": "dog", "label": "小狗", "enabled": true,
+      "photo": "g5/animals/g5_animal_dog_normal@2x.png",
+      "callFrame": "g5/animals/g5_animal_dog_call@2x.png",
+      "callSound": "g5/animals/sounds/sfx_animal_dog.wav" },
+    { "id": "duck", "label": "小鸭", "enabled": true,
+      "photo": "g5/animals/g5_animal_duck_normal@2x.png",
+      "callFrame": "g5/animals/g5_animal_duck_call@2x.png",
+      "callSound": "g5/animals/sounds/sfx_animal_duck.wav" },
+    { "id": "sheep", "label": "小羊", "enabled": true,
+      "photo": "g5/animals/g5_animal_sheep_normal@2x.png",
+      "callFrame": "g5/animals/g5_animal_sheep_call@2x.png",
+      "callSound": "g5/animals/sounds/sfx_animal_sheep.wav" }
+  ],
+  "songs": [
+    {
+      "songId": "star",
+      "title": "小星星",
+      "note": "gapAfterWord为句内第N个字后暂停（0=本句不停）；hint为暂停时提示图",
+      "lines": [
+        { "audio": "g5/songs/star_l01.wav", "text": "一闪一闪亮晶晶", "gapAfterWord": 7, "hint": "g5/hints/g5_hint_star@2x.png" },
+        { "audio": "g5/songs/star_l02.wav", "text": "满天都是小星星", "gapAfterWord": 0, "hint": "g5/hints/g5_hint_star@2x.png" },
+        { "audio": "g5/songs/star_l03.wav", "text": "挂在天上放光明", "gapAfterWord": 0, "hint": "g5/hints/g5_hint_sun@2x.png" },
+        { "audio": "g5/songs/star_l04.wav", "text": "好像许多小眼睛", "gapAfterWord": 0, "hint": "g5/hints/g5_hint_eye@2x.png" },
+        { "audio": "g5/songs/star_l05.wav", "text": "一闪一闪亮晶晶", "gapAfterWord": 0, "hint": "g5/hints/g5_hint_star@2x.png" },
+        { "audio": "g5/songs/star_l06.wav", "text": "满天都是小星星", "gapAfterWord": 0 }
+      ]
+    }
+  ],
+  "levels": [
+    { "id": "L1", "mode": "A", "gapPerLine": 1, "wait": 6 },
+    { "id": "L2", "mode": "A", "gapPerLine": 1, "wait": 4 },
+    { "id": "L3", "mode": "B", "gapPerLine": 1, "wait": 6 },
+    { "id": "L4", "mode": "B", "gapPerLine": 2, "wait": 4 },
+    { "id": "L5", "mode": "B", "gapPerLine": 3, "wait": 3 }
+  ]
+}

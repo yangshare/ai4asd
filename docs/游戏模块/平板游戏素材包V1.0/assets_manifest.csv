@@ -1,0 +1,206 @@
+﻿路径(相对assets),类型,尺寸/时长/格式,大小
+common/huihui/huihui_clap/huihui_clap_0001.png,image,960x960,893 KB
+common/huihui/huihui_clap/huihui_clap_0002.png,image,960x960,782 KB
+common/huihui/huihui_clap/huihui_clap_0003.png,image,960x960,780 KB
+common/huihui/huihui_clap/huihui_clap_0004.png,image,960x960,893 KB
+common/huihui/huihui_clap/huihui_clap_0005.png,image,960x960,782 KB
+common/huihui/huihui_clap/huihui_clap_0006.png,image,960x960,780 KB
+common/huihui/huihui_dance/huihui_dance_0001.png,image,960x960,741 KB
+common/huihui/huihui_dance/huihui_dance_0002.png,image,960x960,826 KB
+common/huihui/huihui_dance/huihui_dance_0003.png,image,960x960,742 KB
+common/huihui/huihui_dance/huihui_dance_0004.png,image,960x960,775 KB
+common/huihui/huihui_dance/huihui_dance_0005.png,image,960x960,741 KB
+common/huihui/huihui_dance/huihui_dance_0006.png,image,960x960,826 KB
+common/huihui/huihui_dance/huihui_dance_0007.png,image,960x960,742 KB
+common/huihui/huihui_dance/huihui_dance_0008.png,image,960x960,775 KB
+common/huihui/huihui_dance/huihui_dance_0009.png,image,960x960,741 KB
+common/huihui/huihui_dance/huihui_dance_0010.png,image,960x960,826 KB
+common/huihui/huihui_dance/huihui_dance_0011.png,image,960x960,742 KB
+common/huihui/huihui_dance/huihui_dance_0012.png,image,960x960,775 KB
+common/huihui/huihui_eat/huihui_eat_0001.png,image,960x960,801 KB
+common/huihui/huihui_eat/huihui_eat_0002.png,image,960x960,788 KB
+common/huihui/huihui_eat/huihui_eat_0003.png,image,960x960,801 KB
+common/huihui/huihui_eat/huihui_eat_0004.png,image,960x960,788 KB
+common/huihui/huihui_eat/huihui_eat_0005.png,image,960x960,801 KB
+common/huihui/huihui_eat/huihui_eat_0006.png,image,960x960,788 KB
+common/huihui/huihui_eat/huihui_eat_0007.png,image,960x960,801 KB
+common/huihui/huihui_eat/huihui_eat_0008.png,image,960x960,788 KB
+common/huihui/huihui_eat/huihui_eat_0009.png,image,960x960,801 KB
+common/huihui/huihui_eat/huihui_eat_0010.png,image,960x960,788 KB
+common/huihui/huihui_encourage/huihui_encourage_0001.png,image,960x960,806 KB
+common/huihui/huihui_encourage/huihui_encourage_0002.png,image,960x960,785 KB
+common/huihui/huihui_encourage/huihui_encourage_0003.png,image,960x960,806 KB
+common/huihui/huihui_encourage/huihui_encourage_0004.png,image,960x960,777 KB
+common/huihui/huihui_encourage/huihui_encourage_0005.png,image,960x960,806 KB
+common/huihui/huihui_encourage/huihui_encourage_0006.png,image,960x960,814 KB
+common/huihui/huihui_happy/huihui_happy_0001.png,image,960x960,830 KB
+common/huihui/huihui_happy/huihui_happy_0002.png,image,960x960,829 KB
+common/huihui/huihui_happy/huihui_happy_0003.png,image,960x960,849 KB
+common/huihui/huihui_happy/huihui_happy_0004.png,image,960x960,848 KB
+common/huihui/huihui_happy/huihui_happy_0005.png,image,960x960,850 KB
+common/huihui/huihui_happy/huihui_happy_0006.png,image,960x960,848 KB
+common/huihui/huihui_happy/huihui_happy_0007.png,image,960x960,850 KB
+common/huihui/huihui_happy/huihui_happy_0008.png,image,960x960,829 KB
+common/huihui/huihui_idle/huihui_idle_0001.png,image,960x960,871 KB
+common/huihui/huihui_idle/huihui_idle_0002.png,image,960x960,798 KB
+common/huihui/huihui_model_sheet.png,image,2000x1500,1192 KB
+common/huihui/huihui_sleepy/huihui_sleepy_0001.png,image,960x960,854 KB
+common/huihui/huihui_sleepy/huihui_sleepy_0002.png,image,960x960,871 KB
+common/huihui/huihui_sleepy/huihui_sleepy_0003.png,image,960x960,854 KB
+common/huihui/huihui_sleepy/huihui_sleepy_0004.png,image,960x960,871 KB
+common/huihui/huihui_sleepy/huihui_sleepy_0005.png,image,960x960,854 KB
+common/huihui/huihui_sleepy/huihui_sleepy_0006.png,image,960x960,871 KB
+common/huihui/huihui_sleepy/huihui_sleepy_0007.png,image,960x960,854 KB
+common/huihui/huihui_sleepy/huihui_sleepy_0008.png,image,960x960,871 KB
+common/huihui/huihui_walk/huihui_walk_0001.png,image,960x960,798 KB
+common/huihui/huihui_walk/huihui_walk_0002.png,image,960x960,798 KB
+common/huihui/huihui_walk/huihui_walk_0003.png,image,960x960,798 KB
+common/huihui/huihui_walk/huihui_walk_0004.png,image,960x960,798 KB
+common/huihui/huihui_walk/huihui_walk_0005.png,image,960x960,798 KB
+common/huihui/huihui_walk/huihui_walk_0006.png,image,960x960,798 KB
+common/huihui/huihui_walk/huihui_walk_0007.png,image,960x960,798 KB
+common/huihui/huihui_walk/huihui_walk_0008.png,image,960x960,798 KB
+common/sfx/sfx_blow.wav,audio,0.7s 44100Hz 16bit 1ch,56 KB
+common/sfx/sfx_boil.wav,audio,0.9s 44100Hz 16bit 1ch,79 KB
+common/sfx/sfx_bubble_note_01.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
+common/sfx/sfx_bubble_note_02.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
+common/sfx/sfx_bubble_note_03.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
+common/sfx/sfx_bubble_note_04.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
+common/sfx/sfx_bubble_note_05.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
+common/sfx/sfx_bubble_pop.wav,audio,0.2s 44100Hz 16bit 1ch,19 KB
+common/sfx/sfx_chomp.wav,audio,0.3s 44100Hz 16bit 1ch,23 KB
+common/sfx/sfx_clap.wav,audio,0.6s 44100Hz 16bit 1ch,53 KB
+common/sfx/sfx_click.wav,audio,0.1s 44100Hz 16bit 1ch,8 KB
+common/sfx/sfx_correct.wav,audio,0.9s 44100Hz 16bit 1ch,74 KB
+common/sfx/sfx_cut.wav,audio,0.2s 44100Hz 16bit 1ch,19 KB
+common/sfx/sfx_ding.wav,audio,0.6s 44100Hz 16bit 1ch,47 KB
+common/sfx/sfx_firework.wav,audio,1.0s 44100Hz 16bit 1ch,84 KB
+common/sfx/sfx_g3_song.wav,audio,5.3s 44100Hz 16bit 1ch,458 KB
+common/sfx/sfx_heart.wav,audio,0.4s 44100Hz 16bit 1ch,38 KB
+common/sfx/sfx_purr.wav,audio,1.0s 44100Hz 16bit 1ch,86 KB
+common/sfx/sfx_reward_jingle.wav,audio,10.0s 44100Hz 16bit 1ch,861 KB
+common/sfx/sfx_yawn.wav,audio,0.8s 44100Hz 16bit 1ch,73 KB
+common/ui/ui_btn_main_normal@2x.png,image,960x320,155 KB
+common/ui/ui_btn_main_pressed@2x.png,image,960x320,144 KB
+common/ui/ui_card_frame@2x.png,image,1120x1120,970 KB
+common/ui/ui_confetti@2x.png,image,1024x1024,1250 KB
+common/ui/ui_flow_blow@2x.png,image,240x240,60 KB
+common/ui/ui_flow_cook@2x.png,image,240x240,56 KB
+common/ui/ui_flow_cut@2x.png,image,240x240,62 KB
+common/ui/ui_flow_feed@2x.png,image,240x240,56 KB
+common/ui/ui_flow_select@2x.png,image,240x240,60 KB
+common/ui/ui_home_icon_g1@2x.png,image,480x480,203 KB
+common/ui/ui_home_icon_g2@2x.png,image,480x480,227 KB
+common/ui/ui_home_icon_g3@2x.png,image,480x480,223 KB
+common/ui/ui_home_icon_g4@2x.png,image,480x480,233 KB
+common/ui/ui_home_icon_g5@2x.png,image,480x480,233 KB
+common/ui/ui_hourglass@2x.png,image,480x720,280 KB
+common/ui/ui_progress_fill@2x.png,image,960x96,4 KB
+common/ui/ui_progress_ring_fill@2x.png,image,480x480,35 KB
+common/ui/ui_progress_ring_track@2x.png,image,480x480,33 KB
+common/ui/ui_progress_track@2x.png,image,960x96,6 KB
+common/voice/voice_com_bye.wav,audio,3.2s 44100Hz 16bit 1ch,279 KB
+common/voice/voice_com_hello.wav,audio,4.4s 44100Hz 16bit 1ch,379 KB
+common/voice/voice_com_praise_01.wav,audio,0.9s 44100Hz 16bit 1ch,77 KB
+common/voice/voice_com_praise_02.wav,audio,1.2s 44100Hz 16bit 1ch,106 KB
+common/voice/voice_com_praise_03.wav,audio,1.1s 44100Hz 16bit 1ch,99 KB
+common/voice/voice_g1_ask_01.wav,audio,1.8s 44100Hz 16bit 1ch,152 KB
+common/voice/voice_g1_give_baba.wav,audio,1.7s 44100Hz 16bit 1ch,147 KB
+common/voice/voice_g1_give_mama.wav,audio,1.7s 44100Hz 16bit 1ch,148 KB
+common/voice/voice_g1_give_nainai.wav,audio,1.6s 44100Hz 16bit 1ch,141 KB
+common/voice/voice_g1_no_01.wav,audio,2.8s 44100Hz 16bit 1ch,245 KB
+common/voice/voice_g1_praise_01.wav,audio,1.7s 44100Hz 16bit 1ch,145 KB
+common/voice/voice_g1_wait_01.wav,audio,1.1s 44100Hz 16bit 1ch,95 KB
+common/voice/voice_g1_want_bubble.wav,audio,2.1s 44100Hz 16bit 1ch,178 KB
+common/voice/voice_g1_want_cookie.wav,audio,1.7s 44100Hz 16bit 1ch,146 KB
+common/voice/voice_g1_want_yogurt.wav,audio,1.7s 44100Hz 16bit 1ch,148 KB
+common/voice/voice_g2_ask_cat_eat.wav,audio,2.5s 44100Hz 16bit 1ch,211 KB
+common/voice/voice_g2_ask_cat_toy.wav,audio,2.4s 44100Hz 16bit 1ch,211 KB
+common/voice/voice_g2_ask_color_blue_car.wav,audio,2.2s 44100Hz 16bit 1ch,190 KB
+common/voice/voice_g2_ask_color_green_apple.wav,audio,1.8s 44100Hz 16bit 1ch,158 KB
+common/voice/voice_g2_ask_color_red_apple.wav,audio,1.8s 44100Hz 16bit 1ch,159 KB
+common/voice/voice_g2_ask_color_yellow_banana.wav,audio,1.8s 44100Hz 16bit 1ch,158 KB
+common/voice/voice_g2_ask_give_block.wav,audio,2.1s 44100Hz 16bit 1ch,181 KB
+common/voice/voice_g2_ask_give_car.wav,audio,2.4s 44100Hz 16bit 1ch,207 KB
+common/voice/voice_g2_ask_putin_apple.wav,audio,2.4s 44100Hz 16bit 1ch,211 KB
+common/voice/voice_g2_ask_putin_ball.wav,audio,2.5s 44100Hz 16bit 1ch,211 KB
+common/voice/voice_g2_ask_seq_apple_banana.wav,audio,3.4s 44100Hz 16bit 1ch,296 KB
+common/voice/voice_g2_ask_seq_car_ball.wav,audio,3.9s 44100Hz 16bit 1ch,338 KB
+common/voice/voice_g2_ask_tap_apple.wav,audio,1.3s 44100Hz 16bit 1ch,113 KB
+common/voice/voice_g2_ask_tap_ball.wav,audio,1.3s 44100Hz 16bit 1ch,116 KB
+common/voice/voice_g2_ask_tap_banana.wav,audio,1.3s 44100Hz 16bit 1ch,111 KB
+common/voice/voice_g2_ask_tap_block.wav,audio,1.2s 44100Hz 16bit 1ch,105 KB
+common/voice/voice_g2_ask_tap_car.wav,audio,1.6s 44100Hz 16bit 1ch,140 KB
+common/voice/voice_g2_retry_01.wav,audio,1.6s 44100Hz 16bit 1ch,137 KB
+common/voice/voice_g3_song.wav,audio,5.3s 44100Hz 16bit 1ch,458 KB
+common/voice/voice_g3_turn_baba.wav,audio,1.4s 44100Hz 16bit 1ch,119 KB
+common/voice/voice_g3_turn_mama.wav,audio,1.4s 44100Hz 16bit 1ch,119 KB
+common/voice/voice_g3_turn_nainai.wav,audio,1.4s 44100Hz 16bit 1ch,124 KB
+common/voice/voice_g4_end_01.wav,audio,4.7s 44100Hz 16bit 1ch,404 KB
+common/voice/voice_g5_yes_01.wav,audio,2.4s 44100Hz 16bit 1ch,209 KB
+config/g1.json,config,-,2 KB
+config/g2.json,config,-,2 KB
+config/g3.json,config,-,1 KB
+config/g4.json,config,-,2 KB
+config/g5.json,config,-,2 KB
+g1/bg/g1_bg_home.jpg,image,1920x1200,161 KB
+g1/givers/g1_giver_baba_normal@2x.png,image,720x720,38 KB
+g1/givers/g1_giver_mama_normal@2x.png,image,720x720,44 KB
+g1/givers/g1_giver_nainai_normal@2x.png,image,720x720,49 KB
+g1/items/g1_item_bubble_normal@2x.png,image,720x720,145 KB
+g1/items/g1_item_cookie_normal@2x.png,image,720x720,353 KB
+g1/items/g1_item_no_normal@2x.png,image,720x720,61 KB
+g1/items/g1_item_yogurt_normal@2x.png,image,720x720,273 KB
+g2/bg/g2_bg_room.jpg,image,1920x1200,94 KB
+g2/containers/g2_container_basket@2x.png,image,960x840,50 KB
+g2/items/g2_item_apple_green_normal@2x.png,image,720x720,266 KB
+g2/items/g2_item_apple_red_normal@2x.png,image,720x720,267 KB
+g2/items/g2_item_ball_red_normal@2x.png,image,720x720,230 KB
+g2/items/g2_item_banana_yellow_normal@2x.png,image,720x720,163 KB
+g2/items/g2_item_block_colorful_normal@2x.png,image,720x720,286 KB
+g2/items/g2_item_car_blue_normal@2x.png,image,720x720,221 KB
+g3/avatars/g3_avatar_baba_normal@2x.png,image,720x720,38 KB
+g3/avatars/g3_avatar_frame@2x.png,image,480x480,33 KB
+g3/avatars/g3_avatar_mama_normal@2x.png,image,720x720,44 KB
+g3/avatars/g3_avatar_nainai_normal@2x.png,image,720x720,49 KB
+g3/bg_fallback_sky.jpg,image,1920x1200,78 KB
+g3/bubbles/g3_bubble_full@2x.png,image,640x640,37 KB
+g3/bubbles/g3_bubble_pop@2x.png,image,640x640,25 KB
+g4/bg/g4_bg_kitchen.jpg,image,1920x1200,167 KB
+g4/foods/g4_food_carrot_cut@2x.png,image,720x720,180 KB
+g4/foods/g4_food_carrot_normal@2x.png,image,720x720,180 KB
+g4/foods/g4_food_corn_cut@2x.png,image,720x720,252 KB
+g4/foods/g4_food_corn_normal@2x.png,image,720x720,254 KB
+g4/foods/g4_food_fish_cut@2x.png,image,720x720,181 KB
+g4/foods/g4_food_fish_normal@2x.png,image,720x720,181 KB
+g4/foods/g4_food_strawberry_cut@2x.png,image,720x720,266 KB
+g4/foods/g4_food_strawberry_normal@2x.png,image,720x720,254 KB
+g4/tools/g4_tool_pot@2x.png,image,960x840,26 KB
+g4/tools/g4_tool_stove@2x.png,image,960x840,26 KB
+g5/animals/g5_animal_cat_call@2x.png,image,800x800,377 KB
+g5/animals/g5_animal_cat_normal@2x.png,image,800x800,386 KB
+g5/animals/g5_animal_dog_call@2x.png,image,800x800,317 KB
+g5/animals/g5_animal_dog_normal@2x.png,image,800x800,323 KB
+g5/animals/g5_animal_duck_call@2x.png,image,800x800,286 KB
+g5/animals/g5_animal_duck_normal@2x.png,image,800x800,290 KB
+g5/animals/g5_animal_sheep_call@2x.png,image,800x800,289 KB
+g5/animals/g5_animal_sheep_normal@2x.png,image,800x800,293 KB
+g5/animals/sounds/sfx_animal_cat.wav,audio,0.8s 44100Hz 16bit 1ch,65 KB
+g5/animals/sounds/sfx_animal_dog.wav,audio,0.4s 44100Hz 16bit 1ch,33 KB
+g5/animals/sounds/sfx_animal_duck.wav,audio,0.5s 44100Hz 16bit 1ch,41 KB
+g5/animals/sounds/sfx_animal_sheep.wav,audio,0.8s 44100Hz 16bit 1ch,73 KB
+g5/animals/sounds/sfx_bubble_note_01.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
+g5/animals/sounds/sfx_bubble_note_02.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
+g5/animals/sounds/sfx_bubble_note_03.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
+g5/animals/sounds/sfx_bubble_note_04.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
+g5/animals/sounds/sfx_bubble_note_05.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
+g5/bg/g5_bg_stage.jpg,image,1920x1200,111 KB
+g5/hints/g5_hint_eye@2x.png,image,512x512,20 KB
+g5/hints/g5_hint_star@2x.png,image,512x512,15 KB
+g5/hints/g5_hint_sun@2x.png,image,512x512,30 KB
+g5/songs/star_l01.wav,audio,2.6s 44100Hz 16bit 1ch,221 KB
+g5/songs/star_l02.wav,audio,2.4s 44100Hz 16bit 1ch,208 KB
+g5/songs/star_l03.wav,audio,2.5s 44100Hz 16bit 1ch,219 KB
+g5/songs/star_l04.wav,audio,2.4s 44100Hz 16bit 1ch,207 KB
+g5/songs/star_l05.wav,audio,2.6s 44100Hz 16bit 1ch,221 KB
+g5/songs/star_l06.wav,audio,2.4s 44100Hz 16bit 1ch,208 KB
