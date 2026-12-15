@@ -2,6 +2,9 @@
 
 > **面向 AI 代理的工作者：** 必需子技能：使用 superpowers:subagent-driven-development（推荐）或 superpowers:executing-plans 逐任务实现此计划。步骤使用复选框（`- [ ]`）语法来跟踪进度。
 
+> **进度口径**：本文件的复选框于 2026-12-15 按 git log 与代码实际状态回填；
+> 未勾项为尚未执行的人工验收。以 git log 与代码为准。
+
 **目标：** 将 `/practice` 类别选择页改为自适应四列大图卡布局：横屏平板一屏显示 8 类且不滚动，卡片接近方形、封面约 100px；窄屏保持 2 列滚动。
 
 **架构：** 只改 `practice_screen.dart` 内的私有布局组件 `_CategoryGrid` 与 `_CategoryCard`。布局在副标题下方的 `Expanded > LayoutBuilder` 中按可用宽高计算列数、行高与封面尺寸；交互（点卡片弹层、停用词禁用、`?category=` 自动弹层）保持原样。
@@ -25,7 +28,7 @@
 - 修改：`lib/features/practice/practice_screen.dart:1-12`（导入）、`lib/features/practice/practice_screen.dart:154-268`（`_CategoryGrid` / `_CategoryCard`）
 - 测试：`test/practice_screen_test.dart:42-47`（辅助函数）、`test/practice_screen_test.dart:49-196`（新增用例）
 
-- [ ] **步骤 1：编写失败的测试**
+- [x] **步骤 1：编写失败的测试**
 
 在 `test/practice_screen_test.dart` 的 `_wideViewport` 函数之后（约第 47 行后）新增辅助函数：
 
@@ -111,13 +114,13 @@ void _landscapeTabletViewport(WidgetTester tester) {
   });
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/practice_screen_test.dart`
 
 预期：新增用例 FAIL——现状 845×480 走 2 列分支，`身体部位`/`动作词` 底边超出 480、`GridView.physics` 不是 `NeverScrollableScrollPhysics`；卡片 `margin` 非零、`color` 不是 `0xFFFFFDF9`、圆角不是 18、副标题字号是 18、类别名字号是 20、封面尺寸约 64。
 
-- [ ] **步骤 3：编写实现代码**
+- [x] **步骤 3：编写实现代码**
 
 在 `lib/features/practice/practice_screen.dart` 文件顶部新增导入（放在最前，后空一行再接 package 导入）：
 
@@ -284,13 +287,13 @@ class _CategoryCard extends StatelessWidget {
 }
 ```
 
-- [ ] **步骤 4：运行测试验证通过**
+- [x] **步骤 4：运行测试验证通过**
 
 运行：`flutter test test/practice_screen_test.dart`
 
 预期：全部 PASS（含原有 1280×800、360×640 用例与新增 2 个用例）。
 
-- [ ] **步骤 5：全量静态检查与回归**
+- [x] **步骤 5：全量静态检查与回归**
 
 运行：`flutter analyze`
 
@@ -300,7 +303,7 @@ class _CategoryCard extends StatelessWidget {
 
 预期：所有测试 PASS，无新增失败。
 
-- [ ] **步骤 6：Commit**
+- [x] **步骤 6：Commit**
 
 ```powershell
 git add lib/features/practice/practice_screen.dart test/practice_screen_test.dart

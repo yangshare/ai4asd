@@ -2,6 +2,9 @@
 
 > **面向 AI 代理的工作者：** 必需子技能：使用 superpowers:subagent-driven-development（推荐）或 superpowers:executing-plans 逐任务实现此计划。步骤使用复选框（`- [ ]`）语法来跟踪进度。
 
+> **进度口径**：本文件的复选框于 2026-12-15 按 git log 与代码实际状态回填；
+> 未勾项为尚未执行的人工验收。以 git log 与代码为准。
+
 **目标：** 把补练页答对/答错的瞬时 ✓/✗ 从屏幕正中移到本次被操作的卡片上（找一找/听一听/认一认/拖一拖四种题型全部覆盖），图标样式、时长、判定与统计均不变。
 
 **架构：** `RoundTemplateArgs` 新增 `VerdictKind? verdict`，`PracticeScaffold` 透传引擎 `state.lastVerdict` 并移除全屏 `_VerdictFlash`；新增共享 `VerdictBadge` 组件；各题型模板在自己的卡片 `Stack` 内用 `Positioned.fill` 叠加徽标并记录本次点击卡；非补练页不传 `verdict`（默认 null），模板不渲染任何图标。
@@ -34,7 +37,7 @@
 - 修改：`lib/features/practice/practice_scaffold.dart:1-194`
 - 测试：`test/practice_feedback_test.dart`（新建）
 
-- [ ] **步骤 1：编写失败的测试**
+- [x] **步骤 1：编写失败的测试**
 
 新建 `test/practice_feedback_test.dart`，写入：
 
@@ -104,13 +107,13 @@ void main() {
 }
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/practice_feedback_test.dart`
 
 预期：FAIL（编译错误：`verdict_badge.dart` 不存在 / `VerdictBadge` 未定义）。
 
-- [ ] **步骤 3：编写最少实现代码**
+- [x] **步骤 3：编写最少实现代码**
 
 创建 `lib/features/training/widgets/verdict_badge.dart`：
 
@@ -212,7 +215,7 @@ class RoundTemplateArgs {
 
 5. 删除整个 `class _VerdictFlash`（含其上方注释「答对/答错瞬时反馈（对=绿色勾；错=红色叉）。」）。
 
-- [ ] **步骤 4：运行测试与静态检查**
+- [x] **步骤 4：运行测试与静态检查**
 
 运行：`flutter test test/practice_feedback_test.dart`
 
@@ -222,7 +225,7 @@ class RoundTemplateArgs {
 
 预期：No issues found。
 
-- [ ] **步骤 5：Commit**
+- [x] **步骤 5：Commit**
 
 ```powershell
 git add lib/features/training/widgets/verdict_badge.dart lib/features/training/engine/round_callbacks.dart lib/features/practice/practice_scaffold.dart test/practice_feedback_test.dart
@@ -237,7 +240,7 @@ git commit -m "feat(practice): 新增 VerdictBadge 并向模板透传判定" -m 
 - 修改：`lib/features/training/templates/tap_select/tap_select_template.dart`
 - 测试：`test/practice_feedback_test.dart`
 
-- [ ] **步骤 1：编写失败的测试**
+- [x] **步骤 1：编写失败的测试**
 
 将 `test/practice_feedback_test.dart` 顶部的 import 区整体替换为：
 
@@ -558,13 +561,13 @@ class _AnswerSubmitter implements RoundEngineApi {
   });
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/practice_feedback_test.dart`
 
 预期：`找一找` 5 个用例 FAIL（找不到 `answer-card-*` Key；卡片内无 `check_circle`/`cancel` 图标）；`VerdictBadge` 3 个与 `听指令页回归` 1 个 PASS。
 
-- [ ] **步骤 3：编写实现代码**
+- [x] **步骤 3：编写实现代码**
 
 修改 `lib/features/training/templates/tap_select/tap_select_template.dart`：
 
@@ -737,7 +740,7 @@ class _AnswerCard extends StatelessWidget {
 }
 ```
 
-- [ ] **步骤 4：运行测试验证通过**
+- [x] **步骤 4：运行测试验证通过**
 
 运行：`flutter test test/practice_feedback_test.dart test/tap_select_tap_test.dart test/instruction_screen_test.dart test/practice_session_test.dart`
 
@@ -747,7 +750,7 @@ class _AnswerCard extends StatelessWidget {
 
 预期：No issues found。
 
-- [ ] **步骤 5：Commit**
+- [x] **步骤 5：Commit**
 
 ```powershell
 git add lib/features/training/templates/tap_select/tap_select_template.dart test/practice_feedback_test.dart
@@ -762,7 +765,7 @@ git commit -m "feat(practice): 找一找判定图标锚定到被点卡" -m "Co-A
 - 修改：`lib/features/training/templates/listen_tap/listen_tap_template.dart`
 - 测试：`test/practice_feedback_test.dart`
 
-- [ ] **步骤 1：编写失败的测试**
+- [x] **步骤 1：编写失败的测试**
 
 在 `test/practice_feedback_test.dart` 的 `main()` 内、`听指令页回归` group 之前追加：
 
@@ -835,13 +838,13 @@ git commit -m "feat(practice): 找一找判定图标锚定到被点卡" -m "Co-A
   });
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/practice_feedback_test.dart`
 
 预期：`听一听` 2 个用例 FAIL（找不到 `listen-card-*` Key）。
 
-- [ ] **步骤 3：编写实现代码**
+- [x] **步骤 3：编写实现代码**
 
 修改 `lib/features/training/templates/listen_tap/listen_tap_template.dart`：
 
@@ -1008,7 +1011,7 @@ class _ListenCard extends StatelessWidget {
 }
 ```
 
-- [ ] **步骤 4：运行测试验证通过**
+- [x] **步骤 4：运行测试验证通过**
 
 运行：`flutter test test/practice_feedback_test.dart test/listen_tap_template_test.dart test/practice_session_test.dart`
 
@@ -1018,7 +1021,7 @@ class _ListenCard extends StatelessWidget {
 
 预期：No issues found。
 
-- [ ] **步骤 5：Commit**
+- [x] **步骤 5：Commit**
 
 ```powershell
 git add lib/features/training/templates/listen_tap/listen_tap_template.dart test/practice_feedback_test.dart
@@ -1033,7 +1036,7 @@ git commit -m "feat(practice): 听一听判定图标锚定到被点卡" -m "Co-A
 - 修改：`lib/features/training/templates/say_word/say_word_template.dart`
 - 测试：`test/practice_feedback_test.dart`
 
-- [ ] **步骤 1：编写失败的测试**
+- [x] **步骤 1：编写失败的测试**
 
 1. 在 `test/practice_feedback_test.dart` 的 import 区新增（保持字母顺序）：
 
@@ -1143,13 +1146,13 @@ Future<ProviderContainer> _pumpSayScreen(WidgetTester tester) async {
   });
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/practice_feedback_test.dart`
 
 预期：`认一认（sayWord）` 2 个用例 FAIL（找不到 `say-word-card` Key / 图卡内无 ✓）；`认一认任务页回归` 与既有用例 PASS。
 
-- [ ] **步骤 3：编写实现代码**
+- [x] **步骤 3：编写实现代码**
 
 修改 `lib/features/training/templates/say_word/say_word_template.dart`：
 
@@ -1205,7 +1208,7 @@ import '../../widgets/verdict_badge.dart';
 
 文件其余部分（题干、判定按钮条等）保持不变。
 
-- [ ] **步骤 4：运行测试验证通过**
+- [x] **步骤 4：运行测试验证通过**
 
 运行：`flutter test test/practice_feedback_test.dart test/say_word_template_test.dart test/say_screen_test.dart test/practice_session_test.dart`
 
@@ -1215,7 +1218,7 @@ import '../../widgets/verdict_badge.dart';
 
 预期：No issues found。
 
-- [ ] **步骤 5：Commit**
+- [x] **步骤 5：Commit**
 
 ```powershell
 git add lib/features/training/templates/say_word/say_word_template.dart test/practice_feedback_test.dart
@@ -1230,7 +1233,7 @@ git commit -m "feat(practice): 认一认判定图标锚定到图卡" -m "Co-Auth
 - 修改：`lib/features/training/templates/drag_drop/drag_drop_template.dart`
 - 测试：`test/practice_feedback_test.dart`
 
-- [ ] **步骤 1：编写失败的测试**
+- [x] **步骤 1：编写失败的测试**
 
 1. 在 `test/practice_feedback_test.dart` 的 `void main()` 之前新增：
 
@@ -1286,13 +1289,13 @@ Future<void> _dragToDropZone(WidgetTester tester, String label) async {
   });
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/practice_feedback_test.dart`
 
 预期：`拖一拖` 用例 FAIL（找不到 `drop-zone-*` Key；目标区内无 ✓）。
 
-- [ ] **步骤 3：编写实现代码**
+- [x] **步骤 3：编写实现代码**
 
 修改 `lib/features/training/templates/drag_drop/drag_drop_template.dart`：
 
@@ -1423,13 +1426,13 @@ class _DropZone extends StatelessWidget {
 
 文件其余部分（`_DragCard`、拖卡池等）保持不变。
 
-- [ ] **步骤 4：运行测试验证通过**
+- [x] **步骤 4：运行测试验证通过**
 
 运行：`flutter test test/practice_feedback_test.dart test/drag_drop_template_test.dart test/practice_session_test.dart`
 
 预期：全部 PASS。
 
-- [ ] **步骤 5：全量静态检查与回归**
+- [x] **步骤 5：全量静态检查与回归**
 
 运行：`flutter analyze`
 
@@ -1439,7 +1442,7 @@ class _DropZone extends StatelessWidget {
 
 预期：全部测试 PASS（串行规避既有 `progress_screen_test.dart:271` 默认并发偶发失败）。
 
-- [ ] **步骤 6：Commit**
+- [x] **步骤 6：Commit**
 
 ```powershell
 git add lib/features/training/templates/drag_drop/drag_drop_template.dart test/practice_feedback_test.dart

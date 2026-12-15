@@ -2,6 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **进度口径**：本文件的复选框于 2026-12-15 按 git log 与代码实际状态回填；
+> 未勾项为尚未执行的人工验收。以 git log 与代码为准。
+
 **Goal:** 交付进步页、规则周报、强化物饱和提示、真实六维评估与复评对比、记录导出，并修复引导期「已会」被覆盖。
 
 **Architecture:** 统计、周报、饱和判断、评估评分全部写成纯函数，放在 `lib/core/`；UI 通过 Riverpod provider 消费结果。评估历史用 `EvalStore` 接口 + JSON 文件，导出走纯函数 + `FileSharer` 接口，测试可注入内存实现。
@@ -96,7 +99,7 @@
   - `ProgressAggregator.snapshot({required String today, required WordBank bank, required List<PracticeEvent> events, required List<DayCompletion> completions, required Set<String> seededWordIds, required Set<String> disabledWordIds})`
   - 同时暴露 `weeklySummary(...)`、`sayRateSeries(...)`、`masterySeries(...)`、`wordProgress(...)`、`newlyMasteredWords(...)`、`stuckWords(...)`；按需接收 `today/bank/events/completions/seededWordIds/disabledWordIds`；仅 `sayRateSeries` 与 `masterySeries` 带 `int days = 30`。
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```dart
 // test/progress_aggregator_test.dart
@@ -230,12 +233,12 @@ test('卡住词：最近 3 次全是 E/F 且当前学习中', () {
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `flutter test test/progress_aggregator_test.dart`
 Expected: FAIL，提示 `ProgressAggregator` 未定义。
 
-- [ ] **Step 3: 实现模型与聚合器**
+- [x] **Step 3: 实现模型与聚合器**
 
 `progress_models.dart` 只放不可变值对象，字段与上面 Interfaces 一致。
 
@@ -256,12 +259,12 @@ Expected: FAIL，提示 `ProgressAggregator` 未定义。
 - `stuckWords`：`wordProgress` 中 `stuck` 的词，按最近一条非 P 事件的 `ts` 降序；`ts` 解析失败按 0。
 - `snapshot` 组合以上结果。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `flutter test test/progress_aggregator_test.dart`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add lib/core/progress/progress_models.dart lib/core/progress/progress_aggregator.dart test/progress_aggregator_test.dart
@@ -284,7 +287,7 @@ git commit -m "feat(step3): 进步数据模型与聚合器" -m "Co-Authored-By: 
   - `class RuleBasedReportWriter implements ReportWriter { const RuleBasedReportWriter(); }`
   - `WeeklyReportInput buildWeeklyReportInput({required String today, required WordBank bank, required ProgressSnapshot snapshot, required List<PracticeEvent> events})`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```dart
 // test/weekly_report_test.dart
@@ -354,12 +357,12 @@ test('前一周无数据时不提对比', () {
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `flutter test test/weekly_report_test.dart`
 Expected: FAIL，`RuleBasedReportWriter` 未定义。
 
-- [ ] **Step 3: 实现周报**
+- [x] **Step 3: 实现周报**
 
 规则严格按规格 §3.5：
 
@@ -383,12 +386,12 @@ Expected: FAIL，`RuleBasedReportWriter` 未定义。
 - `mandPCount/mandTotal` = 窗口内 mand 事件；
 - `previousSayRate` = `today-13..today-7` 的 mand P/总数；无 mand 事件时为 `null`。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `flutter test test/weekly_report_test.dart`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add lib/core/progress/weekly_report.dart test/weekly_report_test.dart
@@ -419,7 +422,7 @@ git commit -m "feat(step3): 规则版周报生成" -m "Co-Authored-By: Claude Co
   - `class SaturationAdvice { const SaturationAdvice({required this.kind, this.reinforcer}); final SaturationKind kind; final Reinforcer? reinforcer; String get message; }`
   - `SaturationAdvice? detectSaturation({required String today, required List<PracticeEvent> events, required List<String> skipDays, required List<Reinforcer> reinforcers})`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```dart
 // test/reinforcer_saturation_test.dart
@@ -501,12 +504,12 @@ test('跳过提要求写入 skipDays，重置移除当天', () async {
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `flutter test test/reinforcer_saturation_test.dart test/today_controller_test.dart`
 Expected: FAIL，`detectSaturation` 未定义。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 - `skip_day_log.dart`：
   - `decodeSkipDays`：空串或 JSON 解析失败返回 `const []`；过滤非字符串。
@@ -522,12 +525,12 @@ Expected: FAIL，`detectSaturation` 未定义。
   - `skipMand()` 在写 `todayMandSkipped` 后，读取 `mand.skipDays`，用 `addSkipDay` 计算后以 `encodeSkipDays` 写回。
   - `_clearTodayProgress` 里 `removeSkipDay(..., dayString(now))`；注意 `_clearTodayProgress` 当前签名只有 `prefs`，可在调用前算好 `today = dayString(ref.read(nowProvider)())` 传入，或在该方法内读取 `nowProvider`。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `flutter test test/reinforcer_saturation_test.dart test/today_controller_test.dart`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add lib/core/record/skip_day_log.dart lib/core/record/reinforcer_saturation.dart lib/core/storage/storage_keys.dart lib/features/today/today_controller.dart test/reinforcer_saturation_test.dart test/today_controller_test.dart
@@ -558,7 +561,7 @@ git commit -m "feat(step3): 强化物饱和规则与跳过日记录" -m "Co-Auth
   - `class EvalResult`：`ts/day/ageBand/values/answers/version`，含 `fromJson/toJson`。
   - `bool isEvalDue({required String today, required List<EvalResult> history, int days = 28});`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```dart
 // test/eval_models_test.dart
@@ -619,24 +622,24 @@ test('复评到期：第 28 天 true，第 27 天 false', () {
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `flutter test test/eval_models_test.dart test/eval_questions_test.dart`
 Expected: FAIL，符号未定义。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 - 题库严格照规格附录 A 逐条录入；`evalQuestions` 顺序按维度分组（数量→语言→语义→社交→常识→精细）。
 - `evalDimensionValues`：按 `EvalDimension.values` 顺序，每题得分 = `evalScore(answers[q.id] ?? PromptLevel.f)`，取平均。
 - `EvalResult.fromJson`：`values` 转为 `List<double>`，不足 6 个补 0，超出截断；`answers` 解析 `P/E/F` 为 `PromptLevel`，未知按 F。
 - `isEvalDue`：历史为空 false；取 `history` 中最大的 `day`，与 `today` 的 `parseDay` 差值 `>= days`。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `flutter test test/eval_models_test.dart test/eval_questions_test.dart`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add lib/core/eval/eval_models.dart lib/features/eval/eval_questions.dart test/eval_models_test.dart test/eval_questions_test.dart
@@ -661,7 +664,7 @@ git commit -m "feat(step3): 六维评估模型、评分与 24 题题库" -m "Co-
   - `final evalStoreProvider = Provider<EvalStore>((ref) => throw UnimplementedError('请在 main() 中 override evalStoreProvider'));`
   - `class JsonEvalStore implements EvalStore { JsonEvalStore({required this.file}); final File file; }`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```dart
 // test/eval_store_test.dart
@@ -706,12 +709,12 @@ class InMemoryEvalStore implements EvalStore {
 }
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `flutter test test/eval_store_test.dart`
 Expected: FAIL，`JsonEvalStore` 未定义。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 - `eval_store.dart`：接口 + provider。
 - `json_eval_store.dart`：
@@ -720,12 +723,12 @@ Expected: FAIL，`JsonEvalStore` 未定义。
 - `main.dart`：`final evalStore = JsonEvalStore(file: File('${documents.path}${Platform.pathSeparator}evals.json'));`，在 `ProviderScope.overrides` 中加 `evalStoreProvider.overrideWithValue(evalStore)`。
 - 测试中的 `InMemoryEvalStore` 供后续任务使用。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `flutter test test/eval_store_test.dart`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add lib/core/eval/eval_store.dart lib/core/eval/json_eval_store.dart lib/main.dart test/eval_store_test.dart test/support/test_data.dart
@@ -744,7 +747,7 @@ git commit -m "feat(step3): 评估历史 JSON 存储" -m "Co-Authored-By: Claude
 - Consumes: `evalStoreProvider`、`evalQuestions`、`evalDimensionValues`、`suggestTier`、`isEvalDue`、`evalAgeBands`、`evalOptionLabels`、`RadarChart`/`RadarSeries`、`profile.ageBand` prefs、`nowProvider`。
 - Produces: 可用的 `EvalScreen`（无历史 → 年龄段 → 24 题 → 结果；有历史 → 对比页 → 重新评估）。
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```dart
 // test/eval_screen_test.dart
@@ -803,12 +806,12 @@ testWidgets('有历史：显示首次/本次对比与重新评估', (tester) asy
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `flutter test test/eval_screen_test.dart`
 Expected: FAIL，页面仍是示例题库（找不到「开始评估」/「保存并完成」）。
 
-- [ ] **Step 3: 实现评估页**
+- [x] **Step 3: 实现评估页**
 
 状态机：`_EvalPhase { loading, agePick, questions, result }`。
 
@@ -825,12 +828,12 @@ Expected: FAIL，页面仍是示例题库（找不到「开始评估」/「保�
 - 「保存并完成」：构造 `EvalResult(ts: now.toIso8601String(), day: dayString(now), ageBand: _selectedAgeBand, values: evalDimensionValues(_answers), answers: _answers)`，`await evalStore.append(result)`，`Navigator.maybePop()`。
 - 「返回修改」：回到第一题，不落盘。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `flutter test test/eval_screen_test.dart`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add lib/features/eval/eval_screen.dart test/eval_screen_test.dart
@@ -851,7 +854,7 @@ git commit -m "feat(step3): 评估页真实题库与复评对比" -m "Co-Authore
   - `class LineChart extends StatelessWidget { const LineChart({super.key, required this.labels, required this.series, this.maxY, this.height = 160}); }`
   - `labels.length` 与每个 `series.values.length` 一致；`null` 表示该日无点。
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```dart
 // test/line_chart_test.dart
@@ -883,12 +886,12 @@ testWidgets('0/1 个点显示占位文案', (tester) async {
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `flutter test test/line_chart_test.dart`
 Expected: FAIL，`LineChart` 未定义。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 - 统计所有 series 中非 null 点数；`< 2` → `Center(child: Text('数据还不够'))`。
 - `maxY ??= max(1.0, 所有非 null 值的最大值)`；比率图调用方传 `maxY: 1.0`。
@@ -899,12 +902,12 @@ Expected: FAIL，`LineChart` 未定义。
   - y 最大值标签（如 `100%` 或整数）。
 - 颜色由调用方传入，默认蓝 `Color(0xFF63B8FF)`。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `flutter test test/line_chart_test.dart`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add lib/core/ui/line_chart.dart test/line_chart_test.dart
@@ -938,7 +941,7 @@ git commit -m "feat(step3): 自绘折线图组件" -m "Co-Authored-By: Claude Co
   - `final progressProvider = FutureProvider<ProgressData>(...)`
   - `class ProgressScreen extends ConsumerWidget`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 `test/completion_codec_test.dart`：
 
@@ -1012,12 +1015,12 @@ testWidgets('概览显示三个数、周报与两个 Tab', (tester) async {
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `flutter test test/completion_codec_test.dart test/progress_screen_test.dart`
 Expected: FAIL，符号未定义。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 - `plan_models.dart`：把 `today_controller._decodeCompletions` 的逻辑提取为公开 `decodeDayCompletions`；新增 `encodeDayCompletions`。`today_controller._writeCompletion/_readCompletions` 改调它们，行为不变。
 - `record_store.dart`：在 `RecordStore` 抽象类里加具体默认方法：
@@ -1060,12 +1063,12 @@ Expected: FAIL，符号未定义。
 - `today_complete_view.dart`：在「去课程库看看」旁/下加 `OutlinedButton(onPressed: () => context.push('/progress'), child: Text('看进步'))`。
 - `today_screen_test.dart`：在完成引导后断言 `find.byIcon(Icons.insights), findsOneWidget`。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `flutter test test/completion_codec_test.dart test/progress_screen_test.dart test/record_store_test.dart test/today_screen_test.dart`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add lib/core/plan/plan_models.dart lib/core/record/record_store.dart lib/features/today/today_controller.dart lib/features/progress lib/app/router.dart lib/features/today/today_screen.dart lib/features/today/today_complete_view.dart test/completion_codec_test.dart test/progress_screen_test.dart test/record_store_test.dart test/today_screen_test.dart
@@ -1085,7 +1088,7 @@ git commit -m "feat(step3): 进步页概览与入口" -m "Co-Authored-By: Claude
 - Consumes: `WordProgress`。
 - Produces: `class WordListTab extends StatefulWidget { const WordListTab({super.key, required this.words}); final List<WordProgress> words; }`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```dart
 // test/word_list_tab_test.dart
@@ -1131,12 +1134,12 @@ testWidgets('筛选只看学习中', (tester) async {
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `flutter test test/word_list_tab_test.dart`
 Expected: FAIL，`WordListTab` 未定义。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 - 顶部 `Wrap`/`ListView` 筛选 `FilterChip`：全部 / 未学 / 学习中 / 已掌握；状态用 `WordStatus` 匹配。
 - 按 `categoryName` 分组，保持传入顺序；每组一个标题 + 词行。
@@ -1144,12 +1147,12 @@ Expected: FAIL，`WordListTab` 未定义。
 - 空筛选结果时显示「没有符合条件的词」。
 - 替换 `progress_screen.dart` 词表 Tab 的占位组件为 `WordListTab(words: data.snapshot.words)`。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `flutter test test/word_list_tab_test.dart test/progress_screen_test.dart`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add lib/features/progress/word_list_tab.dart lib/features/progress/progress_screen.dart test/word_list_tab_test.dart
@@ -1179,7 +1182,7 @@ git commit -m "feat(step3): 词表视图与状态筛选" -m "Co-Authored-By: Cla
   - `Future<void> dismissTodayHint(PrefsService prefs, TodayHintKind kind, String day)`
   - `class HintBanner extends StatelessWidget`（message、onTap、onDismiss）
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```dart
 // test/today_hints_test.dart
@@ -1252,12 +1255,12 @@ testWidgets('连续使用强化物显示饱和提示', (tester) async {
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `flutter test test/today_hints_test.dart`
 Expected: FAIL，`todayHintsProvider` 未定义；现有 `today_screen_test`/`today_flow_test` 可能因缺少 `evalStoreProvider` 报错。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 - `today_hints.dart`：
   - 读取 `today = dayString(nowProvider())`；
@@ -1269,12 +1272,12 @@ Expected: FAIL，`todayHintsProvider` 未定义；现有 `today_screen_test`/`to
 - `storage_keys.dart`：加两个关闭键。
 - 更新 `test/today_screen_test.dart` 与 `test/today_flow_test.dart` 的 overrides，加入 `evalStoreProvider.overrideWithValue(InMemoryEvalStore())`。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `flutter test test/today_hints_test.dart test/today_screen_test.dart test/today_flow_test.dart`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add lib/features/today/today_hints.dart lib/features/today/hint_banner.dart lib/core/storage/storage_keys.dart lib/features/today/today_screen.dart test/today_hints_test.dart test/today_screen_test.dart test/today_flow_test.dart
@@ -1306,7 +1309,7 @@ git commit -m "feat(step3): 今日页复评与饱和提示" -m "Co-Authored-By: 
   - `class ExportException implements Exception { const ExportException(this.message); final String message; }`
   - `class ExportService { ExportService({required this.recordStore, required this.evalStore, required this.fileSharer, required this.tempDir, required this.now}); Future<void> exportAll(); }`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```dart
 // test/export_builder_test.dart
@@ -1420,12 +1423,12 @@ testWidgets('无内容时点击导出只提示不分享', (tester) async {
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `flutter test test/export_builder_test.dart test/export_service_test.dart`
 Expected: FAIL，符号未定义。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 - `export_builder.dart`：按 `ts` 升序排序记录与评估；输出规格 §7 的 JSON；用 `jsonEncode`。
 - `file_sharer.dart`：
@@ -1442,12 +1445,12 @@ Expected: FAIL，符号未定义。
   - 若 `!data.hasRecords && data.evalHistory.isEmpty` → `SnackBar('还没有可导出的内容')`；
   - 否则构造 `ExportService` 并 `await exportAll()`；异常 → `SnackBar('导出失败：$e')`。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `flutter test test/export_builder_test.dart test/export_service_test.dart test/progress_screen_test.dart`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add lib/core/record/export_builder.dart lib/core/record/file_sharer.dart lib/core/record/export_service.dart lib/features/progress/progress_screen.dart lib/main.dart pubspec.yaml pubspec.lock test/export_builder_test.dart test/export_service_test.dart test/progress_screen_test.dart
@@ -1466,7 +1469,7 @@ git commit -m "feat(step3): 记录与评估一键导出" -m "Co-Authored-By: Cla
 - Consumes: `StorageKeys.seedMasteredWords`、`MasteryEvaluator`。
 - Produces: `completeOnboarding` 对已会词做并集，不覆盖。
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 在 `test/today_controller_test.dart` 追加：
 
@@ -1490,12 +1493,12 @@ test('引导完成合并已有已会词，不覆盖', () async {
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `flutter test test/today_controller_test.dart --plain-name "引导完成合并已有已会词，不覆盖"`
 Expected: FAIL，`food_0` 不在 `seeded` 中。
 
-- [ ] **Step 3: 实现**
+- [x] **Step 3: 实现**
 
 `completeOnboarding` 开头：
 
@@ -1507,12 +1510,12 @@ final mergedSeeded = {...existingSeeded, ...seededWordIds};
 
 用 `mergedSeeded` 替代 `seededWordIds` 传入 `MasteryEvaluator.evaluateAll` 并写回 prefs。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `flutter test test/today_controller_test.dart`
 Expected: PASS。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add lib/features/today/today_controller.dart test/today_controller_test.dart
@@ -1526,7 +1529,7 @@ git commit -m "fix(step3): 引导完成合并已会词而非覆盖" -m "Co-Autho
 **Files:**
 - 无新增代码；发现问题回到对应任务修复并重跑。
 
-- [ ] **Step 1: 静态分析与全量测试**
+- [x] **Step 1: 静态分析与全量测试**
 
 Run:
 ```bash
@@ -1535,12 +1538,12 @@ flutter test
 ```
 Expected：`No issues found!`，全部测试 PASS。
 
-- [ ] **Step 2: 构建 debug APK**
+- [x] **Step 2: 构建 debug APK**
 
 Run: `flutter build apk --debug`
 Expected：生成 `build\app\outputs\flutter-apk\app-debug.apk`。中文路径下 aapt 的 `Illegal byte sequence` 警告为非致命现象。
 
-- [ ] **Step 3: 人工验收（家长视角）**
+- [ ] **Step 3: 人工验收（家长视角）** <!-- 待真机验收 -->
 
 1. 构造一周记录，核对进步页三个数与两条曲线；
 2. 词表状态与「卡住」徽标符合预期；
@@ -1549,7 +1552,7 @@ Expected：生成 `build\app\outputs\flutter-apk\app-debug.apk`。中文路径�
 5. 点击导出，系统分享面板出现，JSON 含记录与评估；
 6. 引导期在词库管理勾「已会」→ 返回完成引导 → 该词仍是已掌握。
 
-- [ ] **Step 4: 如有修复则提交**
+- [x] **Step 4: 如有修复则提交** <!-- 条件不成立：无修复 -->
 
 ```bash
 git add -A
