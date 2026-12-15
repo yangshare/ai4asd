@@ -189,4 +189,40 @@ void main() {
     expect(practiceCardCount(categoryOf(3)), 3);
     expect(practiceCardCount(categoryOf(10)), 3);
   });
+
+  test('4 种题型：每回合候选卡与目标卡 label 唯一', () {
+    final category = categoryOf(10);
+    for (final template in [
+      PracticeTemplate.sayWord,
+      PracticeTemplate.listenTap,
+      PracticeTemplate.tapSelect,
+      PracticeTemplate.dragDrop,
+    ]) {
+      final pool = buildPracticeRounds(
+        category: category,
+        template: template,
+        cardCount: practiceCardCount(category),
+        rng: Random(7),
+      );
+
+      expect(pool.roundPool, isNotEmpty, reason: template.id);
+      for (final round in pool.roundPool) {
+        final questionLabels = round.questionCards.map((c) => c.label).toList();
+        expect(
+          questionLabels.toSet().length,
+          questionLabels.length,
+          reason: '${template.id} 候选卡 label 重复',
+        );
+        if (template == PracticeTemplate.dragDrop) {
+          final destLabels = round.destCards.map((c) => c.label).toList();
+          expect(
+            destLabels.toSet().length,
+            destLabels.length,
+            reason: 'dragDrop 目标卡 label 重复',
+          );
+          expect(questionLabels.toSet(), destLabels.toSet());
+        }
+      }
+    }
+  });
 }

@@ -168,13 +168,13 @@ void main() {
       expect(icon.size, 120);
       expect(icon.color, const Color(0xAA4CAF50));
       expect(find.byIcon(Icons.cancel), findsNothing);
-      expect(
+      final ignorePointer = tester.widget<IgnorePointer>(
         find.descendant(
           of: find.byType(VerdictBadge),
           matching: find.byType(IgnorePointer),
         ),
-        findsOneWidget,
       );
+      expect(ignorePointer.ignoring, isTrue);
     });
 
     testWidgets('incorrect：显示红色 ✗（size 120、IgnorePointer）', (tester) async {
@@ -190,13 +190,13 @@ void main() {
       expect(icon.size, 120);
       expect(icon.color, const Color(0x99E53935));
       expect(find.byIcon(Icons.check_circle), findsNothing);
-      expect(
+      final ignorePointer = tester.widget<IgnorePointer>(
         find.descendant(
           of: find.byType(VerdictBadge),
           matching: find.byType(IgnorePointer),
         ),
-        findsOneWidget,
       );
+      expect(ignorePointer.ignoring, isTrue);
     });
 
     testWidgets('skipped：不渲染任何图标', (tester) async {
@@ -274,7 +274,12 @@ void main() {
         );
       }
 
-      await tester.pump(const Duration(milliseconds: 700));
+      // 窗口结束前 1ms 仍可见（防"一出现就消失"的回归）。
+      await tester.pump(
+        RoundEngine.wrongFeedbackWindow - const Duration(milliseconds: 1),
+      );
+      expect(find.byIcon(Icons.cancel), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1));
       expect(find.byIcon(Icons.cancel), findsNothing);
     });
 
@@ -306,7 +311,12 @@ void main() {
         );
       }
 
-      await tester.pump(const Duration(milliseconds: 900));
+      // 窗口结束前 1ms 仍可见（防"一出现就消失"的回归）。
+      await tester.pump(
+        RoundEngine.feedbackWindow - const Duration(milliseconds: 1),
+      );
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1));
       expect(find.text('第 2/4 题'), findsOneWidget);
       expect(find.byIcon(Icons.check_circle), findsNothing);
       expect(container.read(roundEngineProvider).roundIndex, 1);
@@ -390,7 +400,12 @@ void main() {
         );
       }
 
-      await tester.pump(const Duration(milliseconds: 700));
+      // 窗口结束前 1ms 仍可见（防"一出现就消失"的回归）。
+      await tester.pump(
+        RoundEngine.wrongFeedbackWindow - const Duration(milliseconds: 1),
+      );
+      expect(find.byIcon(Icons.cancel), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1));
       expect(find.byIcon(Icons.cancel), findsNothing);
     });
 
@@ -422,7 +437,12 @@ void main() {
         );
       }
 
-      await tester.pump(const Duration(milliseconds: 900));
+      // 窗口结束前 1ms 仍可见（防"一出现就消失"的回归）。
+      await tester.pump(
+        RoundEngine.feedbackWindow - const Duration(milliseconds: 1),
+      );
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1));
       expect(find.text('第 2/4 题'), findsOneWidget);
       expect(find.byIcon(Icons.check_circle), findsNothing);
       expect(container.read(roundEngineProvider).roundIndex, 1);
@@ -446,7 +466,12 @@ void main() {
       expect(check, findsOneWidget);
       _expectIconInside(tester, find.byKey(cardKey), check);
 
-      await tester.pump(const Duration(milliseconds: 900));
+      // 窗口结束前 1ms 仍可见（防"一出现就消失"的回归）。
+      await tester.pump(
+        RoundEngine.feedbackWindow - const Duration(milliseconds: 1),
+      );
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1));
       expect(find.text('第 2/4 题'), findsOneWidget);
       expect(find.byIcon(Icons.check_circle), findsNothing);
 

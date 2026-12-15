@@ -5,7 +5,8 @@ import '../engine/judging.dart';
 /// 答对/答错瞬时反馈徽标（对=绿色勾；错=红色叉）。
 ///
 /// 由模板叠加在目标卡片内（`Positioned.fill`）：不改变卡片布局、不拦截点击。
-/// 仅 correct / incorrect 渲染；skipped（以及未传入时的 null）不渲染。
+/// [kind] 非空必填；仅 correct / incorrect 渲染图标，skipped 渲染空占位
+/// （引擎对 skipped 本就立即切题，不会出现该值）。
 class VerdictBadge extends StatelessWidget {
   const VerdictBadge({super.key, required this.kind});
 

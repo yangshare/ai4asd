@@ -28,7 +28,7 @@
   - 向模板传 `verdict: state.lastVerdict`；
   - 删除 `_VerdictFlash` 及仅为它存在的 `Stack`（正文直接为 `Column(_TopBar, Expanded(body))`）。
 - 新增共享组件 `VerdictBadge`（`lib/features/training/widgets/verdict_badge.dart`）：
-  - 入参 `VerdictKind kind`；仅 `correct` / `incorrect` 渲染，`skipped` 或 `null` 不渲染（引擎对 skipped 本就立即切题，不会出现该值）；
+  - 入参 `VerdictKind kind`（非空必填）；仅 `correct` / `incorrect` 渲染图标，`skipped` 渲染空占位（引擎对 skipped 本就立即切题，不会出现该值）；
   - `IgnorePointer` + 居中 `Icon`：正确 `Icons.check_circle` 颜色 `Color(0xAA4CAF50)`；错误 `Icons.cancel` 颜色 `Color(0x99E53935)`；`size: 120`（与现 `_VerdictFlash` 完全一致）；
   - 模板将卡片包在 `Stack` 中，图标通过 `Positioned.fill(child: VerdictBadge(...))` 叠在目标卡上，**不改变卡片尺寸与布局、不拦截点击**。
 - 引擎状态不改：模板只读 `args.verdict`，不新增 provider 或字段；判定逻辑、计时器、音效、记录、结算均不变。
