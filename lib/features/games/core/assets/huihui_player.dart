@@ -7,7 +7,8 @@ import '../widgets/game_placeholder.dart';
 import 'game_asset_image.dart';
 import 'game_asset_resolver.dart';
 
-/// 灰灰序列帧播放器：12fps；循环动画（idle/dance）循环，其余播完停末帧。
+/// 灰灰序列帧播放器：默认 12fps（idle 1 秒/帧）；循环动画（idle/dance）循环，
+/// 其余播完停末帧。
 class HuihuiPlayer extends ConsumerStatefulWidget {
   const HuihuiPlayer({
     super.key,
@@ -69,7 +70,9 @@ class _HuihuiPlayerState extends ConsumerState<HuihuiPlayer>
       _ticker.stop();
       return;
     }
-    final rawIndex = (elapsed.inMicroseconds / (1000000 / 12)).floor();
+    final frameMicros =
+        GameAssetResolver.huihuiFrameDuration(_anim).inMicroseconds;
+    final rawIndex = (elapsed.inMicroseconds / frameMicros).floor();
     final loop = GameAssetResolver.isHuihuiLoop(_anim);
     if (!loop && rawIndex >= _frames.length) {
       if (_finished) return;

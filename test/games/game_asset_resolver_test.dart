@@ -10,6 +10,9 @@ import 'package:ai4asd/features/games/core/assets/huihui_player.dart';
 import 'package:ai4asd/features/games/core/games_providers.dart';
 import 'package:ai4asd/features/games/core/widgets/game_placeholder.dart';
 
+String _currentRef(WidgetTester tester) =>
+    tester.widget<GameAssetImage>(find.byType(GameAssetImage)).assetRef;
+
 void main() {
   test('resolve 路径规则', () {
     final dir = Directory.systemTemp.createTempSync('ai4asd_resolve_');
@@ -58,6 +61,21 @@ void main() {
     expect(GameAssetResolver.isHuihuiLoop('huihui_dance'), isTrue);
     expect(GameAssetResolver.isHuihuiLoop('walk'), isFalse);
     expect(resolver.huihuiFrames('unknown'), isEmpty);
+  });
+
+  test('huihuiFrameDuration：idle 1 秒/帧，其余 12fps', () {
+    expect(GameAssetResolver.huihuiDefaultFrameDuration,
+        const Duration(microseconds: 83333));
+    expect(GameAssetResolver.huihuiIdleFrameDuration,
+        const Duration(seconds: 1));
+    expect(GameAssetResolver.huihuiFrameDuration('idle'),
+        const Duration(seconds: 1));
+    expect(GameAssetResolver.huihuiFrameDuration('huihui_idle'),
+        const Duration(seconds: 1));
+    expect(GameAssetResolver.huihuiFrameDuration('happy'),
+        const Duration(microseconds: 83333));
+    expect(GameAssetResolver.huihuiFrameDuration('dance'),
+        const Duration(microseconds: 83333));
   });
 
   test('reportMissing 去重写日志且可跨实例去重', () {
@@ -146,6 +164,57 @@ void main() {
     await tester.pumpWidget(build(after: 'idle'));
     await tester.pump();
     expect(find.byKey(const ValueKey('huihui-frame-idle-0')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiPlayer idle 按 1 秒/帧循环', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('ai4asd_huihui_idle_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final resolver = GameAssetResolver(gamesDir: dir);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(resolver),
+      ],
+      child: const MaterialApp(
+        home: Center(child: HuihuiPlayer(animId: 'idle', size: 100)),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(
+      _currentRef(tester),
+      'assets/games/common/huihui/huihui_idle/huihui_idle_0001.png',
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      _currentRef(tester),
+      'assets/games/common/huihui/huihui_idle/huihui_idle_0002.png',
+    );
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(
+      _currentRef(tester),
+      'assets/games/common/huihui/huihui_idle/huihui_idle_0001.png',
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiPlayer 非 idle 仍按 12fps', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('ai4asd_huihui_clap_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final resolver = GameAssetResolver(gamesDir: dir);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(resolver),
+      ],
+      child: const MaterialApp(
+        home: Center(child: HuihuiPlayer(animId: 'clap', size: 100)),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    expect(
+      _currentRef(tester),
+      'assets/games/common/huihui/huihui_clap/huihui_clap_0006.png',
+    );
     await tester.pumpWidget(const SizedBox());
   });
 }

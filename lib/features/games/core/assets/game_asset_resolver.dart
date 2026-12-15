@@ -34,6 +34,16 @@ class GameAssetResolver {
     'dance': true,
   };
 
+  static const Duration huihuiDefaultFrameDuration =
+      Duration(microseconds: 83333); // 12fps
+  static const Duration huihuiIdleFrameDuration = Duration(seconds: 1);
+
+  /// 灰灰动画帧间隔：idle 两帧呼吸循环为 1 秒/帧，其余动画 12fps。
+  static Duration huihuiFrameDuration(String animId) =>
+      normalizeAnimId(animId) == 'idle'
+          ? huihuiIdleFrameDuration
+          : huihuiDefaultFrameDuration;
+
   /// 配置引用 → 相对 `assets/` 根的 key（`Image.asset` 可用）。
   String resolve(String ref) {
     final value = ref.trim();
