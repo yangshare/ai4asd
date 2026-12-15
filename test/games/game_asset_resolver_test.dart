@@ -92,11 +92,13 @@ void main() {
         ),
       ),
     ));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(GamePlaceholder), findsOneWidget);
     expect(find.text('ui_not_exist@2x.png'), findsOneWidget);
     final log = File('${dir.path}/manifest_missing.log');
     expect(log.existsSync(), isTrue);
     expect(log.readAsStringSync(), contains('缺失素材: ui_not_exist@2x.png'));
+    await tester.pumpWidget(const SizedBox());
   });
 }
