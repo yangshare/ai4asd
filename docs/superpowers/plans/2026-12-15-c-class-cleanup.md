@@ -2,6 +2,9 @@
 
 > **面向 AI 代理的工作者：** 必需子技能：使用 superpowers:subagent-driven-development（推荐）或 superpowers:executing-plans 逐任务实现此计划。步骤使用复选框（`- [ ]`）语法来跟踪进度。
 
+> **进度口径**：本文件的复选框于 2026-12-15 按 git log 与执行记录补勾（原执行时未回填）；
+> 全部步骤均已完成。以 git log 与代码为准。
+
 **目标：** 清掉 C1–C8 八项小遗留，使文档与代码一致、测试断言补齐、导出测试的并发偶发失败消除；零生产逻辑改动。
 
 **架构：** 全部改动落在文档、注释与测试上，按设计 §7 分四组独立提交（每组可单独 `git revert`）。测试侧只加回归护栏，不改任何生产代码行为。C6 的 427 个复选框用一个「先全部校验、再统一落盘」的 PowerShell 脚本批量回填。
@@ -65,12 +68,12 @@
 
 设计 §7 的四组提交不含这两份文档，但成功标准要求工作区干净，故先单独入库。
 
-- [ ] **步骤 1：确认当前状态**
+- [x] **步骤 1：确认当前状态**
 
   运行：`git status --porcelain`
   预期：只列出 `?? docs/superpowers/plans/2026-12-15-c-class-cleanup.md` 与 `?? docs/superpowers/specs/2026-12-15-c-class-cleanup-design.md`。
 
-- [ ] **步骤 2：Commit**
+- [x] **步骤 2：Commit**
 
   ```powershell
   git add docs/superpowers/specs/2026-12-15-c-class-cleanup-design.md docs/superpowers/plans/2026-12-15-c-class-cleanup.md
@@ -89,7 +92,7 @@
 - 修改：`test/practice_feedback_test.dart`（VerdictBadge group 2 处；点错用例 2 处；点对用例 3 处）
 - 修改：`test/practice_rounds_test.dart`（末尾新增 1 个用例）
 
-- [ ] **步骤 1：C1 修正 `VerdictBadge` 类注释**
+- [x] **步骤 1：C1 修正 `VerdictBadge` 类注释**
 
   `lib/features/training/widgets/verdict_badge.dart`，把
 
@@ -108,7 +111,7 @@
 
   只改注释，不动 `build`。
 
-- [ ] **步骤 2：C1 同步规格 §3 同一句**
+- [x] **步骤 2：C1 同步规格 §3 同一句**
 
   `docs/superpowers/specs/2026-12-15-practice-verdict-anchor-design.md` 第 31 行，把
 
@@ -122,7 +125,7 @@
   - 入参 `VerdictKind kind`（非空必填）；仅 `correct` / `incorrect` 渲染图标，`skipped` 渲染空占位（引擎对 skipped 本就立即切题，不会出现该值）；
   ```
 
-- [ ] **步骤 3：C3 断言 `IgnorePointer.ignoring`**
+- [x] **步骤 3：C3 断言 `IgnorePointer.ignoring`**
 
   `test/practice_feedback_test.dart` 的 `VerdictBadge` group 里，下面这段出现 2 次（correct / incorrect 用例各一处），两处都替换：
 
@@ -148,7 +151,7 @@
         expect(ignorePointer.ignoring, isTrue);
   ```
 
-- [ ] **步骤 4：C2 点错用例加边界前断言（2 处）**
+- [x] **步骤 4：C2 点错用例加边界前断言（2 处）**
 
   下面这段出现 2 次且文本完全相同（找一找、听一听的「点错：✗ 锚定在被点卡上，700ms 后消失」各一处），两处都替换：
 
@@ -169,7 +172,7 @@
         expect(find.byIcon(Icons.cancel), findsNothing);
   ```
 
-- [ ] **步骤 5：C2 点对用例加边界前断言（3 处）**
+- [x] **步骤 5：C2 点对用例加边界前断言（3 处）**
 
   下面这段出现 3 次且文本完全相同（找一找、听一听、认一认的「点对 / 说对了」用例各一处），三处都替换：
 
@@ -194,7 +197,7 @@
 
   不要动另外 3 处 `milliseconds: 900`（「回合切换后新回合无残留图标」、认一认第二次判定、拖一拖结算）——设计 §4.2 只要求 3 处。
 
-- [ ] **步骤 6：确认替换范围**
+- [x] **步骤 6：确认替换范围**
 
   运行：
 
@@ -205,7 +208,7 @@
 
   预期：第一条无输出；第二条恰好 3 处。
 
-- [ ] **步骤 7：静态分析 + 反馈测试**
+- [x] **步骤 7：静态分析 + 反馈测试**
 
   运行：`flutter analyze`
   预期：`No issues found!`
@@ -213,7 +216,7 @@
   运行：`flutter test test/practice_feedback_test.dart`
   预期：`All tests passed!`，25 例。
 
-- [ ] **步骤 8：C4 新增 label 唯一用例**
+- [x] **步骤 8：C4 新增 label 唯一用例**
 
   `test/practice_rounds_test.dart`，在 `practiceCardCount = min(3, N)` 用例之后、`main` 的收尾 `}` 之前插入：
 
@@ -257,12 +260,12 @@
 
   `categoryOf`、`Random`、`PracticeTemplate`、`practiceCardCount` 该文件已引入，无需加 import。
 
-- [ ] **步骤 9：运行回合生成测试**
+- [x] **步骤 9：运行回合生成测试**
 
   运行：`flutter test test/practice_rounds_test.dart`
   预期：`All tests passed!`，10 例（原 9 例 + 新增 1 例）。
 
-- [ ] **步骤 10：Commit（提交组 1）**
+- [x] **步骤 10：Commit（提交组 1）**
 
   ```powershell
   git add lib/features/training/widgets/verdict_badge.dart docs/superpowers/specs/2026-12-15-practice-verdict-anchor-design.md test/practice_feedback_test.dart test/practice_rounds_test.dart
@@ -277,7 +280,7 @@
 - 修改：`docs/superpowers/specs/2026-12-14-practice-layout-optimization-design.md`（§6.2）
 - 修改：`README.md:5`
 
-- [ ] **步骤 1：C5 补齐布局规格 §6.2**
+- [x] **步骤 1：C5 补齐布局规格 §6.2**
 
   `docs/superpowers/specs/2026-12-14-practice-layout-optimization-design.md` 的 `### 6.2 新增测试断言（845×480）` 下，在现有 3 条之后追加 3 条：
 
@@ -289,7 +292,7 @@
 
   标题保持不动。对应的三个用例在 `test/practice_screen_test.dart`，本次不改测试。
 
-- [ ] **步骤 2：C8 README 首段**
+- [x] **步骤 2：C8 README 首段**
 
   `README.md` 第 5 行，把
 
@@ -303,17 +306,17 @@
   自闭症儿童训练 App（Flutter）——定位为「每日训练助手」：每天告诉家长练什么、让孩子在真实生活里开口、自动记录并展示进步。内容以本地词库（8 类 67 词）为唯一入口，全功能离线可用。
   ```
 
-- [ ] **步骤 3：核对改动**
+- [x] **步骤 3：核对改动**
 
   运行：`git diff -- README.md docs/superpowers/specs/2026-12-14-practice-layout-optimization-design.md`
   预期：README 恰好 1 行替换（1 增 1 删）；布局规格恰好新增 3 行。
 
-- [ ] **步骤 4：静态分析**
+- [x] **步骤 4：静态分析**
 
   运行：`flutter analyze`
   预期：`No issues found!`
 
-- [ ] **步骤 5：Commit（提交组 2）**
+- [x] **步骤 5：Commit（提交组 2）**
 
   ```powershell
   git add README.md docs/superpowers/specs/2026-12-14-practice-layout-optimization-design.md
@@ -340,7 +343,7 @@
 | `step2.md:4868` | 步骤 3：真机手测清单 | 2026-12-13 用户确认 8 条手测完成 |
 | `practice.md:2801-2804` | 完成定义 4 项 | analyze / test / build apk / grep 均有实测记录 |
 
-- [ ] **步骤 1：写入回填脚本**
+- [x] **步骤 1：写入回填脚本**
 
   用 Write 工具把下面内容保存为 `C:\Users\Administrator\AppData\Local\Temp\c6_backfill.ps1`（UTF-8，需在 PowerShell 7 下运行）。脚本是「两段式」：先对 8 个文件全部校验并生成新内容，全部通过后才统一落盘；任何一处锚点不符即抛错，不写任何文件。
 
@@ -443,13 +446,13 @@
   }
   ```
 
-- [ ] **步骤 2：运行脚本**
+- [x] **步骤 2：运行脚本**
 
   在仓库根目录运行：`& "C:\Users\Administrator\AppData\Local\Temp\c6_backfill.ps1"`
   预期：输出 8 行 `updated: …\docs\superpowers\plans\<文件名>`。
   若抛错：不要改脚本去迁就，先按报错键核对行号与原文。
 
-- [ ] **步骤 3：核对逐文件计数**
+- [x] **步骤 3：核对逐文件计数**
 
   运行：
 
@@ -481,7 +484,7 @@
 
   合计 441 勾 / 6 未勾 / 447。
 
-- [ ] **步骤 4：核对未勾项与条件注释**
+- [x] **步骤 4：核对未勾项与条件注释**
 
   运行：
 
@@ -495,12 +498,12 @@
 
   预期：第一条恰好 6 行，每行以 `<!-- 待真机验收 -->` 结尾；第二条恰好 5 行；第三条列出 8 个文件，`2026-12-12-today-plan-reset.md` 与本计划自身都不在其中（本计划已在任务 0 入库，不在 diff 里）。
 
-- [ ] **步骤 5：静态分析**
+- [x] **步骤 5：静态分析**
 
   运行：`flutter analyze`
   预期：`No issues found!`
 
-- [ ] **步骤 6：Commit（提交组 3）**
+- [x] **步骤 6：Commit（提交组 3）**
 
   ```powershell
   git add docs/superpowers/plans
@@ -516,7 +519,7 @@
 
 **为什么不用 `Completer`**：见开头「与设计的偏差」。导出链在假异步区启动，真实 I/O 的续体只有 `tester.pump()` 能冲刷，所以必须「让出真实事件循环」与 `pump` 交替进行；`Completer` 在这条链上没有任何优势，反而引入死锁风险。
 
-- [ ] **步骤 1：隔离临时目录并去掉时间预算**
+- [x] **步骤 1：隔离临时目录并去掉时间预算**
 
   `test/progress_screen_test.dart`，把
 
@@ -562,7 +565,7 @@
 
   `_RecordingSharer`、`_pumpProgress`、清理导出文件的 `addTearDown` 均不改。`dart:io` 该文件已引入。
 
-- [ ] **步骤 2：静态分析 + 单文件测试**
+- [x] **步骤 2：静态分析 + 单文件测试**
 
   运行：`flutter analyze`
   预期：`No issues found!`
@@ -573,7 +576,7 @@
   运行：`Get-ChildItem $env:TEMP -Directory -Filter "progress_export*"`
   预期：无输出（专属目录已由 `addTearDown` 清理）。
 
-- [ ] **步骤 3：默认并发全量，连续 3 次**
+- [x] **步骤 3：默认并发全量，连续 3 次**
 
   运行：
 
@@ -583,19 +586,19 @@
 
   预期：三次都是 `All tests passed!`，测试数 355（基线 354 + 任务 1 新增 1 例）。
 
-- [ ] **步骤 4：串行全量**
+- [x] **步骤 4：串行全量**
 
   运行：`flutter test --concurrency=1`
   预期：`All tests passed!`，355 例。
 
-- [ ] **步骤 5：Commit（提交组 4）**
+- [x] **步骤 5：Commit（提交组 4）**
 
   ```powershell
   git add test/progress_screen_test.dart
   git commit -m "test(cleanup): 消除导出测试的并发偶发失败" -m "Co-Authored-By: Claude Code <noreply@anthropic.com>"
   ```
 
-- [ ] **步骤 6：最终核对**
+- [x] **步骤 6：最终核对**
 
   运行：`git status --porcelain`
   预期：无输出。

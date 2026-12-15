@@ -205,22 +205,26 @@ void main() {
         rng: Random(7),
       );
 
-      expect(pool.roundPool, isNotEmpty, reason: template.id);
+      expect(pool.roundPool, isNotEmpty, reason: '${template.id} 未生成回合');
       for (final round in pool.roundPool) {
         final questionLabels = round.questionCards.map((c) => c.label).toList();
         expect(
           questionLabels.toSet().length,
           questionLabels.length,
-          reason: '${template.id} 候选卡 label 重复',
+          reason: '${template.id} 候选卡 label 重复：$questionLabels',
         );
         if (template == PracticeTemplate.dragDrop) {
           final destLabels = round.destCards.map((c) => c.label).toList();
           expect(
             destLabels.toSet().length,
             destLabels.length,
-            reason: 'dragDrop 目标卡 label 重复',
+            reason: '${template.id} 目标卡 label 重复：$destLabels',
           );
-          expect(questionLabels.toSet(), destLabels.toSet());
+          expect(
+            questionLabels.toSet(),
+            destLabels.toSet(),
+            reason: '${template.id} 候选卡与目标卡集合不一致',
+          );
         }
       }
     }
