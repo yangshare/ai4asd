@@ -82,6 +82,8 @@ class G1Screen extends StatelessWidget {
   Widget _build(BuildContext context) {
     final c = controller;
     final demo = phase == GamePhase.demo && c.demoActive;
+    final inReward =
+        phase == GamePhase.trial && !demo && c.state == G1State.s6;
     return Stack(
       children: [
         Positioned.fill(
@@ -102,6 +104,7 @@ class G1Screen extends StatelessWidget {
             onTap: c.replayPrompt,
             child: HuihuiPlayer(
               animId: c.vocal || c.state == G1State.s6 ? 'happy' : 'idle',
+              afterAnimId: inReward ? 'dance' : null,
               size: 300,
             ),
           ),
@@ -120,7 +123,7 @@ class G1Screen extends StatelessWidget {
             ),
           ),
         if (!demo && c.state == G1State.s5) _giverOverlay(c),
-        if (!demo && c.state == G1State.s6) ..._rewardOverlay(),
+        if (inReward) ..._rewardOverlay(),
       ],
     );
   }
@@ -272,11 +275,6 @@ class G1Screen extends StatelessWidget {
 
   List<Widget> _rewardOverlay() => const [
         Positioned.fill(child: GameCelebration()),
-        Positioned(
-          left: 760,
-          top: 200,
-          child: HuihuiPlayer(animId: 'dance', size: 400),
-        ),
       ];
 }
 
