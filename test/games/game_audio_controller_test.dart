@@ -261,6 +261,24 @@ void main() {
     await seg;
   });
 
+  test('onStarted 在当前语音真正开始时回报其时长（含队列）', () async {
+    backend.durationValue = const Duration(seconds: 4);
+    final started = <Duration?>[];
+    final first = audio.playVoice('voice_a.wav', onStarted: started.add);
+    final second = audio.playVoice('voice_b.wav', onStarted: started.add);
+    await flush();
+    expect(started, [const Duration(seconds: 4)]);
+    expect(audio.lastVoiceDuration, const Duration(seconds: 4));
+    backend.complete('voice');
+    await flush();
+    expect(started.length, 2);
+    expect(started.last, const Duration(seconds: 4));
+    backend.complete('voice');
+    await flush();
+    await first;
+    await second;
+  });
+
   test('旧语音异步 play 返回后不会停止新语音', () async {
     const keyA = 'games/common/voice/voice_a.wav';
     const keyC = 'games/common/voice/voice_c.wav';

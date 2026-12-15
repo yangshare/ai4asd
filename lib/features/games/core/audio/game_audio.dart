@@ -3,10 +3,13 @@ abstract class GameAudio {
   Duration? get lastVoiceDuration;
   String? get lastVoiceRef;
 
+  /// [onStarted] 在该条语音真正开始播放（或轮到队列中的该条）时回调，
+  /// 参数为该条语音的时长（未知时为 null），用于同步逐字高亮等。
   Future<void> playVoice(
     String ref, {
     bool queue = true,
     bool interrupt = false,
+    void Function(Duration? duration)? onStarted,
   });
 
   Future<void> playVoiceSegment(

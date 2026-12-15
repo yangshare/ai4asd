@@ -189,6 +189,10 @@ class FakeGameAudio implements GameAudio {
   Duration? lastVoiceDuration = const Duration(seconds: 2);
   @override
   String? lastVoiceRef;
+
+  /// 按 ref 配置该条语音的时长（未配置时沿用 [lastVoiceDuration]），
+  /// 用于区分上一段语音与当前语音的时长。
+  final Map<String, Duration?> voiceDurations = {};
   final List<String> voiceLog = [];
   final List<String> sfxLog = [];
   final List<String> rewardLog = [];
@@ -207,9 +211,15 @@ class FakeGameAudio implements GameAudio {
     String ref, {
     bool queue = true,
     bool interrupt = false,
+    void Function(Duration? duration)? onStarted,
   }) {
     voiceLog.add(ref);
     lastVoiceRef = ref;
+    final duration = voiceDurations.containsKey(ref)
+        ? voiceDurations[ref]
+        : lastVoiceDuration;
+    lastVoiceDuration = duration;
+    onStarted?.call(duration);
     if (autoCompleteVoice) return Future.value();
     final completer = Completer<void>();
     _voicePending.add(completer);

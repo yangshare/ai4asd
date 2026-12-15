@@ -181,9 +181,20 @@ class G1Controller extends ChangeNotifier {
     _state = G1State.s3;
     _highlightFraction = 0;
     notifyListeners();
-    _startHighlight();
     unawaited(
-      audio.playVoice(selected.voice, queue: false, interrupt: true).then((_) {
+      audio.playVoice(
+        selected.voice,
+        queue: false,
+        interrupt: true,
+        onStarted: (duration) {
+          if (_disposed ||
+              generation != _generation ||
+              _state != G1State.s3) {
+            return;
+          }
+          _startHighlight(duration);
+        },
+      ).then((_) {
         if (_disposed || generation != _generation || _state != G1State.s3) {
           return;
         }
@@ -193,11 +204,11 @@ class G1Controller extends ChangeNotifier {
     );
   }
 
-  void _startHighlight() {
+  void _startHighlight(Duration? duration) {
     _highlightTimer?.cancel();
     final started = scheduler.now();
     final rawTotal =
-        (audio.lastVoiceDuration ?? const Duration(seconds: 2)).inMilliseconds;
+        (duration ?? const Duration(seconds: 2)).inMilliseconds;
     final total = rawTotal <= 0 ? 2000 : rawTotal;
     void tick() {
       if (_disposed || _state != G1State.s3) return;

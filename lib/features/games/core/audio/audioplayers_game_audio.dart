@@ -133,9 +133,10 @@ class _AudioplayersBackend implements GameAudioBackend {
 }
 
 class _VoiceItem {
-  _VoiceItem(this.ref);
+  _VoiceItem(this.ref, {this.onStarted});
 
   final String ref;
+  final void Function(Duration? duration)? onStarted;
   final Completer<void> done = Completer<void>();
 }
 
@@ -185,9 +186,10 @@ class AudioplayersGameAudio implements GameAudio {
     String ref, {
     bool queue = true,
     bool interrupt = false,
+    void Function(Duration? duration)? onStarted,
   }) async {
     if (_disposed) return;
-    final item = _VoiceItem(ref);
+    final item = _VoiceItem(ref, onStarted: onStarted);
     if (interrupt || !queue) {
       await _resetVoiceChannel();
       _currentVoice = item;
@@ -241,6 +243,7 @@ class AudioplayersGameAudio implements GameAudio {
         return;
       }
       if (d != null && d > Duration.zero) _lastVoiceDuration = d;
+      item.onStarted?.call(d);
     } catch (_) {
       resolver.reportMissing(item.ref);
       if (identical(_currentVoice, item)) {

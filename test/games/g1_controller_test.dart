@@ -88,6 +88,34 @@ void main() {
     expect(event.toJson().keys.length, 12);
   });
 
+  test('S3 高亮按当前语音时长推进（区分上一段语音时长与 2 秒兜底）', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    env.audio.voiceDurations['voice_g1_ask_01.wav'] =
+        const Duration(seconds: 6);
+    final c = await _make(env);
+    addTearDown(c.dispose);
+    c.startTrial();
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.state, G1State.s2);
+    expect(env.audio.lastVoiceDuration, const Duration(seconds: 6));
+    final option = c.options.firstWhere((o) => !o.isNo);
+    env.audio.voiceDurations[option.item.voice] = const Duration(seconds: 4);
+    c.tapOption(option);
+    expect(c.state, G1State.s3);
+    expect(c.highlightFraction, 0);
+    env.scheduler.advance(const Duration(seconds: 1));
+    await flush();
+    // 当前语音 4s：1s 后应为 0.25（旧时长 6s 为 0.167，2s 兜底为 0.5）。
+    expect(c.highlightFraction, closeTo(0.25, 0.03));
+    env.scheduler.advance(const Duration(seconds: 1));
+    await flush();
+    expect(c.highlightFraction, closeTo(0.5, 0.03));
+    env.audio.completeNextVoice();
+    await flush();
+  });
+
   test('一轮 4 题、兑现人轮换、streak 过关推进 L2', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
