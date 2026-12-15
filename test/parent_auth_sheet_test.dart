@@ -5,14 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ai4asd/app/app.dart';
 import 'package:ai4asd/app/router.dart';
-import 'package:ai4asd/content/mock/mock_content_repository.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';
 import 'package:ai4asd/core/audio/silent_audio_service.dart';
 import 'package:ai4asd/core/clock.dart';
 import 'package:ai4asd/core/record/record_store.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
-import 'package:ai4asd/features/training/training_screen.dart';
 
 import 'support/test_data.dart';
 
@@ -23,9 +21,6 @@ Future<void> _pumpApp(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         sharedPrefsProvider.overrideWithValue(prefs),
-        contentRepositoryProvider.overrideWithValue(
-          const MockContentRepository(),
-        ),
         recordStoreProvider.overrideWithValue(InMemoryRecordStore()),
         wordBankRepositoryProvider.overrideWithValue(
           const FakeWordBankRepository(),

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ai4asd/content/content_repository.dart';
+import 'package:ai4asd/content/models/course_round_set.dart';
 import 'package:ai4asd/content/models/training_mode.dart';
 import 'package:ai4asd/content/models/training_round.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';

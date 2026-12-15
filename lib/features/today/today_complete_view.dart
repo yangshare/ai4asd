@@ -38,8 +38,8 @@ class TodayCompleteView extends StatelessWidget {
             runSpacing: 8,
             children: [
               OutlinedButton(
-                onPressed: () => context.push('/library'),
-                child: const Text('去课程库看看'),
+                onPressed: () => context.push('/practice'),
+                child: const Text('去补练看看'),
               ),
               OutlinedButton(
                 onPressed: () => context.push('/progress'),
