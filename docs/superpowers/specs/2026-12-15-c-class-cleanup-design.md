@@ -148,6 +148,8 @@ expect(ignorePointer.ignoring, isTrue);
 
 ### 5.2 修法
 
+> **实施偏差（2026-12-15）**：本节第 2 点的 `Completer` 写法实测会死锁（导出链在假异步区启动，真实 I/O 的续体只有 `tester.pump()` 能冲刷，`runAsync(() => sharer.shared)` 等不到）。实现按计划「与设计的偏差」改为「隔离临时目录 + 无预算轮询」（2000 轮只是防死循环护栏），见 `docs/superpowers/plans/2026-12-15-c-class-cleanup.md`「与设计的偏差」。
+
 1. **隔离临时目录**：用例改用 `Directory.systemTemp.createTempSync('progress_export')` 并 `addTearDown(() => dir.deleteSync(recursive: true))`，经 `_pumpProgress` 的 `tempDir` 参数注入（该参数已存在，`:73`）；
 2. **去掉时间预算**：`_RecordingSharer` 增加 `Completer<void>`，在 `shareFile` 内 `complete()`；用例改为
 
