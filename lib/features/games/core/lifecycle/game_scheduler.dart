@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 /// 可取消的定时句柄。
 abstract class GameTimer {
   void cancel();
@@ -31,9 +33,17 @@ class TimerGameScheduler implements GameScheduler {
     return current.subtract(_frozen);
   }
 
+  /// 仅测试使用：当前仍登记的定时器数量。
+  @visibleForTesting
+  int get pendingTimerCount => _entries.length;
+
   @override
   GameTimer schedule(Duration delay, void Function() callback) {
-    final entry = _TimerEntry(now().add(delay), callback);
+    final entry = _TimerEntry(
+      now().add(delay),
+      callback,
+      (e) => _entries.remove(e),
+    );
     if (_disposed) {
       entry.active = false;
       return entry;
@@ -93,10 +103,11 @@ class TimerGameScheduler implements GameScheduler {
 }
 
 class _TimerEntry implements GameTimer {
-  _TimerEntry(this.due, this.callback);
+  _TimerEntry(this.due, this.callback, this._remove);
 
   final DateTime due;
   final void Function() callback;
+  final void Function(_TimerEntry entry) _remove;
   Timer? timer;
   bool active = true;
 
@@ -105,8 +116,10 @@ class _TimerEntry implements GameTimer {
 
   @override
   void cancel() {
+    if (!active) return;
     active = false;
     timer?.cancel();
     timer = null;
+    _remove(this);
   }
 }

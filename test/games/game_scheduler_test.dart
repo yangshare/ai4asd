@@ -62,4 +62,29 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(resumed, 1);
   });
+
+  testWidgets('TimerGameScheduler 取消后条目移除且不触发', (tester) async {
+    var now = DateTime(2026, 12, 20, 15, 30, 21);
+    final scheduler = TimerGameScheduler(now: () => now);
+    addTearDown(scheduler.dispose);
+    var fired = 0;
+    final timer = scheduler.schedule(
+      const Duration(seconds: 1),
+      () => fired++,
+    );
+    expect(scheduler.pendingTimerCount, 1);
+    timer.cancel();
+    expect(timer.isActive, isFalse);
+    expect(scheduler.pendingTimerCount, 0);
+    timer.cancel();
+    expect(scheduler.pendingTimerCount, 0);
+    now = now.add(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 2));
+    expect(fired, 0);
+    scheduler.pause();
+    scheduler.resume();
+    now = now.add(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(fired, 0);
+  });
 }
