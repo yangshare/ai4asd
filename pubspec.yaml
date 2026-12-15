@@ -72,6 +72,36 @@ flutter:
     - assets/audio/words/
     - assets/audio/instructions/
     - assets/audio/questions/
+    - assets/games/config/
+    - assets/games/common/ui/
+    - assets/games/common/sfx/
+    - assets/games/common/voice/
+    - assets/games/common/huihui/
+    - assets/games/common/huihui/huihui_idle/
+    - assets/games/common/huihui/huihui_walk/
+    - assets/games/common/huihui/huihui_happy/
+    - assets/games/common/huihui/huihui_encourage/
+    - assets/games/common/huihui/huihui_clap/
+    - assets/games/common/huihui/huihui_eat/
+    - assets/games/common/huihui/huihui_sleepy/
+    - assets/games/common/huihui/huihui_dance/
+    - assets/games/g1/bg/
+    - assets/games/g1/items/
+    - assets/games/g1/givers/
+    - assets/games/g2/bg/
+    - assets/games/g2/items/
+    - assets/games/g2/containers/
+    - assets/games/g3/
+    - assets/games/g3/avatars/
+    - assets/games/g3/bubbles/
+    - assets/games/g4/bg/
+    - assets/games/g4/foods/
+    - assets/games/g4/tools/
+    - assets/games/g5/bg/
+    - assets/games/g5/animals/
+    - assets/games/g5/animals/sounds/
+    - assets/games/g5/songs/
+    - assets/games/g5/hints/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
