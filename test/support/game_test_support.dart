@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:ai4asd/features/games/core/audio/audioplayers_game_audio.dart';
+import 'package:ai4asd/features/games/core/audio/game_audio.dart';
 import 'package:ai4asd/features/games/core/config/game_config_repository.dart';
 import 'package:ai4asd/features/games/core/config/game_settings.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_scheduler.dart';
@@ -99,4 +101,191 @@ Future<GameConfig> loadShippedConfig(
     assetLoader: (key) async => File(key).readAsStringSync(),
   );
   return repo.load(gameId);
+}
+
+class FakeGameAudioBackend implements GameAudioBackend {
+  final Map<String, void Function()?> _callbacks = {};
+  final List<Map<String, Object?>> played = [];
+  final List<String> paused = [];
+  final List<String> resumed = [];
+  final List<String> stopped = [];
+  final List<Map<String, Object?>> volumeCalls = [];
+  final Map<String, double> lastRate = {};
+  Duration? durationValue = const Duration(seconds: 2);
+  bool failAll = false;
+  final Set<String> failKeys = {};
+
+  void complete(String channel) => _callbacks[channel]?.call();
+
+  @override
+  void setCompletionCallback(String channel, void Function()? callback) {
+    _callbacks[channel] = callback;
+  }
+
+  @override
+  Future<void> play(
+    String channel,
+    String assetKey, {
+    required double volume,
+    required double rate,
+    Duration? position,
+  }) async {
+    if (failAll || failKeys.contains(assetKey)) {
+      throw StateError('missing or broken asset $assetKey');
+    }
+    played.add({
+      'channel': channel,
+      'key': assetKey,
+      'volume': volume,
+      'rate': rate,
+      'position': position,
+    });
+  }
+
+  @override
+  Future<Duration?> duration(String channel) async => durationValue;
+
+  @override
+  Future<void> stop(String channel) async => stopped.add(channel);
+
+  @override
+  Future<void> pause(String channel) async => paused.add(channel);
+
+  @override
+  Future<void> resume(String channel) async => resumed.add(channel);
+
+  @override
+  Future<void> setPlaybackRate(String channel, double rate) async {
+    lastRate[channel] = rate;
+  }
+
+  @override
+  Future<void> setVolume(String channel, double volume) async {
+    volumeCalls.add({'channel': channel, 'volume': volume});
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
+/// 游戏控制器/界面测试用假音频：手动 complete 或 autoComplete 立即完成。
+class FakeGameAudio implements GameAudio {
+  bool autoCompleteVoice = false;
+  bool autoCompleteSegments = false;
+  bool sfxEnabled = true;
+  int voiceVolume = 70;
+  @override
+  Duration? lastVoiceDuration = const Duration(seconds: 2);
+  @override
+  String? lastVoiceRef;
+  final List<String> voiceLog = [];
+  final List<String> sfxLog = [];
+  final List<String> rewardLog = [];
+  final List<String> segmentLog = [];
+  int stopVoiceCalls = 0;
+  int stopAllCalls = 0;
+  int pauseAllCalls = 0;
+  int resumeAllCalls = 0;
+  int replayVoiceCalls = 0;
+  int replaySfxCalls = 0;
+  final List<Completer<void>> _voicePending = [];
+  final List<Completer<void>> _segmentPending = [];
+
+  @override
+  Future<void> playVoice(
+    String ref, {
+    bool queue = true,
+    bool interrupt = false,
+  }) {
+    voiceLog.add(ref);
+    lastVoiceRef = ref;
+    if (autoCompleteVoice) return Future.value();
+    final completer = Completer<void>();
+    _voicePending.add(completer);
+    return completer.future;
+  }
+
+  void completeNextVoice() {
+    if (_voicePending.isNotEmpty) {
+      final c = _voicePending.removeAt(0);
+      if (!c.isCompleted) c.complete();
+    }
+  }
+
+  void completeAllVoices() {
+    for (final c in _voicePending) {
+      if (!c.isCompleted) c.complete();
+    }
+    _voicePending.clear();
+  }
+
+  @override
+  Future<void> playVoiceSegment(
+    String ref, {
+    required int startMs,
+    int? endMs,
+    double playbackRate = 1.0,
+  }) {
+    segmentLog.add('$ref:$startMs-${endMs ?? 'end'}@$playbackRate');
+    if (autoCompleteSegments) return Future.value();
+    final completer = Completer<void>();
+    _segmentPending.add(completer);
+    return completer.future;
+  }
+
+  void completeNextSegment() {
+    if (_segmentPending.isNotEmpty) {
+      final c = _segmentPending.removeAt(0);
+      if (!c.isCompleted) c.complete();
+    }
+  }
+
+  void completeAllSegments() {
+    for (final c in _segmentPending) {
+      if (!c.isCompleted) c.complete();
+    }
+    _segmentPending.clear();
+  }
+
+  @override
+  Future<void> playSfx(String ref, {bool bypassDedupe = false}) async {
+    if (!sfxEnabled) return;
+    sfxLog.add(ref);
+  }
+
+  @override
+  Future<void> playReward(String ref) async => rewardLog.add(ref);
+
+  @override
+  void stopVoice() => stopVoiceCalls++;
+
+  @override
+  void stopAll() => stopAllCalls++;
+
+  @override
+  void replayLastVoice() {
+    replayVoiceCalls++;
+    final ref = lastVoiceRef;
+    if (ref != null) {
+      playVoice(ref, queue: false, interrupt: true);
+    }
+  }
+
+  @override
+  Future<void> replayLastSfx() async => replaySfxCalls++;
+
+  @override
+  Future<void> pauseAll() async => pauseAllCalls++;
+
+  @override
+  Future<void> resumeAll() async => resumeAllCalls++;
+
+  @override
+  void setVoiceVolume(int volume) => voiceVolume = volume;
+
+  @override
+  void setSfxEnabled(bool enabled) => sfxEnabled = enabled;
+
+  @override
+  Future<void> dispose() async {}
 }
