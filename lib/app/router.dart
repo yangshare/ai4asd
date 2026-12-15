@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/ui/number_pad.dart';
 import '../features/eval/eval_screen.dart';
+import '../features/games/home/games_home_screen.dart';
 import '../features/instruction/instruction_screen.dart';
 import '../features/mand/mand_screen.dart';
 import '../features/practice/practice_screen.dart';
@@ -32,6 +33,7 @@ final appRouter = GoRouter(
   routes: [
     // 首页 = 今日计划（规格 §11.3）。
     GoRoute(path: '/', builder: (ctx, state) => const TodayScreen()),
+    GoRoute(path: '/games', builder: (ctx, state) => const GamesHomeScreen()),
     // 补练（原课程墙位置）：8 类词库 × 4 种题型（规格 §4）。
     GoRoute(
       path: '/practice',
