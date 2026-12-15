@@ -1,10 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
+import 'package:ai4asd/features/games/core/assets/game_asset_resolver.dart';
 import 'package:ai4asd/features/games/core/audio/audioplayers_game_audio.dart';
 import 'package:ai4asd/features/games/core/audio/game_audio.dart';
 import 'package:ai4asd/features/games/core/config/game_config_repository.dart';
 import 'package:ai4asd/features/games/core/config/game_settings.dart';
+import 'package:ai4asd/features/games/core/data/game_data_store.dart';
+import 'package:ai4asd/features/games/core/data/game_event.dart';
+import 'package:ai4asd/features/games/core/data/game_progress_store.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_scheduler.dart';
 
 /// 测试用手动调度器：advance 推进虚拟时钟并按到期顺序触发回调。
@@ -293,4 +299,64 @@ class FakeGameAudio implements GameAudio {
 
   @override
   Future<void> dispose() async {}
+}
+
+/// 控制器/Widget 测试公共环境：临时目录 + 手动调度器 + 假音频 + 随机种子。
+class GameTestEnv {
+  GameTestEnv({DateTime? start}) {
+    gamesDir = Directory.systemTemp.createTempSync('ai4asd_games_env_');
+    scheduler = ManualGameScheduler(start: start);
+    audio = FakeGameAudio();
+  }
+
+  late final Directory gamesDir;
+  late final ManualGameScheduler scheduler;
+  late final FakeGameAudio audio;
+  final Random random = Random(7);
+  final GameSettings settings = const GameSettings();
+  late final GameAssetResolver resolver = GameAssetResolver(gamesDir: gamesDir);
+  late final GameDataStore dataStore = GameDataStore(gamesDir: gamesDir);
+  late final GameProgressStore progressStore =
+      GameProgressStore(gamesDir: gamesDir);
+
+  Future<GameConfig> loadConfig(String gameId, {String? overrideText}) async {
+    if (overrideText != null) {
+      final cfgDir = Directory('${gamesDir.path}${Platform.pathSeparator}config')
+        ..createSync(recursive: true);
+      File('${cfgDir.path}${Platform.pathSeparator}$gameId.json')
+          .writeAsStringSync(overrideText);
+    }
+    final repo = GameConfigRepository(
+      gamesDir: gamesDir,
+      assetLoader: (key) async => File(key).readAsStringSync(),
+    );
+    return repo.load(gameId);
+  }
+
+  List<GameEvent> readEvents(DateTime day) {
+    final file = File(
+      '${gamesDir.path}${Platform.pathSeparator}events'
+      '${Platform.pathSeparator}${_dayString(day)}.json',
+    );
+    if (!file.existsSync()) return const [];
+    final decoded = jsonDecode(file.readAsStringSync()) as List;
+    return decoded
+        .cast<Map<String, dynamic>>()
+        .map(GameEvent.fromJson)
+        .toList();
+  }
+
+  List<GameEvent> get todayEvents => readEvents(scheduler.now());
+
+  String _dayString(DateTime time) =>
+      '${time.year.toString().padLeft(4, '0')}-'
+      '${time.month.toString().padLeft(2, '0')}-'
+      '${time.day.toString().padLeft(2, '0')}';
+
+  void dispose() {
+    scheduler.dispose();
+    try {
+      gamesDir.deleteSync(recursive: true);
+    } catch (_) {}
+  }
 }

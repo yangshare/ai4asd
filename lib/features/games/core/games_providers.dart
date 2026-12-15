@@ -11,6 +11,8 @@ import 'audio/audioplayers_game_audio.dart';
 import 'audio/game_audio.dart';
 import 'config/game_config_repository.dart';
 import 'config/game_settings.dart';
+import 'data/game_data_store.dart';
+import 'data/game_progress_store.dart';
 import 'lifecycle/game_scheduler.dart';
 
 /// 游戏模块数据根目录 `documents/games/`，在 main.dart override 注入。
@@ -51,4 +53,15 @@ final gameAudioProvider = Provider<GameAudio>((ref) {
   );
   ref.onDispose(() => unawaited(audio.dispose()));
   return audio;
+});
+
+final gameDataStoreProvider = Provider<GameDataStore>((ref) {
+  return GameDataStore(gamesDir: ref.watch(gameDocumentsDirProvider));
+});
+
+final gameProgressStoreProvider = Provider<GameProgressStore>((ref) {
+  return GameProgressStore(
+    gamesDir: ref.watch(gameDocumentsDirProvider),
+    onError: ref.watch(gameDataStoreProvider).logError,
+  );
 });
