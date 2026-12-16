@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/features/games/core/config/g3_config.dart';
+import 'package:ai4asd/features/games/core/config/game_settings.dart';
 import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/g3/g3_controller.dart';
 
@@ -11,6 +12,7 @@ import '../support/game_test_support.dart';
 Future<G3Controller> _make(
   GameTestEnv env, {
   String levelId = 'L1',
+  GameSettings settings = const GameSettings(),
   void Function()? onFinished,
 }) async {
   final config = await env.loadConfig('g3') as G3Config;
@@ -23,7 +25,7 @@ Future<G3Controller> _make(
     audio: env.audio,
     dataStore: env.dataStore,
     progressStore: env.progressStore,
-    settings: env.settings,
+    settings: settings,
     random: Random(3),
     onRoundFinished: onFinished ?? () {},
   );
@@ -297,5 +299,71 @@ void main() {
     env.audio.completeNextVoice();
     await flush();
     expect(c.state, G3State.spawning);
+  });
+
+  test('Demo：先播讲解再演示幽灵戳泡泡，3 秒后回调', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L1');
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(c.demoActive, isTrue);
+    expect(env.audio.voiceLog, ['voice_g3_demo_turn.wav']);
+    env.scheduler.advance(const Duration(seconds: 2));
+    expect(c.demoGhost, isFalse);
+
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.demoGhost, isFalse);
+    env.scheduler.advance(const Duration(milliseconds: 1000));
+    expect(c.demoGhost, isTrue);
+    expect(c.demoPopped, isFalse);
+    env.scheduler.advance(const Duration(milliseconds: 800));
+    expect(c.demoPopped, isTrue);
+    env.scheduler.advance(const Duration(milliseconds: 1199));
+    expect(done, 0);
+    env.scheduler.advance(const Duration(milliseconds: 1));
+    expect(done, 1);
+    expect(c.demoActive, isFalse);
+    expect(c.demoGhost, isFalse);
+    expect(c.demoPopped, isFalse);
+    expect(env.todayEvents, isEmpty);
+  });
+
+  test('Demo 语音关闭时立即播放动画且不播音', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(
+      env,
+      levelId: 'L3',
+      settings: const GameSettings(demoVoiceEnabled: false),
+    );
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(env.audio.voiceLog, isEmpty);
+    env.scheduler.advance(const Duration(seconds: 1));
+    expect(c.demoGhost, isTrue);
+    env.scheduler.advance(const Duration(seconds: 2));
+    expect(done, 1);
+    expect(env.audio.voiceLog, isEmpty);
+  });
+
+  test('Demo 讲解期间取消不启动动画不回调', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L3');
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(env.audio.voiceLog, ['voice_g3_demo_wait.wav']);
+    c.cancelDemo();
+    env.audio.completeAllVoices();
+    await flush();
+    env.scheduler.advance(const Duration(seconds: 5));
+    expect(done, 0);
+    expect(c.demoGhost, isFalse);
+    expect(c.demoPopped, isFalse);
   });
 }
