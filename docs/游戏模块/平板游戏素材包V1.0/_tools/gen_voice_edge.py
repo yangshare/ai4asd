@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """edge-tts语音（占位）生成：voices.json -> mp3 -> ffmpeg解码 -> 归一化/去静音 -> assets最终wav
-音色：zh-CN-XiaoxiaoNeural 晓晓（与ai4asd视频项目一致），语速-40%（约自然语速一半，符合9.4）
+音色：zh-CN-XiaoxiaoNeural 晓晓（与ai4asd视频项目一致），正常语速（+0%）
 规格：wav 44.1kHz/16bit/单声道，峰值-3dB。支持断点续跑（已有mp3跳过）。
+改语速后需加 --force 重生成（否则会复用旧语速的 tts_edge_raw 缓存）。
 """
 import asyncio, json, os, subprocess, sys, wave
 import numpy as np
@@ -11,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "tts_edge_raw")
 ASSETS = os.path.join(HERE, "..", "assets")
 VOICE = "zh-CN-XiaoxiaoNeural"
-RATE = "-40%"
+RATE = "+0%"
 
 def dest_dir(name):
     return os.path.join(ASSETS, "g5", "songs") if name.startswith("star_l") else os.path.join(ASSETS, "common", "voice")
@@ -39,7 +40,7 @@ def mp3_to_wav_norm(mp3, wav_out):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100)
         w.writeframes(data.tobytes())
 
-async def main(only=None):
+async def main(only=None, force=False):
     os.makedirs(RAW, exist_ok=True)
     cfg = json.load(open(os.path.join(HERE, "voices.json"), encoding="utf-8"))
     items = [it for it in cfg["items"] if not only or it["out"] in only]
@@ -48,7 +49,7 @@ async def main(only=None):
         mp3 = os.path.join(RAW, it["out"].replace(".wav", ".mp3"))
         wav_out = os.path.join(dest_dir(it["out"]), it["out"])
         try:
-            if not os.path.exists(mp3) or os.path.getsize(mp3) < 500:
+            if force or not os.path.exists(mp3) or os.path.getsize(mp3) < 500:
                 await synth_mp3(it["text"], mp3)
                 await asyncio.sleep(0.4)   # 防限流
             mp3_to_wav_norm(mp3, wav_out)
@@ -57,6 +58,8 @@ async def main(only=None):
             print("%d/%d FAIL %s: %s" % (i, total, it["out"], e), flush=True)
 
 if __name__ == "__main__":
-    only = sys.argv[1:] or None
-    asyncio.run(main(only))
+    argv = sys.argv[1:]
+    force = "--force" in argv
+    only = [a for a in argv if a != "--force"] or None
+    asyncio.run(main(only, force=force))
     print("EDGE TTS DONE")
