@@ -35,14 +35,14 @@ void _collectMedia(Object? node, List<String> out) {
 }
 
 void main() {
-  test('assets/games 共 205 个文件且未复制 _tools', () {
+  test('assets/games 共 154 个文件且未复制 _tools', () {
     final root = Directory('assets/games');
     expect(root.existsSync(), isTrue);
     final files = root
         .listSync(recursive: true)
         .whereType<File>()
         .toList();
-    expect(files.length, 205);
+    expect(files.length, 154);
     for (final file in files) {
       expect(file.path.contains('_tools'), isFalse, reason: file.path);
     }
@@ -61,25 +61,25 @@ void main() {
     }
   });
 
-  test('灰灰 8 套序列帧帧数与路径齐全', () {
-    const counts = {
-      'idle': 2,
-      'walk': 8,
-      'happy': 8,
-      'encourage': 6,
-      'clap': 6,
-      'eat': 10,
-      'sleepy': 8,
-      'dance': 12,
-    };
-    counts.forEach((name, count) {
-      for (var i = 1; i <= count; i++) {
-        final num = i.toString().padLeft(4, '0');
-        final path =
-            'assets/games/common/huihui/huihui_$name/huihui_${name}_$num.png';
-        expect(File(path).existsSync(), isTrue, reason: path);
-      }
-    });
+  test('灰灰绑定图层齐全且旧序列帧已移除', () {
+    const rigDir = 'assets/games/common/huihui/rig';
+    for (final name in [
+      'huihui_tail.png',
+      'huihui_body.png',
+      'huihui_foot_left.png',
+      'huihui_foot_right.png',
+      'huihui_arm_left.png',
+      'huihui_arm_right.png',
+      'huihui_head_normal.png',
+      'huihui_head_happy.png',
+      'huihui_head_sleepy.png',
+      'huihui_spoon.png',
+    ]) {
+      expect(File('$rigDir/$name').existsSync(), isTrue, reason: name);
+    }
+    expect(File('assets/games/common/huihui/huihui_model_sheet.png').existsSync(),
+        isFalse);
+    expect(Directory('assets/games/common/huihui/huihui_idle').existsSync(), isFalse);
   });
 
   test('g2 配置补充字段完整', () {

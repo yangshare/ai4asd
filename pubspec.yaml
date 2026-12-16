@@ -76,15 +76,7 @@ flutter:
     - assets/games/common/ui/
     - assets/games/common/sfx/
     - assets/games/common/voice/
-    - assets/games/common/huihui/
-    - assets/games/common/huihui/huihui_idle/
-    - assets/games/common/huihui/huihui_walk/
-    - assets/games/common/huihui/huihui_happy/
-    - assets/games/common/huihui/huihui_encourage/
-    - assets/games/common/huihui/huihui_clap/
-    - assets/games/common/huihui/huihui_eat/
-    - assets/games/common/huihui/huihui_sleepy/
-    - assets/games/common/huihui/huihui_dance/
+    - assets/games/common/huihui/rig/
     - assets/games/g1/bg/
     - assets/games/g1/items/
     - assets/games/g1/givers/
