@@ -37,9 +37,9 @@
     "ringFill": "ui_progress_ring_fill@2x.png"
   },
   "levels": [
-    { "id": "L1", "mode": "single_click_all", "flowChart": "on" },
-    { "id": "L2", "mode": "full_input", "flowChart": "on" },
-    { "id": "L3", "mode": "listen_choose_step1", "flowChart": "on" },
-    { "id": "L4", "mode": "full_input", "flowChart": "half_then_off", "step1Cue": false }
+    { "id": "L1", "mode": "single_click_all", "flowChart": "on", "demoVoice": "voice_g4_demo_click.wav" },
+    { "id": "L2", "mode": "full_input", "flowChart": "on", "demoVoice": "voice_g4_demo_full.wav" },
+    { "id": "L3", "mode": "listen_choose_step1", "flowChart": "on", "demoVoice": "voice_g4_demo_choose.wav" },
+    { "id": "L4", "mode": "full_input", "flowChart": "half_then_off", "step1Cue": false, "demoVoice": "voice_g4_demo_full.wav" }
   ]
 }

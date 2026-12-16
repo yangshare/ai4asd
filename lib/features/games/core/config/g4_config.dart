@@ -48,12 +48,14 @@ class G4LevelConfig {
     required this.mode,
     required this.flowChart,
     required this.step1Cue,
+    this.demoVoice = '',
   });
 
   final String id;
   final String mode;
   final String flowChart;
   final bool step1Cue;
+  final String demoVoice;
 
   static G4LevelConfig fromJson(
     Map<String, dynamic> json, {
@@ -66,6 +68,7 @@ class G4LevelConfig {
       mode: r.string('mode', 'full_input'),
       flowChart: r.optionalString('flowChart', 'on'),
       step1Cue: r.optionalBool('step1Cue', true),
+      demoVoice: r.optionalString('demoVoice', ''),
     );
   }
 }
@@ -187,6 +190,7 @@ class G4Config implements GameConfig {
             mode: 'single_click_all',
             flowChart: 'on',
             step1Cue: true,
+            demoVoice: 'voice_g4_demo_click.wav',
           ),
         ],
       );

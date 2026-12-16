@@ -148,31 +148,36 @@
       "id": "L1",
       "mode": "A",
       "gapPerLine": 1,
-      "wait": 6
+      "wait": 6,
+      "demoVoice": "voice_g5_demo_animals.wav"
     },
     {
       "id": "L2",
       "mode": "A",
       "gapPerLine": 1,
-      "wait": 4
+      "wait": 4,
+      "demoVoice": "voice_g5_demo_animals.wav"
     },
     {
       "id": "L3",
       "mode": "B",
       "gapPerLine": 1,
-      "wait": 6
+      "wait": 6,
+      "demoVoice": "voice_g5_demo_song.wav"
     },
     {
       "id": "L4",
       "mode": "B",
       "gapPerLine": 2,
-      "wait": 4
+      "wait": 4,
+      "demoVoice": "voice_g5_demo_song.wav"
     },
     {
       "id": "L5",
       "mode": "B",
       "gapPerLine": 3,
-      "wait": 3
+      "wait": 3,
+      "demoVoice": "voice_g5_demo_song.wav"
     }
   ],
   "gapPositions": {

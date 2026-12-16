@@ -54,12 +54,14 @@ class G5LevelConfig {
     required this.mode,
     required this.gapPerLine,
     required this.wait,
+    this.demoVoice = '',
   });
 
   final String id;
   final String mode;
   final int gapPerLine;
   final int wait;
+  final String demoVoice;
 
   static G5LevelConfig fromJson(
     Map<String, dynamic> json, {
@@ -72,6 +74,7 @@ class G5LevelConfig {
       mode: r.string('mode', 'A'),
       gapPerLine: r.optionalInt('gapPerLine', 0, min: 0),
       wait: r.optionalInt('wait', 3, min: 0),
+      demoVoice: r.optionalString('demoVoice', ''),
     );
   }
 }
@@ -169,7 +172,13 @@ class G5Config implements GameConfig {
         songs: [],
         gapPositions: _defaultG5GapPositions,
         levels: [
-          G5LevelConfig(id: 'L1', mode: 'A', gapPerLine: 1, wait: 6),
+          G5LevelConfig(
+            id: 'L1',
+            mode: 'A',
+            gapPerLine: 1,
+            wait: 6,
+            demoVoice: 'voice_g5_demo_animals.wav',
+          ),
         ],
       );
 

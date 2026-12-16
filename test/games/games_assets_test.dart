@@ -73,6 +73,19 @@ void main() {
     }
   });
 
+  test('五份配置每关都有 demoVoice 且 g1 L1 开启 Demo', () {
+    for (final gameId in ['g1', 'g2', 'g3', 'g4', 'g5']) {
+      final levels = (_config(gameId)['levels'] as List).cast<Map>();
+      for (final level in levels) {
+        expect(level['demoVoice'], isA<String>(), reason: '$gameId ${level['id']}');
+        expect((level['demoVoice'] as String).isNotEmpty, isTrue,
+            reason: '$gameId ${level['id']}');
+      }
+    }
+    final g1Levels = (_config('g1')['levels'] as List).cast<Map>();
+    expect(g1Levels.first['demo'], isTrue);
+  });
+
   test('五份配置引用的图片/音频均存在', () {
     for (final gameId in ['g1', 'g2', 'g3', 'g4', 'g5']) {
       final refs = <String>[];

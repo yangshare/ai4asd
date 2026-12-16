@@ -54,6 +54,7 @@ class G1Level {
     required this.special,
     required this.pass,
     this.hourglass = 'ui_hourglass@2x.png',
+    this.demoVoice = '',
   });
 
   final String id;
@@ -62,6 +63,7 @@ class G1Level {
   final int wait;
   final String special;
   final String hourglass;
+  final String demoVoice;
   final G1Pass pass;
 
   static G1Level fromJson(
@@ -85,6 +87,7 @@ class G1Level {
       wait: r.integer('wait', 0, min: 0),
       special: r.string('special', 'none'),
       hourglass: r.optionalString('hourglass', 'ui_hourglass@2x.png'),
+      demoVoice: r.optionalString('demoVoice', ''),
       pass: pass,
     );
   }
@@ -199,9 +202,10 @@ class G1Config implements GameConfig {
           G1Level(
             id: 'L1',
             choices: 2,
-            demo: false,
+            demo: true,
             wait: 0,
             special: 'none',
+            demoVoice: 'voice_g1_demo_pick.wav',
             pass: G1Pass(type: 'streak', count: 3),
           ),
         ],

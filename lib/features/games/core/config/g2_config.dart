@@ -45,12 +45,14 @@ class G2LevelConfig {
     required this.template,
     required this.choices,
     required this.drag,
+    this.demoVoice = '',
   });
 
   final String id;
   final String template;
   final int choices;
   final bool drag;
+  final String demoVoice;
 
   static G2LevelConfig fromJson(
     Map<String, dynamic> json, {
@@ -63,6 +65,7 @@ class G2LevelConfig {
       template: r.string('template', 'tap'),
       choices: r.integer('choices', 2, min: 1),
       drag: r.boolean('drag', false),
+      demoVoice: r.optionalString('demoVoice', ''),
     );
   }
 }
@@ -197,7 +200,13 @@ class G2Config implements GameConfig {
         askVoices: _defaultG2AskVoices,
         askTexts: _defaultG2AskTexts,
         levels: const [
-          G2LevelConfig(id: 'L1', template: 'tap', choices: 2, drag: false),
+          G2LevelConfig(
+            id: 'L1',
+            template: 'tap',
+            choices: 2,
+            drag: false,
+            demoVoice: 'voice_g2_demo_tap.wav',
+          ),
         ],
       );
 

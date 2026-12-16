@@ -34,6 +34,7 @@ class G3LevelConfig {
     required this.waitTurn,
     required this.avatars,
     required this.sway,
+    this.demoVoice = '',
   });
 
   final String id;
@@ -42,6 +43,7 @@ class G3LevelConfig {
   final int waitTurn;
   final int avatars;
   final int sway;
+  final String demoVoice;
 
   static G3LevelConfig fromJson(
     Map<String, dynamic> json, {
@@ -56,6 +58,7 @@ class G3LevelConfig {
       waitTurn: r.optionalInt('waitTurn', 0, min: 0),
       avatars: r.optionalInt('avatars', 2, min: 1),
       sway: r.optionalInt('sway', 40, min: 0),
+      demoVoice: r.optionalString('demoVoice', ''),
     );
   }
 }
@@ -149,6 +152,7 @@ class G3Config implements GameConfig {
             waitTurn: 0,
             avatars: 2,
             sway: 40,
+            demoVoice: 'voice_g3_demo_turn.wav',
           ),
         ],
       );

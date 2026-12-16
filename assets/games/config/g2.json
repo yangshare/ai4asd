@@ -94,31 +94,36 @@
       "id": "L1",
       "template": "tap",
       "choices": 2,
-      "drag": false
+      "drag": false,
+      "demoVoice": "voice_g2_demo_tap.wav"
     },
     {
       "id": "L2",
       "template": "putin_or_give",
       "choices": 3,
-      "drag": true
+      "drag": true,
+      "demoVoice": "voice_g2_demo_putin.wav"
     },
     {
       "id": "L3",
       "template": "color",
       "choices": 3,
-      "drag": false
+      "drag": false,
+      "demoVoice": "voice_g2_demo_color.wav"
     },
     {
       "id": "L4",
       "template": "seq",
       "choices": 3,
-      "drag": true
+      "drag": true,
+      "demoVoice": "voice_g2_demo_seq.wav"
     },
     {
       "id": "L5",
       "template": "category",
       "choices": 4,
-      "drag": true
+      "drag": true,
+      "demoVoice": "voice_g2_demo_category.wav"
     }
   ],
   "askTexts": {

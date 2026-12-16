@@ -21,10 +21,10 @@
   ],
   "noCard": { "id": "no", "label": "不要", "photo": "g1/items/g1_item_no_normal@2x.png" },
   "levels": [
-    { "id": "L1", "choices": 2, "demo": false, "wait": 0, "special": "none", "pass": { "type": "streak", "count": 3 } },
-    { "id": "L2", "choices": 2, "demo": true, "wait": 3, "special": "vocal_wait", "pass": { "type": "vocal_or_calm" } },
-    { "id": "L3", "choices": 3, "demo": true, "wait": 3, "special": "none", "pass": { "type": "streak", "count": 5 } },
-    { "id": "L4", "choices": 3, "demo": true, "wait": 5, "special": "wait_card", "hourglass": "ui_hourglass@2x.png", "pass": { "type": "parent_judge" } },
-    { "id": "L5", "choices": 3, "demo": true, "wait": 3, "special": "no_option", "pass": { "type": "parent_judge" } }
+    { "id": "L1", "choices": 2, "demo": true, "demoVoice": "voice_g1_demo_pick.wav", "wait": 0, "special": "none", "pass": { "type": "streak", "count": 3 } },
+    { "id": "L2", "choices": 2, "demo": true, "demoVoice": "voice_g1_demo_say.wav", "wait": 3, "special": "vocal_wait", "pass": { "type": "vocal_or_calm" } },
+    { "id": "L3", "choices": 3, "demo": true, "demoVoice": "voice_g1_demo_say.wav", "wait": 3, "special": "none", "pass": { "type": "streak", "count": 5 } },
+    { "id": "L4", "choices": 3, "demo": true, "demoVoice": "voice_g1_demo_wait.wav", "wait": 5, "special": "wait_card", "hourglass": "ui_hourglass@2x.png", "pass": { "type": "parent_judge" } },
+    { "id": "L5", "choices": 3, "demo": true, "demoVoice": "voice_g1_demo_no.wav", "wait": 3, "special": "no_option", "pass": { "type": "parent_judge" } }
   ]
 }

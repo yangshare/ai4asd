@@ -33,6 +33,14 @@ void main() {
     expect(c.levelById('L1').pass.count, 3);
     expect(c.levelById('L2').pass.type, 'vocal_or_calm');
     expect(c.levelById('L5').special, 'no_option');
+    expect(c.levelById('L1').demo, isTrue);
+    expect(c.levels.map((l) => l.demoVoice).toList(), [
+      'voice_g1_demo_pick.wav',
+      'voice_g1_demo_say.wav',
+      'voice_g1_demo_say.wav',
+      'voice_g1_demo_wait.wav',
+      'voice_g1_demo_no.wav',
+    ]);
   });
 
   test('g2 解析全部字段', () async {
@@ -52,6 +60,13 @@ void main() {
     expect(c.levelById('L2').drag, isTrue);
     expect(c.levelById('L3').drag, isFalse);
     expect(c.levelById('L5').choices, 4);
+    expect(c.levels.map((l) => l.demoVoice).toList(), [
+      'voice_g2_demo_tap.wav',
+      'voice_g2_demo_putin.wav',
+      'voice_g2_demo_color.wav',
+      'voice_g2_demo_seq.wav',
+      'voice_g2_demo_category.wav',
+    ]);
   });
 
   test('g3 解析全部字段', () async {
@@ -66,6 +81,12 @@ void main() {
     expect(c.levelById('L4').sway, 80);
     expect(c.levelById('L3').waitTurn, 5);
     expect(c.levelById('L4').avatars, 3);
+    expect(c.levels.map((l) => l.demoVoice).toList(), [
+      'voice_g3_demo_turn.wav',
+      'voice_g3_demo_turn.wav',
+      'voice_g3_demo_wait.wav',
+      'voice_g3_demo_wait.wav',
+    ]);
   });
 
   test('g4 解析全部字段', () async {
@@ -82,6 +103,12 @@ void main() {
     expect(c.levelById('L4').flowChart, 'half_then_off');
     expect(c.levelById('L4').step1Cue, isFalse);
     expect(c.levelById('L2').step1Cue, isTrue);
+    expect(c.levels.map((l) => l.demoVoice).toList(), [
+      'voice_g4_demo_click.wav',
+      'voice_g4_demo_full.wav',
+      'voice_g4_demo_choose.wav',
+      'voice_g4_demo_full.wav',
+    ]);
   });
 
   test('g5 解析全部字段', () async {
@@ -101,6 +128,27 @@ void main() {
     expect(c.levelById('L1').wait, 6);
     expect(c.levelById('L3').mode, 'B');
     expect(c.levelById('L5').gapPerLine, 3);
+    expect(c.levels.map((l) => l.demoVoice).toList(), [
+      'voice_g5_demo_animals.wav',
+      'voice_g5_demo_animals.wav',
+      'voice_g5_demo_song.wav',
+      'voice_g5_demo_song.wav',
+      'voice_g5_demo_song.wav',
+    ]);
+  });
+
+  test('demoVoice 缺省为空串且 fallback 带讲解', () {
+    expect(G1Level.fromJson({'id': 'L1'}).demoVoice, '');
+    expect(G2LevelConfig.fromJson({'id': 'L1'}).demoVoice, '');
+    expect(G3LevelConfig.fromJson({'id': 'L1'}).demoVoice, '');
+    expect(G4LevelConfig.fromJson({'id': 'L1'}).demoVoice, '');
+    expect(G5LevelConfig.fromJson({'id': 'L1'}).demoVoice, '');
+    expect(G1Config.fallback().levels.first.demo, isTrue);
+    expect(G1Config.fallback().levels.first.demoVoice, 'voice_g1_demo_pick.wav');
+    expect(G2Config.fallback().levels.first.demoVoice, 'voice_g2_demo_tap.wav');
+    expect(G3Config.fallback().levels.first.demoVoice, 'voice_g3_demo_turn.wav');
+    expect(G4Config.fallback().levels.first.demoVoice, 'voice_g4_demo_click.wav');
+    expect(G5Config.fallback().levels.first.demoVoice, 'voice_g5_demo_animals.wav');
   });
 
   test('缺失字段使用默认值并写日志', () async {
