@@ -10,6 +10,7 @@ import '../core/data/game_data_store.dart';
 import '../core/data/game_event.dart';
 import '../core/data/game_progress.dart';
 import '../core/data/game_progress_store.dart';
+import '../core/lifecycle/demo_narration.dart';
 import '../core/lifecycle/game_scheduler.dart';
 
 enum G5State {
@@ -82,6 +83,7 @@ class G5Controller extends ChangeNotifier {
   final Map<G5SongLine, List<int>> _timingsCache =
       Map<G5SongLine, List<int>>.identity();
   bool _demoActive = false;
+  int _demoGeneration = 0;
   String? _demoAnimalId;
   bool _demoPraisePulse = false;
   int _demoLineIndex = 0;
@@ -656,11 +658,34 @@ class G5Controller extends ChangeNotifier {
   void startDemo(VoidCallback onDone) {
     cancelDemo();
     _demoActive = true;
+    final generation = ++_demoGeneration;
     if (isAMode) {
       final animals = _modeAnimals;
       _demoAnimalId = animals.isEmpty ? null : animals.first.id;
       _demoPraisePulse = true;
       _demoCallFrame = false;
+    } else {
+      _demoLineIndex = 0;
+      _demoHintPulse = true;
+      _demoPraisePulse = true;
+    }
+    notifyListeners();
+    playDemoNarration(
+      audio: audio,
+      settings: settings,
+      voiceRef: level.demoVoice,
+      isCurrent: () => _isDemoCurrent(generation),
+      onDone: () => _startDemoAnimation(generation, onDone),
+    );
+  }
+
+  bool _isDemoCurrent(int generation) =>
+      !_disposed && _demoActive && generation == _demoGeneration;
+
+  void _startDemoAnimation(int generation, VoidCallback onDone) {
+    if (!_isDemoCurrent(generation)) return;
+    if (isAMode) {
+      final animals = _modeAnimals;
       if (settings.demoVoiceEnabled &&
           settings.animalSoundsEnabled &&
           animals.isNotEmpty &&
@@ -672,29 +697,26 @@ class G5Controller extends ChangeNotifier {
         ));
       }
       _demoTimers.add(scheduler.schedule(const Duration(milliseconds: 500), () {
-        if (!_demoActive) return;
+        if (!_isDemoCurrent(generation)) return;
         _demoCallFrame = true;
         notifyListeners();
       }));
       _demoTimers.add(
           scheduler.schedule(const Duration(milliseconds: 1100), () {
-        if (!_demoActive) return;
+        if (!_isDemoCurrent(generation)) return;
         _demoCallFrame = false;
         notifyListeners();
       }));
-    } else {
-      _demoLineIndex = 0;
-      _demoHintPulse = true;
     }
-    notifyListeners();
-    _demoTimers.add(scheduler.schedule(const Duration(seconds: 5), () {
-      if (!_demoActive) return;
+    _demoTimers.add(scheduler.schedule(const Duration(milliseconds: 2400), () {
+      if (!_isDemoCurrent(generation)) return;
       cancelDemo();
       onDone();
     }));
   }
 
   void cancelDemo() {
+    _demoGeneration++;
     for (final timer in _demoTimers) {
       timer.cancel();
     }
@@ -705,6 +727,7 @@ class G5Controller extends ChangeNotifier {
     _demoPraisePulse = false;
     _demoHintPulse = false;
     _demoCallFrame = false;
+    audio.stopVoice();
     if (!_disposed) notifyListeners();
   }
 

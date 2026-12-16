@@ -175,4 +175,45 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('g5 屏幕 B 模式演示：显示提示图与答对了按钮', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final config = await env.loadConfig('g5') as G5Config;
+    final controller = G5Controller(
+      config: config,
+      level: config.levelById('L3'),
+      initialProgress: const GameProgress(levelId: 'L3'),
+      scheduler: env.scheduler,
+      audio: env.audio,
+      dataStore: env.dataStore,
+      progressStore: env.progressStore,
+      settings: env.settings,
+      random: Random(3),
+      onRoundFinished: () {},
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(env.resolver),
+      ],
+      child: MaterialApp(
+        home: GameStage(
+          child: G5Screen(
+            controller: controller,
+            phase: GamePhase.demo,
+          ),
+        ),
+      ),
+    ));
+    controller.startDemo(() {});
+    await tester.pump();
+    expect(find.byKey(const ValueKey('g5-praise-button')), findsOneWidget);
+    expect(find.byKey(const ValueKey('g5-hint')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('g5-praise-button')));
+    await tester.pump();
+    expect(controller.state, G5State.idle);
+    expect(env.todayEvents, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

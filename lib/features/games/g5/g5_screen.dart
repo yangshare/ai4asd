@@ -114,8 +114,7 @@ class _G5ScreenState extends State<G5Screen> {
   @override
   Widget build(BuildContext context) {
     final demo = widget.phase == GamePhase.demo && c.demoActive;
-    final showPraise =
-        c.praiseEnabled || (demo && c.isAMode && c.demoPraisePulse);
+    final showPraise = c.praiseEnabled || (demo && c.demoPraisePulse);
     return GameScene(
       background: GameAssetImage(
         ref: c.config.bg,

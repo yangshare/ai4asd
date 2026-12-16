@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/features/games/core/config/g5_config.dart';
+import 'package:ai4asd/features/games/core/config/game_settings.dart';
 import 'package:ai4asd/features/games/core/data/game_event.dart';
 import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/g5/g5_controller.dart';
@@ -16,6 +17,7 @@ Future<G5Controller> _make(
   String levelId = 'L1',
   String? overrideText,
   void Function()? onFinished,
+  GameSettings settings = const GameSettings(),
 }) async {
   final config =
       await env.loadConfig('g5', overrideText: overrideText) as G5Config;
@@ -28,7 +30,7 @@ Future<G5Controller> _make(
     audio: env.audio,
     dataStore: env.dataStore,
     progressStore: env.progressStore,
-    settings: env.settings,
+    settings: settings,
     random: Random(3),
     onRoundFinished: onFinished ?? () {},
   );
@@ -306,5 +308,122 @@ void main() {
         .where((line) => line.contains('charTimingsMs 非法'))
         .toList();
     expect(invalidLogs.length, 1);
+  });
+
+  test('Demo A 模式：讲解播完才播动物叫声，2400ms 后回调', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L1');
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(env.audio.voiceLog, ['voice_g5_demo_animals.wav']);
+    env.scheduler.advance(const Duration(seconds: 5));
+    expect(env.audio.voiceLog, ['voice_g5_demo_animals.wav']);
+    expect(c.demoCallFrame, isFalse);
+
+    env.audio.completeNextVoice();
+    await flush();
+    expect(env.audio.voiceLog.length, 2);
+    expect(env.audio.voiceLog.last,
+        startsWith('g5/animals/sounds/sfx_animal_'));
+    env.scheduler.advance(const Duration(milliseconds: 500));
+    expect(c.demoCallFrame, isTrue);
+    env.scheduler.advance(const Duration(milliseconds: 600));
+    expect(c.demoCallFrame, isFalse);
+    env.scheduler.advance(const Duration(milliseconds: 1299));
+    expect(done, 0);
+    env.scheduler.advance(const Duration(milliseconds: 1));
+    expect(done, 1);
+    expect(c.demoActive, isFalse);
+    expect(env.todayEvents, isEmpty);
+  });
+
+  test('Demo B 模式：提示图与答对了脉冲，讲解后 2400ms 回调', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L3');
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(env.audio.voiceLog, ['voice_g5_demo_song.wav']);
+    expect(c.demoHintPulse, isTrue);
+    expect(c.demoPraisePulse, isTrue);
+    env.scheduler.advance(const Duration(seconds: 5));
+    expect(done, 0);
+    env.audio.completeNextVoice();
+    await flush();
+    env.scheduler.advance(const Duration(milliseconds: 2399));
+    expect(done, 0);
+    env.scheduler.advance(const Duration(milliseconds: 1));
+    expect(done, 1);
+    expect(c.demoActive, isFalse);
+    expect(c.demoHintPulse, isFalse);
+    expect(c.demoPraisePulse, isFalse);
+  });
+
+  test('Demo 语音关闭时立即播放且不播音', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(
+      env,
+      levelId: 'L1',
+      settings: const GameSettings(demoVoiceEnabled: false),
+    );
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(env.audio.voiceLog, isEmpty);
+    env.scheduler.advance(const Duration(milliseconds: 500));
+    expect(c.demoCallFrame, isTrue);
+    env.scheduler.advance(const Duration(milliseconds: 1900));
+    expect(done, 1);
+    expect(env.audio.voiceLog, isEmpty);
+  });
+
+  test('Demo 讲解期间取消：迟到完成不启动动画不回调', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L1');
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(env.audio.voiceLog, ['voice_g5_demo_animals.wav']);
+    c.cancelDemo();
+    env.audio.completeAllVoices();
+    await flush();
+    env.scheduler.advance(const Duration(seconds: 5));
+    expect(done, 0);
+    expect(c.demoActive, isFalse);
+    expect(c.demoCallFrame, isFalse);
+    expect(env.todayEvents, isEmpty);
+  });
+
+  test('Demo 重复 startDemo 只由最新代际触发一次回调', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L1');
+    addTearDown(c.dispose);
+    var first = 0;
+    var second = 0;
+    c.startDemo(() => first++);
+    c.startDemo(() => second++);
+    expect(env.audio.voiceLog, [
+      'voice_g5_demo_animals.wav',
+      'voice_g5_demo_animals.wav',
+    ]);
+    env.audio.completeNextVoice();
+    await flush();
+    env.scheduler.advance(const Duration(seconds: 3));
+    expect(first, 0);
+    expect(second, 0);
+
+    env.audio.completeNextVoice();
+    await flush();
+    env.scheduler.advance(const Duration(milliseconds: 2400));
+    expect(first, 0);
+    expect(second, 1);
+    expect(c.demoActive, isFalse);
+    expect(env.todayEvents, isEmpty);
   });
 }
