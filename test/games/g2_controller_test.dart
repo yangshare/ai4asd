@@ -31,7 +31,7 @@ Future<G2Controller> _make(
 }
 
 void main() {
-  test('S1 指令播两遍（第二遍高亮）后进入 S2', () async {
+  test('S1 指令播一遍后进入 S2', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     final c = await _make(env);
@@ -41,14 +41,8 @@ void main() {
     expect(env.audio.voiceLog.length, 1);
     env.audio.completeNextVoice();
     await flush();
-    expect(c.state, G2State.s1);
-    expect(env.audio.voiceLog.length, 2);
-    env.scheduler.advance(const Duration(milliseconds: 500));
-    expect(c.highlightFraction, greaterThan(0));
-    env.audio.completeNextVoice();
-    await flush();
     expect(c.state, G2State.s2);
-    expect(c.highlightFraction, 1);
+    expect(env.audio.voiceLog.length, 1);
   });
 
   test('选错连错 2 次进微光；事件 result/prompt 口径（0/1/2）', () async {
@@ -116,8 +110,6 @@ void main() {
     final c = await _make(env);
     addTearDown(c.dispose);
     c.startTrial();
-    env.audio.completeNextVoice();
-    await flush();
     env.audio.completeNextVoice();
     await flush();
     expect(c.state, G2State.s2);

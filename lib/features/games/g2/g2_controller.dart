@@ -52,7 +52,7 @@ class G2Layout {
   }
 }
 
-/// g2 听指令小管家：S1 两遍指令（第二遍高亮）→ S2 等待点选/拖拽 →
+/// g2 听指令小管家：S1 播一遍指令 → S2 等待点选/拖拽 →
 /// S3b 选错（重播+目标轻晃，连错 2 次微光）→ S3 正确。
 class G2Controller extends ChangeNotifier {
   G2Controller({
@@ -88,7 +88,6 @@ class G2Controller extends ChangeNotifier {
   int _wrongCount = 0;
   bool _inGlow = false;
   int _seqStep = 0;
-  double _highlightFraction = 0;
   int _reboundToken = 0;
   int _shakeToken = 0;
   DateTime? _trialStartAt;
@@ -97,7 +96,6 @@ class G2Controller extends ChangeNotifier {
   bool _disposed = false;
   int _generation = 0;
   GameTimer? _timer;
-  GameTimer? _highlightTimer;
   final List<GameEvent> _roundEvents = [];
   final List<GameTimer> _demoTimers = [];
   bool _demoActive = false;
@@ -113,7 +111,6 @@ class G2Controller extends ChangeNotifier {
   int get seqStep => _seqStep;
   int get reboundToken => _reboundToken;
   int get shakeToken => _shakeToken;
-  double get highlightFraction => _highlightFraction;
   bool get demoActive => _demoActive;
   bool get demoShowGhost => _demoShowGhost;
 
@@ -167,105 +164,28 @@ class G2Controller extends ChangeNotifier {
     _wrongCount = 0;
     _inGlow = false;
     _seqStep = 0;
-    _highlightFraction = 0;
     _trialStartAt = scheduler.now();
     _generation++;
     final generation = _generation;
     notifyListeners();
     unawaited(
-      audio.playVoice(prompt.voiceRef, queue: false, interrupt: true).then((_) async {
+      audio.playVoice(prompt.voiceRef, queue: false, interrupt: true).then((_) {
         if (_disposed ||
             generation != _generation ||
             _state != G2State.s1) {
           return;
         }
-        _highlightFraction = 0;
-        notifyListeners();
-        await audio.playVoice(
-          prompt.voiceRef,
-          queue: false,
-          interrupt: true,
-          onStarted: (duration) {
-            if (_disposed ||
-                generation != _generation ||
-                _state != G2State.s1) {
-              return;
-            }
-            _startHighlight(generation, duration);
-          },
-        );
-        if (_disposed ||
-            generation != _generation ||
-            _state != G2State.s1) {
-          return;
-        }
-        _stopHighlight();
-        _highlightFraction = 1;
         _state = G2State.s2;
         notifyListeners();
       }),
     );
   }
 
-  void _startHighlight(int generation, Duration? duration) {
-    _highlightTimer?.cancel();
-    final started = scheduler.now();
-    final rawTotal =
-        (duration ?? const Duration(seconds: 2)).inMilliseconds;
-    final total = rawTotal <= 0 ? 2000 : rawTotal;
-    void tick() {
-      if (_disposed || generation != _generation) return;
-      final elapsed = scheduler.now().difference(started).inMilliseconds;
-      final value = (elapsed / total).clamp(0.0, 1.0).toDouble();
-      if ((value - _highlightFraction).abs() >= 0.01 || value >= 1.0) {
-        _highlightFraction = value;
-        notifyListeners();
-      }
-      if (value < 1.0) {
-        _highlightTimer =
-            scheduler.schedule(const Duration(milliseconds: 50), tick);
-      }
-    }
-
-    _highlightTimer =
-        scheduler.schedule(const Duration(milliseconds: 50), tick);
-  }
-
-  void _stopHighlight() {
-    _highlightTimer?.cancel();
-    _highlightTimer = null;
-  }
-
-  /// 点灰灰重播当前指令一遍（带高亮），不改变 prompt/wrongCount。
+  /// 点灰灰重播当前指令一遍，不改变 prompt/wrongCount。
   void replayPrompt() {
     if (_state != G2State.s2 || _prompt == null) return;
-    _generation++;
-    final generation = _generation;
-    _highlightFraction = 0;
-    notifyListeners();
     unawaited(
-      audio.playVoice(
-        _prompt!.voiceRef,
-        queue: false,
-        interrupt: true,
-        onStarted: (duration) {
-          if (_disposed ||
-              generation != _generation ||
-              _state != G2State.s2) {
-            return;
-          }
-          _startHighlight(generation, duration);
-        },
-      ).then((_) {
-        if (_disposed ||
-            generation != _generation ||
-            _state != G2State.s2) {
-          return;
-        }
-        _stopHighlight();
-        _highlightFraction = 1;
-        notifyListeners();
-      }),
+      audio.playVoice(_prompt!.voiceRef, queue: false, interrupt: true),
     );
   }
 
@@ -367,7 +287,6 @@ class G2Controller extends ChangeNotifier {
     if (_wrongCount >= 2) _inGlow = true;
     _generation++;
     final generation = _generation;
-    _stopHighlight();
     _state = G2State.s3b;
     _shakeDone = false;
     _replayDone = false;
@@ -434,9 +353,7 @@ class G2Controller extends ChangeNotifier {
     );
     _roundEvents.add(event);
     unawaited(dataStore.appendEvent(event));
-    _stopHighlight();
     _state = G2State.s3;
-    _highlightFraction = 1;
     notifyListeners();
     unawaited(audio.playSfx('sfx_correct.wav'));
     _timer?.cancel();
@@ -470,27 +387,15 @@ class G2Controller extends ChangeNotifier {
     final prompt = _builder.build(level, onIssue: _log);
     _demoPrompt = prompt;
     _demoShowGhost = false;
-    _highlightFraction = 0;
     notifyListeners();
     if (prompt != null && settings.demoVoiceEnabled) {
-      final generation = ++_generation;
       unawaited(
-        audio.playVoice(
-          prompt.voiceRef,
-          queue: false,
-          interrupt: true,
-          onStarted: (duration) {
-            if (_disposed || !_demoActive || generation != _generation) return;
-            _startHighlight(generation, duration);
-          },
-        ),
+        audio.playVoice(prompt.voiceRef, queue: false, interrupt: true),
       );
     }
     _demoTimers.add(
         scheduler.schedule(const Duration(milliseconds: 2200), () {
       if (!_demoActive) return;
-      _stopHighlight();
-      _highlightFraction = 1;
       _demoShowGhost = _demoPrompt?.drag ?? false;
       notifyListeners();
     }));
@@ -506,7 +411,6 @@ class G2Controller extends ChangeNotifier {
       timer.cancel();
     }
     _demoTimers.clear();
-    _stopHighlight();
     if (!_demoActive) return;
     _demoActive = false;
     _demoPrompt = null;
@@ -519,7 +423,6 @@ class G2Controller extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _timer?.cancel();
-    _highlightTimer?.cancel();
     for (final timer in _demoTimers) {
       timer.cancel();
     }

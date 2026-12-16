@@ -15,7 +15,7 @@ import 'package:ai4asd/features/games/g2/g2_screen.dart';
 import '../support/game_test_support.dart';
 
 void main() {
-  testWidgets('g2 屏幕：显示指令/物品/篮子/灰灰，点选正确进入 S3', (tester) async {
+  testWidgets('g2 屏幕：显示物品/篮子/灰灰且不显示指令文字，点选正确进入 S3', (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
@@ -50,7 +50,7 @@ void main() {
     await flush();
     await tester.pump();
     expect(controller.state, G2State.s2);
-    expect(find.byKey(const ValueKey('g2-instruction-text')), findsOneWidget);
+    expect(find.byKey(const ValueKey('g2-instruction-text')), findsNothing);
     expect(find.byKey(const ValueKey('g2-basket')), findsOneWidget);
     expect(find.byKey(const ValueKey('g2-huihui')), findsOneWidget);
     final target = controller.prompt!.targetIds.first;

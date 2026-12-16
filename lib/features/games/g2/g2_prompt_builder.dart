@@ -6,7 +6,6 @@ class G2Prompt {
   const G2Prompt({
     required this.key,
     required this.voiceRef,
-    required this.text,
     required this.action,
     required this.optionIds,
     required this.targetIds,
@@ -16,7 +15,6 @@ class G2Prompt {
 
   final String key;
   final String voiceRef;
-  final String text;
   /// tap / putin / give / color / seq / category
   final String action;
   final List<String> optionIds;
@@ -72,7 +70,6 @@ class G2PromptBuilder {
     return G2Prompt(
       key: key,
       voiceRef: config.askVoices[key]!,
-      text: config.askTexts[key]!,
       action: action,
       optionIds: options,
       targetIds: List<String>.from(targetIds),

@@ -258,17 +258,6 @@ class _G2ScreenState extends State<G2Screen> {
             ),
         Positioned(
           left: 1380,
-          top: 60,
-          width: 520,
-          height: 280,
-          child: _InstructionText(
-            key: const ValueKey('g2-instruction-text'),
-            text: prompt?.text ?? '',
-            highlight: c.highlightFraction,
-          ),
-        ),
-        Positioned(
-          left: 1380,
           top: 1000,
           right: 40,
           child: Row(
@@ -423,40 +412,5 @@ class _ItemCard extends StatelessWidget {
       );
     }
     return card;
-  }
-}
-
-class _InstructionText extends StatelessWidget {
-  const _InstructionText({
-    super.key,
-    required this.text,
-    required this.highlight,
-  });
-
-  final String text;
-  final double highlight;
-
-  @override
-  Widget build(BuildContext context) {
-    final highlighted = (highlight * text.length).ceil();
-    return Center(
-      child: Text.rich(
-        TextSpan(
-          children: [
-            for (var i = 0; i < text.length; i++)
-              TextSpan(
-                text: text[i],
-                style: TextStyle(
-                  fontSize: 52,
-                  fontWeight: FontWeight.bold,
-                  color: i < highlighted
-                      ? const Color(0xFFFF6F00)
-                      : const Color(0xFF5D4037),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
   }
 }
