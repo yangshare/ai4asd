@@ -101,21 +101,22 @@ class G1Screen extends StatelessWidget {
       overlay: giverOverlay,
       child: Stack(
         children: [
-          Positioned(
-            left: 760,
-            top: 10,
-            width: 400,
-            height: 300,
-            child: GestureDetector(
-              key: const ValueKey('g1-huihui'),
-              onTap: c.replayPrompt,
-              child: HuihuiPlayer(
-                animId: c.vocal || c.state == G1State.s6 ? 'happy' : 'idle',
-                afterAnimId: inReward ? 'dance' : null,
-                size: 300,
+          if (phase.showsSceneHuihui)
+            Positioned(
+              left: 760,
+              top: 10,
+              width: 400,
+              height: 300,
+              child: GestureDetector(
+                key: const ValueKey('g1-huihui'),
+                onTap: c.replayPrompt,
+                child: HuihuiPlayer(
+                  animId: c.vocal || c.state == G1State.s6 ? 'happy' : 'idle',
+                  afterAnimId: inReward ? 'dance' : null,
+                  size: 300,
+                ),
               ),
             ),
-          ),
           if (demo) ..._demoSlides(c) else ..._optionCards(c),
           if (!demo && c.state == G1State.s2w) _hourglass(c),
           if (!demo && c.state == G1State.s3) _wantText(c),

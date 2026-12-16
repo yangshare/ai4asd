@@ -205,15 +205,16 @@ class G3Screen extends StatelessWidget {
                   ],
                 ),
               ),
-              Positioned(
-                left: 300,
-                top: 950,
-                child: GestureDetector(
-                  key: const ValueKey('g3-huihui'),
-                  onTap: c.replayCurrentVoice,
-                  child: const HuihuiPlayer(animId: 'idle', size: 230),
+              if (phase.showsSceneHuihui)
+                Positioned(
+                  left: 300,
+                  top: 950,
+                  child: GestureDetector(
+                    key: const ValueKey('g3-huihui'),
+                    onTap: c.replayCurrentVoice,
+                    child: const HuihuiPlayer(animId: 'idle', size: 230),
+                  ),
                 ),
-              ),
               if (!demo)
                 ParentGateHotspot(
                   key: const ValueKey('g3-pause-hotspot'),

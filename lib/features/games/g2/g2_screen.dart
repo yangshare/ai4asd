@@ -226,17 +226,18 @@ class _G2ScreenState extends State<G2Screen> {
             height: G2Layout.basketRect.height,
           ),
         ),
-        Positioned.fromRect(
-          rect: G2Layout.huihuiRect,
-          child: GestureDetector(
-            key: const ValueKey('g2-huihui'),
-            onTap: c.replayPrompt,
-            child: HuihuiPlayer(
-              animId: c.state == G2State.s3 ? 'clap' : 'idle',
-              size: 420,
+        if (widget.phase.showsSceneHuihui)
+          Positioned.fromRect(
+            rect: G2Layout.huihuiRect,
+            child: GestureDetector(
+              key: const ValueKey('g2-huihui'),
+              onTap: c.replayPrompt,
+              child: HuihuiPlayer(
+                animId: c.state == G2State.s3 ? 'clap' : 'idle',
+                size: 420,
+              ),
             ),
           ),
-        ),
         for (var i = 0; i < items.length; i++)
           if (!(_dragMoved && _dragItemId == items[i].id))
             Positioned.fromRect(

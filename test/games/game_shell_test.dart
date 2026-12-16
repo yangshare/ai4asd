@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:ai4asd/features/games/core/assets/huihui_player.dart';
 import 'package:ai4asd/features/games/core/config/game_config_repository.dart';
 import 'package:ai4asd/features/games/core/config/game_settings.dart';
 import 'package:ai4asd/features/games/core/data/game_progress.dart';
@@ -373,6 +374,46 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(h.router.routerDelegate.currentConfiguration.uri.path, '/games');
     expect(h.env.audio.stopAllCalls, greaterThanOrEqualTo(1));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Shell 覆盖层阶段全舞台仅一只灰灰（场景灰灰在覆盖层下隐藏）',
+      (tester) async {
+    // Welcome：五个游戏都只有覆盖层那一只灰灰。
+    for (final gameId in const ['g1', 'g2', 'g3', 'g4', 'g5']) {
+      await _pumpShell(tester, '/games/$gameId');
+      expect(find.byType(HuihuiPlayer), findsOneWidget, reason: '$gameId welcome');
+      await tester.pumpWidget(const SizedBox());
+    }
+
+    // g4 Reward：只有覆盖层 dance 灰灰；随后 Bye 只有 sleepy 灰灰。
+    final h = await _pumpShell(tester, '/games/g4');
+    await _advanceToDemo(tester, h.env);
+    await tester.tap(find.byKey(const ValueKey('game-skip-button')));
+    await tester.pump();
+    await flush();
+    await tester.pump();
+    expect(find.byType(HuihuiPlayer), findsOneWidget, reason: 'g4 trial');
+    await tester.tap(find.byKey(const ValueKey('g4-food-fish')));
+    await tester.pump();
+    h.env.scheduler.advance(const Duration(milliseconds: 400));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('g4-cut-area')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('g4-cook-area')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('g4-blow-area')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('g4-feed-area')));
+    await flush();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('game-reward')), findsOneWidget);
+    expect(find.byType(HuihuiPlayer), findsOneWidget, reason: 'g4 reward');
+
+    h.env.scheduler.advance(const Duration(seconds: 10));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('game-bye')), findsOneWidget);
+    expect(find.byType(HuihuiPlayer), findsOneWidget, reason: 'g4 bye');
     await tester.pumpWidget(const SizedBox());
   });
 

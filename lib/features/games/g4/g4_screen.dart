@@ -102,17 +102,18 @@ class _G4ScreenState extends State<G4Screen> {
       ),
       child: Stack(
         children: [
-          Positioned.fromRect(
-            rect: G4Layout.huihuiRect,
-            child: GestureDetector(
-              key: const ValueKey('g4-huihui'),
-              onTap: c.tapHuihui,
-              child: HuihuiPlayer(
-                animId: c.feedCelebrating ? 'eat' : 'idle',
-                size: 480,
+          if (widget.phase.showsSceneHuihui)
+            Positioned.fromRect(
+              rect: G4Layout.huihuiRect,
+              child: GestureDetector(
+                key: const ValueKey('g4-huihui'),
+                onTap: c.tapHuihui,
+                child: HuihuiPlayer(
+                  animId: c.feedCelebrating ? 'eat' : 'idle',
+                  size: 480,
+                ),
               ),
             ),
-          ),
           if (showFlow)
             Positioned(
               left: 0,

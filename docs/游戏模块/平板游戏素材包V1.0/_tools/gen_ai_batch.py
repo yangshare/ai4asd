@@ -14,6 +14,10 @@ STYLE = ("flat vector cartoon style for a children's game asset, thick clean dar
          "no text, no watermark")
 NEG = ("text, letters, words, watermark, signature, photo, realistic, shadows, gradient background, "
        "blurry, cropped, multiple objects, border, frame")
+NEG_BY_NAME = {
+    # 单块积木：排除"积木"误画成带圆顶/把手/按钮的方块
+    "g2_item_block_colorful": NEG + ", dome, knob, handle, cap, bottle, button",
+}
 
 # name -> (prompt, width, height, seed)
 JOBS_T2I = {
@@ -27,7 +31,9 @@ JOBS_T2I = {
     "g2_item_banana_yellow":("cute yellow banana, whole, " + STYLE, 1024, 1024, 203),
     "g2_item_car_blue":     ("cute small blue toy car, side view, " + STYLE, 1024, 1024, 204),
     "g2_item_ball_red":     ("cute red ball with a white stripe, beach ball style, " + STYLE, 1024, 1024, 205),
-    "g2_item_block_colorful":("cute colorful wooden building block, single block, " + STYLE, 1024, 1024, 206),
+    "g2_item_block_colorful":("cute colorful toy building blocks, one single wooden cube block, isometric view, "
+                              "each face painted a different bright pastel color (red, blue, yellow), "
+                              "smooth rounded edges, clean simple design, " + STYLE, 1024, 1024, 305),
     # g4 食物
     "g4_food_fish":      ("cute light orange fish, whole fresh fish, " + STYLE, 1024, 1024, 301),
     "g4_food_carrot":    ("cute orange carrot with green leaves, " + STYLE, 1024, 1024, 302),
@@ -73,7 +79,8 @@ def main():
             print("skip", name); continue
         t0 = time.time()
         try:
-            d = api("txt2img", {"prompt": prompt, "negative_prompt": NEG, "width": w, "height": h,
+            d = api("txt2img", {"prompt": prompt, "negative_prompt": NEG_BY_NAME.get(name, NEG),
+                                "width": w, "height": h,
                                 "steps": 8, "cfg_scale": 1.0, "seed": seed, "batch_size": 1,
                                 "sampler_name": "euler", "scheduler": "flux"})
             open(out, "wb").write(base64.b64decode(d["images"][0]))

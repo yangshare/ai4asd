@@ -126,21 +126,22 @@ class _G5ScreenState extends State<G5Screen> {
       child: Stack(
         children: [
           if (c.isAMode) ..._buildA(demo) else ..._buildB(demo),
-          Positioned(
-            left: 40,
-            top: 860,
-            child: GestureDetector(
-              key: const ValueKey('g5-huihui'),
-              onTap: c.tapHuihui,
-              child: HuihuiPlayer(
-                animId: c.state == G5State.a3Timeout ||
-                        c.state == G5State.bReplay
-                    ? 'encourage'
-                    : (c.state == G5State.a4 ? 'happy' : 'idle'),
-                size: 280,
+          if (widget.phase.showsSceneHuihui)
+            Positioned(
+              left: 40,
+              top: 860,
+              child: GestureDetector(
+                key: const ValueKey('g5-huihui'),
+                onTap: c.tapHuihui,
+                child: HuihuiPlayer(
+                  animId: c.state == G5State.a3Timeout ||
+                          c.state == G5State.bReplay
+                      ? 'encourage'
+                      : (c.state == G5State.a4 ? 'happy' : 'idle'),
+                  size: 280,
+                ),
               ),
             ),
-          ),
           if (_showBurst)
             const Positioned.fill(child: GameCelebration()),
           if (showPraise)
