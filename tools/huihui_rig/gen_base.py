@@ -80,7 +80,11 @@ def call(init_path, prompt, neg, denoise, seed, out_path):
 
 
 def parse_denoise(raw):
-    return float(raw)
+    value = float(raw)
+    if not 0.0 < value <= 1.0:
+        raise SystemExit(
+            "denoise 必须在 (0, 1] 内，收到 %s（用法: gen_base.py base <denoise> <seed>...）" % raw)
+    return value
 
 
 def main():

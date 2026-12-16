@@ -101,7 +101,7 @@ abstract final class HuihuiRigAssets {
 /// 各零件/整体的旋转枢轴（960 画布归一化坐标，按灰蓝英短坐姿定稿）。
 abstract final class HuihuiRigPivots {
   static const HuihuiPoint root = HuihuiPoint(0.49, 0.94);
-  static const HuihuiPoint tail = HuihuiPoint(0.74, 0.74);
+  static const HuihuiPoint tail = HuihuiPoint(0.72, 0.73);
   static const HuihuiPoint body = HuihuiPoint(0.49, 0.94);
   static const HuihuiPoint footLeft = HuihuiPoint(0.27, 0.80);
   static const HuihuiPoint footRight = HuihuiPoint(0.705, 0.80);
@@ -239,7 +239,7 @@ HuihuiRigPose _happyPose(double seconds) {
   final armRot = 120 * _deg * raise;
   return _rigPose(
     face: HuihuiFace.happy,
-    root: HuihuiPartPose(dy: -0.07 * jump),
+    root: HuihuiPartPose(dy: -0.05 * jump),
     body: HuihuiPartPose(
       scaleX: 1 + 0.025 * anticip,
       scaleY: 1 - 0.05 * anticip,
