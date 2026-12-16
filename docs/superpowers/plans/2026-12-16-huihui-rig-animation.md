@@ -27,7 +27,7 @@
 
 ---
 
-### 任务 1：生成中性定稿与 10 张分层绑定素材，替换旧序列帧
+### Task 1：生成中性定稿与 10 张分层绑定素材，替换旧序列帧
 
 **文件：**
 - 创建：`tools/huihui_rig/gen_base.py`、`tools/huihui_rig/build_rig.py`、`tools/huihui_rig/README.md`
@@ -478,7 +478,7 @@ git commit -m "feat(games): 生成灰灰分层绑定素材并移除旧序列帧"
 
 ---
 
-### 任务 2：绑定数据模型、枢轴与 8 套动画姿态（纯 Dart）
+### Task 2：绑定数据模型、枢轴与 8 套动画姿态（纯 Dart）
 
 **文件：**
 - 创建：`lib/features/games/core/assets/huihui_rig.dart`
@@ -1179,7 +1179,7 @@ git commit -m "feat(games): 灰灰绑定姿态模型与 8 套动作片段" -m "C
 
 ---
 
-### 任务 3：绑定视图与程序特效渲染
+### Task 3：绑定视图与程序特效渲染
 
 **文件：**
 - 创建：`lib/features/games/core/assets/huihui_rig_view.dart`
@@ -1633,7 +1633,7 @@ git commit -m "feat(games): 灰灰绑定视图与程序特效" -m "Co-Authored-B
 
 ---
 
-### 任务 4：HuihuiPlayer 切换到绑定播放器并清理旧帧表与旧测试
+### Task 4：HuihuiPlayer 切换到绑定播放器并清理旧帧表与旧测试
 
 **文件：**
 - 修改：`lib/features/games/core/assets/huihui_player.dart`（整文件）
@@ -2095,7 +2095,7 @@ git commit -m "feat(games): 灰灰播放器切换到分层绑定动画并清理�
 
 ---
 
-### 任务 5：全量验证、构建 APK 与真机验收清单
+### Task 5：全量验证、构建 APK 与真机验收清单
 
 **文件：**
 - 无新增代码文件；验证构建产物与真机表现。
