@@ -91,3 +91,6 @@ coverage/
 htmlcov/
 .tox/
 .nox/
+
+# ===== Claude Code 视觉伴侣 / 会话产物 =====
+.superpowers/
