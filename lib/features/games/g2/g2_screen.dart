@@ -252,7 +252,7 @@ class _G2ScreenState extends State<G2Screen> {
                     c.state == G2State.s3b && c.isTargetOption(items[i].id)
                         ? c.shakeToken
                         : 0,
-                scale: demoPulseId == items[i].id ? 1.2 : 1.0,
+                pulse: demoPulseId == items[i].id,
                 dimmed: placedIds.contains(items[i].id),
               ),
             ),
@@ -278,15 +278,10 @@ class _G2ScreenState extends State<G2Screen> {
             ],
           ),
         ),
-        if (demo && c.demoShowGhost && prompt?.zone != null)
-          Positioned(
-            left: prompt!.zone == 'basket' ? 760 : 1320,
-            top: 760,
-            child: const Icon(
-              Icons.touch_app,
-              key: ValueKey('g2-demo-ghost'),
-              size: 140,
-              color: Color(0xCC5D4037),
+        if (demo && c.demoShowGhost)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: _demoGhostOverlay(c, prompt, items, rects),
             ),
           ),
         if (_dragItemId != null && _dragMoved && _dragPosition != null)
@@ -309,6 +304,93 @@ class _G2ScreenState extends State<G2Screen> {
         if (!demo && c.state == G2State.s3 && prompt != null)
           _flyingItem(prompt, items, rects),
       ],
+    );
+  }
+
+  /// Demo 演示：drag 关卡幽灵手指把目标物品拖到目标区域；
+  /// 点选关卡幽灵手指在目标物品上轻点两下。
+  Widget _demoGhostOverlay(
+    G2Controller c,
+    G2Prompt? prompt,
+    List<G2Item> items,
+    List<Rect> rects,
+  ) {
+    if (prompt == null) return const SizedBox.shrink();
+    final targetId = prompt.targetIds.isEmpty ? null : prompt.targetIds.first;
+    if (targetId == null) return const SizedBox.shrink();
+    final index = items.indexWhere((e) => e.id == targetId);
+    if (index < 0) return const SizedBox.shrink();
+    final target = items[index];
+    final start = rects[index].center;
+    final end = switch (prompt.zone) {
+      'basket' => G2Layout.basketRect.center,
+      'huihui' => G2Layout.huihuiRect.center,
+      _ => start,
+    };
+    if (prompt.drag) {
+      return TweenAnimationBuilder<double>(
+        key: ValueKey('g2-demo-ghost-${c.demoGhostToken}'),
+        tween: Tween(begin: 0.0, end: 1.0),
+        duration: const Duration(milliseconds: 1800),
+        curve: Curves.easeInOut,
+        builder: (_, t, _) {
+          final position = Offset.lerp(start, end, t)!;
+          return Stack(
+            children: [
+              Positioned(
+                left: position.dx - G2Layout.itemSize / 2,
+                top: position.dy - G2Layout.itemSize / 2,
+                child: Opacity(
+                  opacity: 0.9,
+                  child: Transform.scale(
+                    scale: 1.1,
+                    child: GameAssetImage(
+                      ref: target.photo,
+                      width: G2Layout.itemSize,
+                      height: G2Layout.itemSize,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: position.dx - 70,
+                top: position.dy - 70,
+                child: const Icon(
+                  Icons.touch_app,
+                  key: ValueKey('g2-demo-ghost'),
+                  size: 140,
+                  color: Color(0xCC5D4037),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    }
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('g2-demo-ghost-${c.demoGhostToken}'),
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 1200),
+      builder: (_, t, _) {
+        final tap = sin(t * 2 * pi).abs();
+        return Stack(
+          children: [
+            Positioned(
+              left: start.dx - 70,
+              top: start.dy - 70,
+              child: Transform.scale(
+                scale: 1.0 - 0.25 * tap,
+                child: const Icon(
+                  Icons.touch_app,
+                  key: ValueKey('g2-demo-ghost'),
+                  size: 140,
+                  color: Color(0xCC5D4037),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -360,45 +442,42 @@ class _ItemCard extends StatelessWidget {
     required this.item,
     required this.glow,
     required this.shakeToken,
-    required this.scale,
+    this.pulse = false,
     this.dimmed = false,
   });
 
   final G2Item item;
   final bool glow;
   final int shakeToken;
-  final double scale;
+  final bool pulse;
   final bool dimmed;
 
   @override
   Widget build(BuildContext context) {
-    Widget card = AnimatedScale(
-      scale: scale,
-      duration: const Duration(milliseconds: 200),
-      child: Opacity(
-        opacity: dimmed ? 0.35 : 1.0,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: glow
-                ? const [
-                    BoxShadow(
-                      color: Color(0x88FFC107),
-                      blurRadius: 56,
-                      spreadRadius: 16,
-                    ),
-                  ]
-                : const [],
-          ),
-          child: GameAssetImage(
-            ref: item.photo,
-            width: G2Layout.itemSize,
-            height: G2Layout.itemSize,
-          ),
+    Widget card = Opacity(
+      opacity: dimmed ? 0.35 : 1.0,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: glow
+              ? const [
+                  BoxShadow(
+                    color: Color(0x88FFC107),
+                    blurRadius: 56,
+                    spreadRadius: 16,
+                  ),
+                ]
+              : const [],
+        ),
+        child: GameAssetImage(
+          ref: item.photo,
+          width: G2Layout.itemSize,
+          height: G2Layout.itemSize,
         ),
       ),
     );
+    if (pulse) card = _DemoPulse(child: card);
     if (shakeToken > 0) {
       card = TweenAnimationBuilder<double>(
         key: ValueKey('shake-$shakeToken-${item.id}'),
@@ -412,5 +491,43 @@ class _ItemCard extends StatelessWidget {
       );
     }
     return card;
+  }
+}
+
+/// 演示阶段目标物品卡的呼吸脉冲。
+class _DemoPulse extends StatefulWidget {
+  const _DemoPulse({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_DemoPulse> createState() => _DemoPulseState();
+}
+
+class _DemoPulseState extends State<_DemoPulse>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  )..repeat(reverse: true);
+  late final Animation<double> _scale = Tween<double>(begin: 1.0, end: 1.12)
+      .animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _scale,
+      builder: (_, child) => Transform.scale(
+        scale: _scale.value,
+        child: child,
+      ),
+      child: widget.child,
+    );
   }
 }

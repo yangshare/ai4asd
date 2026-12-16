@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/features/games/core/config/g2_config.dart';
+import 'package:ai4asd/features/games/core/config/game_settings.dart';
 import 'package:ai4asd/features/games/core/data/game_event.dart';
 import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/g2/g2_controller.dart';
@@ -12,6 +13,7 @@ import '../support/game_test_support.dart';
 Future<G2Controller> _make(
   GameTestEnv env, {
   String levelId = 'L1',
+  GameSettings? settings,
   void Function()? onFinished,
 }) async {
   final config = await env.loadConfig('g2') as G2Config;
@@ -24,7 +26,7 @@ Future<G2Controller> _make(
     audio: env.audio,
     dataStore: env.dataStore,
     progressStore: env.progressStore,
-    settings: env.settings,
+    settings: settings ?? env.settings,
     random: Random(3),
     onRoundFinished: onFinished ?? () {},
   );
@@ -264,6 +266,66 @@ void main() {
     expect(c.dropItem(p.targetIds.first, G2Layout.huihuiRect.center),
         G2DropResult.accepted);
     expect(c.state, G2State.s3);
+  });
+
+  test('Demo：指令语音播完才显示幽灵示范，5 秒结束回调', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L5');
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(c.demoActive, isTrue);
+    expect(c.demoShowGhost, isFalse);
+    expect(env.audio.voiceLog.length, 1);
+
+    env.scheduler.advance(const Duration(seconds: 2));
+    expect(c.demoShowGhost, isFalse);
+
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.demoShowGhost, isTrue);
+    expect(c.demoGhostToken, 1);
+
+    env.scheduler.advance(const Duration(milliseconds: 2999));
+    expect(done, 0);
+    expect(c.demoActive, isTrue);
+    env.scheduler.advance(const Duration(milliseconds: 1));
+    expect(done, 1);
+    expect(c.demoActive, isFalse);
+    expect(c.demoShowGhost, isFalse);
+  });
+
+  test('Demo 取消后语音播完不再显示幽灵、不触发结束回调', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L5');
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    c.cancelDemo();
+    env.audio.completeAllVoices();
+    await flush();
+    expect(c.demoActive, isFalse);
+    expect(c.demoShowGhost, isFalse);
+    env.scheduler.advance(const Duration(seconds: 6));
+    expect(done, 0);
+  });
+
+  test('Demo 语音关闭时按定时显示幽灵示范', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(
+      env,
+      levelId: 'L5',
+      settings: const GameSettings(demoVoiceEnabled: false),
+    );
+    addTearDown(c.dispose);
+    c.startDemo(() {});
+    expect(env.audio.voiceLog, isEmpty);
+    expect(c.demoShowGhost, isFalse);
+    env.scheduler.advance(const Duration(milliseconds: 800));
+    expect(c.demoShowGhost, isTrue);
   });
 
   test('一轮 4 题完成推进 L2 并写 4 条事件（duration 含等待）', () async {

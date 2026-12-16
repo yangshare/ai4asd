@@ -101,6 +101,8 @@ class G2Controller extends ChangeNotifier {
   bool _demoActive = false;
   G2Prompt? _demoPrompt;
   bool _demoShowGhost = false;
+  int _demoGeneration = 0;
+  int _demoGhostToken = 0;
 
   G2State get state => _state;
   int get trial => _trial;
@@ -113,6 +115,7 @@ class G2Controller extends ChangeNotifier {
   int get shakeToken => _shakeToken;
   bool get demoActive => _demoActive;
   bool get demoShowGhost => _demoShowGhost;
+  int get demoGhostToken => _demoGhostToken;
 
   List<G2Item> get displayItems {
     final p = displayPrompt;
@@ -384,29 +387,42 @@ class G2Controller extends ChangeNotifier {
   void startDemo(VoidCallback onDone) {
     cancelDemo();
     _demoActive = true;
+    final generation = ++_demoGeneration;
     final prompt = _builder.build(level, onIssue: _log);
     _demoPrompt = prompt;
     _demoShowGhost = false;
     notifyListeners();
-    if (prompt != null && settings.demoVoiceEnabled) {
+
+    void beginGhost() {
+      if (_disposed || !_demoActive || generation != _demoGeneration) return;
+      _demoShowGhost = true;
+      _demoGhostToken++;
+      notifyListeners();
+    }
+
+    if (prompt == null) {
+      // 无题可演示时不显示幽灵手指。
+    } else if (settings.demoVoiceEnabled) {
+      // 指令播完后再演示动作，避免语音和示范同时抢注意力。
       unawaited(
-        audio.playVoice(prompt.voiceRef, queue: false, interrupt: true),
+        audio
+            .playVoice(prompt.voiceRef, queue: false, interrupt: true)
+            .then((_) => beginGhost()),
+      );
+    } else {
+      _demoTimers.add(
+        scheduler.schedule(const Duration(milliseconds: 800), beginGhost),
       );
     }
-    _demoTimers.add(
-        scheduler.schedule(const Duration(milliseconds: 2200), () {
-      if (!_demoActive) return;
-      _demoShowGhost = _demoPrompt?.drag ?? false;
-      notifyListeners();
-    }));
     _demoTimers.add(scheduler.schedule(const Duration(seconds: 5), () {
-      if (!_demoActive) return;
+      if (!_demoActive || generation != _demoGeneration) return;
       cancelDemo();
       onDone();
     }));
   }
 
   void cancelDemo() {
+    _demoGeneration++;
     for (final timer in _demoTimers) {
       timer.cancel();
     }
