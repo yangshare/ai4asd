@@ -10,6 +10,7 @@ import '../core/data/game_data_store.dart';
 import '../core/data/game_event.dart';
 import '../core/data/game_progress.dart';
 import '../core/data/game_progress_store.dart';
+import '../core/lifecycle/demo_narration.dart';
 import '../core/lifecycle/game_scheduler.dart';
 import '../core/stage/game_stage.dart';
 import 'g2_prompt_builder.dart';
@@ -103,6 +104,7 @@ class G2Controller extends ChangeNotifier {
   bool _demoShowGhost = false;
   int _demoGeneration = 0;
   int _demoGhostToken = 0;
+  int _demoGhostStep = 0;
 
   G2State get state => _state;
   int get trial => _trial;
@@ -116,6 +118,7 @@ class G2Controller extends ChangeNotifier {
   bool get demoActive => _demoActive;
   bool get demoShowGhost => _demoShowGhost;
   int get demoGhostToken => _demoGhostToken;
+  int get demoGhostStep => _demoGhostStep;
 
   List<G2Item> get displayItems {
     final p = displayPrompt;
@@ -391,34 +394,89 @@ class G2Controller extends ChangeNotifier {
     final prompt = _builder.build(level, onIssue: _log);
     _demoPrompt = prompt;
     _demoShowGhost = false;
+    _demoGhostStep = 0;
     notifyListeners();
+    playDemoNarration(
+      audio: audio,
+      settings: settings,
+      voiceRef: level.demoVoice,
+      isCurrent: () => _isDemoCurrent(generation),
+      onDone: () => _startDemoAnimation(generation, prompt, onDone),
+    );
+  }
 
-    void beginGhost() {
-      if (_disposed || !_demoActive || generation != _demoGeneration) return;
-      _demoShowGhost = true;
-      _demoGhostToken++;
-      notifyListeners();
+  bool _isDemoCurrent(int generation) =>
+      !_disposed && _demoActive && generation == _demoGeneration;
+
+  void _startDemoAnimation(
+    int generation,
+    G2Prompt? prompt,
+    VoidCallback onDone,
+  ) {
+    if (!_isDemoCurrent(generation)) return;
+    void finish() {
+      if (!_isDemoCurrent(generation)) return;
+      cancelDemo();
+      onDone();
     }
 
     if (prompt == null) {
-      // 无题可演示时不显示幽灵手指。
-    } else if (settings.demoVoiceEnabled) {
+      // 无题可演示时不显示幽灵手指，2 秒后结束。
+      _demoTimers.add(scheduler.schedule(const Duration(seconds: 2), finish));
+      return;
+    }
+    if (settings.demoVoiceEnabled) {
       // 指令播完后再演示动作，避免语音和示范同时抢注意力。
       unawaited(
-        audio
-            .playVoice(prompt.voiceRef, queue: false, interrupt: true)
-            .then((_) => beginGhost()),
+        audio.playVoice(prompt.voiceRef, queue: false, interrupt: true).then((_) {
+          if (!_isDemoCurrent(generation)) return;
+          _beginGhost(generation, prompt, onDone);
+        }),
       );
     } else {
-      _demoTimers.add(
-        scheduler.schedule(const Duration(milliseconds: 800), beginGhost),
-      );
+      _demoTimers.add(scheduler.schedule(
+        const Duration(milliseconds: 800),
+        () => _beginGhost(generation, prompt, onDone),
+      ));
     }
-    _demoTimers.add(scheduler.schedule(const Duration(seconds: 5), () {
-      if (!_demoActive || generation != _demoGeneration) return;
+  }
+
+  void _beginGhost(int generation, G2Prompt prompt, VoidCallback onDone) {
+    if (!_isDemoCurrent(generation)) return;
+    _demoShowGhost = true;
+    _demoGhostToken++;
+    _demoGhostStep = 0;
+    notifyListeners();
+    const dragMs = 1800;
+    const tapMs = 1200;
+    const holdMs = 600;
+    const gapMs = 200;
+    void finish() {
+      if (!_isDemoCurrent(generation)) return;
       cancelDemo();
       onDone();
-    }));
+    }
+
+    final twoStep =
+        prompt.drag && prompt.action == 'seq' && prompt.targetIds.length >= 2;
+    if (twoStep) {
+      _demoTimers.add(scheduler.schedule(
+        const Duration(milliseconds: dragMs + gapMs),
+        () {
+          if (!_isDemoCurrent(generation)) return;
+          _demoGhostStep = 1;
+          _demoGhostToken++;
+          notifyListeners();
+        },
+      ));
+      _demoTimers.add(scheduler.schedule(
+        const Duration(milliseconds: dragMs + gapMs + dragMs + holdMs),
+        finish,
+      ));
+      return;
+    }
+    final totalMs = (prompt.drag ? dragMs : tapMs) + holdMs;
+    _demoTimers.add(scheduler.schedule(Duration(milliseconds: totalMs), finish));
   }
 
   void cancelDemo() {
@@ -431,6 +489,7 @@ class G2Controller extends ChangeNotifier {
     _demoActive = false;
     _demoPrompt = null;
     _demoShowGhost = false;
+    _demoGhostStep = 0;
     audio.stopVoice();
     if (!_disposed) notifyListeners();
   }

@@ -268,7 +268,7 @@ void main() {
     expect(c.state, G2State.s3);
   });
 
-  test('Demo：指令语音播完才显示幽灵示范，5 秒结束回调', () async {
+  test('Demo L5：讲解→指令语音→幽灵→2400ms 后回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     final c = await _make(env, levelId: 'L5');
@@ -276,24 +276,85 @@ void main() {
     var done = 0;
     c.startDemo(() => done++);
     expect(c.demoActive, isTrue);
+    expect(env.audio.voiceLog, ['voice_g2_demo_category.wav']);
+    expect(c.demoShowGhost, isFalse);
+
+    env.scheduler.advance(const Duration(seconds: 2));
     expect(c.demoShowGhost, isFalse);
     expect(env.audio.voiceLog.length, 1);
 
-    env.scheduler.advance(const Duration(seconds: 2));
+    env.audio.completeNextVoice();
+    await flush();
+    expect(env.audio.voiceLog.length, 2);
+    expect(env.audio.voiceLog.last, c.displayPrompt!.voiceRef);
     expect(c.demoShowGhost, isFalse);
 
     env.audio.completeNextVoice();
     await flush();
     expect(c.demoShowGhost, isTrue);
     expect(c.demoGhostToken, 1);
+    expect(c.demoGhostStep, 0);
 
-    env.scheduler.advance(const Duration(milliseconds: 2999));
+    env.scheduler.advance(const Duration(milliseconds: 2399));
     expect(done, 0);
-    expect(c.demoActive, isTrue);
     env.scheduler.advance(const Duration(milliseconds: 1));
     expect(done, 1);
     expect(c.demoActive, isFalse);
     expect(c.demoShowGhost, isFalse);
+    expect(env.todayEvents, isEmpty);
+  });
+
+  test('Demo L4：幽灵分两步拖拽，4400ms 后回调', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L4');
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(env.audio.voiceLog, ['voice_g2_demo_seq.wav']);
+    env.audio.completeNextVoice(); // 讲解
+    await flush();
+    expect(env.audio.voiceLog.last, c.displayPrompt!.voiceRef);
+    env.audio.completeNextVoice(); // 指令
+    await flush();
+    expect(c.demoShowGhost, isTrue);
+    expect(c.demoGhostStep, 0);
+    final token = c.demoGhostToken;
+    env.scheduler.advance(const Duration(milliseconds: 1999));
+    expect(c.demoGhostStep, 0);
+    env.scheduler.advance(const Duration(milliseconds: 1));
+    expect(c.demoGhostStep, 1);
+    expect(c.demoGhostToken, token + 1);
+    env.scheduler.advance(const Duration(milliseconds: 2399));
+    expect(done, 0);
+    env.scheduler.advance(const Duration(milliseconds: 1));
+    expect(done, 1);
+    expect(c.demoActive, isFalse);
+  });
+
+  test('Demo 重复开始时旧代际回调被忽略', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L5');
+    addTearDown(c.dispose);
+    var first = 0;
+    var second = 0;
+    c.startDemo(() => first++);
+    c.startDemo(() => second++);
+    expect(env.audio.voiceLog, ['voice_g2_demo_category.wav', 'voice_g2_demo_category.wav']);
+    env.audio.completeNextVoice(); // 旧讲解完成：忽略
+    await flush();
+    expect(first, 0);
+    expect(c.demoShowGhost, isFalse);
+    env.audio.completeNextVoice(); // 新讲解完成 → 指令语音
+    await flush();
+    expect(env.audio.voiceLog.length, 3);
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.demoShowGhost, isTrue);
+    env.scheduler.advance(const Duration(milliseconds: 2400));
+    expect(second, 1);
+    expect(first, 0);
   });
 
   test('Demo 取消后语音播完不再显示幽灵、不触发结束回调', () async {
@@ -321,11 +382,16 @@ void main() {
       settings: const GameSettings(demoVoiceEnabled: false),
     );
     addTearDown(c.dispose);
-    c.startDemo(() {});
+    var done = 0;
+    c.startDemo(() => done++);
     expect(env.audio.voiceLog, isEmpty);
     expect(c.demoShowGhost, isFalse);
     env.scheduler.advance(const Duration(milliseconds: 800));
     expect(c.demoShowGhost, isTrue);
+    env.scheduler.advance(const Duration(milliseconds: 2399));
+    expect(done, 0);
+    env.scheduler.advance(const Duration(milliseconds: 1));
+    expect(done, 1);
   });
 
   test('一轮 4 题完成推进 L2 并写 4 条事件（duration 含等待）', () async {

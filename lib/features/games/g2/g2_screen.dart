@@ -208,7 +208,11 @@ class _G2ScreenState extends State<G2Screen> {
     final items = c.displayItems;
     final rects = G2Layout.itemRects(items.length);
     final targetIds = prompt?.targetIds ?? const <String>[];
-    final demoPulseId = demo && targetIds.isNotEmpty ? targetIds.first : null;
+    final step = c.demoGhostStep
+        .clamp(0, targetIds.isEmpty ? 0 : targetIds.length - 1)
+        .toInt();
+    final demoPulseId =
+        demo && targetIds.isNotEmpty ? targetIds[step] : null;
     final placedIds = prompt?.action == 'seq'
         ? prompt!.targetIds.take(c.seqStep).toSet()
         : const <String>{};
@@ -316,8 +320,9 @@ class _G2ScreenState extends State<G2Screen> {
     List<Rect> rects,
   ) {
     if (prompt == null) return const SizedBox.shrink();
-    final targetId = prompt.targetIds.isEmpty ? null : prompt.targetIds.first;
-    if (targetId == null) return const SizedBox.shrink();
+    if (prompt.targetIds.isEmpty) return const SizedBox.shrink();
+    final targetId = prompt.targetIds[
+        c.demoGhostStep.clamp(0, prompt.targetIds.length - 1).toInt()];
     final index = items.indexWhere((e) => e.id == targetId);
     if (index < 0) return const SizedBox.shrink();
     final target = items[index];
