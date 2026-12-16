@@ -14,8 +14,8 @@ import '../../g2/g2_screen.dart';
 import '../../g3/g3_screen.dart';
 import '../../g4/g4_screen.dart';
 import '../../g5/g5_screen.dart';
-import '../../home/parent_lock.dart';
 import '../stage/game_stage.dart';
+import '../widgets/game_back_button.dart';
 import '../widgets/game_celebration.dart';
 import '../widgets/game_skip_button.dart';
 import '../assets/huihui_player.dart';
@@ -25,7 +25,7 @@ import 'game_lifecycle.dart';
 import 'game_scheduler.dart';
 
 /// 五个游戏的统一壳：加载配置/进度、装配 Runtime 与生命周期、
-/// 阶段覆盖层、家长锁、前后台暂停与系统返回拦截。
+/// 阶段覆盖层、返回/跳过按钮、前后台暂停与系统返回拦截。
 class GameShellScreen extends ConsumerStatefulWidget {
   const GameShellScreen({super.key, required this.gameId});
 
@@ -43,7 +43,6 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
   bool _invalid = false;
   GameRuntime? _runtime;
   GameLifecycleController? _lifecycle;
-  bool _parentOpen = false;
   bool _appPaused = false;
   GameScheduler? _scheduler;
   GameAudio? _audio;
@@ -237,7 +236,6 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
     if (_lifecycle == null) return;
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
-      if (_parentOpen) return;
       final scheduler = _scheduler;
       if (scheduler == null || scheduler.isPaused) return;
       _appPaused = true;
@@ -245,7 +243,7 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
       final audio = _audio;
       if (audio != null) unawaited(audio.pauseAll());
     } else if (state == AppLifecycleState.resumed) {
-      if (!_appPaused || _parentOpen) return;
+      if (!_appPaused) return;
       _appPaused = false;
       _scheduler?.resume();
       final audio = _audio;
@@ -261,6 +259,12 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
     _scheduler?.resume();
     _audio?.stopAll();
     super.dispose();
+  }
+
+  void _exitToGames() {
+    _audio?.stopAll();
+    _scheduler?.resume();
+    if (mounted) context.go('/games');
   }
 
   @override
@@ -283,37 +287,39 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
       child: Scaffold(
         backgroundColor: Colors.black,
         body: GameStage(
-          child: ParentLockHost(
-            onPanelChanged: (open) => _parentOpen = open,
-            onExitHome: () {
-              if (mounted) context.go('/');
-            },
-            child: AnimatedBuilder(
-              animation: lifecycle,
-              builder: (context, _) {
-                final phase = lifecycle.phase;
-                return Stack(
-                  children: [
-                    Positioned.fill(
-                      child: runtime.buildScene(context, phase),
-                    ),
-                    if (phase == GamePhase.welcome) const _WelcomeOverlay(),
-                    if (phase == GamePhase.demo)
-                      Positioned(
-                        left: 24,
-                        top: 24,
-                        child: GameSkipButton(
-                          key: const ValueKey('game-skip-button'),
-                          onTap: lifecycle.skipDemo,
-                        ),
+          child: AnimatedBuilder(
+            animation: lifecycle,
+            builder: (context, _) {
+              final phase = lifecycle.phase;
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: runtime.buildScene(context, phase),
+                  ),
+                  if (phase == GamePhase.welcome) const _WelcomeOverlay(),
+                  if (phase == GamePhase.demo)
+                    Positioned(
+                      right: 24,
+                      top: 24,
+                      child: GameSkipButton(
+                        key: const ValueKey('game-skip-button'),
+                        onTap: lifecycle.skipDemo,
                       ),
-                    if (phase == GamePhase.reward) const _RewardOverlay(),
-                    if (phase == GamePhase.bye)
-                      _ByeOverlay(fading: lifecycle.byeFading),
-                  ],
-                );
-              },
-            ),
+                    ),
+                  if (phase == GamePhase.reward) const _RewardOverlay(),
+                  if (phase == GamePhase.bye)
+                    _ByeOverlay(fading: lifecycle.byeFading),
+                  Positioned(
+                    left: 24,
+                    top: 24,
+                    child: GameBackButton(
+                      key: const ValueKey('game-back-button'),
+                      onTap: _exitToGames,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

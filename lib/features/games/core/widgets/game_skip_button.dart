@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'game_pressable.dart';
 
-/// Demo 左上角小号「跳过」按钮。
+/// Demo 右上角胶囊「跳过」按钮（180×120，与返回按钮等高）。
 class GameSkipButton extends StatelessWidget {
   const GameSkipButton({super.key, required this.onTap, this.label = '跳过'});
 
@@ -15,18 +15,25 @@ class GameSkipButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: 180,
-        height: 80,
+        height: 120,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(40),
+          color: const Color(0xE0FFFFFF),
+          borderRadius: BorderRadius.circular(60),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 12,
+              offset: Offset(0, 4),
+            ),
+          ],
         ),
         child: Text(
           label,
           style: const TextStyle(
-            fontSize: 32,
+            fontSize: 40,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF5D4037),
+            color: Color(0xFF6D6D6D),
           ),
         ),
       ),

@@ -1,12 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:ai4asd/features/games/core/config/game_config_repository.dart';
 import 'package:ai4asd/features/games/core/config/game_settings.dart';
+import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_shell_screen.dart';
-import 'package:ai4asd/features/games/home/parent_lock.dart';
 
 import '../support/game_test_support.dart';
 
@@ -17,6 +18,31 @@ class _ThrowingConfigRepository extends GameConfigRepository {
   Future<GameConfig> load(String gameId) async {
     throw StateError('bootstrap boom');
   }
+}
+
+typedef _ShellHarness = ({GameTestEnv env, GoRouter router});
+
+Future<_ShellHarness> _pumpShell(WidgetTester tester, String location) async {
+  final env = GameTestEnv();
+  addTearDown(env.dispose);
+  env.audio.autoCompleteVoice = true;
+  final router = await pumpGameShell(
+    tester,
+    initialLocation: location,
+    gamesDir: env.gamesDir,
+    scheduler: env.scheduler,
+    audio: env.audio,
+    assetLoader: (key) async => File(key).readAsStringSync(),
+  );
+  return (env: env, router: router);
+}
+
+Future<void> _advanceToDemo(WidgetTester tester, GameTestEnv env) async {
+  env.scheduler.advance(const Duration(seconds: 3));
+  await flush();
+  await tester.pump();
+  await flush();
+  await tester.pump();
 }
 
 void main() {
@@ -34,6 +60,8 @@ void main() {
       audio: env.audio,
       assetLoader: (key) async => File(key).readAsStringSync(),
     );
+    expect(find.byKey(const ValueKey('game-welcome')), findsOneWidget);
+    expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
     // Welcome 3 秒兜底（autoCompleteVoice 立即完成视为缺失）→ g1 L1 demo=false → Trial
     env.scheduler.advance(const Duration(seconds: 3));
     await flush();
@@ -41,6 +69,7 @@ void main() {
     await flush();
     await tester.pump();
     expect(find.byKey(const ValueKey('game-welcome')), findsNothing);
+    expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
 
     Finder optionFinder() => find.byWidgetPredicate((w) {
           final key = w.key;
@@ -65,6 +94,7 @@ void main() {
     }
     // 最后一题 S6 结束 → g1 直接 Bye；bye 语音缺失 3 秒兜底 + 500ms 渐暗
     expect(find.byKey(const ValueKey('game-bye')), findsOneWidget);
+    expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
     env.scheduler.advance(const Duration(seconds: 3));
     await tester.pump();
     env.scheduler.advance(const Duration(milliseconds: 500));
@@ -102,7 +132,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g3 内页暂停 × 家长锁 × 前后台：恢复权不被他人抢占', (tester) async {
+  testWidgets('g3 内页暂停 × 前后台：恢复权不被抢占', (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
@@ -144,29 +174,14 @@ void main() {
     expect(find.byKey(const ValueKey('g3-continue')), findsOneWidget);
     final pauseCallsAfterG3 = env.audio.pauseAllCalls;
 
-    // 场景 A：g3 已暂停时打开/关闭家长锁面板，不应恢复调度器或音频。
-    // 长按热区依赖游戏时钟（暂停时冻结），此处直接触发解锁回调覆盖恢复语义。
-    final gate = tester.widget<ParentGateHotspot>(
-      find.byKey(const ValueKey('parent-gate-hotspot')),
-    );
-    gate.onUnlocked();
-    await tester.pump();
-    expect(find.text('家长操作'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('parent-close')));
-    await tester.pump();
-    expect(find.text('家长操作'), findsNothing);
-    expect(env.scheduler.isPaused, isTrue);
-    expect(find.byKey(const ValueKey('g3-continue')), findsOneWidget);
-    expect(env.audio.pauseAllCalls, pauseCallsAfterG3);
-    expect(env.audio.resumeAllCalls, 0);
-
-    // 场景 B：g3 已暂停时切后台再回前台，不应恢复调度器或音频。
+    // g3 已暂停时切后台再回前台，不应恢复调度器或音频。
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump();
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     expect(env.scheduler.isPaused, isTrue);
     expect(find.byKey(const ValueKey('g3-continue')), findsOneWidget);
+    expect(env.audio.pauseAllCalls, pauseCallsAfterG3);
     expect(env.audio.resumeAllCalls, 0);
 
     // 仅 g3 自己的“继续”恢复调度器与音频。
@@ -223,6 +238,177 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(router.routerDelegate.currentConfiguration.uri.path, '/games/g1');
     expect(find.byType(GameShellScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('五个游戏 id 均显示返回按钮', (tester) async {
+    for (final gameId in const ['g1', 'g2', 'g3', 'g4', 'g5']) {
+      await _pumpShell(tester, '/games/$gameId');
+      expect(
+        find.byKey(const ValueKey('game-back-button')),
+        findsOneWidget,
+        reason: gameId,
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('Welcome 阶段返回按钮可点：停音频并回 /games', (tester) async {
+    final h = await _pumpShell(tester, '/games/g4');
+    expect(find.byKey(const ValueKey('game-welcome')), findsOneWidget);
+    expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('game-back-button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(h.router.routerDelegate.currentConfiguration.uri.path, '/games');
+    expect(find.text('games-home-stub'), findsOneWidget);
+    expect(h.env.audio.stopAllCalls, greaterThanOrEqualTo(1));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Demo 阶段：跳过胶囊右上角 180×120，返回按钮左上角 120×120',
+      (tester) async {
+    tester.view.physicalSize = const Size(1920, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final h = await _pumpShell(tester, '/games/g4');
+    await _advanceToDemo(tester, h.env);
+    expect(find.byKey(const ValueKey('game-skip-button')), findsOneWidget);
+    expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
+    expect(
+      tester.getRect(find.byKey(const ValueKey('game-back-button'))),
+      const Rect.fromLTWH(24, 24, 120, 120),
+    );
+    expect(
+      tester.getRect(find.byKey(const ValueKey('game-skip-button'))),
+      const Rect.fromLTWH(1716, 24, 180, 120),
+    );
+    await tester.tap(find.byKey(const ValueKey('game-back-button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(h.router.routerDelegate.currentConfiguration.uri.path, '/games');
+    expect(h.env.audio.stopAllCalls, greaterThanOrEqualTo(1));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Trial 中途返回：停音频回 /games，进度与 streak 不变、事件保留',
+      (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    env.audio.autoCompleteVoice = true;
+    await env.progressStore.save(
+      'g1',
+      const GameProgress(levelId: 'L1', streak: 1),
+    );
+    final router = await pumpGameShell(
+      tester,
+      initialLocation: '/games/g1',
+      gamesDir: env.gamesDir,
+      scheduler: env.scheduler,
+      audio: env.audio,
+      assetLoader: (key) async => File(key).readAsStringSync(),
+    );
+    env.scheduler.advance(const Duration(seconds: 3));
+    await flush();
+    await tester.pump();
+    await flush();
+    await tester.pump();
+    final optionFinder = find.byWidgetPredicate((w) {
+      final key = w.key;
+      return key is ValueKey<String> && key.value.startsWith('g1-option-');
+    });
+    expect(optionFinder, findsWidgets);
+    await tester.tap(optionFinder.first);
+    await flush();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('g1-continue')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('g1-continue')));
+    await flush();
+    await tester.pump();
+    expect(env.todayEvents.length, 1);
+    expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('game-back-button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/games');
+    expect(env.audio.stopAllCalls, greaterThanOrEqualTo(1));
+    final progress = await env.progressStore.load('g1', defaultLevelId: 'L1');
+    expect(progress.levelId, 'L1');
+    expect(progress.streak, 1);
+    expect(env.todayEvents.length, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Reward 阶段返回按钮可点：停音频并回 /games', (tester) async {
+    final h = await _pumpShell(tester, '/games/g4');
+    await _advanceToDemo(tester, h.env);
+    await tester.tap(find.byKey(const ValueKey('game-skip-button')));
+    await tester.pump();
+    await flush();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('g4-food-fish')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('g4-food-fish')));
+    await tester.pump();
+    h.env.scheduler.advance(const Duration(milliseconds: 400));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('g4-cut-area')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('g4-cook-area')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('g4-blow-area')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('g4-feed-area')));
+    await flush();
+    await tester.pump();
+
+    expect(find.byKey(const ValueKey('game-reward')), findsOneWidget);
+    expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('game-back-button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(h.router.routerDelegate.currentConfiguration.uri.path, '/games');
+    expect(h.env.audio.stopAllCalls, greaterThanOrEqualTo(1));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('g3 暂停遮罩下返回按钮可点：恢复调度器、停音频并回 /games',
+      (tester) async {
+    final h = await _pumpShell(tester, '/games/g3');
+    await _advanceToDemo(tester, h.env);
+    expect(find.byKey(const ValueKey('game-skip-button')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('game-skip-button')));
+    await tester.pump();
+    await flush();
+    h.env.scheduler.advance(const Duration(milliseconds: 700));
+    await tester.pump();
+
+    final pauseCenter = tester.getCenter(
+      find.byKey(const ValueKey('g3-pause-hotspot')),
+    );
+    final pauseGesture = await tester.startGesture(pauseCenter);
+    await tester.pump();
+    h.env.scheduler.advance(const Duration(milliseconds: 3000));
+    await tester.pump();
+    await pauseGesture.up();
+    await tester.pump();
+    expect(h.env.scheduler.isPaused, isTrue);
+    expect(find.byKey(const ValueKey('g3-continue')), findsOneWidget);
+    expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('game-back-button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(h.router.routerDelegate.currentConfiguration.uri.path, '/games');
+    // GoRouter 页面切换动画（300ms）结束后旧游戏页才卸载。
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('g3-continue')), findsNothing);
+    expect(h.env.scheduler.isPaused, isFalse);
+    expect(h.env.audio.stopAllCalls, greaterThanOrEqualTo(1));
     await tester.pumpWidget(const SizedBox());
   });
 }
