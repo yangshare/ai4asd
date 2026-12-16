@@ -41,6 +41,10 @@ void main() {
     expect(c.askVoices.length, 17);
     expect(c.askTexts.length, 17);
     expect(c.items.length, 6);
+    expect(c.huihuiTarget.label, '年糕');
+    expect(c.askTexts['give_car'], '把小汽车给年糕');
+    expect(c.askTexts['cat_toy'], '把玩的东西给年糕');
+    expect(c.askTexts.values.any((t) => t.contains('灰灰')), isFalse);
     final apple = c.itemById('apple_red')!;
     expect(apple.voiceKey, 'apple');
     expect(apple.colorKey, 'red');
@@ -108,6 +112,7 @@ void main() {
     );
     final config = await repo.load('g2') as G2Config;
     expect(config.trialsPerRound, 4);
+    expect(config.huihuiTarget.label, '年糕');
     expect(config.levels, isNotEmpty);
     expect(config.levels.first.id, 'L1');
     final log = File('${dir.path}/game_error.log').readAsStringSync();

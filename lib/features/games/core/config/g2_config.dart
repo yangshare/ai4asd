@@ -192,7 +192,7 @@ class G2Config implements GameConfig {
             photo: 'g2/containers/g2_container_basket@2x.png',
           ),
         ],
-        huihuiTarget: const G2HuihuiTarget(label: '灰灰', useCharacter: true),
+        huihuiTarget: const G2HuihuiTarget(label: '年糕', useCharacter: true),
         items: _defaultG2Items,
         askVoices: _defaultG2AskVoices,
         askTexts: _defaultG2AskTexts,
@@ -222,12 +222,12 @@ class G2Config implements GameConfig {
         photo: cr.string('photo', 'g2/containers/g2_container_basket@2x.png'),
       ));
     }
-    var huihuiTarget = const G2HuihuiTarget(label: '灰灰', useCharacter: true);
+    var huihuiTarget = const G2HuihuiTarget(label: '年糕', useCharacter: true);
     final hhRaw = json['huihuiTarget'];
     if (hhRaw is Map<String, dynamic>) {
       final cr = ConfigReader(hhRaw, issues: out, prefix: 'huihuiTarget.');
       huihuiTarget = G2HuihuiTarget(
-        label: cr.string('label', '灰灰'),
+        label: cr.string('label', '年糕'),
         useCharacter: cr.optionalBool('useCharacter', true),
       );
     } else {

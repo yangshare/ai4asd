@@ -9,8 +9,8 @@ import 'game_scheduler.dart';
 enum GamePhase { welcome, demo, trial, reward, bye, done }
 
 extension GamePhasePresentation on GamePhase {
-  /// Welcome / Reward / Bye 由统一壳覆盖层渲染居中的灰灰；
-  /// 这些阶段隐藏游戏场景内的灰灰，避免全舞台同时出现两只。
+  /// Welcome / Reward / Bye 由统一壳覆盖层渲染居中的年糕；
+  /// 这些阶段隐藏游戏场景内的年糕，避免全舞台同时出现两只。
   bool get showsSceneHuihui =>
       this != GamePhase.welcome &&
       this != GamePhase.reward &&

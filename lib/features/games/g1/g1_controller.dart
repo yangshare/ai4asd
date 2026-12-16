@@ -335,7 +335,7 @@ class G1Controller extends ChangeNotifier {
     onRoundFinished();
   }
 
-  /// 点灰灰重听当前题语音（不改变事件/状态）。
+  /// 点年糕重听当前题语音（不改变事件/状态）。
   void replayPrompt() {
     if (_state != G1State.s2 && _state != G1State.s2w) return;
     unawaited(audio.playVoice(config.askVoice, queue: false, interrupt: true));

@@ -9,7 +9,7 @@ import '../widgets/game_placeholder.dart';
 import 'huihui_rig.dart';
 import 'huihui_rig_view.dart';
 
-/// 灰灰分层绑定播放器：8 套动作由 HuihuiRigView 以 60fps 连续插值驱动。
+/// 年糕分层绑定播放器：8 套动作由 HuihuiRigView 以 60fps 连续插值驱动。
 /// 循环动画循环播放；一次性动画播完定格（可接 [afterAnimId]）；
 /// 未知动画显示占位并记录缺失素材。
 class HuihuiPlayer extends ConsumerStatefulWidget {

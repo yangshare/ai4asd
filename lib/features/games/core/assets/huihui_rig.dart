@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-/// 灰灰绑定的零件；left/right 均为画面方向。
+/// 年糕绑定的零件；left/right 均为画面方向。
 enum HuihuiPart { tail, body, footLeft, footRight, armLeft, armRight, head, spoon }
 
 /// 头部表情图层。
@@ -126,7 +126,7 @@ abstract final class HuihuiRigPivots {
       part == HuihuiPart.spoon ? HuihuiPart.armRight : null;
 }
 
-/// 一套灰灰动画片段：元数据 + 按时间求姿态的纯函数。
+/// 一套年糕动画片段：元数据 + 按时间求姿态的纯函数。
 class HuihuiClip {
   const HuihuiClip({
     required this.id,

@@ -38,7 +38,7 @@ class G4Layout {
   }
 }
 
-/// g4 照顾灰灰：五步固定流程 选食物→切食物→煮一煮→吹一吹→喂灰灰。
+/// g4 照顾年糕：五步固定流程 选食物→切食物→煮一煮→吹一吹→喂年糕。
 class G4Controller extends ChangeNotifier {
   G4Controller({
     required this.config,

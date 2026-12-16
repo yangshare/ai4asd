@@ -299,7 +299,7 @@ class G3Controller extends ChangeNotifier {
     onRoundFinished();
   }
 
-  /// 点灰灰重播当前回合语音（等待轮重播短歌；空则忽略）。
+  /// 点年糕重播当前回合语音（等待轮重播短歌；空则忽略）。
   void replayCurrentVoice() {
     if (_paused || _disposed) return;
     if (_state == G3State.waitTurn) {

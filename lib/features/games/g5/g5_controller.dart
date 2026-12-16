@@ -25,7 +25,7 @@ enum G5State {
   done,
 }
 
-/// g5 灰灰音乐会：A 模式（L1–L2 动物叫声+家长确认）与
+/// g5 年糕音乐会：A 模式（L1–L2 动物叫声+家长确认）与
 /// B 模式（L3–L5 儿歌填词按 charTimingsMs 暂停）。
 class G5Controller extends ChangeNotifier {
   G5Controller({

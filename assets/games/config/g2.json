@@ -11,7 +11,7 @@
     }
   ],
   "huihuiTarget": {
-    "label": "灰灰",
+    "label": "年糕",
     "useCharacter": true
   },
   "items": [
@@ -129,15 +129,15 @@
     "tap_block": "点积木",
     "putin_apple": "把苹果放进篮子",
     "putin_ball": "把皮球放进篮子",
-    "give_car": "把小汽车给灰灰",
-    "give_block": "把积木给灰灰",
+    "give_car": "把小汽车给年糕",
+    "give_block": "把积木给年糕",
     "color_red_apple": "红色的苹果",
     "color_green_apple": "绿色的苹果",
     "color_yellow_banana": "黄色的香蕉",
     "color_blue_car": "蓝色的小汽车",
     "seq_apple_banana": "先放苹果，再放香蕉",
     "seq_car_ball": "先放小汽车，再放皮球",
-    "cat_eat": "把吃的东西给灰灰",
-    "cat_toy": "把玩的东西给灰灰"
+    "cat_eat": "把吃的东西给年糕",
+    "cat_toy": "把玩的东西给年糕"
   }
 }

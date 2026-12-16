@@ -13,7 +13,7 @@ import '../core/stage/game_stage.dart';
 import '../core/widgets/game_back_button.dart';
 import '../core/widgets/game_pressable.dart';
 
-/// 游戏模块 Home：暖色背景 + 灰灰待机 + 五个固定入口 + 可见返回按钮。
+/// 游戏模块 Home：暖色背景 + 年糕待机 + 五个固定入口 + 可见返回按钮。
 class GamesHomeScreen extends ConsumerStatefulWidget {
   const GamesHomeScreen({super.key});
 

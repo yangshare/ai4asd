@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'game_asset_image.dart';
 import 'huihui_rig.dart';
 
-/// 灰灰绑定视图：按姿态把各图层套 Transform 叠放，并叠加程序特效。
+/// 年糕绑定视图：按姿态把各图层套 Transform 叠放，并叠加程序特效。
 class HuihuiRigView extends StatelessWidget {
   const HuihuiRigView({
     super.key,
@@ -103,7 +103,7 @@ Matrix4 _localMatrix(HuihuiPoint pivot, HuihuiPartPose p, double size) {
 
 Matrix4 _mul(Matrix4 a, Matrix4 b) => a.clone()..multiply(b);
 
-/// 灰灰程序特效：星星、闪光、拍手爆闪、爱心、Zzz、音符。坐标按 960 画布绘制。
+/// 年糕程序特效：星星、闪光、拍手爆闪、爱心、Zzz、音符。坐标按 960 画布绘制。
 class HuihuiRigEffectPainter extends CustomPainter {
   const HuihuiRigEffectPainter({
     required this.clip,

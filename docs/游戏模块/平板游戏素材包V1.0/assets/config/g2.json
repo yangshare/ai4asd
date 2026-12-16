@@ -6,7 +6,7 @@
   "containers": [
     { "id": "basket", "label": "篮子", "photo": "g2/containers/g2_container_basket@2x.png" }
   ],
-  "huihuiTarget": { "label": "灰灰", "useCharacter": true },
+  "huihuiTarget": { "label": "年糕", "useCharacter": true },
   "items": [
     { "id": "apple_red", "label": "苹果", "color": "红色", "category": "eat", "photo": "g2/items/g2_item_apple_red_normal@2x.png" },
     { "id": "apple_green", "label": "苹果", "color": "绿色", "category": "eat", "photo": "g2/items/g2_item_apple_green_normal@2x.png" },

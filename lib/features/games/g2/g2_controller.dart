@@ -184,7 +184,7 @@ class G2Controller extends ChangeNotifier {
     );
   }
 
-  /// 点灰灰重播当前指令一遍，不改变 prompt/wrongCount。
+  /// 点年糕重播当前指令一遍，不改变 prompt/wrongCount。
   void replayPrompt() {
     if (_state != G2State.s2 || _prompt == null) return;
     unawaited(
