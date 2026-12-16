@@ -4,7 +4,7 @@
 - 状态：已评审（设计对话确认：并入 ai4asd 作为子模块、架构方案 A 独立游戏子系统、全游戏核心玩法先跑通、各游戏全部配置关卡、本地事件记录 + 最小家长锁）
 - 上游资料：
   - `docs/游戏模块/自闭症儿童平板游戏开发指导文档V1.0.docx`（下称「指导文档」）
-  - `docs/游戏模块/平板游戏素材包V1.0/`（下称「素材包」，含 `assets/` 205 文件、`素材接入说明.md`、`素材清单核对表.md`、`assets/config/g1–g5.json`）
+  - `docs/游戏模块/平板游戏素材包V1.0/`（下称「素材包」，含 `assets/` 221 文件、`素材接入说明.md`、`素材清单核对表.md`、`assets/config/g1–g5.json`）
 - 范围：在现有 ai4asd App 内新增「游戏模块」子系统，跑通 Home + 五个游戏（全部配置关卡）核心玩法 + 通用生命周期 + 最小家长锁 + 本地事件/进度记录；完整家长设置面板、CSV 导出、时长限制等后续补齐。
 
 ## 1. 背景与目标
@@ -152,17 +152,19 @@ lib/features/games/
 
 ### 4.3 素材复制与配置副本
 
-- 将 `docs/游戏模块/平板游戏素材包V1.0/assets/` 下全部内容（`common/`、`config/`、`g1/`…`g5/`，205 文件）复制到 `assets/games/`，保持目录结构与文件名不变；**不**复制 `_tools/`；`docs/` 下原素材包保持只读原样。
+- 将 `docs/游戏模块/平板游戏素材包V1.0/assets/` 下全部内容（`common/`、`config/`、`g1/`…`g5/`，221 文件）复制到 `assets/games/`，保持目录结构与文件名不变；**不**复制 `_tools/`；`docs/` 下原素材包保持只读原样。
 - 配置路径约定：配置中形如 `g1/bg/g1_bg_home.jpg`、`g5/songs/star_l01.wav` 的字段相对 `assets/games/`；仅文件名（如 `voice_g1_ask_01.wav`、`sfx_correct.wav`、`ui_hourglass@2x.png`）按 §5.3 规则解析到 `common/` 下。
 - 应用内 `assets/games/config/*.json` 在交付配置基础上做如下**唯一允许的补充**（其余字段原样保留）：
 
 | 文件 | 补充字段 | 说明 |
 |---|---|---|
-| `g1.json` | 无 | 交付配置已完整（`trialsPerRound`、`levels[].pass` 等） |
-| `g2.json` | `trialsPerRound: 4`；每个 `items[]` 增 `voiceKey`、`colorKey`；新增 `askTexts`（17 个 `askVoices` 键 → 中文显示文本，文本同素材包 `voices.json`） | `voiceKey`：apple/banana/car/ball/block；`colorKey`：red/green/yellow/blue/colorful。指令键由模板 + 字段拼接后查 `askVoices`/`askTexts` |
-| `g3.json` | `bg: "g3/bg_fallback_sky.jpg"`；每个 `levels[]` 增 `sway`（L1=40，L2=60，L3=70，L4=80，单位设计像素） | 背景使用素材包备用天空图；`sway` 为泡泡水平摆幅 |
-| `g4.json` | 无 | L3 指令语音缺失按 §2.3 决策处理 |
-| `g5.json` | 顶层 `gapPositions: {"1":[4],"2":[2,4],"3":[2,4,5]}`；每句 `lines[]` 增 `charTimingsMs`（长度 = 该句文字字数 + 1，首个 0、末尾音频总时长 ms、单调递增，由离线校准脚本生成） | `gapPositions` 为「每句填词位个数 → 在句内第 N 个字后暂停」的位置表（按位置升序，均 ≥1 且 < 字数）；`charTimingsMs[i]` 为第 i 个字唱完时刻 |
+| `g1.json` | 每个 `levels[]` 增 `demoVoice`；L1 `demo: true`（原 `false`）并增 `demoVoice: "voice_g1_demo_pick.wav"` | 交付配置已完整（`trialsPerRound`、`levels[].pass` 等）；Demo 讲解见下 |
+| `g2.json` | `trialsPerRound: 4`；每个 `items[]` 增 `voiceKey`、`colorKey`；新增 `askTexts`（17 个 `askVoices` 键 → 中文显示文本，文本同素材包 `voices.json`）；每个 `levels[]` 增 `demoVoice` | `voiceKey`：apple/banana/car/ball/block；`colorKey`：red/green/yellow/blue/colorful。指令键由模板 + 字段拼接后查 `askVoices`/`askTexts` |
+| `g3.json` | `bg: "g3/bg_fallback_sky.jpg"`；每个 `levels[]` 增 `sway`（L1=40，L2=60，L3=70，L4=80，单位设计像素）与 `demoVoice` | 背景使用素材包备用天空图；`sway` 为泡泡水平摆幅 |
+| `g4.json` | 每个 `levels[]` 增 `demoVoice` | L3 指令语音缺失按 §2.3 决策处理 |
+| `g5.json` | 顶层 `gapPositions: {"1":[4],"2":[2,4],"3":[2,4,5]}`；每句 `lines[]` 增 `charTimingsMs`（长度 = 该句文字字数 + 1，首个 0、末尾音频总时长 ms、单调递增，由离线校准脚本生成）；每个 `levels[]` 增 `demoVoice` | `gapPositions` 为「每句填词位个数 → 在句内第 N 个字后暂停」的位置表（按位置升序，均 ≥1 且 < 字数）；`charTimingsMs[i]` 为第 i 个字唱完时刻 |
+
+- `levels[].demoVoice` 为 Demo 讲解语音文件名（仅文件名，按 §5.3 规则解析到 `common/voice/`），Demo 阶段先播该讲解再播本关原有演示动画；缺省空串表示无讲解（只播动画），受 `GameSettings.demoVoiceEnabled` 控制；各关语音映射见 `docs/superpowers/specs/2026-12-16-game-demo-narration-design.md` §4。
 
 ## 5. 全局骨架设计
 
@@ -224,17 +226,18 @@ lib/features/games/
 | 阶段 | 进入动作 | 结束条件 | 说明 |
 |---|---|---|---|
 | Welcome | 播 `huihui_walk`（8 帧一次，播完转 `huihui_idle` 循环）；播 `voice_com_hello` | 问候语音播完（语音缺失时固定 3 秒） | 无输入，不可跳过；背景为当前游戏场景（或 Home 暖色背景） |
-| Demo | 播本关演示脚本（下节）；左上角显示小号「跳过」按钮 | 脚本播完（约 5–10 秒）或点「跳过」 | g1 当关卡 `demo=false` 时直接跳过本阶段；点击「跳过」立即进入 Trial |
+| Demo | 先播本关讲解语音 `demoVoice`（受 `demoVoiceEnabled` 控制；空/关闭/缺失时直接播动画）→ 播本关原有演示动画与任务音（下节）；左上角显示小号「跳过」按钮 | 讲解与动画脚本播完（约 6–12 秒）或点「跳过」 | g1 当关卡 `demo=false` 时直接跳过本阶段（当前 L1–L5 均为 `true`）；点击「跳过」立即进入 Trial；讲解期动画状态不动 |
 | Trial | 进入游戏控制器，开始本轮题目循环 | 本轮题目全部完成（见 §6） | 各游戏状态机内部流转 |
 | Reward | 播 `huihui_dance`（12 帧循环）+ 程序粒子（泡泡雨/礼花）+ 奖励曲 `sfx_reward_jingle.wav`（10.00 秒） | 固定 10 秒计时结束（含音频 10 秒或计时兜底） | 不可跳过；结束后进入 Bye；**g1 不使用本阶段**（见 §6.1） |
 | Bye | 播 `huihui_sleepy`（8 帧一次）+ 再见语音 + 屏幕最后 500ms 渐暗 | 再见语音播完（缺失时固定 3 秒） | 再见语音默认 `voice_com_bye.wav`；g4 用 `voice_g4_end_01.wav`；结束后回 `/games` Home |
 
-- Demo 脚本（约 6 秒，不写事件、不修改进度与计数；全部使用已交付素材）：
-  - **g1**（`demo=true` 时）：灰灰播 `askVoice`，随机一张物品卡脉冲高亮，播该物品 `voice` 并同步文字「我想要〔label〕」，卡放大 1.2 倍后复原；
-  - **g2**：显示本关布局，目标物品卡脉冲，按本关 `drag` 播一遍指令语音；语音播完后叠加幽灵手指示意动画——`drag=true` 时从目标物品拖到目标区域（目标物品随手指移动），`drag=false` 时在目标物品上轻点两下；
-  - **g3**：显示当前关卡头像区，当前头像放大高亮（`cue` 含 `arrow` 时显示箭头），一颗示意泡泡上浮并被幽灵手指点破（不计数）；
-  - **g4**：流程图五枚图标按 select→cut→cook→blow→feed 依次点亮（每枚约 0.8 秒），随后第一张食物卡脉冲；
-  - **g5 A**：显示启用动物卡，第一只动物卡脉冲并播一次叫声+normal/call 帧切换示意；右下角「答对了」按钮脉冲；**g5 B**：显示第一句歌词文字与 hint 图，提示图脉冲。
+- Demo 脚本（顺序式：先讲解后动画；不写事件、不修改进度与计数；全部使用已交付素材）：
+  - **公共**：进入 Demo 后先由 `playDemoNarration` 播当前关卡 `level.demoVoice`（`lib/features/games/core/lifecycle/demo_narration.dart`；受 `GameSettings.demoVoiceEnabled` 控制）；`demoVoice` 为空、开关关闭或语音资源缺失时立即回调进入动画。讲解期间 Demo 场景的初始静态画面保持可见，定时动画与帧切换不推进。讲解播完后按各游戏下述脚本播原有演示动画与任务音，动画结束统一走 `cancelDemo()` 再进入 Trial；不再固定 5 秒。各控制器以 `_demoGeneration` 代际过滤取消/重入后的迟到回调。
+  - **g1**（`demo=true` 时，当前 L1–L5 均为 `true`）：随机一张物品卡脉冲高亮（L5 演示选项为 `choices-1` 张随机物品卡 + 「不要」卡；L4 Demo 全程显示沙漏图标，复用 Trial 的 `_hourglass`，左 810、上 340）。讲解播完播 `askVoice` → 播完播该物品 `voice` 并同步文字「我想要〔label〕」→ 播完停 800ms 结束（约 +3.0–3.2 秒）；`demoVoiceEnabled=false` 时 +800ms 显示文字、+3000ms 结束且不播任何语音；
+  - **g2**：显示本关布局，目标物品卡脉冲；讲解播完播本关指令语音一遍（`demoVoiceEnabled=false` 时 +800ms 直接出幽灵手指），语音播完后叠加幽灵手指示意动画——`drag=true` 时从目标物品拖到目标区域（1800ms），`drag=false` 时在目标物品上轻点（1200ms），随后停 600ms 结束；L4 顺序题依次演示两段拖拽（第一件 1800ms + 间隔 200ms + 第二件 1800ms + 停 600ms，共 4400ms），目标卡脉冲跟随当前步；无可用题时 +2000ms 结束；
+  - **g3**：显示当前关卡头像区，当前头像放大高亮（`cue` 含 `arrow` 时显示箭头）；讲解播完 +1000ms 幽灵手指出现，+1800ms 示意泡泡爆裂（不计数），+3000ms 结束；
+  - **g4**：讲解播完，流程图五枚图标按 select→cut→cook→blow→feed 依次点亮（每 600ms 推进一枚：+600/+1200/+1800/+2400），+3000ms 第一张食物卡脉冲，+4000ms 结束；
+  - **g5 A**：显示启用动物卡，第一只动物卡脉冲高亮，右下角「答对了」按钮脉冲；讲解播完播第一只启用动物叫声（受 `demoVoiceEnabled` 与 `animalSoundsEnabled` 控制），+500ms 切 call 帧、+1100ms 切回、+2400ms 结束；**g5 B**：显示第一句歌词文字与 hint 图，提示图与右下角「答对了」按钮同时脉冲（演示态不可点），讲解播完 +2400ms 结束。
 - 阶段切换不硬切：任何阶段内部的动画（如泡泡爆裂、物品飞入）播完后再进入下一阶段。
 
 ### 5.6 最小家长锁与返回键
@@ -359,13 +362,14 @@ lib/features/games/
 
 | 关卡 | choices | demo | wait | special | pass |
 |---|---|---|---|---|---|
-| L1 | 2 | false | 0 | none | streak 3 |
+| L1 | 2 | true | 0 | none | streak 3 |
 | L2 | 2 | true | 3 | vocal_wait | vocal_or_calm |
 | L3 | 3 | true | 3 | none | streak 5 |
 | L4 | 3 | true | 5 | wait_card（沙漏 5 秒） | parent_judge |
 | L5 | 3 | true | 3 | no_option（混入「不要」卡） | parent_judge |
 
-- `demo=false` 的关卡跳过 GameCore Demo；`vocalConfirmButton` 取配置顶层字段（默认 false）。
+- 当前 L1–L5 `demo` 均为 `true`（`demo=false` 的关卡跳过 GameCore Demo）；`vocalConfirmButton` 取配置顶层字段（默认 false）。
+- 各关 Demo 讲解语音由 `levels[].demoVoice` 指定（见 §5.5）；L1 讲解为 `voice_g1_demo_pick.wav`：「年糕问你想要什么。点一张你喜欢的卡片，听年糕说一说。」。
 - 兑现人：每道 trial 按 `givers` 数组轮换（trial 1 用 `givers[0]`，依次循环），S5 使用对应 `photo` 与 `voice`，事件 `giver` 记其 `name`。
 - 本游戏一轮 `trialsPerRound`（4）题；「不要」卡不计入 trial，不写事件。
 - 事件：`trial` = 1..4；`stimulus` = 点中物品的 `id`（如 `bubble`/`yogurt`/`cookie`）；`result` = `independent`；`prompt` = 0；`vocal` = 是否点「听到啦」；`duration_ms` = S1 开始到点中物品卡的毫秒数（不含 S2W 等待）；`giver` = 兑现人称呼。
@@ -451,6 +455,7 @@ lib/features/games/
 - **流程图提示**：`flowChart=="on"` 时全程显示；完成步图标点亮、当前步高亮、未到步常态半透明。
 - 点击灰灰重听：g4 无每题语音；L3 步骤 1 可重显文字/目标高亮提示（不改变 prompt）。
 - 每完成一步写一条事件；步骤事件 `trial` = 步骤号 1..5；`stimulus` = `select`/`cut`/`cook`/`blow`/`feed`；`result` = 正常完成 `independent`（L3 步骤 1 发生错点则 `prompted`）；`prompt` = 0（L3 步骤 1 错点后为 1）；`vocal=false`；`duration_ms` = 该步开始到完成判定成立的毫秒数；`giver=""`。
+- **Demo**：讲解播完后流程图五枚图标按 select→cut→cook→blow→feed 依次点亮（每 0.6 秒推进一枚，共 4 次：+0.6s/+1.2s/+1.8s/+2.4s，起始第 1 枚已亮），+3.0s 第一张食物卡脉冲，+4.0s Demo 结束并进入 Trial（见 §5.5 Demo 脚本）。
 - 每轮完成一个五步流程 → 自动升级（L4 封顶）。
 
 ### 6.5 g5 灰灰音乐会
@@ -484,6 +489,7 @@ lib/features/games/
 - 音频控制：g5 B 模式通过 `GameAudio.playVoiceSegment(audio, startMs, endMs)` 实现分段播放（生产实现内部用 `AudioPlayer` 的 pause/seek/resume 驱动，暂停点由 `charTimingsMs` 提供）；`charTimingsMs` 长度必须等于 `text` 字数 + 1（由素材完整性测试校验），运行时若数据非法则退化为按字数比例估算并记日志。
 - 事件：每个暂停点一条；`trial` = 本轮内暂停点顺序号（从 1 递增）；`stimulus` = `{songId}:L{句序号}:G{本句第几个暂停点}`（如 `star:L1:G1`）；`result` = 家长确认 `independent` / 超时重放 `prompted`；`prompt` = 确认 0 / 超时 1；`vocal` = 确认 true / 超时 false；`duration_ms` = 暂停开始到确认或超时的毫秒数；`giver=""`。
 - 无 `hint` 的句子（如第 6 句）暂停时只显示文字，不显示 hint 图。
+- **Demo**：A 模式显示启用动物卡，第一只动物卡脉冲并播一次叫声 + normal/call 帧切换示意（+500ms/+1100ms 切换，叫声受 `demoVoiceEnabled` 与 `animalSoundsEnabled` 控制），右下角「答对了」按钮脉冲，+2.4s 结束；B 模式显示第一句歌词文字与 hint 图，提示图与右下角「答对了」按钮同时脉冲（演示态不可点），+2.4s 结束（见 §5.5 Demo 脚本）。
 - 每轮完成一首歌 → 自动升级（L5 封顶）。
 
 ## 7. 测试计划
@@ -556,6 +562,7 @@ lib/features/games/
 - `lib/features/games/core/audio/{game_audio,audioplayers_game_audio}.dart`
 - `lib/features/games/core/data/{game_event,game_data_store,game_progress,game_progress_store}.dart`
 - `lib/features/games/core/lifecycle/{game_scheduler,game_lifecycle,game_shell_screen}.dart`
+- `lib/features/games/core/lifecycle/demo_narration.dart`（Demo 讲解语音公共播放）
 - `lib/features/games/core/stage/game_stage.dart`
 - `lib/features/games/core/widgets/{game_praise_button,game_placeholder,game_skip_button}.dart`
 - `lib/features/games/core/games_providers.dart`
@@ -565,6 +572,7 @@ lib/features/games/
 - `lib/features/games/g4/{g4_controller,g4_screen}.dart`
 - `lib/features/games/g5/{g5_controller,g5_screen}.dart`
 - `assets/games/**`（从素材包 `assets/` 原样复制 + §4.3 配置补充）
+- 16 条 Demo 讲解语音：`assets/games/common/voice/voice_g1_demo_{pick,say,wait,no}.wav`、`voice_g2_demo_{tap,putin,color,seq,category}.wav`、`voice_g3_demo_{turn,wait}.wav`、`voice_g4_demo_{click,full,choose}.wav`、`voice_g5_demo_{animals,song}.wav`（素材包副本同步新增，映射见 `2026-12-16-game-demo-narration-design.md` §4）
 - `tools/calibrate_g5_timings.py`（离线校准 g5 每句 `charTimingsMs`，仅开发期使用，不打包）
 - `test/games/*.dart`（见 §7）
 
