@@ -98,17 +98,17 @@ abstract final class HuihuiRigAssets {
       };
 }
 
-/// 各零件/整体的旋转枢轴（960 画布归一化坐标）。
+/// 各零件/整体的旋转枢轴（960 画布归一化坐标，按灰蓝英短坐姿定稿）。
 abstract final class HuihuiRigPivots {
-  static const HuihuiPoint root = HuihuiPoint(0.50, 0.94);
-  static const HuihuiPoint tail = HuihuiPoint(0.35, 0.76);
-  static const HuihuiPoint body = HuihuiPoint(0.50, 0.94);
-  static const HuihuiPoint footLeft = HuihuiPoint(0.40, 0.875);
-  static const HuihuiPoint footRight = HuihuiPoint(0.635, 0.875);
-  static const HuihuiPoint armLeft = HuihuiPoint(0.365, 0.51);
-  static const HuihuiPoint armRight = HuihuiPoint(0.635, 0.51);
-  static const HuihuiPoint head = HuihuiPoint(0.50, 0.47);
-  static const HuihuiPoint spoon = HuihuiPoint(0.72, 0.70);
+  static const HuihuiPoint root = HuihuiPoint(0.49, 0.94);
+  static const HuihuiPoint tail = HuihuiPoint(0.74, 0.74);
+  static const HuihuiPoint body = HuihuiPoint(0.49, 0.94);
+  static const HuihuiPoint footLeft = HuihuiPoint(0.27, 0.80);
+  static const HuihuiPoint footRight = HuihuiPoint(0.705, 0.80);
+  static const HuihuiPoint armLeft = HuihuiPoint(0.37, 0.68);
+  static const HuihuiPoint armRight = HuihuiPoint(0.60, 0.68);
+  static const HuihuiPoint head = HuihuiPoint(0.49, 0.43);
+  static const HuihuiPoint spoon = HuihuiPoint(0.595, 0.89);
 
   static HuihuiPoint of(HuihuiPart part) => switch (part) {
         HuihuiPart.tail => tail,
@@ -273,7 +273,8 @@ HuihuiRigPose _clapPose(double seconds) {
   final t = seconds.clamp(0.0, d).toDouble();
   final u = t / d;
   final meet = (1 - math.cos(_twoPi * 3 * u)) / 2;
-  final armRot = 42 * _deg * meet;
+  // 坐姿前爪本就靠近中线，约 18° 即可在身前合拢；角度再大会使两爪交叉穿模。
+  final armRot = 18 * _deg * meet;
   return _rigPose(
     face: HuihuiFace.happy,
     root: HuihuiPartPose(dy: 0.008 * meet),
@@ -299,7 +300,7 @@ HuihuiRigPose _eatPose(double seconds) {
     face: HuihuiFace.happy,
     body: HuihuiPartPose(scaleY: 1 - 0.01 * raise),
     armLeft: HuihuiPartPose(rotation: -8 * _deg * raise),
-    armRight: HuihuiPartPose(rotation: (104 * raise + 4 * chew) * _deg),
+    armRight: HuihuiPartPose(rotation: (125 * raise + 4 * chew) * _deg),
     head: HuihuiPartPose(
       dy: 0.010 * raise + 0.008 * chew,
       rotation: 4 * _deg * raise + 2 * _deg * chew,
@@ -325,7 +326,7 @@ HuihuiRigPose _sleepyPose(double seconds) {
     ),
     armLeft: HuihuiPartPose(rotation: 3 * _deg * settle),
     armRight: HuihuiPartPose(rotation: -3 * _deg * settle),
-    tail: HuihuiPartPose(rotation: -12 * _deg * settle),
+    tail: HuihuiPartPose(rotation: 12 * _deg * settle),
   );
 }
 

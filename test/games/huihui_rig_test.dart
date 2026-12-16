@@ -211,15 +211,15 @@ void main() {
     for (var i = 1; i < peaks.length - 1; i++) {
       if (peaks[i] > peaks[i - 1] &&
           peaks[i] >= peaks[i + 1] &&
-          peaks[i] > 0.6) {
+          peaks[i] > 0.25) {
         count++;
       }
     }
     expect(count, 3);
     final meet = clip.poseAt(const Duration(milliseconds: 550));
     expect(meet.face, HuihuiFace.happy);
-    expect(meet.part(HuihuiPart.armLeft).rotation, lessThan(-0.5));
-    expect(meet.part(HuihuiPart.armRight).rotation, greaterThan(0.5));
+    expect(meet.part(HuihuiPart.armLeft).rotation, lessThan(-0.25));
+    expect(meet.part(HuihuiPart.armRight).rotation, greaterThan(0.25));
   });
 
   test('动作语义：eat 举勺咀嚼、小勺仅 eat 可见、表情 happy', () {
@@ -244,7 +244,7 @@ void main() {
     expect(done.part(HuihuiPart.head).dy, greaterThan(0.01));
     expect(done.part(HuihuiPart.head).rotation, greaterThan(0.05));
     expect(done.part(HuihuiPart.body).scaleY, lessThan(0.97));
-    expect(done.part(HuihuiPart.tail).rotation, lessThan(-0.05));
+    expect(done.part(HuihuiPart.tail).rotation, greaterThan(0.05));
     expect(done.part(HuihuiPart.spoon).opacity, 0);
   });
 
