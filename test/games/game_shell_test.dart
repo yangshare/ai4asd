@@ -21,6 +21,21 @@ class _ThrowingConfigRepository extends GameConfigRepository {
   }
 }
 
+/// 模拟生产 AudioplayersGameAudio：stopVoice/stopAll 会同步完成挂起的语音 Future。
+class _CompletingStopAudio extends FakeGameAudio {
+  @override
+  void stopVoice() {
+    super.stopVoice();
+    completeAllVoices();
+  }
+
+  @override
+  void stopAll() {
+    super.stopAll();
+    completeAllVoices();
+  }
+}
+
 typedef _ShellHarness = ({GameTestEnv env, GoRouter router});
 
 Future<_ShellHarness> _pumpShell(WidgetTester tester, String location) async {
@@ -352,6 +367,36 @@ void main() {
     expect(progress.levelId, 'L1');
     expect(progress.streak, 1);
     expect(env.todayEvents.length, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Demo 讲解中返回：迟到语音完成不启动动画、不播任务音', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final audio = _CompletingStopAudio();
+    final router = await pumpGameShell(
+      tester,
+      initialLocation: '/games/g1',
+      gamesDir: env.gamesDir,
+      scheduler: env.scheduler,
+      audio: audio,
+      assetLoader: (key) async => File(key).readAsStringSync(),
+    );
+    // Welcome 语音未完成：3 秒兜底 → 进入 Demo，讲解语音挂起
+    env.scheduler.advance(const Duration(seconds: 3));
+    await flush();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('game-skip-button')), findsOneWidget);
+    expect(audio.voiceLog.last, 'voice_g1_demo_pick.wav');
+
+    // 返回：stopAll 同步完成挂起的讲解语音，迟到完成不得启动 Demo 动画
+    await tester.tap(find.byKey(const ValueKey('game-back-button')));
+    await tester.pump();
+    await flush();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/games');
+    expect(find.text('games-home-stub'), findsOneWidget);
+    expect(audio.voiceLog, isNot(contains('voice_g1_ask_01.wav')));
     await tester.pumpWidget(const SizedBox());
   });
 

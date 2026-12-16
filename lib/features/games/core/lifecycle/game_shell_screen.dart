@@ -262,6 +262,7 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
   }
 
   void _exitToGames() {
+    _runtime?.cancelDemo();
     _audio?.stopAll();
     _scheduler?.resume();
     if (mounted) context.go('/games');
