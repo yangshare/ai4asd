@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:ai4asd/features/games/core/assets/game_asset_image.dart';
 import 'package:ai4asd/features/games/core/assets/huihui_player.dart';
 import 'package:ai4asd/features/games/core/config/g1_config.dart';
 import 'package:ai4asd/features/games/core/data/game_progress.dart';
@@ -17,14 +16,14 @@ import 'package:ai4asd/features/games/g1/g1_screen.dart';
 
 import '../support/game_test_support.dart';
 
-String _huihuiFrameRef(WidgetTester tester) {
-  final image = tester.widget<GameAssetImage>(
+List<double> _bodyTransform(WidgetTester tester) {
+  final transform = tester.widget<Transform>(
     find.descendant(
       of: find.byType(HuihuiPlayer),
-      matching: find.byType(GameAssetImage),
+      matching: find.byKey(const ValueKey('huihui-part-body')),
     ),
   );
-  return image.assetRef;
+  return transform.transform.storage.toList();
 }
 
 void main() {
@@ -130,17 +129,13 @@ void main() {
     expect(player.afterAnimId, 'dance');
     expect(find.byType(GameCelebration), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 1100));
     await tester.pump();
-    expect(
-      _huihuiFrameRef(tester),
-      'assets/games/common/huihui/huihui_dance/huihui_dance_0001.png',
-    );
+    expect(find.byKey(const ValueKey('huihui-rig-dance')), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 100));
-    expect(
-      _huihuiFrameRef(tester),
-      'assets/games/common/huihui/huihui_dance/huihui_dance_0002.png',
-    );
+    final before = _bodyTransform(tester);
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(_bodyTransform(tester), isNot(equals(before)));
     await tester.pumpWidget(const SizedBox());
   });
 }

@@ -6,11 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../games_providers.dart';
 import '../widgets/game_placeholder.dart';
-import 'game_asset_image.dart';
-import 'game_asset_resolver.dart';
+import 'huihui_rig.dart';
+import 'huihui_rig_view.dart';
 
-/// 灰灰序列帧播放器：默认 12fps（idle 1 秒/帧）；循环动画（idle/dance）循环，
-/// 其余播完停末帧。
+/// 灰灰分层绑定播放器：8 套动作由 HuihuiRigView 以 60fps 连续插值驱动。
+/// 循环动画循环播放；一次性动画播完定格（可接 [afterAnimId]）；
+/// 未知动画显示占位并记录缺失素材。
 class HuihuiPlayer extends ConsumerStatefulWidget {
   const HuihuiPlayer({
     super.key,
@@ -30,49 +31,66 @@ class HuihuiPlayer extends ConsumerStatefulWidget {
 class _HuihuiPlayerState extends ConsumerState<HuihuiPlayer>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
-  late String _anim;
-  late List<String> _frames;
-  int _frameIndex = 0;
-  bool _finished = false;
-
-  int get _decodePx =>
-      ((widget.size * 1.5).round().clamp(256, 960)).toInt();
+  final ValueNotifier<Duration> _elapsed = ValueNotifier(Duration.zero);
+  String _rawAnim = '';
+  HuihuiClip? _clip;
+  bool _completed = false;
 
   @override
   void initState() {
     super.initState();
-    _anim = widget.animId;
-    _frames = ref.read(gameAssetResolverProvider).huihuiFrames(_anim);
     _ticker = createTicker(_onTick);
-    if (_frames.isNotEmpty) _ticker.start();
+    _loadAnim(widget.animId, notify: false);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _precacheFrames();
+    _precacheLayers();
   }
 
   @override
   void didUpdateWidget(covariant HuihuiPlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.animId != widget.animId) {
-      _switchAnim(widget.animId);
+      _loadAnim(widget.animId);
     } else if (oldWidget.afterAnimId != widget.afterAnimId &&
-        _finished &&
+        _completed &&
         widget.afterAnimId != null &&
         widget.afterAnimId!.isNotEmpty) {
-      _switchAnim(widget.afterAnimId!);
+      _loadAnim(widget.afterAnimId!);
+    } else if (oldWidget.size != widget.size) {
+      _precacheLayers();
     }
   }
 
-  void _precacheFrames() {
-    if (!mounted || _frames.isEmpty) return;
-    final decodePx = _decodePx;
-    for (final frame in _frames) {
+  void _loadAnim(String animId, {bool notify = true}) {
+    final raw = animId.trim();
+    final id = normalizeHuihuiAnimId(raw);
+    final clip = huihuiClipFor(id);
+    _rawAnim = raw;
+    _clip = clip;
+    _elapsed.value = Duration.zero;
+    _completed = false;
+    _ticker.stop();
+    if (clip == null) {
+      ref.read(gameAssetResolverProvider).reportMissing('huihui_$id');
+    } else {
+      _ticker.start();
+    }
+    if (notify) {
+      _precacheLayers();
+      if (mounted) setState(() {});
+    }
+  }
+
+  void _precacheLayers() {
+    if (!mounted) return;
+    final decodePx = HuihuiRigView.decodeWidth(widget.size);
+    for (final refPath in HuihuiRigAssets.allRefs) {
       unawaited(
         precacheImage(
-          ResizeImage(AssetImage(frame), width: decodePx),
+          ResizeImage(AssetImage(refPath), width: decodePx),
           context,
           onError: (_, _) {},
         ),
@@ -80,70 +98,65 @@ class _HuihuiPlayerState extends ConsumerState<HuihuiPlayer>
     }
   }
 
-  void _switchAnim(String animId) {
-    _anim = animId;
-    _frames = ref.read(gameAssetResolverProvider).huihuiFrames(animId);
-    _frameIndex = 0;
-    _finished = false;
-    _ticker.stop();
-    if (_frames.isNotEmpty) _ticker.start();
-    _precacheFrames();
-    if (mounted) setState(() {});
-  }
-
   void _onTick(Duration elapsed) {
-    if (_frames.isEmpty) {
+    final clip = _clip;
+    if (clip == null) {
       _ticker.stop();
       return;
     }
-    final frameMicros =
-        GameAssetResolver.huihuiFrameDuration(_anim).inMicroseconds;
-    final rawIndex = (elapsed.inMicroseconds / frameMicros).floor();
-    final loop = GameAssetResolver.isHuihuiLoop(_anim);
-    if (!loop && rawIndex >= _frames.length) {
-      if (_finished) return;
-      _finished = true;
+    if (clip.loop) {
+      final micros = clip.duration.inMicroseconds;
+      _elapsed.value = micros <= 0
+          ? Duration.zero
+          : Duration(microseconds: elapsed.inMicroseconds % micros);
+      return;
+    }
+    if (elapsed >= clip.duration) {
+      if (_completed) return;
+      _completed = true;
+      _elapsed.value = clip.duration;
       final after = widget.afterAnimId;
       if (after != null && after.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _switchAnim(after);
+          if (mounted) _loadAnim(after);
         });
       } else {
         _ticker.stop();
-        if (_frameIndex != _frames.length - 1) {
-          setState(() => _frameIndex = _frames.length - 1);
-        }
       }
       return;
     }
-    final next = loop ? rawIndex % _frames.length : rawIndex;
-    if (next != _frameIndex) {
-      setState(() => _frameIndex = next);
-    }
+    _elapsed.value = elapsed;
   }
 
   @override
   void dispose() {
     _ticker.dispose();
+    _elapsed.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_frames.isEmpty) {
+    final clip = _clip;
+    if (clip == null) {
       return GamePlaceholder(
-        ref: 'huihui_$_anim',
+        ref: 'huihui_$_rawAnim',
         width: widget.size,
         height: widget.size,
       );
     }
-    final index = _frameIndex.clamp(0, _frames.length - 1).toInt();
-    return GameAssetImage(
-      ref: _frames[index],
-      width: widget.size,
-      height: widget.size,
-      gaplessPlayback: true,
-      cacheWidth: _decodePx,
+    return AnimatedBuilder(
+      animation: _elapsed,
+      builder: (context, _) {
+        final elapsed = _elapsed.value;
+        return HuihuiRigView(
+          key: ValueKey('huihui-rig-${clip.id}'),
+          clip: clip,
+          elapsed: elapsed,
+          size: widget.size,
+          effectsVisible: clip.loop || elapsed < clip.duration,
+        );
+      },
     );
   }
 }

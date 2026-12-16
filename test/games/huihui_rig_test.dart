@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter/painting.dart' show ResizeImage;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +9,9 @@ import 'package:ai4asd/features/games/core/assets/game_asset_image.dart';
 import 'package:ai4asd/features/games/core/assets/game_asset_resolver.dart';
 import 'package:ai4asd/features/games/core/assets/huihui_rig.dart';
 import 'package:ai4asd/features/games/core/assets/huihui_rig_view.dart';
+import 'package:ai4asd/features/games/core/assets/huihui_player.dart';
 import 'package:ai4asd/features/games/core/games_providers.dart';
+import 'package:ai4asd/features/games/core/widgets/game_placeholder.dart';
 
 const _ids = [
   'idle',
@@ -67,6 +68,14 @@ String _partRef(WidgetTester tester, HuihuiPart part) {
     ),
   );
   return image.assetRef;
+}
+
+Future<GameAssetResolver> _pumpPlayer(WidgetTester tester, Widget child) async {
+  final dir = Directory.systemTemp.createTempSync('ai4asd_huihui_player_');
+  addTearDown(() => dir.deleteSync(recursive: true));
+  final resolver = GameAssetResolver(gamesDir: dir);
+  await tester.pumpWidget(_wrap(resolver, child));
+  return resolver;
 }
 
 void main() {
@@ -321,6 +330,109 @@ void main() {
           (w) => w is CustomPaint && w.painter is HuihuiRigEffectPainter),
       findsNothing,
     );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiPlayer 未知动画显示占位、记缺失并停止 ticker', (tester) async {
+    final resolver = await _pumpPlayer(
+        tester, const HuihuiPlayer(animId: 'unknown', size: 100));
+    await tester.pump();
+    expect(find.byType(GamePlaceholder), findsOneWidget);
+    expect(tester.binding.transientCallbackCount, 0);
+    final log = File('${resolver.gamesDir.path}/manifest_missing.log');
+    expect(log.existsSync(), isTrue);
+    expect(log.readAsStringSync(), contains('缺失素材: huihui_unknown'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiPlayer 一次性播完自动接续 afterAnimId', (tester) async {
+    await _pumpPlayer(
+      tester,
+      const HuihuiPlayer(animId: 'happy', size: 100, afterAnimId: 'dance'),
+    );
+    await tester.pump();
+    expect(find.byKey(const ValueKey('huihui-rig-happy')), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1100));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('huihui-rig-dance')), findsOneWidget);
+    expect(find.byType(GamePlaceholder), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiPlayer didUpdateWidget 响应 afterAnimId 变化', (tester) async {
+    final resolver = await _pumpPlayer(
+        tester, const HuihuiPlayer(animId: 'clap', size: 100));
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('huihui-rig-clap')), findsOneWidget);
+    await tester.pumpWidget(_wrap(resolver,
+        const HuihuiPlayer(animId: 'clap', size: 100, afterAnimId: 'idle')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('huihui-rig-idle')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiPlayer 一次性播完定格并停止 ticker', (tester) async {
+    await _pumpPlayer(tester, const HuihuiPlayer(animId: 'clap', size: 100));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('huihui-rig-clap')), findsOneWidget);
+    expect(tester.binding.transientCallbackCount, 0);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiPlayer 循环动画连续变化而非换图', (tester) async {
+    await _pumpPlayer(tester, const HuihuiPlayer(animId: 'idle', size: 100));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    List<double> body() => tester
+        .widget<Transform>(find.byKey(const ValueKey('huihui-part-body')))
+        .transform
+        .storage
+        .toList();
+    final before = body();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(body(), isNot(equals(before)));
+    expect(find.byKey(const ValueKey('huihui-rig-idle')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiPlayer 按动画切换头部表情图层', (tester) async {
+    final resolver = await _pumpPlayer(
+        tester, const HuihuiPlayer(animId: 'idle', size: 100));
+    await tester.pump();
+    expect(_partRef(tester, HuihuiPart.head), HuihuiRigAssets.headNormal);
+    await tester.pumpWidget(
+        _wrap(resolver, const HuihuiPlayer(animId: 'happy', size: 100)));
+    await tester.pump();
+    expect(_partRef(tester, HuihuiPart.head), HuihuiRigAssets.headHappy);
+    await tester.pumpWidget(
+        _wrap(resolver, const HuihuiPlayer(animId: 'sleepy', size: 100)));
+    await tester.pump();
+    expect(_partRef(tester, HuihuiPart.head), HuihuiRigAssets.headSleepy);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiPlayer 图层按尺寸解码、gapless 且小勺仅 eat 渲染', (tester) async {
+    final resolver = await _pumpPlayer(
+        tester, const HuihuiPlayer(animId: 'idle', size: 300));
+    await tester.pump();
+    final images = tester.widgetList<Image>(find.descendant(
+      of: find.byType(HuihuiRigView),
+      matching: find.byType(Image),
+    ));
+    expect(images, isNotEmpty);
+    for (final image in images) {
+      expect(image.gaplessPlayback, isTrue);
+      expect(image.image, isA<ResizeImage>());
+      expect((image.image as ResizeImage).width, 450);
+    }
+    expect(find.byKey(const ValueKey('huihui-part-spoon')), findsNothing);
+    await tester.pumpWidget(
+        _wrap(resolver, const HuihuiPlayer(animId: 'eat', size: 300)));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('huihui-part-spoon')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }
