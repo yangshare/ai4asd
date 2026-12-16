@@ -242,17 +242,25 @@ void main() {
 
   testWidgets('聚合失败时导出仍可用', (tester) async {
     final sharer = _RecordingSharer();
+    // 专属临时目录：不再和其它并发运行的测试文件争 systemTemp 里的同名文件。
+    final tempDir = Directory.systemTemp.createTempSync('progress_export');
+    addTearDown(() {
+      if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
+    });
     await _pumpProgress(
       tester,
       bankRepository: const _FailingWordBankRepository(),
       sharer: sharer,
+      tempDir: () async => tempDir,
     );
     expect(find.textContaining('进步数据加载失败'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.ios_share));
     // 导出会写真实临时文件：runAsync 让当前 dart:io 的 Future 在真实时间
     // 里完成，pump 再推进依赖它的后续步骤；交替进行直到分享被调用。
-    for (var i = 0; i < 50 && sharer.paths.isEmpty; i++) {
+    // 不设时间预算：旧版 50 轮 × 20ms = 1 秒，并发负载下不够，正是偶发失败
+    // 的根因。2000 轮只是防死循环的护栏（实测约 6 轮完成）。
+    for (var i = 0; i < 2000 && sharer.paths.isEmpty; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );

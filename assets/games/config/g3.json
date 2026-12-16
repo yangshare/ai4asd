@@ -1,0 +1,79 @@
+{
+  "gameId": "g3",
+  "bubblesPerRound": 10,
+  "waitSongVoice": "voice_g3_song.wav",
+  "waitSongSeconds": 5,
+  "avatars": {
+    "frame": "g3/avatars/g3_avatar_frame@2x.png",
+    "note": "孩子与全部家人头像应由家长面板录入真实照片；下方为占位配置",
+    "players": [
+      {
+        "name": "宝宝",
+        "photo": null,
+        "turnVoice": null
+      },
+      {
+        "name": "妈妈",
+        "photo": "g3/avatars/g3_avatar_mama_normal@2x.png",
+        "turnVoice": "voice_g3_turn_mama.wav"
+      },
+      {
+        "name": "爸爸",
+        "photo": "g3/avatars/g3_avatar_baba_normal@2x.png",
+        "turnVoice": "voice_g3_turn_baba.wav"
+      },
+      {
+        "name": "奶奶",
+        "photo": "g3/avatars/g3_avatar_nainai_normal@2x.png",
+        "turnVoice": "voice_g3_turn_nainai.wav"
+      }
+    ]
+  },
+  "bubbles": {
+    "full": "g3/bubbles/g3_bubble_full@2x.png",
+    "pop": "g3/bubbles/g3_bubble_pop@2x.png"
+  },
+  "noteSfx": [
+    "sfx_bubble_note_01.wav",
+    "sfx_bubble_note_02.wav",
+    "sfx_bubble_note_03.wav",
+    "sfx_bubble_note_04.wav",
+    "sfx_bubble_note_05.wav"
+  ],
+  "celebrationSfx": "sfx_firework.wav",
+  "levels": [
+    {
+      "id": "L1",
+      "speed": 120,
+      "cue": "avatar+voice+arrow",
+      "waitTurn": 0,
+      "avatars": 2,
+      "sway": 40
+    },
+    {
+      "id": "L2",
+      "speed": 200,
+      "cue": "avatar+voice",
+      "waitTurn": 0,
+      "avatars": 2,
+      "sway": 60
+    },
+    {
+      "id": "L3",
+      "speed": 200,
+      "cue": "avatar+voice",
+      "waitTurn": 5,
+      "avatars": 2,
+      "sway": 70
+    },
+    {
+      "id": "L4",
+      "speed": 200,
+      "cue": "avatar+voice",
+      "waitTurn": 5,
+      "avatars": 3,
+      "sway": 80
+    }
+  ],
+  "bg": "g3/bg_fallback_sky.jpg"
+}

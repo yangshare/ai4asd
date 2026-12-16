@@ -1,0 +1,45 @@
+{
+  "gameId": "g4",
+  "bg": "g4/bg/g4_bg_kitchen.jpg",
+  "boilSeconds": 3,
+  "blowHoldMs": 1500,
+  "endVoice": "voice_g4_end_01.wav",
+  "flowIcons": [
+    { "step": 1, "icon": "ui_flow_select@2x.png" },
+    { "step": 2, "icon": "ui_flow_cut@2x.png" },
+    { "step": 3, "icon": "ui_flow_cook@2x.png" },
+    { "step": 4, "icon": "ui_flow_blow@2x.png" },
+    { "step": 5, "icon": "ui_flow_feed@2x.png" }
+  ],
+  "foods": [
+    { "id": "fish", "label": "小鱼", "photo": "g4/foods/g4_food_fish_normal@2x.png", "cut": "g4/foods/g4_food_fish_cut@2x.png" },
+    { "id": "carrot", "label": "胡萝卜", "photo": "g4/foods/g4_food_carrot_normal@2x.png", "cut": "g4/foods/g4_food_carrot_cut@2x.png" },
+    { "id": "strawberry", "label": "草莓", "photo": "g4/foods/g4_food_strawberry_normal@2x.png", "cut": "g4/foods/g4_food_strawberry_cut@2x.png" },
+    { "id": "corn", "label": "玉米", "photo": "g4/foods/g4_food_corn_normal@2x.png", "cut": "g4/foods/g4_food_corn_cut@2x.png" }
+  ],
+  "tools": {
+    "pot": "g4/tools/g4_tool_pot@2x.png",
+    "stove": "g4/tools/g4_tool_stove@2x.png"
+  },
+  "sfx": {
+    "select": "sfx_ding.wav",
+    "cut": "sfx_cut.wav",
+    "boil": "sfx_boil.wav",
+    "blow": "sfx_blow.wav",
+    "feed": "sfx_chomp.wav",
+    "purr": "sfx_purr.wav",
+    "heartBubble": "sfx_heart.wav"
+  },
+  "progress": {
+    "barTrack": "ui_progress_track@2x.png",
+    "barFill": "ui_progress_fill@2x.png",
+    "ringTrack": "ui_progress_ring_track@2x.png",
+    "ringFill": "ui_progress_ring_fill@2x.png"
+  },
+  "levels": [
+    { "id": "L1", "mode": "single_click_all", "flowChart": "on" },
+    { "id": "L2", "mode": "full_input", "flowChart": "on" },
+    { "id": "L3", "mode": "listen_choose_step1", "flowChart": "on" },
+    { "id": "L4", "mode": "full_input", "flowChart": "half_then_off", "step1Cue": false }
+  ]
+}

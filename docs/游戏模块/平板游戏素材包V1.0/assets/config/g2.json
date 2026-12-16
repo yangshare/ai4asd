@@ -1,0 +1,44 @@
+{
+  "gameId": "g2",
+  "trialsPerRound": 4,
+  "retryVoice": "voice_g2_retry_01.wav",
+  "bg": "g2/bg/g2_bg_room.jpg",
+  "containers": [
+    { "id": "basket", "label": "篮子", "photo": "g2/containers/g2_container_basket@2x.png" }
+  ],
+  "huihuiTarget": { "label": "灰灰", "useCharacter": true },
+  "items": [
+    { "id": "apple_red", "label": "苹果", "color": "红色", "category": "eat", "photo": "g2/items/g2_item_apple_red_normal@2x.png" },
+    { "id": "apple_green", "label": "苹果", "color": "绿色", "category": "eat", "photo": "g2/items/g2_item_apple_green_normal@2x.png" },
+    { "id": "banana_yellow", "label": "香蕉", "color": "黄色", "category": "eat", "photo": "g2/items/g2_item_banana_yellow_normal@2x.png" },
+    { "id": "car_blue", "label": "小汽车", "color": "蓝色", "category": "toy", "photo": "g2/items/g2_item_car_blue_normal@2x.png" },
+    { "id": "ball_red", "label": "皮球", "color": "红色", "category": "toy", "photo": "g2/items/g2_item_ball_red_normal@2x.png" },
+    { "id": "block_colorful", "label": "积木", "color": "彩色", "category": "toy", "photo": "g2/items/g2_item_block_colorful_normal@2x.png" }
+  ],
+  "askVoices": {
+    "tap_apple": "voice_g2_ask_tap_apple.wav",
+    "tap_banana": "voice_g2_ask_tap_banana.wav",
+    "tap_car": "voice_g2_ask_tap_car.wav",
+    "tap_ball": "voice_g2_ask_tap_ball.wav",
+    "tap_block": "voice_g2_ask_tap_block.wav",
+    "putin_apple": "voice_g2_ask_putin_apple.wav",
+    "putin_ball": "voice_g2_ask_putin_ball.wav",
+    "give_car": "voice_g2_ask_give_car.wav",
+    "give_block": "voice_g2_ask_give_block.wav",
+    "color_red_apple": "voice_g2_ask_color_red_apple.wav",
+    "color_green_apple": "voice_g2_ask_color_green_apple.wav",
+    "color_yellow_banana": "voice_g2_ask_color_yellow_banana.wav",
+    "color_blue_car": "voice_g2_ask_color_blue_car.wav",
+    "seq_apple_banana": "voice_g2_ask_seq_apple_banana.wav",
+    "seq_car_ball": "voice_g2_ask_seq_car_ball.wav",
+    "cat_eat": "voice_g2_ask_cat_eat.wav",
+    "cat_toy": "voice_g2_ask_cat_toy.wav"
+  },
+  "levels": [
+    { "id": "L1", "template": "tap", "choices": 2, "drag": false },
+    { "id": "L2", "template": "putin_or_give", "choices": 3, "drag": true },
+    { "id": "L3", "template": "color", "choices": 3, "drag": false },
+    { "id": "L4", "template": "seq", "choices": 3, "drag": true },
+    { "id": "L5", "template": "category", "choices": 4, "drag": true }
+  ]
+}

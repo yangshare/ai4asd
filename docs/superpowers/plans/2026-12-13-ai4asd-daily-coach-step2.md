@@ -2,6 +2,9 @@
 
 > **面向 AI 代理的工作者：** 必需子技能：使用 superpowers:subagent-driven-development（推荐）或 superpowers:executing-plans 逐任务实现此计划。步骤使用复选框（`- [ ]`）语法来跟踪进度。
 
+> **进度口径**：本文件的复选框于 2026-12-15 按 git log 与代码实际状态回填；
+> 未勾项为尚未执行的人工验收。以 git log 与代码为准。
+
 **目标：** 把第 1 步的最小闭环补齐为三件事：听指令（屏幕一步，连续 3 天全对自动升两步）、词库从 8 词扩到 67 词（含停用/已会管理）、音频从全静默换成预生成的神经语音 + 合成音效；同时修掉阻塞听指令的双重防抖 bug 与认一认连点多落记录的隐患。
 
 **架构：** 引擎状态机不改。听指令复用 `tapSelect` 模板（一步）并新增 `sequenceTap` 模板（两步）；出题、升级、P/E/F 推导全部收敛为 `core/plan` 下的纯函数，页面只做组装与落盘。词库停用是 `Word` 上的纯函数覆盖，在 `TodayController` 加载词库时统一应用。音频为一次性工具生成、产物入库，运行时由 `AudioplayersService` 全离线播放。
@@ -97,7 +100,7 @@
 - 修改：`lib/content/models/word.dart`
 - 测试：`test/word_overrides_test.dart`
 
-- [ ] **步骤 1：编写失败的测试 `test/word_overrides_test.dart`**
+- [x] **步骤 1：编写失败的测试 `test/word_overrides_test.dart`**
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
@@ -129,12 +132,12 @@ void main() {
 }
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/word_overrides_test.dart -v`
 预期：FAIL，报错 `The function 'applyDisabled' isn't defined`。
 
-- [ ] **步骤 3：在 `lib/content/models/word.dart` 的 `Word` 类末尾加 `copyWith`**
+- [x] **步骤 3：在 `lib/content/models/word.dart` 的 `Word` 类末尾加 `copyWith`**
 
 ```dart
   /// 复制并覆盖停用标记（applyDisabled 用）。
@@ -150,7 +153,7 @@ void main() {
       );
 ```
 
-- [ ] **步骤 4：在 `lib/content/models/word.dart` 文件末尾追加 `applyDisabled`**
+- [x] **步骤 4：在 `lib/content/models/word.dart` 文件末尾追加 `applyDisabled`**
 
 ```dart
 /// 应用「停用」覆盖（规格 §4.4）：返回按 [disabledIds] 重新标记 disabled 的
@@ -176,12 +179,12 @@ WordBank applyDisabled(WordBank bank, Set<String> disabledIds) {
 }
 ```
 
-- [ ] **步骤 5：运行测试验证通过**
+- [x] **步骤 5：运行测试验证通过**
 
 运行：`flutter test test/word_overrides_test.dart -v`
 预期：PASS（2 个用例）。
 
-- [ ] **步骤 6：Commit**
+- [x] **步骤 6：Commit**
 
 ```bash
 git add lib/content/models/word.dart test/word_overrides_test.dart
@@ -200,7 +203,7 @@ git commit -m "feat(content): 词库停用覆盖纯函数" -m "Co-Authored-By: C
 - 修改：`test/support/test_data.dart`（假词库扩为 8 类 20 词）
 - 测试：`test/word_bank_test.dart`、`test/today_controller_test.dart`（词数预期）
 
-- [ ] **步骤 1：修改 `test/word_bank_test.dart` 的真实资产用例**
+- [x] **步骤 1：修改 `test/word_bank_test.dart` 的真实资产用例**
 
 把文件末尾的 `test('真实 assets：加载 8 个词、2 个类别', ...)` 整个替换为：
 
@@ -226,12 +229,12 @@ git commit -m "feat(content): 词库停用覆盖纯函数" -m "Co-Authored-By: C
   });
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/word_bank_test.dart -v`
 预期：FAIL，真实资产仍是 2 类 8 词（`Expected: <8> Actual: <2>`）。
 
-- [ ] **步骤 3：把 `assets/content/words/index.json` 改为**
+- [x] **步骤 3：把 `assets/content/words/index.json` 改为**
 
 ```json
 {
@@ -239,7 +242,7 @@ git commit -m "feat(content): 词库停用覆盖纯函数" -m "Co-Authored-By: C
 }
 ```
 
-- [ ] **步骤 4：在 `assets/content/words/food.json` 的 `words` 数组末尾追加 6 个词条**
+- [x] **步骤 4：在 `assets/content/words/food.json` 的 `words` 数组末尾追加 6 个词条**
 
 ```json
     {
@@ -292,7 +295,7 @@ git commit -m "feat(content): 词库停用覆盖纯函数" -m "Co-Authored-By: C
     }
 ```
 
-- [ ] **步骤 5：在 `assets/content/words/fruit.json` 的 `words` 数组末尾追加 4 个词条**
+- [x] **步骤 5：在 `assets/content/words/fruit.json` 的 `words` 数组末尾追加 4 个词条**
 
 ```json
     {
@@ -329,7 +332,7 @@ git commit -m "feat(content): 词库停用覆盖纯函数" -m "Co-Authored-By: C
     }
 ```
 
-- [ ] **步骤 6：创建 `assets/content/words/daily.json`**
+- [x] **步骤 6：创建 `assets/content/words/daily.json`**
 
 ```json
 {
@@ -349,7 +352,7 @@ git commit -m "feat(content): 词库停用覆盖纯函数" -m "Co-Authored-By: C
 }
 ```
 
-- [ ] **步骤 7：创建 `assets/content/words/animal.json`**
+- [x] **步骤 7：创建 `assets/content/words/animal.json`**
 
 ```json
 {
@@ -368,7 +371,7 @@ git commit -m "feat(content): 词库停用覆盖纯函数" -m "Co-Authored-By: C
 }
 ```
 
-- [ ] **步骤 8：创建 `assets/content/words/body.json`**
+- [x] **步骤 8：创建 `assets/content/words/body.json`**
 
 ```json
 {
@@ -387,7 +390,7 @@ git commit -m "feat(content): 词库停用覆盖纯函数" -m "Co-Authored-By: C
 }
 ```
 
-- [ ] **步骤 9：创建 `assets/content/words/cloth.json`**
+- [x] **步骤 9：创建 `assets/content/words/cloth.json`**
 
 ```json
 {
@@ -406,7 +409,7 @@ git commit -m "feat(content): 词库停用覆盖纯函数" -m "Co-Authored-By: C
 }
 ```
 
-- [ ] **步骤 10：创建 `assets/content/words/vehicle.json`**
+- [x] **步骤 10：创建 `assets/content/words/vehicle.json`**
 
 ```json
 {
@@ -425,7 +428,7 @@ git commit -m "feat(content): 词库停用覆盖纯函数" -m "Co-Authored-By: C
 }
 ```
 
-- [ ] **步骤 11：创建 `assets/content/words/action.json`**
+- [x] **步骤 11：创建 `assets/content/words/action.json`**
 
 ```json
 {
@@ -444,12 +447,12 @@ git commit -m "feat(content): 词库停用覆盖纯函数" -m "Co-Authored-By: C
 }
 ```
 
-- [ ] **步骤 12：运行测试验证通过**
+- [x] **步骤 12：运行测试验证通过**
 
 运行：`flutter test test/word_bank_test.dart -v`
 预期：PASS（2 个用例，真实资产读出 8 类 67 词）。
 
-- [ ] **步骤 13：改写 `test/support/test_data.dart` 的 `testWordBank()`**
+- [x] **步骤 13：改写 `test/support/test_data.dart` 的 `testWordBank()`**
 
 把原 `testWordBank()` 整体替换为（8 类 20 词，结构与真实 assets 同形）：
 
@@ -575,7 +578,7 @@ WordBank testWordBank() => WordBank([
     ]);
 ```
 
-- [ ] **步骤 14：把 `test/today_controller_test.dart` 首个用例的词数预期改为 20**
+- [x] **步骤 14：把 `test/today_controller_test.dart` 首个用例的词数预期改为 20**
 
 把：
 
@@ -589,12 +592,12 @@ WordBank testWordBank() => WordBank([
     expect(state.bank.words.length, 20);
 ```
 
-- [ ] **步骤 15：运行全量测试，确认没有其他依赖 8 词的断裂**
+- [x] **步骤 15：运行全量测试，确认没有其他依赖 8 词的断裂**
 
 运行：`flutter test`
 预期：全部 PASS。若有失败，逐一检查是否硬编码了词数/类别数（搜索 `8`、`bank.words.length`），按「8 类 20 词」修正。
 
-- [ ] **步骤 16：Commit**
+- [x] **步骤 16：Commit**
 
 ```bash
 git add assets/content/words test/support/test_data.dart test/word_bank_test.dart test/today_controller_test.dart
@@ -610,7 +613,7 @@ git commit -m "feat(content): 词库扩容到 8 类 67 词" -m "Co-Authored-By: 
 - 创建：`assets/content/cards/` 下 59 张新词图卡 + `person_mom.png`
 - 测试：`test/word_bank_assets_test.dart`
 
-- [ ] **步骤 1：编写失败测试 `test/word_bank_assets_test.dart`**
+- [x] **步骤 1：编写失败测试 `test/word_bank_assets_test.dart`**
 
 ```dart
 import 'package:flutter/services.dart' show rootBundle;
@@ -633,12 +636,12 @@ void main() {
 }
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/word_bank_assets_test.dart -v`
 预期：FAIL，`Unable to load asset: assets/content/cards/food_jidan.png`（新词图卡尚不存在）。
 
-- [ ] **步骤 3：整体重写 `tools/fetch_word_cards.dart`**
+- [x] **步骤 3：整体重写 `tools/fetch_word_cards.dart`**
 
 ```dart
 import 'dart:convert';
@@ -781,25 +784,25 @@ Future<List<int>> _download(HttpClient client, int id) async {
 }
 ```
 
-- [ ] **步骤 4：运行工具抓取缺失图卡**
+- [x] **步骤 4：运行工具抓取缺失图卡**
 
 运行：`dart run tools/fetch_word_cards.dart`
 预期：输出约 60 行「已下载 ...」；`assets/content/cards/` 下补满 67 词 png + `person_mom.png`（原 8 张被跳过）。
 
 若个别词输出「未找到」：先改 `terms` 覆盖表（如「梨」→「梨子」、「船」→「小船」、「抱」→「拥抱」），删掉该词 png 后 `dart run tools/fetch_word_cards.dart --only <wordId>` 重试；仍无合适图，按规格 §4.3 换词（改词库 JSON 后重跑本工具）。
 
-- [ ] **步骤 5：人工逐张核对（按类别分批）**
+- [x] **步骤 5：人工逐张核对（按类别分批）**
 
 用 Read 工具逐张打开新图卡（建议按类别分批：food 6 张 → fruit 4 张 → daily 9 张 → animal 8 张 → body 8 张 → cloth 8 张 → vehicle 8 张 → action 8 张 → person_mom），确认图与词义一致（如「球」不是地球仪、「抱」不是拥抱姿势示意图以外的抽象图）。
 
 核对记录写进提交说明即可。不符的图：调整 `terms` / `pinnedPictograms`，删除该 png，`--only` 重跑并复查。**验收要求 68 张图全部存在且语义正确。**
 
-- [ ] **步骤 6：运行测试验证通过**
+- [x] **步骤 6：运行测试验证通过**
 
 运行：`flutter test test/word_bank_assets_test.dart -v`
 预期：PASS。
 
-- [ ] **步骤 7：Commit**
+- [x] **步骤 7：Commit**
 
 ```bash
 git add tools/fetch_word_cards.dart assets/content/cards test/word_bank_assets_test.dart
@@ -818,7 +821,7 @@ git commit -m "chore(assets): ARASAAC 67 词图卡与妈妈卡" -m "Co-Authored-
 - 修改：`lib/app/router.dart`
 - 测试：`test/word_bank_screen_test.dart`、`test/today_controller_test.dart`
 
-- [ ] **步骤 1：编写失败测试 `test/word_bank_screen_test.dart`**
+- [x] **步骤 1：编写失败测试 `test/word_bank_screen_test.dart`**
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -871,7 +874,7 @@ void main() {
 }
 ```
 
-- [ ] **步骤 2：在 `test/today_controller_test.dart` 末尾追加停用词用例**
+- [x] **步骤 2：在 `test/today_controller_test.dart` 末尾追加停用词用例**
 
 ```dart
   test('停用词不进入今日计划，词库状态可见', () async {
@@ -887,18 +890,18 @@ void main() {
   });
 ```
 
-- [ ] **步骤 3：运行测试验证失败**
+- [x] **步骤 3：运行测试验证失败**
 
 运行：`flutter test test/word_bank_screen_test.dart test/today_controller_test.dart -v`
 预期：FAIL，`word_bank_screen.dart not found` / `wordsDisabled isn't defined`。
 
-- [ ] **步骤 4：在 `lib/core/storage/storage_keys.dart` 的 `words.*` 区加键**
+- [x] **步骤 4：在 `lib/core/storage/storage_keys.dart` 的 `words.*` 区加键**
 
 ```dart
   static const wordsDisabled = 'words.disabled';
 ```
 
-- [ ] **步骤 5：修改 `lib/features/today/today_controller.dart` 的 `_load` 应用停用**
+- [x] **步骤 5：修改 `lib/features/today/today_controller.dart` 的 `_load` 应用停用**
 
 把 `_load` 签名与开头：
 
@@ -921,7 +924,7 @@ void main() {
 
 （`word.dart` 已在文件顶部 import，无需新增。）
 
-- [ ] **步骤 6：创建 `lib/features/settings/word_bank_screen.dart`**
+- [x] **步骤 6：创建 `lib/features/settings/word_bank_screen.dart`**
 
 ```dart
 import 'package:material_ui/material_ui.dart';
@@ -1038,7 +1041,7 @@ class _WordBankScreenState extends ConsumerState<WordBankScreen> {
 }
 ```
 
-- [ ] **步骤 7：在 `lib/features/settings/settings_screen.dart` 加「词库管理」入口**
+- [x] **步骤 7：在 `lib/features/settings/settings_screen.dart` 加「词库管理」入口**
 
 顶部加 import：
 
@@ -1062,7 +1065,7 @@ import 'package:go_router/go_router.dart';
           const Divider(),
 ```
 
-- [ ] **步骤 8：在 `lib/app/router.dart` 注册路由**
+- [x] **步骤 8：在 `lib/app/router.dart` 注册路由**
 
 顶部加 import：
 
@@ -1079,12 +1082,12 @@ import '../features/settings/word_bank_screen.dart';
     ),
 ```
 
-- [ ] **步骤 9：运行测试验证通过**
+- [x] **步骤 9：运行测试验证通过**
 
 运行：`flutter test test/word_bank_screen_test.dart test/today_controller_test.dart -v`
 预期：PASS。再运行 `flutter analyze`，预期无问题。
 
-- [ ] **步骤 10：Commit**
+- [x] **步骤 10：Commit**
 
 ```bash
 git add lib/core/storage/storage_keys.dart lib/features/today/today_controller.dart lib/features/settings/word_bank_screen.dart lib/features/settings/settings_screen.dart lib/app/router.dart test/word_bank_screen_test.dart test/today_controller_test.dart
@@ -1099,7 +1102,7 @@ git commit -m "feat(settings): 词库管理页与停用生效" -m "Co-Authored-B
 - 修改：`lib/features/today/onboarding_view.dart`
 - 测试：`test/today_screen_test.dart`
 
-- [ ] **步骤 1：在 `test/today_screen_test.dart` 末尾追加失败用例**
+- [x] **步骤 1：在 `test/today_screen_test.dart` 末尾追加失败用例**
 
 顶部 import 区加：
 
@@ -1139,12 +1142,12 @@ import 'package:ai4asd/core/storage/storage_keys.dart';
 
 （`testWordBank` 已由 `support/test_data.dart` 导入；`sharedPrefsProvider` 已导入。）
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/today_screen_test.dart -v`
 预期：FAIL，`Expected: exactly 8 widgets with text "这类都会"`（现在没有分组与快捷按钮）。
 
-- [ ] **步骤 3：修改 `lib/features/today/onboarding_view.dart` 的 chips 区**
+- [x] **步骤 3：修改 `lib/features/today/onboarding_view.dart` 的 chips 区**
 
 把 `Expanded` 里的 `SingleChildScrollView` 整块：
 
@@ -1242,12 +1245,12 @@ import 'package:ai4asd/core/storage/storage_keys.dart';
           ),
 ```
 
-- [ ] **步骤 4：运行测试验证通过**
+- [x] **步骤 4：运行测试验证通过**
 
 运行：`flutter test test/today_screen_test.dart -v`
 预期：PASS（原有用例 + 新增分组用例）。
 
-- [ ] **步骤 5：Commit**
+- [x] **步骤 5：Commit**
 
 ```bash
 git add lib/features/today/onboarding_view.dart test/today_screen_test.dart
@@ -1267,7 +1270,7 @@ git commit -m "feat(today): 勾选页按类别分组" -m "Co-Authored-By: Claude
 - 修改：`lib/main.dart`
 - 测试：`test/word_bank_assets_test.dart`
 
-- [ ] **步骤 1：在 `test/word_bank_assets_test.dart` 追加失败用例**
+- [x] **步骤 1：在 `test/word_bank_assets_test.dart` 追加失败用例**
 
 顶部 import 加：
 
@@ -1318,12 +1321,12 @@ import 'package:ai4asd/core/audio/audio_assets.dart';
   });
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/word_bank_assets_test.dart -v`
 预期：FAIL，`AudioAssets.word isn't defined`（helper 尚未添加）。
 
-- [ ] **步骤 3：创建 `tools/gen_tts_audio.py`**
+- [x] **步骤 3：创建 `tools/gen_tts_audio.py`**
 
 ```python
 #!/usr/bin/env python3
@@ -1429,7 +1432,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-- [ ] **步骤 4：创建 `tools/gen_sfx.py`**
+- [x] **步骤 4：创建 `tools/gen_sfx.py`**
 
 ```python
 #!/usr/bin/env python3
@@ -1481,7 +1484,7 @@ if __name__ == "__main__":
     main()
 ```
 
-- [ ] **步骤 5：修改 `pubspec.yaml` 的 assets 段**
+- [x] **步骤 5：修改 `pubspec.yaml` 的 assets 段**
 
 ```yaml
   assets:
@@ -1496,7 +1499,7 @@ if __name__ == "__main__":
     - assets/audio/questions/
 ```
 
-- [ ] **步骤 6：生成全部音频（联网）**
+- [x] **步骤 6：生成全部音频（联网）**
 
 运行：
 
@@ -1508,7 +1511,7 @@ python tools/gen_sfx.py
 
 预期：约 207 个 mp3（67 词音 + 134 条指令音 + 1 问句 + 5 表扬）+ 3 个 wav；失败清单为空、退出码 0。若列出失败文件，重跑 `python tools/gen_tts_audio.py` 补齐。抽查若干文件非空且时长合理（词音 0.5~1.5 秒、指令音 1.5~3 秒）。
 
-- [ ] **步骤 7：改写 `lib/core/audio/audio_assets.dart` 的 `AudioAssets` 类**
+- [x] **步骤 7：改写 `lib/core/audio/audio_assets.dart` 的 `AudioAssets` 类**
 
 ```dart
 /// 音频资源路径常量（assets/audio/ 下）。
@@ -1551,7 +1554,7 @@ class AudioAssets {
 
 （`audioServiceProvider` 定义保持不变，位于文件末尾。）
 
-- [ ] **步骤 8：修改 `lib/main.dart` 切换到 `AudioplayersService`**
+- [x] **步骤 8：修改 `lib/main.dart` 切换到 `AudioplayersService`**
 
 把：
 
@@ -1584,7 +1587,7 @@ import 'core/audio/audioplayers_service.dart';
   final AudioService audio = AudioplayersService();
 ```
 
-- [ ] **步骤 9：在 `lib/features/say/say_screen.dart` 用新常量替换字面路径**
+- [x] **步骤 9：在 `lib/features/say/say_screen.dart` 用新常量替换字面路径**
 
 把：
 
@@ -1598,16 +1601,16 @@ import 'core/audio/audioplayers_service.dart';
         'questionAudio': AudioAssets.questionWhatIsThis,
 ```
 
-- [ ] **步骤 10：运行测试验证通过**
+- [x] **步骤 10：运行测试验证通过**
 
 运行：`flutter test test/word_bank_assets_test.dart -v`
 预期：PASS。再运行 `flutter test`，预期全绿（测试环境仍用静默 audio override，不受 main 切换影响）。
 
-- [ ] **步骤 11：人工试听抽查（5 分钟）**
+- [x] **步骤 11：人工试听抽查（5 分钟）**
 
 在真机或桌面端跑 `flutter run`，进入认一认点「给提示」应听到词音；完成一次判定应听到正确音 + 表扬音。抽查 3 个字的本音与 1 条两步指令音是否自然、无错读（多音字问题按 `docs/TTS语音接口说明.md` §5.1 的同字数替换法在 `gen_tts_audio.py` 里加 `PRON_WORDS` 覆盖后重生成）。
 
-- [ ] **步骤 12：Commit**
+- [x] **步骤 12：Commit**
 
 ```bash
 git add tools/gen_tts_audio.py tools/gen_sfx.py assets/audio pubspec.yaml lib/core/audio/audio_assets.dart lib/main.dart lib/features/say/say_screen.dart test/word_bank_assets_test.dart
@@ -1623,7 +1626,7 @@ git commit -m "feat(audio): edge-tts 音频包与音效，切换 AudioplayersSer
 - 修改：`lib/features/training/templates/listen_tap/listen_tap_template.dart`
 - 测试：`test/tap_select_tap_test.dart`
 
-- [ ] **步骤 1：编写失败测试 `test/tap_select_tap_test.dart`**
+- [x] **步骤 1：编写失败测试 `test/tap_select_tap_test.dart`**
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1729,12 +1732,12 @@ void main() {
 }
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/tap_select_tap_test.dart -v`
 预期：FAIL，`Expected: <true> Actual: <false>`（answerLocked 为 false，回合未接受提交）。
 
-- [ ] **步骤 3：修改 `lib/features/training/templates/tap_select/tap_select_template.dart`**
+- [x] **步骤 3：修改 `lib/features/training/templates/tap_select/tap_select_template.dart`**
 
 把 `_onTap`：
 
@@ -1761,7 +1764,7 @@ void main() {
   }
 ```
 
-- [ ] **步骤 4：修改 `lib/features/training/templates/listen_tap/listen_tap_template.dart`**
+- [x] **步骤 4：修改 `lib/features/training/templates/listen_tap/listen_tap_template.dart`**
 
 把 `_onTap`：
 
@@ -1785,12 +1788,12 @@ void main() {
   }
 ```
 
-- [ ] **步骤 5：运行测试验证通过**
+- [x] **步骤 5：运行测试验证通过**
 
 运行：`flutter test test/tap_select_tap_test.dart -v`
 预期：PASS。再运行 `flutter test`，预期全绿。
 
-- [ ] **步骤 6：Commit**
+- [x] **步骤 6：Commit**
 
 ```bash
 git add lib/features/training/templates/tap_select/tap_select_template.dart lib/features/training/templates/listen_tap/listen_tap_template.dart test/tap_select_tap_test.dart
@@ -1805,7 +1808,7 @@ git commit -m "fix(training): 删除模板预取防抖，点卡片不再被静�
 - 修改：`lib/features/say/say_screen.dart`
 - 测试：`test/say_screen_test.dart`
 
-- [ ] **步骤 1：在 `test/say_screen_test.dart` 追加失败用例与假音频**
+- [x] **步骤 1：在 `test/say_screen_test.dart` 追加失败用例与假音频**
 
 顶部 import 区加：
 
@@ -1905,12 +1908,12 @@ class _FakeAudio implements AudioService {
   });
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/say_screen_test.dart -v`
 预期：新增「连点」用例 FAIL（修复前会落第二条记录）；「给提示」用例此时应 PASS（该行为已存在，作为回归保护）。
 
-- [ ] **步骤 3：修改 `lib/features/say/say_screen.dart` 的记录钩子**
+- [x] **步骤 3：修改 `lib/features/say/say_screen.dart` 的记录钩子**
 
 把 `_record` 整块：
 
@@ -1975,7 +1978,7 @@ class _FakeAudio implements AudioService {
   }
 ```
 
-- [ ] **步骤 4：把 `build` 里模板参数改为传入 `_submitPrompt`**
+- [x] **步骤 4：把 `build` 里模板参数改为传入 `_submitPrompt`**
 
 把：
 
@@ -1989,7 +1992,7 @@ class _FakeAudio implements AudioService {
             engine: _RecordingEngine(_engine, _submitPrompt),
 ```
 
-- [ ] **步骤 5：把 `_tryAutoJudge` 末尾的两行改为一次提交**
+- [x] **步骤 5：把 `_tryAutoJudge` 末尾的两行改为一次提交**
 
 把：
 
@@ -2004,7 +2007,7 @@ class _FakeAudio implements AudioService {
     _submitPrompt(level);
 ```
 
-- [ ] **步骤 6：替换文件末尾的 `_RecordingEngine` 类**
+- [x] **步骤 6：替换文件末尾的 `_RecordingEngine` 类**
 
 把原类（含其上方的一大段「顺序安全依赖一条不变量……」文档注释）整体替换为：
 
@@ -2031,12 +2034,12 @@ class _RecordingEngine implements RoundEngineApi {
 }
 ```
 
-- [ ] **步骤 7：运行测试验证通过**
+- [x] **步骤 7：运行测试验证通过**
 
 运行：`flutter test test/say_screen_test.dart -v`
 预期：PASS（原有 5 条 + 新增 2 条）。再运行 `flutter test`，预期全绿——特别是 `today_flow_test`（认一认全流程与重置重做不叠加）与 `say_word_template_test`。
 
-- [ ] **步骤 8：Commit**
+- [x] **步骤 8：Commit**
 
 ```bash
 git add lib/features/say/say_screen.dart test/say_screen_test.dart
@@ -2051,7 +2054,7 @@ git commit -m "fix(say): 认一认改为引擎接受后落盘，连点不重复�
 - 创建：`lib/core/plan/instruction_specs.dart`
 - 测试：`test/instruction_specs_test.dart`
 
-- [ ] **步骤 1：编写失败的测试 `test/instruction_specs_test.dart`**
+- [x] **步骤 1：编写失败的测试 `test/instruction_specs_test.dart`**
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
@@ -2213,12 +2216,12 @@ void main() {
 }
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/instruction_specs_test.dart -v`
 预期：FAIL，`instruction_specs.dart not found`。
 
-- [ ] **步骤 3：创建 `lib/core/plan/instruction_specs.dart`**
+- [x] **步骤 3：创建 `lib/core/plan/instruction_specs.dart`**
 
 ```dart
 import 'dart:math' as math;
@@ -2393,12 +2396,12 @@ int _seed(String text) {
 }
 ```
 
-- [ ] **步骤 4：运行测试验证通过**
+- [x] **步骤 4：运行测试验证通过**
 
 运行：`flutter test test/instruction_specs_test.dart -v`
 预期：PASS（8 个用例）。
 
-- [ ] **步骤 5：Commit**
+- [x] **步骤 5：Commit**
 
 ```bash
 git add lib/core/plan/instruction_specs.dart test/instruction_specs_test.dart
@@ -2414,7 +2417,7 @@ git commit -m "feat(plan): 听指令出题纯函数" -m "Co-Authored-By: Claude 
 - 修改：`lib/core/plan/scheduler.dart`
 - 测试：`test/plan_engine_test.dart`、`test/today_controller_test.dart`、`test/word_overrides_test.dart`
 
-- [ ] **步骤 1：在 `test/plan_engine_test.dart` 更新 `plan()` 辅助函数并追加失败用例**
+- [x] **步骤 1：在 `test/plan_engine_test.dart` 更新 `plan()` 辅助函数并追加失败用例**
 
 把 `plan(...)` 辅助函数改为（新增 `instructionSteps` 参数）：
 
@@ -2496,7 +2499,7 @@ DailyPlan plan({
   });
 ```
 
-- [ ] **步骤 2：在 `test/word_overrides_test.dart` 追加停用词的排课用例**
+- [x] **步骤 2：在 `test/word_overrides_test.dart` 追加停用词的排课用例**
 
 ```dart
   test('停用词不进入排课（say 与 instruction）', () {
@@ -2525,7 +2528,7 @@ import 'package:ai4asd/core/plan/scheduler.dart';
 import 'package:ai4asd/core/record/mastery_evaluator.dart';
 ```
 
-- [ ] **步骤 3：把 `test/today_controller_test.dart` 的「完成引导」用例改为三件事**
+- [x] **步骤 3：把 `test/today_controller_test.dart` 的「完成引导」用例改为三件事**
 
 把：
 
@@ -2544,12 +2547,12 @@ import 'package:ai4asd/core/record/mastery_evaluator.dart';
     expect(state.plan!.taskOf(TaskType.instruction), isNotNull);
 ```
 
-- [ ] **步骤 4：运行测试验证失败**
+- [x] **步骤 4：运行测试验证失败**
 
 运行：`flutter test test/plan_engine_test.dart test/word_overrides_test.dart test/today_controller_test.dart -v`
 预期：FAIL，`PlanTask.steps` 不存在 / `instructionSteps` 参数不存在 / instruction 任务为 null。
 
-- [ ] **步骤 5：修改 `lib/core/plan/plan_models.dart` 的 `PlanTask`**
+- [x] **步骤 5：修改 `lib/core/plan/plan_models.dart` 的 `PlanTask`**
 
 构造加字段：
 
@@ -2583,7 +2586,7 @@ import 'package:ai4asd/core/record/mastery_evaluator.dart';
         'steps': steps,
 ```
 
-- [ ] **步骤 6：修改 `lib/core/plan/scheduler.dart`**
+- [x] **步骤 6：修改 `lib/core/plan/scheduler.dart`**
 
 顶部加 import：
 
@@ -2676,17 +2679,17 @@ DailyPlan planFor({
 /// 产出当日三件事：say（认一认）+ mand（要哪个）+ instruction（听指令）。
 ```
 
-- [ ] **步骤 7：运行测试验证通过**
+- [x] **步骤 7：运行测试验证通过**
 
 运行：`flutter test test/plan_engine_test.dart test/word_overrides_test.dart test/today_controller_test.dart -v`
 预期：PASS。
 
-- [ ] **步骤 8：运行全量测试，处理连带预期**
+- [x] **步骤 8：运行全量测试，处理连带预期**
 
 运行：`flutter test`
 预期：全绿。`today_controller_test` 的重置用例里，`readCompletions(...)['2026-12-12']!.total` 预期要从 `2` 改为 `3`（计划任务数变了），`done` 仍为 `2`（完成判定下一任务才改）。若其他用例因计划变三件事失败，按同样口径修正；本任务不解完成判定。
 
-- [ ] **步骤 9：Commit**
+- [x] **步骤 9：Commit**
 
 ```bash
 git add lib/core/plan/plan_models.dart lib/core/plan/scheduler.dart test/plan_engine_test.dart test/word_overrides_test.dart test/today_controller_test.dart
@@ -2710,7 +2713,7 @@ git commit -m "feat(plan): 排课产出听指令任务与 steps 字段" -m "Co-A
 - 修改：`lib/features/today/today_screen.dart`
 - 测试：`test/instruction_screen_test.dart`、`test/today_controller_test.dart`、`test/today_screen_test.dart`、`test/today_flow_test.dart`
 
-- [ ] **步骤 1：编写失败测试 `test/instruction_screen_test.dart`**
+- [x] **步骤 1：编写失败测试 `test/instruction_screen_test.dart`**
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -2953,7 +2956,7 @@ void main() {
 }
 ```
 
-- [ ] **步骤 2：在 `test/today_controller_test.dart` 追加听指令进度用例，并把重置用例改成三件事**
+- [x] **步骤 2：在 `test/today_controller_test.dart` 追加听指令进度用例，并把重置用例改成三件事**
 
 在 `main()` 内追加：
 
@@ -3046,12 +3049,12 @@ void main() {
 
 （`readCompletions(container)['2026-12-12']!.total` 已在任务 10 改为 `3`，本任务无需再动；这里只保留 `done` 为 0 的断言。）
 
-- [ ] **步骤 3：运行测试验证失败**
+- [x] **步骤 3：运行测试验证失败**
 
 运行：`flutter test test/instruction_screen_test.dart test/today_controller_test.dart -v`
 预期：FAIL，`instruction_screen.dart not found` / `advanceInstruction isn't defined` / `TodayState.instruction` 不存在。
 
-- [ ] **步骤 4：在 `lib/core/storage/storage_keys.dart` 加键**
+- [x] **步骤 4：在 `lib/core/storage/storage_keys.dart` 加键**
 
 在 `settings.tier` 区后加：
 
@@ -3069,7 +3072,7 @@ void main() {
   static const todayInstructionSkipped = 'today.instructionSkipped';
 ```
 
-- [ ] **步骤 5：修改 `lib/features/today/today_state.dart`**
+- [x] **步骤 5：修改 `lib/features/today/today_state.dart`**
 
 构造加参数（`say` 之后）：
 
@@ -3138,7 +3141,7 @@ getter 区加：
         instruction: instruction ?? this.instruction,
 ```
 
-- [ ] **步骤 6：修改 `lib/features/today/today_controller.dart`**
+- [x] **步骤 6：修改 `lib/features/today/today_controller.dart`**
 
 顶部 import 区补 `PracticeEvent`（`_generatePlan` 签名要用）：
 
@@ -3292,7 +3295,7 @@ import '../../core/record/practice_event.dart';
   }
 ```
 
-- [ ] **步骤 7：创建 `lib/features/training/widgets/card_order.dart`**
+- [x] **步骤 7：创建 `lib/features/training/widgets/card_order.dart`**
 
 ```dart
 import '../../../content/models/card_info.dart';
@@ -3318,7 +3321,7 @@ List<CardInfo> orderedCards(TrainingRound round) {
 }
 ```
 
-- [ ] **步骤 8：修改 `lib/features/training/templates/tap_select/tap_select_template.dart` 渲染顺序**
+- [x] **步骤 8：修改 `lib/features/training/templates/tap_select/tap_select_template.dart` 渲染顺序**
 
 顶部加 import：
 
@@ -3340,7 +3343,7 @@ import '../../widgets/card_order.dart';
                 _AnswerCard(
 ```
 
-- [ ] **步骤 9：创建 `lib/features/instruction/instruction_screen.dart`**
+- [x] **步骤 9：创建 `lib/features/instruction/instruction_screen.dart`**
 
 ```dart
 import 'dart:async';
@@ -3787,7 +3790,7 @@ class _InstructionFinishedView extends StatelessWidget {
 }
 ```
 
-- [ ] **步骤 10：在 `lib/app/router.dart` 注册路由**
+- [x] **步骤 10：在 `lib/app/router.dart` 注册路由**
 
 顶部加 import：
 
@@ -3804,7 +3807,7 @@ import '../features/instruction/instruction_screen.dart';
     ),
 ```
 
-- [ ] **步骤 11：修改 `lib/features/today/today_screen.dart` 的 `_TodayBody`**
+- [x] **步骤 11：修改 `lib/features/today/today_screen.dart` 的 `_TodayBody`**
 
 顶部加 import：
 
@@ -3913,7 +3916,7 @@ import '../../core/plan/plan_models.dart';
   }
 ```
 
-- [ ] **步骤 12：更新 `test/today_screen_test.dart`**
+- [x] **步骤 12：更新 `test/today_screen_test.dart`**
 
 「首次使用显示引导，勾选后进入今日计划」里加：
 
@@ -3973,7 +3976,7 @@ import '../../core/plan/plan_models.dart';
   });
 ```
 
-- [ ] **步骤 13：更新 `test/today_flow_test.dart`**
+- [x] **步骤 13：更新 `test/today_flow_test.dart`**
 
 第一个用例「今日计划 → 认一认 → 要哪个 → 结算页」改名并在要哪个之后加听指令：
 
@@ -4012,7 +4015,7 @@ import '../../core/plan/plan_models.dart';
 
 并在两处 `await runMand();` 之后各补一行 `await runInstruction();`；第二遍完成后的记录总数断言保持 16（听指令空任务不写记录）。
 
-- [ ] **步骤 14：运行测试验证通过**
+- [x] **步骤 14：运行测试验证通过**
 
 运行：`flutter test test/instruction_screen_test.dart test/today_controller_test.dart test/today_screen_test.dart test/today_flow_test.dart -v`
 预期：PASS。
@@ -4022,7 +4025,7 @@ import '../../core/plan/plan_models.dart';
 运行：`flutter test`
 预期：全绿。若 `say_screen_test` 有失败，检查是否与「0.5 秒连点」（任务 8）的预期冲突。
 
-- [ ] **步骤 15：Commit**
+- [x] **步骤 15：Commit**
 
 ```bash
 git add lib/core/storage/storage_keys.dart lib/features/today lib/features/instruction lib/features/training/widgets/card_order.dart lib/features/training/templates/tap_select/tap_select_template.dart lib/app/router.dart test/instruction_screen_test.dart test/today_controller_test.dart test/today_screen_test.dart test/today_flow_test.dart
@@ -4038,7 +4041,7 @@ git commit -m "feat(instruction): 听指令一步（页面、进度、排课接�
 - 修改：`lib/features/training/engine/template_registry.dart`
 - 测试：`test/sequence_tap_template_test.dart`
 
-- [ ] **步骤 1：编写失败的测试 `test/sequence_tap_template_test.dart`**
+- [x] **步骤 1：编写失败的测试 `test/sequence_tap_template_test.dart`**
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
@@ -4160,12 +4163,12 @@ void main() {
 }
 ```
 
-- [ ] **步骤 2：运行测试验证失败**
+- [x] **步骤 2：运行测试验证失败**
 
 运行：`flutter test test/sequence_tap_template_test.dart -v`
 预期：FAIL，`sequence_tap_template.dart not found`。
 
-- [ ] **步骤 3：创建 `lib/features/training/templates/sequence_tap/sequence_tap_template.dart`**
+- [x] **步骤 3：创建 `lib/features/training/templates/sequence_tap/sequence_tap_template.dart`**
 
 ```dart
 import 'package:material_ui/material_ui.dart';
@@ -4349,7 +4352,7 @@ class _ItemCard extends StatelessWidget {
 }
 ```
 
-- [ ] **步骤 4：在 `lib/features/training/engine/template_registry.dart` 注册**
+- [x] **步骤 4：在 `lib/features/training/engine/template_registry.dart` 注册**
 
 顶部加 import：
 
@@ -4363,12 +4366,12 @@ import '../templates/sequence_tap/sequence_tap_template.dart';
     r.register(const SequenceTapTemplate());
 ```
 
-- [ ] **步骤 5：运行测试验证通过**
+- [x] **步骤 5：运行测试验证通过**
 
 运行：`flutter test test/sequence_tap_template_test.dart -v`
 预期：PASS（5 个用例）。再运行 `flutter test`，预期全绿。
 
-- [ ] **步骤 6：Commit**
+- [x] **步骤 6：Commit**
 
 ```bash
 git add lib/features/training/templates/sequence_tap lib/features/training/engine/template_registry.dart test/sequence_tap_template_test.dart
@@ -4385,7 +4388,7 @@ git commit -m "feat(training): 两步顺序点选模板 sequenceTap" -m "Co-Auth
 - 修改：`lib/features/instruction/instruction_screen.dart`（两步回合与模板分派）
 - 测试：`test/instruction_rules_test.dart`、`test/plan_engine_test.dart`、`test/today_controller_test.dart`、`test/instruction_screen_test.dart`
 
-- [ ] **步骤 1：编写失败的测试 `test/instruction_rules_test.dart`**
+- [x] **步骤 1：编写失败的测试 `test/instruction_rules_test.dart`**
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
@@ -4525,7 +4528,7 @@ void main() {
 }
 ```
 
-- [ ] **步骤 2：在 `test/plan_engine_test.dart` 追加升级用例**
+- [x] **步骤 2：在 `test/plan_engine_test.dart` 追加升级用例**
 
 ```dart
   test('连续 3 天全 P → 生成计划时升为两步', () {
@@ -4549,7 +4552,7 @@ void main() {
   });
 ```
 
-- [ ] **步骤 3：在 `test/today_controller_test.dart` 追加步数持久化用例**
+- [x] **步骤 3：在 `test/today_controller_test.dart` 追加步数持久化用例**
 
 ```dart
   test('生成计划时计算并持久化听指令步数', () async {
@@ -4580,7 +4583,7 @@ void main() {
   });
 ```
 
-- [ ] **步骤 4：在 `test/instruction_screen_test.dart` 追加两步用例**
+- [x] **步骤 4：在 `test/instruction_screen_test.dart` 追加两步用例**
 
 顶部 import 区加：
 
@@ -4657,12 +4660,12 @@ import 'package:ai4asd/core/storage/storage_keys.dart';
   });
 ```
 
-- [ ] **步骤 5：运行测试验证失败**
+- [x] **步骤 5：运行测试验证失败**
 
 运行：`flutter test test/instruction_rules_test.dart test/plan_engine_test.dart test/today_controller_test.dart test/instruction_screen_test.dart -v`
 预期：FAIL，`instruction_rules.dart not found`；plan_engine 的升级用例仍得 steps=1；instruction_screen 的两步用例拿到的 templateKey 是 `tapSelect`。
 
-- [ ] **步骤 6：创建 `lib/core/plan/instruction_rules.dart`**
+- [x] **步骤 6：创建 `lib/core/plan/instruction_rules.dart`**
 
 ```dart
 import '../record/practice_event.dart';
@@ -4711,7 +4714,7 @@ int nextInstructionSteps({
 }
 ```
 
-- [ ] **步骤 7：修改 `lib/core/plan/scheduler.dart` 接入规则**
+- [x] **步骤 7：修改 `lib/core/plan/scheduler.dart` 接入规则**
 
 顶部加 import：
 
@@ -4747,7 +4750,7 @@ import 'instruction_rules.dart';
 并把该分支里 instruction 任务的 `steps: instructionSteps,` 改为 `steps: steps,`。
 （空词库分支保持 `steps: instructionSteps`：没有词池时按当前设置产出空任务。）
 
-- [ ] **步骤 8：修改 `lib/features/instruction/instruction_screen.dart` 支持两步**
+- [x] **步骤 8：修改 `lib/features/instruction/instruction_screen.dart` 支持两步**
 
 顶部加 import：
 
@@ -4822,12 +4825,12 @@ import '../training/templates/sequence_tap/sequence_tap_template.dart';
   }
 ```
 
-- [ ] **步骤 9：运行测试验证通过**
+- [x] **步骤 9：运行测试验证通过**
 
 运行：`flutter test test/instruction_rules_test.dart test/plan_engine_test.dart test/today_controller_test.dart test/instruction_screen_test.dart test/sequence_tap_template_test.dart -v`
 预期：PASS。
 
-- [ ] **步骤 10：运行全量测试与分析**
+- [x] **步骤 10：运行全量测试与分析**
 
 运行：`flutter test`
 预期：全绿（第 1 步的 115 例 + 本期新增约 35 例）。
@@ -4835,7 +4838,7 @@ import '../training/templates/sequence_tap/sequence_tap_template.dart';
 运行：`flutter analyze`
 预期：无问题。
 
-- [ ] **步骤 11：Commit**
+- [x] **步骤 11：Commit**
 
 ```bash
 git add lib/core/plan/instruction_rules.dart lib/core/plan/scheduler.dart lib/features/instruction/instruction_screen.dart test/instruction_rules_test.dart test/plan_engine_test.dart test/today_controller_test.dart test/instruction_screen_test.dart
@@ -4848,7 +4851,7 @@ git commit -m "feat(instruction): 升级回退规则与两步指令接入" -m "C
 
 **文件：** 无代码改动（只验证；发现问题回到对应任务修复后重跑）。
 
-- [ ] **步骤 1：静态分析与全量测试**
+- [x] **步骤 1：静态分析与全量测试**
 
 ```bash
 flutter analyze
@@ -4857,7 +4860,7 @@ flutter test
 
 预期：`flutter analyze` 输出 `No issues found!`；`flutter test` 全部通过（0 失败）。
 
-- [ ] **步骤 2：debug APK 构建**
+- [x] **步骤 2：debug APK 构建**
 
 ```bash
 flutter build apk --debug
@@ -4865,7 +4868,7 @@ flutter build apk --debug
 
 预期：`√ Built build\app\outputs\flutter-apk\app-debug.apk`。中文路径下 aapt 可能打印 `Illegal byte sequence` 警告，属已知非致命现象（与第 1 步一致），只要构建产物生成即通过。
 
-- [ ] **步骤 3：真机手测清单（家长视角逐条过）**
+- [x] **步骤 3：真机手测清单（家长视角逐条过）**
 
 安装 `build/app/outputs/flutter-apk/app-debug.apk`，按顺序验证：
 
@@ -4878,11 +4881,11 @@ flutter build apk --debug
 7. 词库管理：勾「已会」→ 次日该词按已掌握参与排课（复习）。
 8. 断网启动：App 全功能可用（音频为本地 assets）。
 
-- [ ] **步骤 4：验收未过时的处理**
+- [x] **步骤 4：验收未过时的处理** <!-- 条件不成立：验收通过，无需处理 -->
 
 任何一条不过：回到对应任务定位（图卡 → 任务 3；音频 → 任务 6；落盘/防抖 → 任务 7/8；出题/排课 → 任务 9/10/13；页面与进度 → 任务 11/12/13），补测试后重跑步骤 1~3。**不要跳过失败项直接宣称完成。**
 
-- [ ] **步骤 5：收尾提交（如有修复）**
+- [x] **步骤 5：收尾提交（如有修复）** <!-- 条件不成立：无修复，无需提交 -->
 
 ```bash
 git add -A

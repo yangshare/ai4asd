@@ -1,0 +1,30 @@
+{
+  "gameId": "g1",
+  "trialsPerRound": 4,
+  "waitSeconds": 3,
+  "vocalConfirmButton": false,
+  "bg": "g1/bg/g1_bg_home.jpg",
+  "askVoice": "voice_g1_ask_01.wav",
+  "praiseVoice": "voice_g1_praise_01.wav",
+  "waitVoice": "voice_g1_wait_01.wav",
+  "noVoice": "voice_g1_no_01.wav",
+  "rewardSfx": "sfx_reward_jingle.wav",
+  "givers": [
+    { "name": "妈妈", "photo": "g1/givers/g1_giver_mama_normal@2x.png", "voice": "voice_g1_give_mama.wav" },
+    { "name": "爸爸", "photo": "g1/givers/g1_giver_baba_normal@2x.png", "voice": "voice_g1_give_baba.wav" },
+    { "name": "奶奶", "photo": "g1/givers/g1_giver_nainai_normal@2x.png", "voice": "voice_g1_give_nainai.wav" }
+  ],
+  "items": [
+    { "id": "bubble", "label": "泡泡水", "photo": "g1/items/g1_item_bubble_normal@2x.png", "voice": "voice_g1_want_bubble.wav" },
+    { "id": "yogurt", "label": "酸奶", "photo": "g1/items/g1_item_yogurt_normal@2x.png", "voice": "voice_g1_want_yogurt.wav" },
+    { "id": "cookie", "label": "饼干", "photo": "g1/items/g1_item_cookie_normal@2x.png", "voice": "voice_g1_want_cookie.wav" }
+  ],
+  "noCard": { "id": "no", "label": "不要", "photo": "g1/items/g1_item_no_normal@2x.png" },
+  "levels": [
+    { "id": "L1", "choices": 2, "demo": false, "wait": 0, "special": "none", "pass": { "type": "streak", "count": 3 } },
+    { "id": "L2", "choices": 2, "demo": true, "wait": 3, "special": "vocal_wait", "pass": { "type": "vocal_or_calm" } },
+    { "id": "L3", "choices": 3, "demo": true, "wait": 3, "special": "none", "pass": { "type": "streak", "count": 5 } },
+    { "id": "L4", "choices": 3, "demo": true, "wait": 5, "special": "wait_card", "hourglass": "ui_hourglass@2x.png", "pass": { "type": "parent_judge" } },
+    { "id": "L5", "choices": 3, "demo": true, "wait": 3, "special": "no_option", "pass": { "type": "parent_judge" } }
+  ]
+}

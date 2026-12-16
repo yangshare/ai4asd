@@ -30,6 +30,12 @@ class TodayScreen extends ConsumerWidget {
             title: const Text('今日计划'),
             actions: [
               IconButton(
+                key: const ValueKey('today-games-entry'),
+                tooltip: '游戏',
+                icon: const Icon(Icons.sports_esports),
+                onPressed: () => context.push('/games'),
+              ),
+              IconButton(
                 tooltip: '进步',
                 icon: const Icon(Icons.insights),
                 onPressed: () => context.push('/progress'),

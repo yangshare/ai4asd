@@ -2,6 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **进度口径**：本文件的复选框于 2026-12-15 按 git log 与代码实际状态回填；
+> 未勾项为尚未执行的人工验收。以 git log 与代码为准。
+
 **Goal:** 今日计划（认一认 / 听指令）答对后只播声音，900ms 后直接下一题——移除每 6 回合一次的 ⭐⭐⭐「真棒！」奖励浮层及其全部代码。
 
 **Architecture:** 引擎轻反馈路径（`lightFeedback == true`）去掉「奖励回合」特例，与普通回合统一为 `answerLocked=false` + `_advanceFromActive()`；浮层组件与状态字段在无引用后删除。自由练习（`lightFeedback == false`）的 hintRound 鼓励页行为完全不变。
@@ -38,7 +41,7 @@
 - Consumes: `RoundEngine.start({required CourseRoundSet pool, required TrainingConfig config, required bool settingSaved, bool lightFeedback = false, void Function(String message)? toast})`、`RoundEngine.submitAnswer(AnswerPayload)`、`RoundPhase`。
 - Produces: `lightFeedback == true` 时，任意回合答对 → 播放声音 → `feedbackWindow`(900ms) 后 `_advanceFromActive()`（末回合直接 `RoundPhase.sessionFinished`）；引擎不再有 `lightFeedbackWindow` / `lightRewardEvery` / `_isRewardRound` / `_lightTimer`。`continueToNext()` 语义不变（自由练习专用）。
 
-- [ ] **Step 1: 重写失败用例**
+- [x] **Step 1: 重写失败用例**
 
 把 `test/round_engine_test.dart` 中现有用例 `lightFeedback=true：普通回合立即下一题，第 6 回合奖励动画后自动继续`（247-282 行）整段替换为：
 
@@ -71,12 +74,12 @@
     });
 ```
 
-- [ ] **Step 2: 跑用例确认失败**
+- [x] **Step 2: 跑用例确认失败**
 
 Run: `flutter test test/round_engine_test.dart --plain-name "lightFeedback=true：全程自动推进，不进入 hintRound，末回合直接结束"`
 Expected: FAIL —— 第 6 回合（`i == 5`）实际停在 `RoundPhase.hintRound`，与期望的 `sessionFinished` 不符。
 
-- [ ] **Step 3: 实现引擎改动**
+- [x] **Step 3: 实现引擎改动**
 
 `lib/features/training/engine/round_engine.dart` 按下列各处修改：
 
@@ -100,12 +103,12 @@ Expected: FAIL —— 第 6 回合（`i == 5`）实际停在 `RoundPhase.hintRou
 3. 删除 `_lightTimer` 的三处使用：skipped 分支（189 行 `_lightTimer?.cancel();`）、`continueToNext()` 开头（246-248 行的 `_lightTimer?.cancel(); _lightTimer = null;`）、`_cleanup()`（291、294 行各一行）。
 4. 注释同步：类文档 23-25 行的「随后弹 UIHintRound」「每回合答对后必弹 UIHintRound」补上轻反馈例外（自由练习弹、今日计划自动下一题）。
 
-- [ ] **Step 4: 跑用例确认通过**
+- [x] **Step 4: 跑用例确认通过**
 
 Run: `flutter test test/round_engine_test.dart`
 Expected: PASS（新用例与同组其余用例全绿，尤其 `答错不清零 → 重试直到答对 → hintRound → sessionFinished 全链` 仍在 hintRound 处通过）。
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add test/round_engine_test.dart lib/features/training/engine/round_engine.dart
@@ -129,7 +132,7 @@ git commit -m "feat(training): 轻反馈不再每 6 回合弹奖励，答对后�
 - Consumes: Task 1 之后的引擎——轻反馈模式永不进入 `RoundPhase.hintRound`。
 - Produces: `RoundEngineState` 不再有 `lightFeedback` 字段与 `copyWith` 参数；`HintRoundOverlay` 仅由自由练习路径触达；`LightFeedbackOverlay` 不存在。
 
-- [ ] **Step 1: 删除浮层引用、组件文件与遗留状态字段**
+- [x] **Step 1: 删除浮层引用、组件文件与遗留状态字段**
 
 1. `lib/features/say/say_screen.dart`：删掉 import `'../training/widgets/light_feedback_overlay.dart'`（25 行）与 Stack 中的 `if (engineState.phase == RoundPhase.hintRound) const LightFeedbackOverlay(),`（156-157 行）。
 2. `lib/features/training/widgets/training_scaffold.dart`：删掉 import `'light_feedback_overlay.dart'`（15 行）；hintRound 分支（73-81 行）简化为：
@@ -154,14 +157,14 @@ git commit -m "feat(training): 轻反馈不再每 6 回合弹奖励，答对后�
 
 （私有 `_lightFeedback` 字段与 `start(lightFeedback:)` 参数保留不动。）
 
-- [ ] **Step 2: 跑 analyze + 全量测试确认通过**
+- [x] **Step 2: 跑 analyze + 全量测试确认通过**
 
 Run: `flutter analyze`
 Expected: `No issues found!`
 Run: `flutter test`
 Expected: 全部 PASS（重点看 `say_screen_test` / `tap_select_tap_test` / `instruction_screen_test` / `round_engine_test` 无回归）。
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add -A lib/features/training/widgets/light_feedback_overlay.dart lib/features/training/widgets/training_scaffold.dart lib/features/say/say_screen.dart lib/features/training/engine/round_engine_state.dart lib/features/training/engine/round_engine.dart

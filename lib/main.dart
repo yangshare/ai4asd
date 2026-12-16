@@ -16,6 +16,7 @@ import 'core/record/file_sharer.dart';
 import 'core/record/json_record_store.dart';
 import 'core/record/record_store.dart';
 import 'core/storage/prefs_service.dart';
+import 'features/games/core/games_providers.dart';
 
 /// 应用级生命周期观察者：前后台切换 → 音频 pauseAll/resumeAll
 /// （对应原版 game_on_hide/show → pauseAll/resumeAll）。
@@ -79,6 +80,9 @@ Future<void> main() async {
       evalStoreProvider.overrideWithValue(evalStore),
       fileSharerProvider.overrideWithValue(const SharePlusFileSharer()),
       exportTempDirProvider.overrideWithValue(getTemporaryDirectory),
+      gameDocumentsDirProvider.overrideWithValue(
+        Directory('${documents.path}${Platform.pathSeparator}games'),
+      ),
     ],
     child: const Ai4asdApp(),
   ));

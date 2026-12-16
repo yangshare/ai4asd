@@ -2,6 +2,9 @@
 
 > **面向 AI 代理的工作者：** 必需子技能：使用 superpowers:subagent-driven-development（推荐）或 superpowers:executing-plans 逐任务实现此计划。步骤使用复选框（`- [ ]`）语法来跟踪进度。
 
+> **进度口径**：本文件的复选框于 2026-12-15 按 git log 与代码实际状态回填；
+> 未勾项为尚未执行的人工验收。以 git log 与代码为准。
+
 **目标：** 把 `/library` 课程墙改造成 `/practice` 补练入口：8 类词库 × 4 种题型，复用 `RoundEngine` 与现有模板，不写训练记录；同时清理旧课程墙的全部死代码与资源。
 
 **架构：** 新增 `features/practice/` 四个文件——题型枚举 `PracticeTemplate`、纯函数回合生成 `buildPracticeRounds`、类别选择页 `PracticeScreen`、补练训练壳 `PracticeScaffold` 与会话页 `PracticeSessionScreen`。`CourseRoundSet` 从 `content_repository.dart` 迁到独立模型文件后，删除旧课程墙（home / training_screen / setting_panel / training_scaffold / mock / remote / catalog）。
@@ -62,7 +65,7 @@
 - 修改：`lib/content/content_repository.dart`、`lib/content/mock/mock_content_repository.dart`、`lib/content/remote/remote_content_repository.dart`、`lib/features/training/engine/round_engine.dart:6`、`lib/features/training/engine/session_assembler.dart:3`、`lib/features/say/say_screen.dart:6`、`lib/features/instruction/instruction_screen.dart:6`
 - 测试：`test/round_engine_test.dart:5`、`test/session_assembler_test.dart:2`、`test/tap_select_tap_test.dart:7`
 
-- [ ] **步骤 1：创建新模型文件**
+- [x] **步骤 1：创建新模型文件**
 
 `lib/content/models/course_round_set.dart`：
 
@@ -90,7 +93,7 @@ class CourseRoundSet {
 }
 ```
 
-- [ ] **步骤 2：从 `content_repository.dart` 移除 `CourseRoundSet` 并修正 import**
+- [x] **步骤 2：从 `content_repository.dart` 移除 `CourseRoundSet` 并修正 import**
 
 把 `lib/content/content_repository.dart` 整体替换为：
 
@@ -119,7 +122,7 @@ abstract class ContentRepository {
 }
 ```
 
-- [ ] **步骤 3：给 mock / remote 仓库补新模型 import**
+- [x] **步骤 3：给 mock / remote 仓库补新模型 import**
 
 `lib/content/mock/mock_content_repository.dart` 在 `import '../models/course_models.dart';` 后加一行：
 
@@ -133,7 +136,7 @@ import '../models/course_round_set.dart';
 import '../models/course_round_set.dart';
 ```
 
-- [ ] **步骤 4：替换 lib 内 4 处 `CourseRoundSet` 导入**
+- [x] **步骤 4：替换 lib 内 4 处 `CourseRoundSet` 导入**
 
 把以下文件中 `import '../../../content/content_repository.dart';`（say/instruction 为 `import '../../content/content_repository.dart';`）替换为指向新模型的相对路径：
 
@@ -142,7 +145,7 @@ import '../models/course_round_set.dart';
 - `lib/features/say/say_screen.dart` → `import '../../content/models/course_round_set.dart';`
 - `lib/features/instruction/instruction_screen.dart` → `import '../../content/models/course_round_set.dart';`
 
-- [ ] **步骤 5：替换测试导入**
+- [x] **步骤 5：替换测试导入**
 
 把以下文件中的 `import 'package:ai4asd/content/content_repository.dart';` 替换为：
 
@@ -154,7 +157,7 @@ import 'package:ai4asd/content/models/course_round_set.dart';
 - `test/session_assembler_test.dart`
 - `test/tap_select_tap_test.dart`
 
-- [ ] **步骤 6：验证**
+- [x] **步骤 6：验证**
 
 运行：
 
@@ -165,7 +168,7 @@ flutter test test/round_engine_test.dart test/session_assembler_test.dart test/t
 
 预期：analyze 0 issue；三个测试文件全部通过（行为零变化）。
 
-- [ ] **步骤 7：Commit**
+- [x] **步骤 7：Commit**
 
 ```powershell
 git add lib/content/models/course_round_set.dart lib/content/content_repository.dart lib/content/mock/mock_content_repository.dart lib/content/remote/remote_content_repository.dart lib/features/training/engine/round_engine.dart lib/features/training/engine/session_assembler.dart lib/features/say/say_screen.dart lib/features/instruction/instruction_screen.dart test/round_engine_test.dart test/session_assembler_test.dart test/tap_select_tap_test.dart
@@ -180,7 +183,7 @@ git commit -m "refactor(content): 将 CourseRoundSet 迁移到独立模型文件
 - 创建：`lib/features/practice/practice_template.dart`、`lib/features/practice/practice_rounds.dart`
 - 测试：`test/practice_rounds_test.dart`
 
-- [ ] **步骤 1：编写失败的测试**
+- [x] **步骤 1：编写失败的测试**
 
 `test/practice_rounds_test.dart`：
 
@@ -358,12 +361,12 @@ void main() {
 }
 ```
 
-- [ ] **步骤 2：运行测试确认失败**
+- [x] **步骤 2：运行测试确认失败**
 
 运行：`flutter test test/practice_rounds_test.dart`
 预期：编译失败，提示找不到 `package:ai4asd/features/practice/practice_rounds.dart`。
 
-- [ ] **步骤 3：创建题型枚举**
+- [x] **步骤 3：创建题型枚举**
 
 `lib/features/practice/practice_template.dart`：
 
@@ -422,7 +425,7 @@ enum PracticeTemplate {
 }
 ```
 
-- [ ] **步骤 4：创建回合生成函数**
+- [x] **步骤 4：创建回合生成函数**
 
 `lib/features/practice/practice_rounds.dart`：
 
@@ -575,17 +578,17 @@ List<TrainingRound> _dragDropRounds(List<Word> words) {
 }
 ```
 
-- [ ] **步骤 5：运行测试验证通过**
+- [x] **步骤 5：运行测试验证通过**
 
 运行：`flutter test test/practice_rounds_test.dart`
 预期：全部 PASS。
 
-- [ ] **步骤 6：静态检查**
+- [x] **步骤 6：静态检查**
 
 运行：`flutter analyze`
 预期：0 issue。
 
-- [ ] **步骤 7：Commit**
+- [x] **步骤 7：Commit**
 
 ```powershell
 git add lib/features/practice/practice_template.dart lib/features/practice/practice_rounds.dart test/practice_rounds_test.dart
@@ -600,7 +603,7 @@ git commit -m "feat(practice): 新增补练题型与回合生成" -m "Co-Authore
 - 修改：`lib/features/training/templates/drag_drop/drag_drop_template.dart:74-182`、`lib/features/training/templates/listen_tap/listen_tap_template.dart:34-55`
 - 测试：`test/drag_drop_template_test.dart`、`test/listen_tap_template_test.dart`
 
-- [ ] **步骤 1：编写失败的测试**
+- [x] **步骤 1：编写失败的测试**
 
 `test/drag_drop_template_test.dart`：
 
@@ -825,7 +828,7 @@ void main() {
 }
 ```
 
-- [ ] **步骤 2：运行测试确认失败**
+- [x] **步骤 2：运行测试确认失败**
 
 运行：
 
@@ -838,7 +841,7 @@ flutter test test/drag_drop_template_test.dart test/listen_tap_template_test.dar
 - label 不匹配测试 FAIL（当前 `!hasPlaced` 会接受任意拖卡）；
 - 听音测试 FAIL（`initState` 自动播放，`audio.questions` 已有 1 条）。
 
-- [ ] **步骤 3：修改 `drag_drop_template.dart`**
+- [x] **步骤 3：修改 `drag_drop_template.dart`**
 
 3a. 目标区改为弹性宽度（`_DragDropViewState.build` 的目标区 `Row`）：
 
@@ -905,7 +908,7 @@ flutter test test/drag_drop_template_test.dart test/listen_tap_template_test.dar
                 ),
 ```
 
-- [ ] **步骤 4：修改 `listen_tap_template.dart`**
+- [x] **步骤 4：修改 `listen_tap_template.dart`**
 
 删除 `_ListenTapViewState` 的整个 `initState` 方法：
 
@@ -928,7 +931,7 @@ flutter test test/drag_drop_template_test.dart test/listen_tap_template_test.dar
   void _play() {
 ```
 
-- [ ] **步骤 5：运行测试验证通过**
+- [x] **步骤 5：运行测试验证通过**
 
 运行：
 
@@ -938,7 +941,7 @@ flutter test test/drag_drop_template_test.dart test/listen_tap_template_test.dar
 
 预期：全部 PASS。
 
-- [ ] **步骤 6：回归受影响的模板测试**
+- [x] **步骤 6：回归受影响的模板测试**
 
 运行：
 
@@ -948,7 +951,7 @@ flutter test test/say_word_template_test.dart test/sequence_tap_template_test.da
 
 预期：全部 PASS（dragDrop / listenTap 未被这些页面使用，行为不变）。
 
-- [ ] **步骤 7：Commit**
+- [x] **步骤 7：Commit**
 
 ```powershell
 git add lib/features/training/templates/drag_drop/drag_drop_template.dart lib/features/training/templates/listen_tap/listen_tap_template.dart test/drag_drop_template_test.dart test/listen_tap_template_test.dart
@@ -964,7 +967,7 @@ git commit -m "fix(training): 拖拽目标区支持图片配对并去掉听音�
 - 修改：`lib/app/router.dart:1-68`、`lib/features/today/today_screen.dart:36-41`、`lib/features/today/today_complete_view.dart:40-43`
 - 测试：`test/practice_screen_test.dart`
 
-- [ ] **步骤 1：编写失败的测试**
+- [x] **步骤 1：编写失败的测试**
 
 `test/practice_screen_test.dart`：
 
@@ -1153,12 +1156,12 @@ void main() {
 }
 ```
 
-- [ ] **步骤 2：运行测试确认失败**
+- [x] **步骤 2：运行测试确认失败**
 
 运行：`flutter test test/practice_screen_test.dart`
 预期：FAIL——`/practice` 路由不存在，页面找不到「食物」等类别。
 
-- [ ] **步骤 3：创建类别选择页**
+- [x] **步骤 3：创建类别选择页**
 
 `lib/features/practice/practice_screen.dart`：
 
@@ -1424,7 +1427,7 @@ class _CategoryCard extends StatelessWidget {
 }
 ```
 
-- [ ] **步骤 4：注册 `/practice` 路由**
+- [x] **步骤 4：注册 `/practice` 路由**
 
 `lib/app/router.dart`：
 
@@ -1452,7 +1455,7 @@ import '../features/practice/practice_screen.dart';
 /// /practice         补练：类别选择（原课程墙位置）
 ```
 
-- [ ] **步骤 5：今日页与完成页入口改指向补练**
+- [x] **步骤 5：今日页与完成页入口改指向补练**
 
 `lib/features/today/today_screen.dart`：
 
@@ -1473,7 +1476,7 @@ import '../features/practice/practice_screen.dart';
               ),
 ```
 
-- [ ] **步骤 6：运行测试验证通过**
+- [x] **步骤 6：运行测试验证通过**
 
 运行：
 
@@ -1483,7 +1486,7 @@ flutter test test/practice_screen_test.dart test/today_screen_test.dart
 
 预期：全部 PASS（today_screen_test 不依赖该入口文案，行为不变）。
 
-- [ ] **步骤 7：Commit**
+- [x] **步骤 7：Commit**
 
 ```powershell
 git add lib/features/practice/practice_screen.dart lib/app/router.dart lib/features/today/today_screen.dart lib/features/today/today_complete_view.dart test/practice_screen_test.dart
@@ -1499,7 +1502,7 @@ git commit -m "feat(practice): 新增补练类别选择页" -m "Co-Authored-By: 
 - 修改：`lib/app/router.dart`（加会话路由）、`test/support/fake_audio.dart`（加 `stopQuestionCalls`）
 - 测试：`test/practice_session_test.dart`、`test/practice_screen_test.dart`（补导航用例）
 
-- [ ] **步骤 1：给 `FakeAudio` 增加停音计数**
+- [x] **步骤 1：给 `FakeAudio` 增加停音计数**
 
 `test/support/fake_audio.dart`（整体替换，保留原 import）：
 
@@ -1542,7 +1545,7 @@ class FakeAudio implements AudioService {
 }
 ```
 
-- [ ] **步骤 2：创建补练训练壳**
+- [x] **步骤 2：创建补练训练壳**
 
 `lib/features/practice/practice_scaffold.dart`：
 
@@ -1826,7 +1829,7 @@ class _PracticeMessage extends StatelessWidget {
 }
 ```
 
-- [ ] **步骤 3：创建补练会话页**
+- [x] **步骤 3：创建补练会话页**
 
 `lib/features/practice/practice_session_screen.dart`：
 
@@ -2017,7 +2020,7 @@ class _MessageView extends StatelessWidget {
 }
 ```
 
-- [ ] **步骤 4：注册会话路由**
+- [x] **步骤 4：注册会话路由**
 
 `lib/app/router.dart`：
 
@@ -2045,7 +2048,7 @@ import '../features/practice/practice_session_screen.dart';
 /// /practice/:categoryId/:templateKey  补练会话
 ```
 
-- [ ] **步骤 5：编写会话测试**
+- [x] **步骤 5：编写会话测试**
 
 `test/practice_session_test.dart`：
 
@@ -2213,12 +2216,12 @@ void main() {
 }
 ```
 
-- [ ] **步骤 6：运行会话测试**
+- [x] **步骤 6：运行会话测试**
 
 运行：`flutter test test/practice_session_test.dart`
 预期：全部 PASS。
 
-- [ ] **步骤 7：补选择页 → 会话页导航用例**
+- [x] **步骤 7：补选择页 → 会话页导航用例**
 
 在 `test/practice_screen_test.dart` 的 `main()` 末尾追加：
 
@@ -2238,7 +2241,7 @@ void main() {
   });
 ```
 
-- [ ] **步骤 8：运行两个测试文件**
+- [x] **步骤 8：运行两个测试文件**
 
 运行：
 
@@ -2248,7 +2251,7 @@ flutter test test/practice_screen_test.dart test/practice_session_test.dart
 
 预期：全部 PASS。
 
-- [ ] **步骤 9：验证补练链路无记录依赖**
+- [x] **步骤 9：验证补练链路无记录依赖**
 
 运行：
 
@@ -2258,7 +2261,7 @@ Select-String -Path "lib\features\practice\*.dart" -Pattern "core/record|record_
 
 预期：无输出（补练不 import 记录层与今日计划）。
 
-- [ ] **步骤 10：Commit**
+- [x] **步骤 10：Commit**
 
 ```powershell
 git add lib/features/practice/practice_scaffold.dart lib/features/practice/practice_session_screen.dart lib/app/router.dart test/practice_session_test.dart test/practice_screen_test.dart test/support/fake_audio.dart
@@ -2273,7 +2276,7 @@ git commit -m "feat(practice): 新增补练会话页与结算" -m "Co-Authored-B
 - 修改：`lib/app/router.dart`、`lib/main.dart`、`pubspec.yaml`、`lib/core/storage/storage_keys.dart`、`lib/content/models/training_mode.dart`、`lib/features/training/engine/round_callbacks.dart:13`、`lib/features/eval/eval_screen.dart:478`、`test/parent_auth_sheet_test.dart`、`test/today_flow_test.dart`、`test/widget_test.dart`、`test/session_assembler_test.dart`
 - 删除：见步骤 1
 
-- [ ] **步骤 1：删除旧课程墙文件与资源**
+- [x] **步骤 1：删除旧课程墙文件与资源**
 
 ```powershell
 Remove-Item -Recurse -Force "lib\features\home"
@@ -2294,7 +2297,7 @@ Remove-Item -Force "test\catalog_test.dart"
 Remove-Item -Force "test\setting_panel_test.dart"
 ```
 
-- [ ] **步骤 2：清理路由**
+- [x] **步骤 2：清理路由**
 
 `lib/app/router.dart`：
 
@@ -2337,7 +2340,7 @@ import '../features/training/training_screen.dart';
 /// /progress         进步（概览 + 词表）
 ```
 
-- [ ] **步骤 3：清理 `main.dart`**
+- [x] **步骤 3：清理 `main.dart`**
 
 删除以下 import：
 
@@ -2367,7 +2370,7 @@ import 'features/training/training_screen.dart' show contentRepositoryProvider;
       contentRepositoryProvider.overrideWithValue(repository),
 ```
 
-- [ ] **步骤 4：清理 `pubspec.yaml` 并同步锁文件**
+- [x] **步骤 4：清理 `pubspec.yaml` 并同步锁文件**
 
 4a. 删除依赖 `dio: ^5.11.1`。
 
@@ -2391,7 +2394,7 @@ flutter pub get
 
 预期：依赖解析成功，`pubspec.lock` 更新（移除 dio 及传递依赖）。
 
-- [ ] **步骤 5：清理 `StorageKeys`**
+- [x] **步骤 5：清理 `StorageKeys`**
 
 `lib/core/storage/storage_keys.dart`：
 
@@ -2416,7 +2419,7 @@ flutter pub get
   static const favorites = 'favorites';
 ```
 
-- [ ] **步骤 6：删除 `TrainingModeX` 扩展**
+- [x] **步骤 6：删除 `TrainingModeX` 扩展**
 
 `lib/content/models/training_mode.dart` 整体替换为：
 
@@ -2429,7 +2432,7 @@ flutter pub get
 enum TrainingMode { teachEasy, teachHard, general }
 ```
 
-- [ ] **步骤 7：更新残留注释**
+- [x] **步骤 7：更新残留注释**
 
 `lib/features/training/engine/round_callbacks.dart` 第 13 行附近：
 
@@ -2444,7 +2447,7 @@ enum TrainingMode { teachEasy, teachHard, general }
       // 因此从补练/今日页进入并保存后，回到今日页的复评横幅也会清除。
 ```
 
-- [ ] **步骤 8：清理测试中的内容仓库 override**
+- [x] **步骤 8：清理测试中的内容仓库 override**
 
 `test/parent_auth_sheet_test.dart`：
 
@@ -2478,7 +2481,7 @@ enum TrainingMode { teachEasy, teachHard, general }
         contentRepositoryProvider.overrideWithValue(MockContentRepository()),
 ```
 
-- [ ] **步骤 9：重写 `session_assembler_test.dart` 的夹具**
+- [x] **步骤 9：重写 `session_assembler_test.dart` 的夹具**
 
 把 `test/session_assembler_test.dart` 整体替换为：
 
@@ -2671,7 +2674,7 @@ void main() {
 }
 ```
 
-- [ ] **步骤 10：全量静态检查与测试**
+- [x] **步骤 10：全量静态检查与测试**
 
 运行：
 
@@ -2682,7 +2685,7 @@ flutter test
 
 预期：analyze 0 issue；全部测试通过（旧 catalog / setting_panel 测试已删除，其余无回归）。
 
-- [ ] **步骤 11：Commit**
+- [x] **步骤 11：Commit**
 
 先确认删除清单无误：
 
@@ -2704,7 +2707,7 @@ git commit -m "refactor(cleanup): 删除旧课程墙与内容仓库" -m "Co-Auth
 **文件：**
 - 修改：`README.md:32-84`
 
-- [ ] **步骤 1：更新 README**
+- [x] **步骤 1：更新 README**
 
 1a. 「常用命令」中的测试说明改为：
 
@@ -2760,29 +2763,29 @@ lib/
 - 旧版 160 课课程墙、课程目录与远端内容仓库已移除；内容演进以词库为唯一入口。
 ```
 
-- [ ] **步骤 2：静态检查**
+- [x] **步骤 2：静态检查**
 
 运行：`flutter analyze`
 预期：0 issue。
 
-- [ ] **步骤 3：全量测试**
+- [x] **步骤 3：全量测试**
 
 运行：`flutter test`
 预期：全部 PASS。
 
-- [ ] **步骤 4：构建 debug APK**
+- [x] **步骤 4：构建 debug APK**
 
 运行：`flutter build apk --debug`
 预期：BUILD SUCCESSFUL（中文路径下 aapt 的 `Illegal byte sequence` 提示属已知非致命噪音）。
 
-- [ ] **步骤 5：Commit**
+- [x] **步骤 5：Commit**
 
 ```powershell
 git add README.md
 git commit -m "docs(readme): 更新为词库与补练口径" -m "Co-Authored-By: Claude Code <noreply@anthropic.com>"
 ```
 
-- [ ] **步骤 6：人工验收（真机/模拟器，对照规格 §9）**
+- [ ] **步骤 6：人工验收（真机/模拟器，对照规格 §9）** <!-- 待真机验收 -->
 
 按顺序检查并记录结果：
 
@@ -2798,8 +2801,8 @@ git commit -m "docs(readme): 更新为词库与补练口径" -m "Co-Authored-By:
 
 ## 完成定义
 
-- [ ] `flutter analyze` 0 issue；
-- [ ] `flutter test` 全绿；
-- [ ] `flutter build apk --debug` 成功；
-- [ ] 补练链路 grep 不到 `core/record`、`record_store`、`todayProvider`；
-- [ ] 规格 §9 人工验收全部通过。
+- [x] `flutter analyze` 0 issue；
+- [x] `flutter test` 全绿；
+- [x] `flutter build apk --debug` 成功；
+- [x] 补练链路 grep 不到 `core/record`、`record_store`、`todayProvider`；
+- [ ] 规格 §9 人工验收全部通过。 <!-- 待真机验收 -->
