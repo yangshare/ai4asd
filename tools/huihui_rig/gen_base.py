@@ -7,7 +7,7 @@
 输出到 tools/huihui_rig/raw/（base_d<denoise>_s<seed>.png / face_<kind>_d<denoise>_s<seed>.png）。
 选定后另存为 raw/base.png、raw/face_happy.png、raw/face_sleepy.png。
 """
-import base64, json, os, sys, time, urllib.request
+import base64, io, json, os, sys, time, urllib.request
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -56,9 +56,9 @@ def to_white_b64(path, size=1024):
     bg = bg.resize(new_size, Image.LANCZOS)
     canvas = Image.new("RGB", (size, size), (255, 255, 255))
     canvas.paste(bg, ((size - new_size[0]) // 2, (size - new_size[1]) // 2))
-    tmp = os.path.join(RAW, "_init_white.png")
-    canvas.save(tmp)
-    return base64.b64encode(open(tmp, "rb").read()).decode("ascii")
+    buf = io.BytesIO()
+    canvas.save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
 def call(init_path, prompt, neg, denoise, seed, out_path):
