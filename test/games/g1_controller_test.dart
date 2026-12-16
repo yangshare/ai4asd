@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/features/games/core/config/g1_config.dart';
+import 'package:ai4asd/features/games/core/config/game_settings.dart';
 import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/g1/g1_controller.dart';
 
@@ -14,6 +15,7 @@ Future<G1Controller> _make(
   GameTestEnv env, {
   String levelId = 'L1',
   String? overrideText,
+  GameSettings settings = const GameSettings(),
   void Function()? onFinished,
 }) async {
   final config =
@@ -27,7 +29,7 @@ Future<G1Controller> _make(
     audio: env.audio,
     dataStore: env.dataStore,
     progressStore: env.progressStore,
-    settings: env.settings,
+    settings: settings,
     random: Random(1),
     onRoundFinished: onFinished ?? () {},
   );
@@ -326,7 +328,7 @@ void main() {
     expect(c.state, G1State.s2);
   });
 
-  test('Demo 随机物品脉冲与文字，不写事件不改进度', () async {
+  test('Demo：讲解→任务音→文字→结束，不写事件不改进度', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     final c = await _make(env, levelId: 'L2');
@@ -335,16 +337,78 @@ void main() {
     c.startDemo(() => done++);
     expect(c.demoActive, isTrue);
     expect(c.demoItemId, isNotNull);
-    env.scheduler.advance(const Duration(milliseconds: 800));
-    expect(c.demoLabel, startsWith('我想要'));
-    env.scheduler.advance(const Duration(seconds: 4));
+    expect(env.audio.voiceLog, ['voice_g1_demo_say.wav']);
+    expect(c.demoLabel, isNull);
+    env.scheduler.advance(const Duration(seconds: 10));
     expect(done, 0);
-    env.scheduler.advance(const Duration(milliseconds: 200));
+
+    env.audio.completeNextVoice(); // 讲解播完 → 播 askVoice
+    await flush();
+    expect(env.audio.voiceLog.last, 'voice_g1_ask_01.wav');
+    expect(c.demoLabel, isNull);
+
+    env.audio.completeNextVoice(); // ask 播完 → 播物品音 + 显示文字
+    await flush();
+    expect(c.demoLabel, startsWith('我想要'));
+    expect(env.audio.voiceLog.last, startsWith('voice_g1_want_'));
+
+    env.audio.completeNextVoice(); // 物品音播完 → 停 800ms
+    await flush();
+    env.scheduler.advance(const Duration(milliseconds: 799));
+    expect(done, 0);
+    env.scheduler.advance(const Duration(milliseconds: 1));
     expect(done, 1);
     expect(c.demoActive, isFalse);
     expect(env.todayEvents, isEmpty);
-    final progress =
-        await env.progressStore.load('g1', defaultLevelId: 'L1');
+    final progress = await env.progressStore.load('g1', defaultLevelId: 'L1');
     expect(progress.levelId, 'L1');
+  });
+
+  test('Demo L5 选项为 2 张随机物品卡 + 不要卡', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L5');
+    addTearDown(c.dispose);
+    c.startDemo(() {});
+    expect(c.demoOptions.length, 3);
+    expect(c.demoOptions.where((o) => o.isNo).length, 1);
+    expect(c.demoOptions.where((o) => !o.isNo).length, 2);
+    expect(c.demoOptions.any((o) => o.item.id == c.demoItemId), isTrue);
+  });
+
+  test('Demo 语音关闭时不播音，动画立即按定时完成', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(
+      env,
+      levelId: 'L2',
+      settings: const GameSettings(demoVoiceEnabled: false),
+    );
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(env.audio.voiceLog, isEmpty);
+    env.scheduler.advance(const Duration(milliseconds: 800));
+    expect(c.demoLabel, startsWith('我想要'));
+    env.scheduler.advance(const Duration(milliseconds: 2200));
+    expect(done, 1);
+    expect(env.audio.voiceLog, isEmpty);
+  });
+
+  test('Demo 讲解期间取消：迟到完成不启动动画、不回调', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L2');
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    c.cancelDemo();
+    env.audio.completeAllVoices();
+    await flush();
+    env.scheduler.advance(const Duration(seconds: 10));
+    expect(done, 0);
+    expect(c.demoActive, isFalse);
+    expect(c.demoLabel, isNull);
+    expect(env.todayEvents, isEmpty);
   });
 }

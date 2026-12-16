@@ -118,6 +118,7 @@ class G1Screen extends StatelessWidget {
               ),
             ),
           if (demo) ..._demoSlides(c) else ..._optionCards(c),
+          if (demo && c.level.special == 'wait_card') _hourglass(c),
           if (!demo && c.state == G1State.s2w) _hourglass(c),
           if (!demo && c.state == G1State.s3) _wantText(c),
           if (!demo && c.state == G1State.s4 && c.config.vocalConfirmButton)
@@ -137,11 +138,7 @@ class G1Screen extends StatelessWidget {
   }
 
   List<Widget> _optionCards(G1Controller c, {bool demo = false}) {
-    final items = demo
-        ? c.config.items
-            .map((item) => G1Option(item: item, isNo: false))
-            .toList()
-        : c.options;
+    final items = demo ? c.demoOptions : c.options;
     final visible = demo ||
         c.state == G1State.s1 ||
         c.state == G1State.s2 ||

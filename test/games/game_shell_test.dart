@@ -63,7 +63,7 @@ void main() {
     );
     expect(find.byKey(const ValueKey('game-welcome')), findsOneWidget);
     expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
-    // Welcome 3 秒兜底（autoCompleteVoice 立即完成视为缺失）→ g1 L1 demo=false → Trial
+    // Welcome 3 秒兜底（autoCompleteVoice 立即完成视为缺失）→ g1 L1 进入 Demo
     env.scheduler.advance(const Duration(seconds: 3));
     await flush();
     await tester.pump();
@@ -71,6 +71,12 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('game-welcome')), findsNothing);
     expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
+    // 点跳过 Demo 进入 Trial
+    expect(find.byKey(const ValueKey('game-skip-button')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('game-skip-button')));
+    await tester.pump();
+    await flush();
+    await tester.pump();
 
     Finder optionFinder() => find.byWidgetPredicate((w) {
           final key = w.key;
@@ -314,6 +320,11 @@ void main() {
     );
     env.scheduler.advance(const Duration(seconds: 3));
     await flush();
+    await tester.pump();
+    await flush();
+    await tester.pump();
+    // g1 L1 现在有 Demo：先点跳过进入 Trial
+    await tester.tap(find.byKey(const ValueKey('game-skip-button')));
     await tester.pump();
     await flush();
     await tester.pump();

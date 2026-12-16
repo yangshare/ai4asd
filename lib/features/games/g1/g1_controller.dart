@@ -10,6 +10,7 @@ import '../core/data/game_data_store.dart';
 import '../core/data/game_event.dart';
 import '../core/data/game_progress.dart';
 import '../core/data/game_progress_store.dart';
+import '../core/lifecycle/demo_narration.dart';
 import '../core/lifecycle/game_scheduler.dart';
 
 enum G1State { idle, s1, s2, s2w, s3, s4, s5, s6 }
@@ -66,6 +67,8 @@ class G1Controller extends ChangeNotifier {
   bool _demoActive = false;
   String? _demoItemId;
   String? _demoLabel;
+  int _demoGeneration = 0;
+  List<G1Option> _demoOptions = const [];
 
   G1State get state => _state;
   int get trial => _trial;
@@ -78,6 +81,7 @@ class G1Controller extends ChangeNotifier {
   bool get demoActive => _demoActive;
   String? get demoItemId => _demoItemId;
   String? get demoLabel => _demoLabel;
+  List<G1Option> get demoOptions => _demoOptions;
 
   void startTrial() {
     _trial = 1;
@@ -344,46 +348,92 @@ class G1Controller extends ChangeNotifier {
   void startDemo(VoidCallback onDone) {
     cancelDemo();
     _demoActive = true;
-    final item = config.items.isEmpty
-        ? null
-        : config.items[random.nextInt(config.items.length)];
-    _demoItemId = item?.id;
+    final generation = ++_demoGeneration;
+    final G1Item? demoItem;
+    if (level.special == 'no_option') {
+      final pool = [...config.items]..shuffle(random);
+      final take = pool.isEmpty
+          ? 0
+          : (level.choices - 1).clamp(1, pool.length).toInt();
+      final shown = pool.take(take).toList();
+      demoItem = shown.isEmpty ? null : shown.first;
+      _demoOptions = [
+        ...shown.map((item) => G1Option(item: item, isNo: false)),
+        G1Option(item: config.noCard, isNo: true),
+      ]..shuffle(random);
+    } else {
+      final items = config.items;
+      demoItem = items.isEmpty ? null : items[random.nextInt(items.length)];
+      _demoOptions =
+          items.map((item) => G1Option(item: item, isNo: false)).toList();
+    }
+    _demoItemId = demoItem?.id;
     _demoLabel = null;
     notifyListeners();
-    if (item == null) {
-      _demoTimers.add(scheduler.schedule(const Duration(seconds: 2), () {
-        if (!_demoActive) return;
-        cancelDemo();
-        onDone();
-      }));
-      return;
-    }
-    if (settings.demoVoiceEnabled) {
-      unawaited(
-          audio.playVoice(config.askVoice, queue: false, interrupt: true));
-    }
-    _demoTimers.add(scheduler.schedule(const Duration(milliseconds: 800), () {
-      if (!_demoActive) return;
-      if (settings.demoVoiceEnabled) {
-        unawaited(audio.playVoice(item.voice, queue: false, interrupt: true));
-      }
-      _demoLabel = '我想要${item.label}';
-      notifyListeners();
-    }));
-    _demoTimers.add(
-        scheduler.schedule(const Duration(milliseconds: 3600), () {
-      if (!_demoActive) return;
-      _demoLabel = null;
-      notifyListeners();
-    }));
-    _demoTimers.add(scheduler.schedule(const Duration(seconds: 5), () {
-      if (!_demoActive) return;
+    playDemoNarration(
+      audio: audio,
+      settings: settings,
+      voiceRef: level.demoVoice,
+      isCurrent: () => _isDemoCurrent(generation),
+      onDone: () => _startDemoAnimation(generation, demoItem, onDone),
+    );
+  }
+
+  bool _isDemoCurrent(int generation) =>
+      !_disposed && _demoActive && generation == _demoGeneration;
+
+  void _startDemoAnimation(
+    int generation,
+    G1Item? demoItem,
+    VoidCallback onDone,
+  ) {
+    if (!_isDemoCurrent(generation)) return;
+    void finish() {
+      if (!_isDemoCurrent(generation)) return;
       cancelDemo();
       onDone();
-    }));
+    }
+
+    if (demoItem == null) {
+      _demoTimers.add(scheduler.schedule(const Duration(seconds: 2), finish));
+      return;
+    }
+    final item = demoItem;
+    if (!settings.demoVoiceEnabled) {
+      _demoTimers.add(scheduler.schedule(const Duration(milliseconds: 800), () {
+        if (!_isDemoCurrent(generation)) return;
+        _demoLabel = '我想要${item.label}';
+        notifyListeners();
+      }));
+      _demoTimers.add(
+          scheduler.schedule(const Duration(milliseconds: 3000), finish));
+      return;
+    }
+    unawaited(
+      audio.playVoice(config.askVoice, queue: false, interrupt: true).then((_) {
+        if (!_isDemoCurrent(generation)) return;
+        _demoLabel = '我想要${item.label}';
+        notifyListeners();
+        if (item.voice.isEmpty) {
+          _demoTimers.add(
+              scheduler.schedule(const Duration(milliseconds: 1200), finish));
+          return;
+        }
+        unawaited(
+          audio
+              .playVoice(item.voice, queue: false, interrupt: true)
+              .then((_) {
+            if (!_isDemoCurrent(generation)) return;
+            _demoTimers.add(
+                scheduler.schedule(const Duration(milliseconds: 800), finish));
+          }),
+        );
+      }),
+    );
   }
 
   void cancelDemo() {
+    _demoGeneration++;
     for (final timer in _demoTimers) {
       timer.cancel();
     }
@@ -392,6 +442,7 @@ class G1Controller extends ChangeNotifier {
     _demoActive = false;
     _demoItemId = null;
     _demoLabel = null;
+    _demoOptions = const [];
     audio.stopVoice();
     if (!_disposed) notifyListeners();
   }

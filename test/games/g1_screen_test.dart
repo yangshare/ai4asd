@@ -26,6 +26,41 @@ List<double> _bodyTransform(WidgetTester tester) {
   return transform.transform.storage.toList();
 }
 
+Future<G1Controller> _pumpG1Demo(
+  WidgetTester tester,
+  GameTestEnv env,
+  String levelId,
+) async {
+  final config = await env.loadConfig('g1') as G1Config;
+  final controller = G1Controller(
+    config: config,
+    level: config.levelById(levelId),
+    initialProgress: GameProgress(levelId: levelId),
+    scheduler: env.scheduler,
+    audio: env.audio,
+    dataStore: env.dataStore,
+    progressStore: env.progressStore,
+    settings: env.settings,
+    random: Random(1),
+    onRoundFinished: () {},
+  );
+  addTearDown(controller.dispose);
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      gameAssetResolverProvider.overrideWithValue(env.resolver),
+    ],
+    child: MaterialApp(
+      home: GameStage(
+        child: G1Screen(
+          controller: controller,
+          phase: GamePhase.demo,
+        ),
+      ),
+    ),
+  ));
+  return controller;
+}
+
 void main() {
   testWidgets('g1 屏幕：点物品 → 示范文字 → 继续写事件', (tester) async {
     final env = GameTestEnv();
@@ -136,6 +171,35 @@ void main() {
     final before = _bodyTransform(tester);
     await tester.pump(const Duration(milliseconds: 150));
     expect(_bodyTransform(tester), isNot(equals(before)));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('g1 Demo：L4 沙漏在 Demo 全程可见', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final controller = await _pumpG1Demo(tester, env, 'L4');
+    controller.startDemo(() {});
+    await tester.pump();
+    expect(find.byKey(const ValueKey('g1-hourglass')), findsOneWidget);
+    env.audio.completeNextVoice();
+    await flush();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('g1-hourglass')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('g1 Demo：L5 显示 2 张物品卡 + 不要卡共 3 张', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final controller = await _pumpG1Demo(tester, env, 'L5');
+    controller.startDemo(() {});
+    await tester.pump();
+    expect(find.byKey(const ValueKey('g1-option-no')), findsOneWidget);
+    final optionCards = find.byWidgetPredicate((w) {
+      final key = w.key;
+      return key is ValueKey<String> && key.value.startsWith('g1-option-');
+    });
+    expect(optionCards, findsNWidgets(3));
     await tester.pumpWidget(const SizedBox());
   });
 }
