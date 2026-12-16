@@ -12,6 +12,8 @@ import '../core/data/game_progress.dart';
 import '../core/data/game_progress_store.dart';
 import '../core/lifecycle/game_lifecycle.dart';
 import '../core/lifecycle/game_scheduler.dart';
+import '../core/stage/game_scene.dart';
+import '../core/stage/game_stage.dart';
 import '../core/widgets/game_celebration.dart';
 import '../core/widgets/game_praise_button.dart';
 import '../core/widgets/game_pressable.dart';
@@ -84,47 +86,52 @@ class G1Screen extends StatelessWidget {
     final demo = phase == GamePhase.demo && c.demoActive;
     final inReward =
         phase == GamePhase.trial && !demo && c.state == G1State.s6;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: GameAssetImage(
-            ref: c.config.bg,
-            width: 1920,
-            height: 1200,
-            fit: BoxFit.cover,
-          ),
-        ),
-        Positioned(
-          left: 760,
-          top: 10,
-          width: 400,
-          height: 300,
-          child: GestureDetector(
-            key: const ValueKey('g1-huihui'),
-            onTap: c.replayPrompt,
-            child: HuihuiPlayer(
-              animId: c.vocal || c.state == G1State.s6 ? 'happy' : 'idle',
-              afterAnimId: inReward ? 'dance' : null,
-              size: 300,
-            ),
-          ),
-        ),
-        if (demo) ..._demoSlides(c) else ..._optionCards(c),
-        if (!demo && c.state == G1State.s2w) _hourglass(c),
-        if (!demo && c.state == G1State.s3) _wantText(c),
-        if (!demo && c.state == G1State.s4 && c.config.vocalConfirmButton)
+    final giverOverlay =
+        !demo && c.state == G1State.s5 ? _giverOverlay(c) : null;
+    return GameScene(
+      background: GameAssetImage(
+        ref: c.config.bg,
+        width: GameStage.designWidth,
+        height: GameStage.designHeight,
+        fit: BoxFit.cover,
+      ),
+      veil: giverOverlay == null
+          ? null
+          : const ColoredBox(color: Color(0xCCFFFFFF)),
+      overlay: giverOverlay,
+      child: Stack(
+        children: [
           Positioned(
-            right: 80,
-            bottom: 80,
-            child: GamePraiseButton(
-              key: const ValueKey('g1-vocal-confirm'),
-              label: '听到啦',
-              onTap: c.confirmVocal,
+            left: 760,
+            top: 10,
+            width: 400,
+            height: 300,
+            child: GestureDetector(
+              key: const ValueKey('g1-huihui'),
+              onTap: c.replayPrompt,
+              child: HuihuiPlayer(
+                animId: c.vocal || c.state == G1State.s6 ? 'happy' : 'idle',
+                afterAnimId: inReward ? 'dance' : null,
+                size: 300,
+              ),
             ),
           ),
-        if (!demo && c.state == G1State.s5) _giverOverlay(c),
-        if (inReward) ..._rewardOverlay(),
-      ],
+          if (demo) ..._demoSlides(c) else ..._optionCards(c),
+          if (!demo && c.state == G1State.s2w) _hourglass(c),
+          if (!demo && c.state == G1State.s3) _wantText(c),
+          if (!demo && c.state == G1State.s4 && c.config.vocalConfirmButton)
+            Positioned(
+              right: 80,
+              bottom: 80,
+              child: GamePraiseButton(
+                key: const ValueKey('g1-vocal-confirm'),
+                label: '听到啦',
+                onTap: c.confirmVocal,
+              ),
+            ),
+          if (inReward) ..._rewardOverlay(),
+        ],
+      ),
     );
   }
 
@@ -230,45 +237,40 @@ class G1Screen extends StatelessWidget {
     );
   }
 
-  Widget _giverOverlay(G1Controller c) {
+  Widget? _giverOverlay(G1Controller c) {
     final giver = c.giver;
     final selected = c.selectedItem;
-    if (giver == null) return const SizedBox.shrink();
-    return Positioned.fill(
-      child: ColoredBox(
-        color: const Color(0xCCFFFFFF),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GameAssetImage(ref: giver.photo, width: 420, height: 420),
-              const SizedBox(height: 12),
-              Text(
-                '拿给${giver.name}吧',
-                key: const ValueKey('g1-give-text'),
-                style: const TextStyle(
-                  fontSize: 64,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF5D4037),
-                ),
-              ),
-              if (selected != null)
-                Text(
-                  '我想要${selected.label}',
-                  style: const TextStyle(
-                    fontSize: 36,
-                    color: Color(0xFF8D6E63),
-                  ),
-                ),
-              const SizedBox(height: 24),
-              GamePraiseButton(
-                key: const ValueKey('g1-continue'),
-                label: '继续',
-                onTap: c.continueFromS5,
-              ),
-            ],
+    if (giver == null) return null;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GameAssetImage(ref: giver.photo, width: 420, height: 420),
+          const SizedBox(height: 12),
+          Text(
+            '拿给${giver.name}吧',
+            key: const ValueKey('g1-give-text'),
+            style: const TextStyle(
+              fontSize: 64,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF5D4037),
+            ),
           ),
-        ),
+          if (selected != null)
+            Text(
+              '我想要${selected.label}',
+              style: const TextStyle(
+                fontSize: 36,
+                color: Color(0xFF8D6E63),
+              ),
+            ),
+          const SizedBox(height: 24),
+          GamePraiseButton(
+            key: const ValueKey('g1-continue'),
+            label: '继续',
+            onTap: c.continueFromS5,
+          ),
+        ],
       ),
     );
   }

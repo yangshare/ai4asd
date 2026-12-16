@@ -12,6 +12,8 @@ import '../core/data/game_progress.dart';
 import '../core/data/game_progress_store.dart';
 import '../core/lifecycle/game_lifecycle.dart';
 import '../core/lifecycle/game_scheduler.dart';
+import '../core/stage/game_scene.dart';
+import '../core/stage/game_stage.dart';
 import 'g4_controller.dart';
 
 class G4Runtime implements GameRuntime {
@@ -91,62 +93,62 @@ class _G4ScreenState extends State<G4Screen> {
   Widget _buildScene(BuildContext context) {
     final demo = widget.phase == GamePhase.demo && c.demoActive;
     final showFlow = demo || c.showFlowChart;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: GameAssetImage(
-            ref: c.config.bg,
-            width: 1920,
-            height: 1200,
-            fit: BoxFit.cover,
-          ),
-        ),
-        Positioned.fromRect(
-          rect: G4Layout.huihuiRect,
-          child: GestureDetector(
-            key: const ValueKey('g4-huihui'),
-            onTap: c.tapHuihui,
-            child: HuihuiPlayer(
-              animId: c.feedCelebrating ? 'eat' : 'idle',
-              size: 480,
+    return GameScene(
+      background: GameAssetImage(
+        ref: c.config.bg,
+        width: GameStage.designWidth,
+        height: GameStage.designHeight,
+        fit: BoxFit.cover,
+      ),
+      child: Stack(
+        children: [
+          Positioned.fromRect(
+            rect: G4Layout.huihuiRect,
+            child: GestureDetector(
+              key: const ValueKey('g4-huihui'),
+              onTap: c.tapHuihui,
+              child: HuihuiPlayer(
+                animId: c.feedCelebrating ? 'eat' : 'idle',
+                size: 480,
+              ),
             ),
           ),
-        ),
-        if (showFlow)
-          Positioned(
-            left: 0,
-            top: 0,
-            right: 0,
-            height: 120,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < c.config.flowIcons.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    child: Opacity(
-                      opacity: demo
-                          ? (i <= c.demoFlowIndex ? 1.0 : 0.35)
-                          : (i <= c.step.index ? 1.0 : 0.35),
-                      child: Transform.scale(
-                        scale: demo
-                            ? (i == c.demoFlowIndex ? 1.15 : 1.0)
-                            : (i == c.step.index ? 1.15 : 1.0),
-                        child: GameAssetImage(
-                          key: ValueKey(
-                              'g4-flow-${c.config.flowIcons[i].step}'),
-                          ref: c.config.flowIcons[i].icon,
-                          width: 96,
-                          height: 96,
+          if (showFlow)
+            Positioned(
+              left: 0,
+              top: 0,
+              right: 0,
+              height: 120,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < c.config.flowIcons.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      child: Opacity(
+                        opacity: demo
+                            ? (i <= c.demoFlowIndex ? 1.0 : 0.35)
+                            : (i <= c.step.index ? 1.0 : 0.35),
+                        child: Transform.scale(
+                          scale: demo
+                              ? (i == c.demoFlowIndex ? 1.15 : 1.0)
+                              : (i == c.step.index ? 1.15 : 1.0),
+                          child: GameAssetImage(
+                            key: ValueKey(
+                                'g4-flow-${c.config.flowIcons[i].step}'),
+                            ref: c.config.flowIcons[i].icon,
+                            width: 96,
+                            height: 96,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-        if (demo) ..._demoScene() else ..._stepScene(),
-      ],
+          if (demo) ..._demoScene() else ..._stepScene(),
+        ],
+      ),
     );
   }
 

@@ -12,6 +12,8 @@ import '../core/data/game_progress.dart';
 import '../core/data/game_progress_store.dart';
 import '../core/lifecycle/game_lifecycle.dart';
 import '../core/lifecycle/game_scheduler.dart';
+import '../core/stage/game_scene.dart';
+import '../core/stage/game_stage.dart';
 import '../core/widgets/game_praise_button.dart';
 import '../home/parent_lock.dart';
 import 'g3_controller.dart';
@@ -87,143 +89,140 @@ class G3Screen extends StatelessWidget {
     final arrow = c.level.cue.contains('arrow');
     return TickerMode(
       enabled: !c.paused,
-      child: Listener(
-        behavior: HitTestBehavior.opaque,
-        onPointerDown: (event) {
-          if (demo || c.paused) return;
-          c.tapAt(event.localPosition);
-        },
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: GameAssetImage(
-                ref: c.config.bg,
-                width: 1920,
-                height: 1200,
-                fit: BoxFit.cover,
-              ),
-            ),
-            Positioned(
-              left: 0,
-              top: 20,
-              right: 0,
-              height: 230,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < players.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: _Avatar(
-                        key: ValueKey('g3-avatar-${players[i].name}'),
-                        player: players[i],
-                        frame: c.config.avatars.frame,
-                        active: demo ? i == 0 : i == c.playerIndex,
-                        cueArrow: arrow,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (bubbleCenter != null &&
-                (demo ||
-                    c.state == G3State.spawning ||
-                    c.state == G3State.stable ||
-                    c.state == G3State.popping))
+      child: GameScene(
+        background: GameAssetImage(
+          ref: c.config.bg,
+          width: GameStage.designWidth,
+          height: GameStage.designHeight,
+          fit: BoxFit.cover,
+        ),
+        veil: c.paused ? const ColoredBox(color: Color(0xAA000000)) : null,
+        overlay: c.paused
+            ? Center(
+                child: GamePraiseButton(
+                  key: const ValueKey('g3-continue'),
+                  label: '继续',
+                  onTap: c.resumeFromPause,
+                ),
+              )
+            : null,
+        child: Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: (event) {
+            if (demo || c.paused) return;
+            c.tapAt(event.localPosition);
+          },
+          child: Stack(
+            children: [
               Positioned(
-                left: bubbleCenter.dx - G3Layout.bubbleSize / 2,
-                top: bubbleCenter.dy - G3Layout.bubbleSize / 2,
-                child: showPop
-                    ? GameAssetImage(
-                        key: const ValueKey('g3-bubble'),
-                        ref: c.config.bubbles.pop,
-                        width: G3Layout.bubbleSize,
-                        height: G3Layout.bubbleSize,
-                      )
-                    : Opacity(
-                        opacity: demo ? 1.0 : c.bubbleOpacity,
-                        child: TweenAnimationBuilder<double>(
-                          key: ValueKey('wobble-${c.wobbleToken}'),
-                          tween: Tween(begin: 0.0, end: 1.0),
-                          duration: const Duration(milliseconds: 250),
-                          builder: (_, t, child) => Transform.translate(
-                            offset: Offset(
-                                20 * sin(c.wobbleToken > 0 ? t * 2 * pi : 0), 0),
-                            child: child,
-                          ),
-                          child: GameAssetImage(
-                            key: const ValueKey('g3-bubble'),
-                            ref: c.config.bubbles.full,
-                            width: G3Layout.bubbleSize,
-                            height: G3Layout.bubbleSize,
-                          ),
+                left: 0,
+                top: 20,
+                right: 0,
+                height: 230,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < players.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: _Avatar(
+                          key: ValueKey('g3-avatar-${players[i].name}'),
+                          player: players[i],
+                          frame: c.config.avatars.frame,
+                          active: demo ? i == 0 : i == c.playerIndex,
+                          cueArrow: arrow,
                         ),
                       ),
-              ),
-            if (demo && c.demoGhost)
-              Positioned(
-                left: G3Layout.motionCenterX + 120,
-                top: c.demoBubble.dy - 40,
-                child: const Icon(
-                  Icons.touch_app,
-                  key: ValueKey('g3-demo-ghost'),
-                  size: 130,
-                  color: Color(0xCC5D4037),
+                  ],
                 ),
               ),
-            Positioned(
-              left: 320,
-              right: 320,
-              bottom: 36,
-              height: 72,
-              child: Row(
-                key: const ValueKey('g3-count-bar'),
-                children: [
-                  for (var i = 0; i < c.config.bubblesPerRound; i++)
-                    Expanded(
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 6),
-                        decoration: BoxDecoration(
-                          color: i < c.count
-                              ? const Color(0xFFFF8A65)
-                              : Colors.white.withValues(alpha: 0.35),
-                          borderRadius: BorderRadius.circular(14),
+              if (bubbleCenter != null &&
+                  (demo ||
+                      c.state == G3State.spawning ||
+                      c.state == G3State.stable ||
+                      c.state == G3State.popping))
+                Positioned(
+                  left: bubbleCenter.dx - G3Layout.bubbleSize / 2,
+                  top: bubbleCenter.dy - G3Layout.bubbleSize / 2,
+                  child: showPop
+                      ? GameAssetImage(
+                          key: const ValueKey('g3-bubble'),
+                          ref: c.config.bubbles.pop,
+                          width: G3Layout.bubbleSize,
+                          height: G3Layout.bubbleSize,
+                        )
+                      : Opacity(
+                          opacity: demo ? 1.0 : c.bubbleOpacity,
+                          child: TweenAnimationBuilder<double>(
+                            key: ValueKey('wobble-${c.wobbleToken}'),
+                            tween: Tween(begin: 0.0, end: 1.0),
+                            duration: const Duration(milliseconds: 250),
+                            builder: (_, t, child) => Transform.translate(
+                              offset: Offset(
+                                  20 * sin(c.wobbleToken > 0 ? t * 2 * pi : 0), 0),
+                              child: child,
+                            ),
+                            child: GameAssetImage(
+                              key: const ValueKey('g3-bubble'),
+                              ref: c.config.bubbles.full,
+                              width: G3Layout.bubbleSize,
+                              height: G3Layout.bubbleSize,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Positioned(
-              left: 300,
-              top: 950,
-              child: GestureDetector(
-                key: const ValueKey('g3-huihui'),
-                onTap: c.replayCurrentVoice,
-                child: const HuihuiPlayer(animId: 'idle', size: 230),
-              ),
-            ),
-            if (!demo)
-              ParentGateHotspot(
-                key: const ValueKey('g3-pause-hotspot'),
-                rect: G3Layout.pauseHotspot,
-                ringRadius: 48,
-                onUnlocked: c.pause,
-              ),
-            if (c.paused)
-              Positioned.fill(
-                child: ColoredBox(
-                  color: const Color(0xAA000000),
-                  child: Center(
-                    child: GamePraiseButton(
-                      key: const ValueKey('g3-continue'),
-                      label: '继续',
-                      onTap: c.resumeFromPause,
-                    ),
+                ),
+              if (demo && c.demoGhost)
+                Positioned(
+                  left: G3Layout.motionCenterX + 120,
+                  top: c.demoBubble.dy - 40,
+                  child: const Icon(
+                    Icons.touch_app,
+                    key: ValueKey('g3-demo-ghost'),
+                    size: 130,
+                    color: Color(0xCC5D4037),
                   ),
                 ),
+              Positioned(
+                left: 320,
+                right: 320,
+                bottom: 36,
+                height: 72,
+                child: Row(
+                  key: const ValueKey('g3-count-bar'),
+                  children: [
+                    for (var i = 0; i < c.config.bubblesPerRound; i++)
+                      Expanded(
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                          decoration: BoxDecoration(
+                            color: i < c.count
+                                ? const Color(0xFFFF8A65)
+                                : Colors.white.withValues(alpha: 0.35),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-          ],
+              Positioned(
+                left: 300,
+                top: 950,
+                child: GestureDetector(
+                  key: const ValueKey('g3-huihui'),
+                  onTap: c.replayCurrentVoice,
+                  child: const HuihuiPlayer(animId: 'idle', size: 230),
+                ),
+              ),
+              if (!demo)
+                ParentGateHotspot(
+                  key: const ValueKey('g3-pause-hotspot'),
+                  rect: G3Layout.pauseHotspot,
+                  ringRadius: 48,
+                  onUnlocked: c.pause,
+                ),
+            ],
+          ),
         ),
       ),
     );

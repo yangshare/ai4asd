@@ -33,7 +33,7 @@ class _GameCelebrationState extends State<GameCelebration>
       child: AnimatedBuilder(
         animation: _controller,
         builder: (_, _) => CustomPaint(
-          size: const Size(GameStage.width, GameStage.height),
+          size: const Size(GameStage.designWidth, GameStage.designHeight),
           painter: _CelebrationPainter(
             _controller.value,
             widget.particleCount,

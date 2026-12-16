@@ -12,6 +12,8 @@ import '../core/data/game_progress.dart';
 import '../core/data/game_progress_store.dart';
 import '../core/lifecycle/game_lifecycle.dart';
 import '../core/lifecycle/game_scheduler.dart';
+import '../core/stage/game_scene.dart';
+import '../core/stage/game_stage.dart';
 import '../core/widgets/game_celebration.dart';
 import '../core/widgets/game_praise_button.dart';
 import 'g5_controller.dart';
@@ -114,45 +116,45 @@ class _G5ScreenState extends State<G5Screen> {
     final demo = widget.phase == GamePhase.demo && c.demoActive;
     final showPraise =
         c.praiseEnabled || (demo && c.isAMode && c.demoPraisePulse);
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: GameAssetImage(
-            ref: c.config.bg,
-            width: 1920,
-            height: 1200,
-            fit: BoxFit.cover,
-          ),
-        ),
-        if (c.isAMode) ..._buildA(demo) else ..._buildB(demo),
-        Positioned(
-          left: 40,
-          top: 860,
-          child: GestureDetector(
-            key: const ValueKey('g5-huihui'),
-            onTap: c.tapHuihui,
-            child: HuihuiPlayer(
-              animId: c.state == G5State.a3Timeout ||
-                      c.state == G5State.bReplay
-                  ? 'encourage'
-                  : (c.state == G5State.a4 ? 'happy' : 'idle'),
-              size: 280,
-            ),
-          ),
-        ),
-        if (_showBurst)
-          const Positioned.fill(child: GameCelebration()),
-        if (showPraise)
+    return GameScene(
+      background: GameAssetImage(
+        ref: c.config.bg,
+        width: GameStage.designWidth,
+        height: GameStage.designHeight,
+        fit: BoxFit.cover,
+      ),
+      child: Stack(
+        children: [
+          if (c.isAMode) ..._buildA(demo) else ..._buildB(demo),
           Positioned(
-            right: 80,
-            bottom: 80,
-            child: GamePraiseButton(
-              key: const ValueKey('g5-praise-button'),
-              pulse: demo ? c.demoPraisePulse : c.showPraiseHint,
-              onTap: demo ? () {} : c.confirmYes,
+            left: 40,
+            top: 860,
+            child: GestureDetector(
+              key: const ValueKey('g5-huihui'),
+              onTap: c.tapHuihui,
+              child: HuihuiPlayer(
+                animId: c.state == G5State.a3Timeout ||
+                        c.state == G5State.bReplay
+                    ? 'encourage'
+                    : (c.state == G5State.a4 ? 'happy' : 'idle'),
+                size: 280,
+              ),
             ),
           ),
-      ],
+          if (_showBurst)
+            const Positioned.fill(child: GameCelebration()),
+          if (showPraise)
+            Positioned(
+              right: 80,
+              bottom: 80,
+              child: GamePraiseButton(
+                key: const ValueKey('g5-praise-button'),
+                pulse: demo ? c.demoPraisePulse : c.showPraiseHint,
+                onTap: demo ? () {} : c.confirmYes,
+              ),
+            ),
+        ],
+      ),
     );
   }
 

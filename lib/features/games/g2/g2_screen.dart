@@ -12,6 +12,7 @@ import '../core/data/game_progress.dart';
 import '../core/data/game_progress_store.dart';
 import '../core/lifecycle/game_lifecycle.dart';
 import '../core/lifecycle/game_scheduler.dart';
+import '../core/stage/game_scene.dart';
 import '../core/stage/game_stage.dart';
 import 'g2_controller.dart';
 import 'g2_prompt_builder.dart';
@@ -181,13 +182,21 @@ class _G2ScreenState extends State<G2Screen> {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _c,
-      builder: (context, _) => Listener(
-        behavior: HitTestBehavior.opaque,
-        onPointerDown: _onDown,
-        onPointerMove: _onMove,
-        onPointerUp: _onUp,
-        onPointerCancel: _onCancel,
-        child: _buildScene(context),
+      builder: (context, _) => GameScene(
+        background: GameAssetImage(
+          ref: _c.config.bg,
+          width: GameStage.designWidth,
+          height: GameStage.designHeight,
+          fit: BoxFit.cover,
+        ),
+        child: Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: _onDown,
+          onPointerMove: _onMove,
+          onPointerUp: _onUp,
+          onPointerCancel: _onCancel,
+          child: _buildScene(context),
+        ),
       ),
     );
   }
@@ -208,14 +217,6 @@ class _G2ScreenState extends State<G2Screen> {
         : c.config.containers.first.photo;
     return Stack(
       children: [
-        Positioned.fill(
-          child: GameAssetImage(
-            ref: c.config.bg,
-            width: 1920,
-            height: 1200,
-            fit: BoxFit.cover,
-          ),
-        ),
         Positioned.fromRect(
           rect: G2Layout.basketRect,
           child: GameAssetImage(

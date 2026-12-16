@@ -13,9 +13,15 @@ import '../support/fake_audio.dart';
 import '../support/game_test_support.dart';
 
 void main() {
-  testWidgets('Home 家长锁：长按 3 秒出两按钮面板；关闭恢复；退出回首页并停音频',
+  testWidgets('Home 顶部返回按钮：轻点回训练首页并停游戏音频；无家长锁热区',
       (tester) async {
-    final dir = Directory.systemTemp.createTempSync('ai4asd_home_lock_');
+    tester.view.physicalSize = const Size(1920, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final dir = Directory.systemTemp.createTempSync('ai4asd_home_back_');
     addTearDown(() => dir.deleteSync(recursive: true));
     final scheduler = ManualGameScheduler();
     final gameAudio = FakeGameAudio();
@@ -44,36 +50,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(trainingAudio.stopQuestionCalls, 1);
 
-    final hotspot = find.byKey(const ValueKey('parent-gate-hotspot'));
-    final center = tester.getCenter(hotspot);
-    final gesture = await tester.startGesture(center);
-    await tester.pump();
-    scheduler.advance(const Duration(milliseconds: 3000));
-    await tester.pump();
-    await gesture.up();
-    await tester.pump();
-
-    expect(find.text('家长操作'), findsOneWidget);
-    expect(find.text('退出回 ai4asd 训练首页'), findsOneWidget);
-    expect(find.text('关闭'), findsOneWidget);
-    expect(find.byKey(const ValueKey('parent-exit-home')), findsOneWidget);
-    expect(find.byKey(const ValueKey('parent-close')), findsOneWidget);
-    expect(gameAudio.pauseAllCalls, 1);
-
-    await tester.tap(find.byKey(const ValueKey('parent-close')));
-    await tester.pump();
+    final back = find.byKey(const ValueKey('game-back-button'));
+    expect(back, findsOneWidget);
+    expect(tester.getRect(back), const Rect.fromLTWH(24, 24, 120, 120));
+    expect(find.byKey(const ValueKey('parent-gate-hotspot')), findsNothing);
     expect(find.text('家长操作'), findsNothing);
-    expect(gameAudio.resumeAllCalls, 1);
+    expect(find.byKey(const ValueKey('parent-exit-home')), findsNothing);
 
-    final second = await tester.startGesture(center);
-    await tester.pump();
-    scheduler.advance(const Duration(milliseconds: 3000));
-    await tester.pump();
-    await second.up();
-    await tester.pump();
-    expect(find.text('家长操作'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('parent-exit-home')));
+    await tester.tap(back);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('training-home'), findsOneWidget);

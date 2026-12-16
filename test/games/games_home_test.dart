@@ -88,6 +88,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
+    expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
+    expect(find.byKey(const ValueKey('parent-gate-hotspot')), findsNothing);
     for (var i = 1; i <= 5; i++) {
       expect(find.byKey(ValueKey('game-entry-g$i')), findsOneWidget);
     }

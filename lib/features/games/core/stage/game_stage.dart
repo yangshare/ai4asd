@@ -12,22 +12,37 @@ Rect inflateByPercent(Rect rect, double percent) {
   );
 }
 
-/// 1920×1200 设计坐标舞台：等比例 contain 缩放 + 深色 letterbox。
+/// 动态宽度舞台：设计高度固定 1200，宽度按可用区域比例计算并等比铺满；
+/// 舞台坐标空间为 `stageWidth × 1200`。
 class GameStage extends StatelessWidget {
   const GameStage({super.key, required this.child});
 
   final Widget child;
 
-  static const double width = 1920;
-  static const double height = 1200;
+  /// 内容安全区宽度与既有 1920 坐标基准。
+  static const double designWidth = 1920;
+  static const double designHeight = 1200;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: FittedBox(
-        fit: BoxFit.contain,
-        child: SizedBox(width: width, height: height, child: child),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final hasSize = constraints.hasBoundedWidth &&
+            constraints.hasBoundedHeight &&
+            constraints.maxWidth > 0 &&
+            constraints.maxHeight > 0;
+        final stageWidth = hasSize
+            ? designHeight * constraints.maxWidth / constraints.maxHeight
+            : designWidth;
+        return FittedBox(
+          fit: BoxFit.contain,
+          child: SizedBox(
+            width: stageWidth,
+            height: designHeight,
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

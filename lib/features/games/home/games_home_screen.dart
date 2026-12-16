@@ -7,11 +7,13 @@ import 'package:go_router/go_router.dart';
 import '../../../core/audio/audio_assets.dart';
 import '../core/assets/game_asset_image.dart';
 import '../core/assets/huihui_player.dart';
+import '../core/games_providers.dart';
+import '../core/stage/game_scene.dart';
 import '../core/stage/game_stage.dart';
+import '../core/widgets/game_back_button.dart';
 import '../core/widgets/game_pressable.dart';
-import 'parent_lock.dart';
 
-/// 游戏模块 Home：暖色背景 + 灰灰待机 + 五个固定入口 + 家长锁热区。
+/// 游戏模块 Home：暖色背景 + 灰灰待机 + 五个固定入口 + 可见返回按钮。
 class GamesHomeScreen extends ConsumerStatefulWidget {
   const GamesHomeScreen({super.key});
 
@@ -28,6 +30,11 @@ class _GamesHomeScreenState extends ConsumerState<GamesHomeScreen> {
     unawaited(trainingAudio.stopQuestion());
   }
 
+  void _exitToTraining() {
+    ref.read(gameAudioProvider).stopAll();
+    if (mounted) context.go('/');
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -36,14 +43,11 @@ class _GamesHomeScreenState extends ConsumerState<GamesHomeScreen> {
       child: Scaffold(
         backgroundColor: Colors.black,
         body: GameStage(
-          child: ParentLockHost(
-            onExitHome: () {
-              if (mounted) context.go('/');
-            },
-            child: Stack(
-              children: [
-                const Positioned.fill(
-                  child: DecoratedBox(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: GameScene(
+                  background: const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
@@ -52,29 +56,41 @@ class _GamesHomeScreenState extends ConsumerState<GamesHomeScreen> {
                       ),
                     ),
                   ),
-                ),
-                const Positioned(
-                  left: 750,
-                  top: 40,
-                  child: HuihuiPlayer(
-                    key: ValueKey('home-huihui'),
-                    animId: 'idle',
-                    size: 420,
+                  child: Stack(
+                    children: [
+                      const Positioned(
+                        left: 750,
+                        top: 40,
+                        child: HuihuiPlayer(
+                          key: ValueKey('home-huihui'),
+                          animId: 'idle',
+                          size: 420,
+                        ),
+                      ),
+                      for (var i = 0; i < 5; i++)
+                        Positioned(
+                          left: 40 + i * 380,
+                          top: 560,
+                          width: 320,
+                          height: 320,
+                          child: _GameEntry(
+                            key: ValueKey('game-entry-g${i + 1}'),
+                            gameId: 'g${i + 1}',
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-                for (var i = 0; i < 5; i++)
-                  Positioned(
-                    left: 40 + i * 380,
-                    top: 560,
-                    width: 320,
-                    height: 320,
-                    child: _GameEntry(
-                      key: ValueKey('game-entry-g${i + 1}'),
-                      gameId: 'g${i + 1}',
-                    ),
-                  ),
-              ],
-            ),
+              ),
+              Positioned(
+                left: 24,
+                top: 24,
+                child: GameBackButton(
+                  key: const ValueKey('game-back-button'),
+                  onTap: _exitToTraining,
+                ),
+              ),
+            ],
           ),
         ),
       ),
