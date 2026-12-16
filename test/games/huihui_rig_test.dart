@@ -1,8 +1,16 @@
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/painting.dart' show ResizeImage;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'package:ai4asd/features/games/core/assets/game_asset_image.dart';
+import 'package:ai4asd/features/games/core/assets/game_asset_resolver.dart';
 import 'package:ai4asd/features/games/core/assets/huihui_rig.dart';
+import 'package:ai4asd/features/games/core/assets/huihui_rig_view.dart';
+import 'package:ai4asd/features/games/core/games_providers.dart';
 
 const _ids = [
   'idle',
@@ -42,6 +50,23 @@ void _expectSmooth(String label, HuihuiPartPose a, HuihuiPartPose b) {
       reason: '$label scaleY 单帧突跳');
   expect((b.opacity - a.opacity).abs(), lessThan(0.05),
       reason: '$label opacity 单帧突跳');
+}
+
+Widget _wrap(GameAssetResolver resolver, Widget child) => ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(resolver),
+      ],
+      child: MaterialApp(home: Center(child: child)),
+    );
+
+String _partRef(WidgetTester tester, HuihuiPart part) {
+  final image = tester.widget<GameAssetImage>(
+    find.descendant(
+      of: find.byKey(ValueKey('huihui-part-${part.name}')),
+      matching: find.byType(GameAssetImage),
+    ),
+  );
+  return image.assetRef;
 }
 
 void main() {
@@ -225,5 +250,77 @@ void main() {
         greaterThan(q3.part(HuihuiPart.armLeft).rotation.abs()));
     expect(q1.part(HuihuiPart.armLeft).rotation, greaterThan(0.5));
     expect(q3.part(HuihuiPart.armRight).rotation, lessThan(-0.5));
+  });
+
+  testWidgets('HuihuiRigView 渲染图层、按尺寸解码并开启 gapless', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('ai4asd_rig_view_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final resolver = GameAssetResolver(gamesDir: dir);
+    await tester.pumpWidget(_wrap(
+      resolver,
+      HuihuiRigView(
+        clip: huihuiClipFor('idle')!,
+        elapsed: Duration.zero,
+        size: 300,
+      ),
+    ));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('huihui-part-spoon')), findsNothing);
+    expect(_partRef(tester, HuihuiPart.head), HuihuiRigAssets.headNormal);
+    final images = tester
+        .widgetList<Image>(find.descendant(
+          of: find.byType(HuihuiRigView),
+          matching: find.byType(Image),
+        ))
+        .toList();
+    expect(images.length, 7);
+    for (final image in images) {
+      expect(image.gaplessPlayback, isTrue);
+      expect(image.image, isA<ResizeImage>());
+      expect((image.image as ResizeImage).width, 450);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HuihuiRigView 按表情/道具渲染并绘制特效', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('ai4asd_rig_view2_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final resolver = GameAssetResolver(gamesDir: dir);
+    Future<void> pumpClip(String id,
+        {Duration elapsed = Duration.zero, bool effectsVisible = true}) async {
+      await tester.pumpWidget(_wrap(
+        resolver,
+        HuihuiRigView(
+          clip: huihuiClipFor(id)!,
+          elapsed: elapsed,
+          size: 200,
+          effectsVisible: effectsVisible,
+        ),
+      ));
+      await tester.pump();
+    }
+
+    await pumpClip('happy', elapsed: const Duration(milliseconds: 500));
+    expect(_partRef(tester, HuihuiPart.head), HuihuiRigAssets.headHappy);
+    expect(
+      find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is HuihuiRigEffectPainter),
+      findsOneWidget,
+    );
+
+    await pumpClip('eat', elapsed: const Duration(milliseconds: 1000));
+    expect(find.byKey(const ValueKey('huihui-part-spoon')), findsOneWidget);
+    expect(_partRef(tester, HuihuiPart.head), HuihuiRigAssets.headHappy);
+
+    await pumpClip('sleepy', elapsed: const Duration(milliseconds: 2000));
+    expect(_partRef(tester, HuihuiPart.head), HuihuiRigAssets.headSleepy);
+
+    await pumpClip('idle');
+    expect(
+      find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is HuihuiRigEffectPainter),
+      findsNothing,
+    );
+    await tester.pumpWidget(const SizedBox());
   });
 }
