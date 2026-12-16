@@ -109,7 +109,11 @@ voice_g2_ask_tap_apple voice_g2_ask_tap_banana voice_g2_ask_tap_car voice_g2_ask
 voice_g2_ask_putin_apple voice_g2_ask_putin_ball voice_g2_ask_give_car voice_g2_ask_give_block
 voice_g2_ask_color_red_apple voice_g2_ask_color_green_apple voice_g2_ask_color_yellow_banana voice_g2_ask_color_blue_car
 voice_g2_ask_seq_apple_banana voice_g2_ask_seq_car_ball voice_g2_ask_cat_eat voice_g2_ask_cat_toy voice_g2_retry_01
-voice_g3_turn_mama voice_g3_turn_baba voice_g3_turn_nainai voice_g4_end_01 voice_g5_yes_01""".split()
+voice_g3_turn_mama voice_g3_turn_baba voice_g3_turn_nainai voice_g4_end_01 voice_g5_yes_01
+voice_g1_demo_pick voice_g1_demo_say voice_g1_demo_wait voice_g1_demo_no
+voice_g2_demo_tap voice_g2_demo_putin voice_g2_demo_color voice_g2_demo_seq voice_g2_demo_category
+voice_g3_demo_turn voice_g3_demo_wait voice_g4_demo_click voice_g4_demo_full voice_g4_demo_choose
+voice_g5_demo_animals voice_g5_demo_song""".split()
 for v in voice_expect:
     wav("common/voice/%s.wav" % v, maxsec=8.0)
 for k in range(1, 7):

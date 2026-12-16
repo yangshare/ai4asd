@@ -34,17 +34,42 @@ void _collectMedia(Object? node, List<String> out) {
   }
 }
 
+const _demoVoices = [
+  'voice_g1_demo_pick.wav', 'voice_g1_demo_say.wav',
+  'voice_g1_demo_wait.wav', 'voice_g1_demo_no.wav',
+  'voice_g2_demo_tap.wav', 'voice_g2_demo_putin.wav',
+  'voice_g2_demo_color.wav', 'voice_g2_demo_seq.wav',
+  'voice_g2_demo_category.wav',
+  'voice_g3_demo_turn.wav', 'voice_g3_demo_wait.wav',
+  'voice_g4_demo_click.wav', 'voice_g4_demo_full.wav',
+  'voice_g4_demo_choose.wav',
+  'voice_g5_demo_animals.wav', 'voice_g5_demo_song.wav',
+];
+
 void main() {
-  test('assets/games 共 154 个文件且未复制 _tools', () {
+  test('assets/games 共 170 个文件且未复制 _tools', () {
     final root = Directory('assets/games');
     expect(root.existsSync(), isTrue);
     final files = root
         .listSync(recursive: true)
         .whereType<File>()
         .toList();
-    expect(files.length, 154);
+    expect(files.length, 170);
     for (final file in files) {
       expect(file.path.contains('_tools'), isFalse, reason: file.path);
+    }
+  });
+
+  test('Demo 讲解语音 16 条齐全且与素材包副本一致', () {
+    for (final name in _demoVoices) {
+      final app = File('assets/games/common/voice/$name');
+      final pkg = File(
+        'docs/游戏模块/平板游戏素材包V1.0/assets/common/voice/$name',
+      );
+      expect(app.existsSync(), isTrue, reason: name);
+      expect(pkg.existsSync(), isTrue, reason: name);
+      expect(app.lengthSync(), greaterThan(10000), reason: name);
+      expect(app.readAsBytesSync(), pkg.readAsBytesSync(), reason: name);
     }
   });
 

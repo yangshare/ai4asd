@@ -1,7 +1,7 @@
 {
   "comment": "表23语音台词清单的TTS占位音频。正式版须由爸爸妈妈真人录制（文本不可改动，音频须与界面文字逐字一致）",
-  "rate": -4,
-  "voice": "Microsoft Huihui Desktop",
+  "rate": 0,
+  "voice": "zh-CN-XiaoxiaoNeural",
   "items": [
     {"out": "voice_com_hello.wav", "text": "嗨，我是年糕，我们一起来玩吧！"},
     {"out": "voice_com_bye.wav", "text": "年糕困了，明天再见！"},
@@ -46,6 +46,22 @@
     {"out": "star_l03.wav", "text": "挂在天上放光明"},
     {"out": "star_l04.wav", "text": "好像许多小眼睛"},
     {"out": "star_l05.wav", "text": "一闪一闪亮晶晶"},
-    {"out": "star_l06.wav", "text": "满天都是小星星"}
+    {"out": "star_l06.wav", "text": "满天都是小星星"},
+    {"out": "voice_g1_demo_pick.wav", "text": "年糕问你想要什么。点一张你喜欢的卡片，听年糕说一说。"},
+    {"out": "voice_g1_demo_say.wav", "text": "点一张你喜欢的卡片，听年糕说一遍，然后你大声跟着说。"},
+    {"out": "voice_g1_demo_wait.wav", "text": "点一张你喜欢的卡片，等沙漏走完，听年糕说，再大声跟着说。"},
+    {"out": "voice_g1_demo_no.wav", "text": "点一张你喜欢的卡片，大声说我想要。不想选，就点不要卡片。"},
+    {"out": "voice_g2_demo_tap.wav", "text": "听清年糕说的话，用手指点一点它说的东西。"},
+    {"out": "voice_g2_demo_putin.wav", "text": "听清年糕说的话，把东西拖进篮子，或者拖给年糕。"},
+    {"out": "voice_g2_demo_color.wav", "text": "听清年糕说的话，找出它说的颜色和东西，点一下。"},
+    {"out": "voice_g2_demo_seq.wav", "text": "听清年糕先说什么、再说什么，按顺序拖进篮子。"},
+    {"out": "voice_g2_demo_category.wav", "text": "听清年糕说的话，把吃的东西或者玩的东西拖给年糕。"},
+    {"out": "voice_g3_demo_turn.wav", "text": "轮流戳泡泡。轮到你的时候点一下泡泡，轮到别人就等一等。"},
+    {"out": "voice_g3_demo_wait.wav", "text": "轮流戳泡泡。先听年糕唱完歌，轮到你的时候，再点一下泡泡。"},
+    {"out": "voice_g4_demo_click.wav", "text": "选食物、切一切、煮一煮、吹一吹、喂年糕，每一步点一下。"},
+    {"out": "voice_g4_demo_full.wav", "text": "选食物，沿虚线划一划切开，把锅拖到灶上煮一煮，按住吹一吹，喂给年糕。"},
+    {"out": "voice_g4_demo_choose.wav", "text": "选好食物点一下。再划一划切开，把锅拖到灶上煮，按住吹一吹，喂给年糕。"},
+    {"out": "voice_g5_demo_animals.wav", "text": "点一只小动物，听它叫一叫。等爸爸妈妈点一下答对了，它就跳舞啦。"},
+    {"out": "voice_g5_demo_song.wav", "text": "听年糕唱儿歌。唱到停一停，等爸爸妈妈点一下答对了，歌就接着唱。"}
   ]
 }
