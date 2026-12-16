@@ -211,7 +211,7 @@ void main() {
     for (var i = 1; i < peaks.length - 1; i++) {
       if (peaks[i] > peaks[i - 1] &&
           peaks[i] >= peaks[i + 1] &&
-          peaks[i] > 0.8) {
+          peaks[i] > 0.6) {
         count++;
       }
     }

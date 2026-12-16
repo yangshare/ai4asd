@@ -236,7 +236,7 @@ HuihuiRigPose _happyPose(double seconds) {
   final j = _clamp01((t - 0.25) / 0.4);
   final jump = math.sin(math.pi * j);
   final raise = _easeInOut(_clamp01((t - 0.25) / 0.4));
-  final armRot = 140 * _deg * raise;
+  final armRot = 120 * _deg * raise;
   return _rigPose(
     face: HuihuiFace.happy,
     root: HuihuiPartPose(dy: -0.07 * jump),
@@ -273,7 +273,7 @@ HuihuiRigPose _clapPose(double seconds) {
   final t = seconds.clamp(0.0, d).toDouble();
   final u = t / d;
   final meet = (1 - math.cos(_twoPi * 3 * u)) / 2;
-  final armRot = 78 * _deg * meet;
+  final armRot = 42 * _deg * meet;
   return _rigPose(
     face: HuihuiFace.happy,
     root: HuihuiPartPose(dy: 0.008 * meet),
@@ -334,8 +334,9 @@ HuihuiRigPose _dancePose(double seconds) {
   final ph = _twoPi * (t / d);
   final s = math.sin(ph);
   final bounce = (1 - math.cos(2 * ph)) / 2;
-  final liftLeft = math.max(0.0, s);
-  final liftRight = math.max(0.0, -s);
+  // 左右臂交替抬到约 100°、落下约 18°，同时向下时收在身侧，避免同帧水平张开。
+  final liftLeft = _easeInOut(math.max(0.0, s));
+  final liftRight = _easeInOut(math.max(0.0, -s));
   return _rigPose(
     face: HuihuiFace.happy,
     root: HuihuiPartPose(
@@ -344,8 +345,8 @@ HuihuiRigPose _dancePose(double seconds) {
       rotation: 5 * _deg * s,
     ),
     body: HuihuiPartPose(scaleY: 1 - 0.012 * bounce),
-    armLeft: HuihuiPartPose(rotation: (77.5 + 57.5 * s) * _deg),
-    armRight: HuihuiPartPose(rotation: -(77.5 - 57.5 * s) * _deg),
+    armLeft: HuihuiPartPose(rotation: (18 + 82 * liftLeft) * _deg),
+    armRight: HuihuiPartPose(rotation: -(18 + 82 * liftRight) * _deg),
     footLeft: HuihuiPartPose(
       dy: -0.02 * liftLeft,
       rotation: 6 * _deg * liftLeft,

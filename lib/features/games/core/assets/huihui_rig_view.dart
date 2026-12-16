@@ -43,9 +43,9 @@ class HuihuiRigView extends StatelessWidget {
       HuihuiPart.body,
       HuihuiPart.footLeft,
       HuihuiPart.footRight,
+      HuihuiPart.head,
       HuihuiPart.armLeft,
       HuihuiPart.armRight,
-      HuihuiPart.head,
       HuihuiPart.spoon,
     ];
     final children = <Widget>[];
