@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/features/games/core/config/g4_config.dart';
+import 'package:ai4asd/features/games/core/config/game_settings.dart';
 import 'package:ai4asd/features/games/core/data/game_event.dart';
 import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/g4/g4_controller.dart';
@@ -12,6 +13,7 @@ import '../support/game_test_support.dart';
 Future<G4Controller> _make(
   GameTestEnv env, {
   String levelId = 'L1',
+  GameSettings settings = const GameSettings(),
   void Function()? onFinished,
 }) async {
   final config = await env.loadConfig('g4') as G4Config;
@@ -24,7 +26,7 @@ Future<G4Controller> _make(
     audio: env.audio,
     dataStore: env.dataStore,
     progressStore: env.progressStore,
-    settings: env.settings,
+    settings: settings,
     random: Random(3),
     onRoundFinished: onFinished ?? () {},
   );
@@ -263,5 +265,72 @@ void main() {
     env.scheduler.advance(const Duration(milliseconds: 1500));
     c.endFeedDrop(G4Layout.huihuiMouthRect().center);
     expect(env.todayEvents.length, 5);
+  });
+
+  test('Demo：先播讲解再点亮流程图标与食物脉冲，4 秒后回调', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L2');
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(c.demoActive, isTrue);
+    expect(env.audio.voiceLog, ['voice_g4_demo_full.wav']);
+    env.scheduler.advance(const Duration(seconds: 5));
+    expect(c.demoFlowIndex, 0);
+    expect(c.demoFoodPulse, isFalse);
+
+    env.audio.completeNextVoice();
+    await flush();
+    for (var i = 1; i <= 4; i++) {
+      env.scheduler.advance(const Duration(milliseconds: 600));
+      expect(c.demoFlowIndex, i);
+    }
+    expect(c.demoFoodPulse, isFalse);
+    env.scheduler.advance(const Duration(milliseconds: 600));
+    expect(c.demoFoodPulse, isTrue);
+    env.scheduler.advance(const Duration(milliseconds: 999));
+    expect(done, 0);
+    env.scheduler.advance(const Duration(milliseconds: 1));
+    expect(done, 1);
+    expect(c.demoActive, isFalse);
+    expect(c.demoFlowIndex, 0);
+    expect(c.demoFoodPulse, isFalse);
+    expect(env.todayEvents, isEmpty);
+  });
+
+  test('Demo 语音关闭时立即播放且不播音', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(
+      env,
+      levelId: 'L3',
+      settings: const GameSettings(demoVoiceEnabled: false),
+    );
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(env.audio.voiceLog, isEmpty);
+    env.scheduler.advance(const Duration(milliseconds: 600));
+    expect(c.demoFlowIndex, 1);
+    env.scheduler.advance(const Duration(milliseconds: 3400));
+    expect(done, 1);
+    expect(env.audio.voiceLog, isEmpty);
+  });
+
+  test('Demo 讲解期间取消不启动动画不回调', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, levelId: 'L3');
+    addTearDown(c.dispose);
+    var done = 0;
+    c.startDemo(() => done++);
+    expect(env.audio.voiceLog, ['voice_g4_demo_choose.wav']);
+    c.cancelDemo();
+    env.audio.completeAllVoices();
+    await flush();
+    env.scheduler.advance(const Duration(seconds: 6));
+    expect(done, 0);
+    expect(c.demoFlowIndex, 0);
   });
 }

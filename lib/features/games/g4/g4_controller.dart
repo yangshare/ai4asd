@@ -10,6 +10,7 @@ import '../core/data/game_data_store.dart';
 import '../core/data/game_event.dart';
 import '../core/data/game_progress.dart';
 import '../core/data/game_progress_store.dart';
+import '../core/lifecycle/demo_narration.dart';
 import '../core/lifecycle/game_scheduler.dart';
 import '../core/stage/game_stage.dart';
 
@@ -92,6 +93,7 @@ class G4Controller extends ChangeNotifier {
   bool _demoActive = false;
   int _demoFlowIndex = 0;
   bool _demoFoodPulse = false;
+  int _demoGeneration = 0;
 
   G4Step get step => _step;
   int get stepNumber => _step.index + 1;
@@ -474,30 +476,47 @@ class G4Controller extends ChangeNotifier {
   void startDemo(VoidCallback onDone) {
     cancelDemo();
     _demoActive = true;
+    final generation = ++_demoGeneration;
     _demoFlowIndex = 0;
     _demoFoodPulse = false;
     notifyListeners();
+    playDemoNarration(
+      audio: audio,
+      settings: settings,
+      voiceRef: level.demoVoice,
+      isCurrent: () => _isDemoCurrent(generation),
+      onDone: () => _startDemoAnimation(generation, onDone),
+    );
+  }
+
+  bool _isDemoCurrent(int generation) =>
+      !_disposed && _demoActive && generation == _demoGeneration;
+
+  void _startDemoAnimation(int generation, VoidCallback onDone) {
+    if (!_isDemoCurrent(generation)) return;
+    void finish() {
+      if (!_isDemoCurrent(generation)) return;
+      cancelDemo();
+      onDone();
+    }
+
     for (var i = 1; i < 5; i++) {
-      _demoTimers.add(scheduler.schedule(Duration(milliseconds: 800 * i), () {
-        if (!_demoActive) return;
+      _demoTimers.add(scheduler.schedule(Duration(milliseconds: 600 * i), () {
+        if (!_isDemoCurrent(generation)) return;
         _demoFlowIndex = i;
         notifyListeners();
       }));
     }
-    _demoTimers.add(
-        scheduler.schedule(const Duration(milliseconds: 4000), () {
-      if (!_demoActive) return;
+    _demoTimers.add(scheduler.schedule(const Duration(milliseconds: 3000), () {
+      if (!_isDemoCurrent(generation)) return;
       _demoFoodPulse = true;
       notifyListeners();
     }));
-    _demoTimers.add(scheduler.schedule(const Duration(seconds: 5), () {
-      if (!_demoActive) return;
-      cancelDemo();
-      onDone();
-    }));
+    _demoTimers.add(scheduler.schedule(const Duration(milliseconds: 4000), finish));
   }
 
   void cancelDemo() {
+    _demoGeneration++;
     for (final timer in _demoTimers) {
       timer.cancel();
     }
@@ -506,6 +525,7 @@ class G4Controller extends ChangeNotifier {
     _demoActive = false;
     _demoFlowIndex = 0;
     _demoFoodPulse = false;
+    audio.stopVoice();
     if (!_disposed) notifyListeners();
   }
 
