@@ -177,7 +177,7 @@ class HuihuiRigPose {
 - 片段解析：8 套动画（含 `huihui_` 前缀）均解析成功；`idle`/`dance` 循环，其余一次性；时长均 > 0；未知动画返回 null。
 - 循环无缝：`idle`/`dance` 的 `poseAt(0)` 与 `poseAt(duration)` 各零件数值在 1e-6 内一致；所有片段采样 0/25%/50%/75%/100% 姿态数值有限（无 NaN）。
 - 连续无跳变：所有片段按 1/60s 步长采样，逐帧各零件角度/位移/缩放变化量低于阈值（阈值按幅度设定，能拦截单帧突跳）。
-- 动作语义：happy 中段整体上移且双臂抬起、表情 happy；clap 双臂合拢角度峰值出现 3 次且表情 happy；eat 中段右臂抬向嘴部且小勺仅在 eat 可见、表情 happy；sleepy 表情 sleepy 且头部下垂/身体下沉、尾巴下垂；dance 半周期内左右臂高低互换且表情 happy；walk 左右脚交替抬起；encourage 右臂角度往复变号且表情 normal；idle 表情 normal 且姿态近似中性。
+- 动作语义：happy 中段整体上移且双臂抬起、表情 happy；clap 双臂合拢角度峰值出现 3 次且表情 happy；eat 中段右臂抬向嘴部且小勺仅在 eat 可见、表情 happy；sleepy 表情 sleepy 且头部下垂/身体下沉、尾巴下垂；dance 半周期内左右臂高低互换且表情 happy；walk 左右脚交替抬起；encourage 右臂抬起并往复摆动（多次采样峰谷差明显）且表情 normal；idle 表情 normal 且姿态近似中性。
 - Widget 测试（保留/重写原 `HuihuiPlayer` 用例）：
   - 未知动画显示 `GamePlaceholder`、调用 `reportMissing` 一次、ticker 停止（`transientCallbackCount == 0`）。
   - 一次性片段播完后若 `afterAnimId` 非空自动切换（如 `happy` + `afterAnimId: 'dance'`，pump 超过 happy 时长后出现 `ValueKey('huihui-rig-dance')`）；`didUpdateWidget` 修改 `afterAnimId` 的既有分支仍生效。
