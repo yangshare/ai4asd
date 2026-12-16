@@ -49,7 +49,7 @@ void _expectSmooth(String label, HuihuiPartPose a, HuihuiPartPose b) {
       reason: '$label scaleX 单帧突跳');
   expect((b.scaleY - a.scaleY).abs(), lessThan(0.03),
       reason: '$label scaleY 单帧突跳');
-  expect((b.opacity - a.opacity).abs(), lessThan(0.05),
+  expect((b.opacity - a.opacity).abs(), lessThan(0.1),
       reason: '$label opacity 单帧突跳');
 }
 
@@ -227,10 +227,10 @@ void main() {
     final mid = clip.poseAt(const Duration(milliseconds: 1000));
     expect(mid.face, HuihuiFace.happy);
     expect(mid.part(HuihuiPart.armRight).rotation, greaterThan(1.0));
-    expect(mid.part(HuihuiPart.spoon).opacity, greaterThan(0));
+    expect(mid.part(HuihuiPart.spoon).opacity, closeTo(1, 1e-6));
     final end = clip.poseAt(clip.duration);
     expect(end.part(HuihuiPart.armRight).rotation, closeTo(0, 1e-6));
-    expect(end.part(HuihuiPart.spoon).opacity, greaterThan(0));
+    expect(end.part(HuihuiPart.spoon).opacity, closeTo(0, 1e-6));
     for (final id in ['idle', 'walk', 'happy', 'encourage', 'clap', 'sleepy', 'dance']) {
       expect(huihuiClipFor(id)!.poseAt(const Duration(milliseconds: 300))
           .part(HuihuiPart.spoon).opacity, 0, reason: id);

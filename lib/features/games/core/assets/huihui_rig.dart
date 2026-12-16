@@ -294,6 +294,7 @@ HuihuiRigPose _eatPose(double seconds) {
   final chew = (t >= 0.6 && t <= 1.7)
       ? math.sin(_twoPi * 2 * chewU) * math.sin(math.pi * chewU)
       : 0.0;
+  final spoonFade = 1 - _easeInOut(_clamp01((t - 1.7) / 0.3));
   return _rigPose(
     face: HuihuiFace.happy,
     body: HuihuiPartPose(scaleY: 1 - 0.01 * raise),
@@ -304,7 +305,7 @@ HuihuiRigPose _eatPose(double seconds) {
       rotation: 4 * _deg * raise + 2 * _deg * chew,
     ),
     tail: HuihuiPartPose(rotation: 5 * _deg * raise),
-    spoon: const HuihuiPartPose(),
+    spoon: HuihuiPartPose(opacity: spoonFade),
   );
 }
 
