@@ -4,15 +4,95 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:ai4asd/features/games/core/assets/game_asset_image.dart';
 import 'package:ai4asd/features/games/core/config/g2_config.dart';
 import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/core/games_providers.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_lifecycle.dart';
 import 'package:ai4asd/features/games/core/stage/game_stage.dart';
 import 'package:ai4asd/features/games/g2/g2_controller.dart';
+import 'package:ai4asd/features/games/g2/g2_prompt_builder.dart';
 import 'package:ai4asd/features/games/g2/g2_screen.dart';
 
 import '../support/game_test_support.dart';
+
+/// 返回位于 [point] 的全部 GameAssetImage 资源引用。
+List<String> _assetRefsAt(WidgetTester tester, Offset point) {
+  final refs = <String>[];
+  for (final element in find.byType(GameAssetImage).evaluate()) {
+    final widget = element.widget as GameAssetImage;
+    final box = element.renderObject;
+    if (box is! RenderBox || !box.hasSize) continue;
+    final center = box.localToGlobal(box.size.center(Offset.zero));
+    if ((center - point).distance < 5) refs.add(widget.assetRef);
+  }
+  return refs;
+}
+
+/// 找一个 L5 类别题：至少 2 个正确目标（targetIds.first 之外还有可选正确项）。
+({int seed, G2Prompt prompt}) _findCategoryPrompt(G2Config config) {
+  final level = config.levelById('L5');
+  for (var seed = 0; seed < 200; seed++) {
+    final prompt = G2PromptBuilder(config: config, random: Random(seed))
+        .build(level);
+    if (prompt != null &&
+        prompt.action == 'category' &&
+        prompt.targetIds.length >= 2) {
+      return (seed: seed, prompt: prompt);
+    }
+  }
+  throw StateError('未找到含多个正确目标的 L5 类别题');
+}
+
+Future<G2Controller> _pumpG2Screen(
+  WidgetTester tester,
+  GameTestEnv env,
+  G2Config config, {
+  required String levelId,
+  required int seed,
+}) async {
+  final controller = G2Controller(
+    config: config,
+    level: config.levelById(levelId),
+    initialProgress: GameProgress(levelId: levelId),
+    scheduler: env.scheduler,
+    audio: env.audio,
+    dataStore: env.dataStore,
+    progressStore: env.progressStore,
+    settings: env.settings,
+    random: Random(seed),
+    onRoundFinished: () {},
+  );
+  addTearDown(controller.dispose);
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      gameAssetResolverProvider.overrideWithValue(env.resolver),
+    ],
+    child: MaterialApp(
+      home: GameStage(
+        child: G2Screen(controller: controller, phase: GamePhase.trial),
+      ),
+    ),
+  ));
+  controller.startTrial();
+  await flush();
+  await tester.pump();
+  return controller;
+}
+
+Future<void> _dragItemTo(
+  WidgetTester tester,
+  String itemId,
+  Offset target,
+) async {
+  final gesture = await tester.startGesture(
+    tester.getCenter(find.byKey(ValueKey('g2-item-$itemId'))),
+  );
+  await gesture.moveTo(target);
+  await tester.pump();
+  await gesture.up();
+  await tester.pump();
+}
 
 void main() {
   testWidgets('g2 屏幕：显示物品/篮子/灰灰且不显示指令文字，点选正确进入 S3', (tester) async {
@@ -377,6 +457,100 @@ void main() {
       expect(controller.state, G2State.s3b);
       expect(controller.wrongCount, 1);
     }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('g2 屏幕：L5 类别题拖对物品后飞入年糕的是所拖物品', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    env.audio.autoCompleteVoice = true;
+    final config = await env.loadConfig('g2') as G2Config;
+    final found = _findCategoryPrompt(config);
+    final controller = await _pumpG2Screen(
+      tester,
+      env,
+      config,
+      levelId: 'L5',
+      seed: found.seed,
+    );
+    final prompt = controller.prompt!;
+    expect(prompt.action, 'category');
+    expect(prompt.targetIds.length, greaterThanOrEqualTo(2));
+    final draggedId = prompt.targetIds.last;
+    final otherId = prompt.targetIds.first;
+    expect(draggedId, isNot(otherId));
+    final draggedPhoto = config.itemById(draggedId)!.photo;
+    final otherPhoto = config.itemById(otherId)!.photo;
+
+    final catCenter =
+        tester.getCenter(find.byKey(const ValueKey('g2-huihui')));
+    await _dragItemTo(tester, draggedId, catCenter);
+    expect(controller.state, G2State.s3);
+    await tester.pump(const Duration(milliseconds: 250));
+    final refs = _assetRefsAt(tester, catCenter);
+    expect(refs, contains(draggedPhoto));
+    expect(refs, isNot(contains(otherPhoto)));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('g2 屏幕：L5 类别题点选正确物品后飞入年糕的是所点物品', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    env.audio.autoCompleteVoice = true;
+    final config = await env.loadConfig('g2') as G2Config;
+    final found = _findCategoryPrompt(config);
+    final controller = await _pumpG2Screen(
+      tester,
+      env,
+      config,
+      levelId: 'L5',
+      seed: found.seed,
+    );
+    final prompt = controller.prompt!;
+    final tappedId = prompt.targetIds.last;
+    final otherId = prompt.targetIds.first;
+    final tappedPhoto = config.itemById(tappedId)!.photo;
+    final otherPhoto = config.itemById(otherId)!.photo;
+
+    await tester.tap(find.byKey(ValueKey('g2-item-$tappedId')));
+    await tester.pump();
+    expect(controller.state, G2State.s3);
+    await tester.pump(const Duration(milliseconds: 250));
+    final catCenter =
+        tester.getCenter(find.byKey(const ValueKey('g2-huihui')));
+    final refs = _assetRefsAt(tester, catCenter);
+    expect(refs, contains(tappedPhoto));
+    expect(refs, isNot(contains(otherPhoto)));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('g2 屏幕：L4 顺序题最后一步飞入篮子的是刚拖入的物品', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    env.audio.autoCompleteVoice = true;
+    final config = await env.loadConfig('g2') as G2Config;
+    final controller = await _pumpG2Screen(
+      tester,
+      env,
+      config,
+      levelId: 'L4',
+      seed: 3,
+    );
+    final prompt = controller.prompt!;
+    expect(prompt.action, 'seq');
+    final first = prompt.targetIds[0];
+    final second = prompt.targetIds[1];
+    final basketCenter =
+        tester.getCenter(find.byKey(const ValueKey('g2-basket')));
+
+    await _dragItemTo(tester, first, basketCenter);
+    expect(controller.state, G2State.s2);
+    await _dragItemTo(tester, second, basketCenter);
+    expect(controller.state, G2State.s3);
+    await tester.pump(const Duration(milliseconds: 250));
+    final refs = _assetRefsAt(tester, basketCenter);
+    expect(refs, contains(config.itemById(second)!.photo));
+    expect(refs, isNot(contains(config.itemById(first)!.photo)));
     await tester.pumpWidget(const SizedBox());
   });
 }

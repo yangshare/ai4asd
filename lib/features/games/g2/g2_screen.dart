@@ -306,7 +306,13 @@ class _G2ScreenState extends State<G2Screen> {
                 _floatingCard(_reboundItemId!, position),
           ),
         if (!demo && c.state == G2State.s3 && prompt != null)
-          _flyingItem(prompt, items, rects),
+          _flyingItem(
+            prompt,
+            items,
+            rects,
+            c.flyingItemId ??
+                (prompt.targetIds.isEmpty ? null : prompt.targetIds.first),
+          ),
       ],
     );
   }
@@ -420,8 +426,8 @@ class _G2ScreenState extends State<G2Screen> {
     G2Prompt prompt,
     List<G2Item> items,
     List<Rect> rects,
+    String? targetId,
   ) {
-    final targetId = prompt.targetIds.isEmpty ? null : prompt.targetIds.first;
     if (targetId == null) return const SizedBox.shrink();
     final index = items.indexWhere((e) => e.id == targetId);
     if (index < 0) return const SizedBox.shrink();
@@ -433,7 +439,7 @@ class _G2ScreenState extends State<G2Screen> {
       _ => rects[index].center,
     };
     return TweenAnimationBuilder<Offset>(
-      key: ValueKey('g2-fly-${prompt.key}'),
+      key: ValueKey('g2-fly-${prompt.key}-$targetId'),
       tween: Tween(begin: start, end: target),
       duration: const Duration(milliseconds: 200),
       builder: (_, position, _) => _floatingCard(item.id, position),

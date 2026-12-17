@@ -91,6 +91,7 @@ class G2Controller extends ChangeNotifier {
   int _seqStep = 0;
   int _reboundToken = 0;
   int _shakeToken = 0;
+  String? _flyingItemId;
   DateTime? _trialStartAt;
   bool _shakeDone = false;
   bool _replayDone = false;
@@ -115,6 +116,9 @@ class G2Controller extends ChangeNotifier {
   int get seqStep => _seqStep;
   int get reboundToken => _reboundToken;
   int get shakeToken => _shakeToken;
+
+  /// 本 trial 命中正确时实际点选/拖入的物品 id（S3 飞入动画使用）。
+  String? get flyingItemId => _flyingItemId;
   bool get demoActive => _demoActive;
   bool get demoShowGhost => _demoShowGhost;
   int get demoGhostToken => _demoGhostToken;
@@ -170,6 +174,7 @@ class G2Controller extends ChangeNotifier {
     _wrongCount = 0;
     _inGlow = false;
     _seqStep = 0;
+    _flyingItemId = null;
     _trialStartAt = scheduler.now();
     _generation++;
     final generation = _generation;
@@ -203,7 +208,7 @@ class G2Controller extends ChangeNotifier {
       if (itemId == currentExpectedId) {
         _seqStep++;
         if (_seqStep >= p.targetIds.length) {
-          _enterS3();
+          _enterS3(itemId);
         } else {
           notifyListeners();
         }
@@ -214,14 +219,14 @@ class G2Controller extends ChangeNotifier {
     }
     if (p.action == 'category') {
       if (p.targetIds.contains(itemId)) {
-        _enterS3();
+        _enterS3(itemId);
       } else {
         _enterS3b();
       }
       return;
     }
     if (itemId == p.targetIds.first) {
-      _enterS3();
+      _enterS3(itemId);
     } else {
       _enterS3b();
     }
@@ -263,7 +268,7 @@ class G2Controller extends ChangeNotifier {
       if (itemId == currentExpectedId) {
         _seqStep++;
         if (_seqStep >= p.targetIds.length) {
-          _enterS3();
+          _enterS3(itemId);
           return G2DropResult.accepted;
         }
         notifyListeners();
@@ -274,14 +279,14 @@ class G2Controller extends ChangeNotifier {
     }
     if (p.action == 'category') {
       if (p.targetIds.contains(itemId)) {
-        _enterS3();
+        _enterS3(itemId);
         return G2DropResult.accepted;
       }
       _enterS3b();
       return G2DropResult.wrong;
     }
     if (itemId == p.targetIds.first) {
-      _enterS3();
+      _enterS3(itemId);
       return G2DropResult.accepted;
     }
     _enterS3b();
@@ -334,9 +339,10 @@ class G2Controller extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _enterS3() {
+  void _enterS3(String itemId) {
     _generation++;
     final generation = _generation;
+    _flyingItemId = itemId;
     final p = _prompt!;
     final now = scheduler.now();
     final duration = now.difference(_trialStartAt!).inMilliseconds;
