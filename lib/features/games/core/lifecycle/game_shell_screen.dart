@@ -27,9 +27,14 @@ import 'game_scheduler.dart';
 /// 五个游戏的统一壳：加载配置、装配 Runtime 与生命周期、
 /// 阶段覆盖层、返回/跳过按钮、前后台暂停与系统返回拦截。
 class GameShellScreen extends ConsumerStatefulWidget {
-  const GameShellScreen({super.key, required this.gameId});
+  const GameShellScreen({
+    super.key,
+    required this.gameId,
+    required this.modeId,
+  });
 
   final String gameId;
+  final String modeId;
 
   @override
   ConsumerState<GameShellScreen> createState() => _GameShellScreenState();
@@ -99,7 +104,7 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
 
       switch (config) {
         case G1Config c:
-          final mode1 = c.firstMode();
+          final mode1 = c.modeById(widget.modeId);
           hasDemo = mode1.demo;
           skipReward = true;
           byeVoice = 'voice_com_bye.wav';
@@ -116,7 +121,7 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           );
           break;
         case G2Config c:
-          final mode2 = c.firstMode();
+          final mode2 = c.modeById(widget.modeId);
           hasDemo = true;
           skipReward = false;
           byeVoice = 'voice_com_bye.wav';
@@ -133,7 +138,7 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           );
           break;
         case G3Config c:
-          final mode3 = c.firstMode();
+          final mode3 = c.modeById(widget.modeId);
           hasDemo = true;
           skipReward = false;
           byeVoice = 'voice_com_bye.wav';
@@ -150,7 +155,7 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           );
           break;
         case G4Config c:
-          final mode4 = c.firstMode();
+          final mode4 = c.modeById(widget.modeId);
           hasDemo = true;
           skipReward = false;
           byeVoice = c.endVoice.isNotEmpty
@@ -169,7 +174,7 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           );
           break;
         case G5Config c:
-          final mode5 = c.firstMode();
+          final mode5 = c.modeById(widget.modeId);
           hasDemo = true;
           skipReward = false;
           byeVoice = 'voice_com_bye.wav';

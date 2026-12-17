@@ -400,8 +400,17 @@ Future<GoRouter> pumpGameShell(
           ),
           GoRoute(
             path: '/games/:gameId',
+            builder: (_, state) => Scaffold(
+              body: Text(
+                'mode-select-stub-${state.pathParameters['gameId']}',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/games/:gameId/:modeId',
             builder: (_, state) => GameShellScreen(
               gameId: state.pathParameters['gameId'] ?? '',
+              modeId: state.pathParameters['modeId'] ?? '',
             ),
           ),
         ],

@@ -25,7 +25,7 @@ void main() {
         .writeAsStringSync(jsonEncode(raw));
     await pumpGameShell(
       tester,
-      initialLocation: '/games/g1',
+      initialLocation: '/games/g1/pick',
       gamesDir: env.gamesDir,
       scheduler: env.scheduler,
       audio: env.audio,
@@ -54,7 +54,7 @@ void main() {
     addTearDown(() async => missingAudio.dispose());
     await pumpGameShell(
       tester,
-      initialLocation: '/games/g1',
+      initialLocation: '/games/g1/pick',
       gamesDir: env.gamesDir,
       scheduler: env.scheduler,
       audio: missingAudio,
@@ -97,7 +97,7 @@ void main() {
     env.audio.autoCompleteVoice = true;
     final router = await pumpGameShell(
       tester,
-      initialLocation: '/games/g1',
+      initialLocation: '/games/g1/pick',
       gamesDir: env.gamesDir,
       scheduler: env.scheduler,
       audio: env.audio,
@@ -105,7 +105,10 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.byKey(const ValueKey('game-welcome')), findsOneWidget);
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/games/g1');
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      '/games/g1/pick',
+    );
     final log = File('${env.gamesDir.path}/game_error.log');
     expect(log.existsSync(), isTrue);
     expect(log.readAsStringSync(), contains('解析失败'));

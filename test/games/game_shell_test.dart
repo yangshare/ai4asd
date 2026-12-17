@@ -69,7 +69,7 @@ void main() {
     env.audio.autoCompleteSegments = true;
     await pumpGameShell(
       tester,
-      initialLocation: '/games/g1',
+      initialLocation: '/games/g1/pick',
       gamesDir: env.gamesDir,
       scheduler: env.scheduler,
       audio: env.audio,
@@ -133,7 +133,7 @@ void main() {
     addTearDown(env.dispose);
     final router = await pumpGameShell(
       tester,
-      initialLocation: '/games/g1',
+      initialLocation: '/games/g1/pick',
       gamesDir: env.gamesDir,
       scheduler: env.scheduler,
       audio: env.audio,
@@ -157,7 +157,7 @@ void main() {
     env.audio.autoCompleteVoice = true;
     await pumpGameShell(
       tester,
-      initialLocation: '/games/g3',
+      initialLocation: '/games/g3/turn',
       gamesDir: env.gamesDir,
       scheduler: env.scheduler,
       audio: env.audio,
@@ -226,7 +226,7 @@ void main() {
     addTearDown(env.dispose);
     final router = await pumpGameShell(
       tester,
-      initialLocation: '/games/unknown',
+      initialLocation: '/games/unknown/pick',
       gamesDir: env.gamesDir,
       scheduler: env.scheduler,
       audio: env.audio,
@@ -239,13 +239,75 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('按 modeId 进入对应模式', (tester) async {
+    final animalsEnv = GameTestEnv();
+    addTearDown(animalsEnv.dispose);
+    animalsEnv.audio.autoCompleteVoice = true;
+    await pumpGameShell(
+      tester,
+      initialLocation: '/games/g5/animals',
+      gamesDir: animalsEnv.gamesDir,
+      scheduler: animalsEnv.scheduler,
+      audio: animalsEnv.audio,
+      assetLoader: (key) async => File(key).readAsStringSync(),
+    );
+    await _advanceToDemo(tester, animalsEnv);
+    await tester.tap(find.byKey(const ValueKey('game-skip-button')));
+    await tester.pump();
+    await flush();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('g5-animal-cat')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    final songEnv = GameTestEnv();
+    addTearDown(songEnv.dispose);
+    songEnv.audio.autoCompleteVoice = true;
+    await pumpGameShell(
+      tester,
+      initialLocation: '/games/g5/song',
+      gamesDir: songEnv.gamesDir,
+      scheduler: songEnv.scheduler,
+      audio: songEnv.audio,
+      assetLoader: (key) async => File(key).readAsStringSync(),
+    );
+    await _advanceToDemo(tester, songEnv);
+    await tester.tap(find.byKey(const ValueKey('game-skip-button')));
+    await tester.pump();
+    await flush();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('g5-lyrics')), findsOneWidget);
+    expect(find.textContaining('一闪一闪亮晶晶'), findsWidgets);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('无效 modeId 回退首模式', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    env.audio.autoCompleteVoice = true;
+    await pumpGameShell(
+      tester,
+      initialLocation: '/games/g5/not-a-mode',
+      gamesDir: env.gamesDir,
+      scheduler: env.scheduler,
+      audio: env.audio,
+      assetLoader: (key) async => File(key).readAsStringSync(),
+    );
+    await _advanceToDemo(tester, env);
+    await tester.tap(find.byKey(const ValueKey('game-skip-button')));
+    await tester.pump();
+    await flush();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('g5-animal-cat')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('游戏页系统返回键被拦截', (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
     final router = await pumpGameShell(
       tester,
-      initialLocation: '/games/g1',
+      initialLocation: '/games/g1/pick',
       gamesDir: env.gamesDir,
       scheduler: env.scheduler,
       audio: env.audio,
@@ -255,25 +317,32 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/games/g1');
+    expect(router.routerDelegate.currentConfiguration.uri.path,
+        '/games/g1/pick');
     expect(find.byType(GameShellScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('五个游戏 id 均显示返回按钮', (tester) async {
-    for (final gameId in const ['g1', 'g2', 'g3', 'g4', 'g5']) {
-      await _pumpShell(tester, '/games/$gameId');
+    for (final location in const [
+      '/games/g1/pick',
+      '/games/g2/tap',
+      '/games/g3/turn',
+      '/games/g4/click',
+      '/games/g5/animals',
+    ]) {
+      await _pumpShell(tester, location);
       expect(
         find.byKey(const ValueKey('game-back-button')),
         findsOneWidget,
-        reason: gameId,
+        reason: location,
       );
       await tester.pumpWidget(const SizedBox());
     }
   });
 
   testWidgets('Welcome 阶段返回按钮可点：停音频并回 /games', (tester) async {
-    final h = await _pumpShell(tester, '/games/g4');
+    final h = await _pumpShell(tester, '/games/g4/click');
     expect(find.byKey(const ValueKey('game-welcome')), findsOneWidget);
     expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('game-back-button')));
@@ -293,7 +362,7 @@ void main() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
-    final h = await _pumpShell(tester, '/games/g4');
+    final h = await _pumpShell(tester, '/games/g4/click');
     await _advanceToDemo(tester, h.env);
     expect(find.byKey(const ValueKey('game-skip-button')), findsOneWidget);
     expect(find.byKey(const ValueKey('game-back-button')), findsOneWidget);
@@ -320,7 +389,7 @@ void main() {
     env.audio.autoCompleteVoice = true;
     final router = await pumpGameShell(
       tester,
-      initialLocation: '/games/g1',
+      initialLocation: '/games/g1/pick',
       gamesDir: env.gamesDir,
       scheduler: env.scheduler,
       audio: env.audio,
@@ -366,7 +435,7 @@ void main() {
     final audio = _CompletingStopAudio();
     final router = await pumpGameShell(
       tester,
-      initialLocation: '/games/g1',
+      initialLocation: '/games/g1/pick',
       gamesDir: env.gamesDir,
       scheduler: env.scheduler,
       audio: audio,
@@ -391,7 +460,7 @@ void main() {
   });
 
   testWidgets('Reward 阶段返回按钮可点：停音频并回 /games', (tester) async {
-    final h = await _pumpShell(tester, '/games/g4');
+    final h = await _pumpShell(tester, '/games/g4/click');
     await _advanceToDemo(tester, h.env);
     await tester.tap(find.byKey(const ValueKey('game-skip-button')));
     await tester.pump();
@@ -426,14 +495,20 @@ void main() {
   testWidgets('Shell 覆盖层阶段全舞台仅一只灰灰（场景灰灰在覆盖层下隐藏）',
       (tester) async {
     // Welcome：五个游戏都只有覆盖层那一只灰灰。
-    for (final gameId in const ['g1', 'g2', 'g3', 'g4', 'g5']) {
-      await _pumpShell(tester, '/games/$gameId');
-      expect(find.byType(HuihuiPlayer), findsOneWidget, reason: '$gameId welcome');
+    for (final location in const [
+      '/games/g1/pick',
+      '/games/g2/tap',
+      '/games/g3/turn',
+      '/games/g4/click',
+      '/games/g5/animals',
+    ]) {
+      await _pumpShell(tester, location);
+      expect(find.byType(HuihuiPlayer), findsOneWidget, reason: '$location welcome');
       await tester.pumpWidget(const SizedBox());
     }
 
     // g4 Reward：只有覆盖层 dance 灰灰；随后 Bye 只有 sleepy 灰灰。
-    final h = await _pumpShell(tester, '/games/g4');
+    final h = await _pumpShell(tester, '/games/g4/click');
     await _advanceToDemo(tester, h.env);
     await tester.tap(find.byKey(const ValueKey('game-skip-button')));
     await tester.pump();
@@ -465,7 +540,7 @@ void main() {
 
   testWidgets('g3 暂停遮罩下返回按钮可点：恢复调度器、停音频并回 /games',
       (tester) async {
-    final h = await _pumpShell(tester, '/games/g3');
+    final h = await _pumpShell(tester, '/games/g3/turn');
     await _advanceToDemo(tester, h.env);
     expect(find.byKey(const ValueKey('game-skip-button')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('game-skip-button')));

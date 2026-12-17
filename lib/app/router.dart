@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/ui/number_pad.dart';
 import '../features/eval/eval_screen.dart';
 import '../features/games/core/lifecycle/game_shell_screen.dart';
+import '../features/games/home/game_mode_select_screen.dart';
 import '../features/games/home/games_home_screen.dart';
 import '../features/instruction/instruction_screen.dart';
 import '../features/mand/mand_screen.dart';
@@ -37,8 +38,15 @@ final appRouter = GoRouter(
     GoRoute(path: '/games', builder: (ctx, state) => const GamesHomeScreen()),
     GoRoute(
       path: '/games/:gameId',
+      builder: (ctx, state) => GameModeSelectScreen(
+        gameId: state.pathParameters['gameId'] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: '/games/:gameId/:modeId',
       builder: (ctx, state) => GameShellScreen(
         gameId: state.pathParameters['gameId'] ?? '',
+        modeId: state.pathParameters['modeId'] ?? '',
       ),
     ),
     // 补练（原课程墙位置）：8 类词库 × 4 种题型（规格 §4）。
