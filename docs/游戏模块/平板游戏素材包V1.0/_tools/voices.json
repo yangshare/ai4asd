@@ -62,6 +62,22 @@
     {"out": "voice_g4_demo_full.wav", "text": "选食物，沿虚线划一划切开，把锅拖到灶上煮一煮，按住吹一吹，喂给年糕。"},
     {"out": "voice_g4_demo_choose.wav", "text": "选好食物点一下。再划一划切开，把锅拖到灶上煮，按住吹一吹，喂给年糕。"},
     {"out": "voice_g5_demo_animals.wav", "text": "点一只小动物，听它叫一叫。等爸爸妈妈点一下答对了，它就跳舞啦。"},
-    {"out": "voice_g5_demo_song.wav", "text": "听年糕唱儿歌。唱到停一停，等爸爸妈妈点一下答对了，歌就接着唱。"}
+    {"out": "voice_g5_demo_song.wav", "text": "听年糕唱儿歌。唱到停一停，等爸爸妈妈点一下答对了，歌就接着唱。"},
+    {"out": "voice_mode_pick.wav", "text": "选一选"},
+    {"out": "voice_mode_say.wav", "text": "说一说"},
+    {"out": "voice_mode_wait.wav", "text": "等一等"},
+    {"out": "voice_mode_no.wav", "text": "不要"},
+    {"out": "voice_mode_tap.wav", "text": "点一点"},
+    {"out": "voice_mode_putin.wav", "text": "放一放"},
+    {"out": "voice_mode_color.wav", "text": "看颜色"},
+    {"out": "voice_mode_seq.wav", "text": "按顺序"},
+    {"out": "voice_mode_category.wav", "text": "分分类"},
+    {"out": "voice_mode_turn.wav", "text": "轮流戳泡泡"},
+    {"out": "voice_mode_three.wav", "text": "三个人轮流"},
+    {"out": "voice_mode_full.wav", "text": "做一做"},
+    {"out": "voice_mode_listen.wav", "text": "听指令"},
+    {"out": "voice_mode_flow.wav", "text": "记流程"},
+    {"out": "voice_mode_animals.wav", "text": "动物叫声"},
+    {"out": "voice_mode_song.wav", "text": "儿歌填词"}
   ]
 }

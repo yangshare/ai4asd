@@ -46,15 +46,32 @@ const _demoVoices = [
   'voice_g5_demo_animals.wav', 'voice_g5_demo_song.wav',
 ];
 
+const _modeCards = [
+  'g1_pick', 'g1_say', 'g1_wait', 'g1_no',
+  'g2_tap', 'g2_putin', 'g2_color', 'g2_seq', 'g2_category',
+  'g3_turn', 'g3_wait', 'g3_three',
+  'g4_click', 'g4_full', 'g4_listen', 'g4_flow',
+  'g5_animals', 'g5_song',
+];
+
+const _modeVoices = [
+  'voice_mode_pick.wav', 'voice_mode_say.wav', 'voice_mode_wait.wav',
+  'voice_mode_no.wav', 'voice_mode_tap.wav', 'voice_mode_putin.wav',
+  'voice_mode_color.wav', 'voice_mode_seq.wav', 'voice_mode_category.wav',
+  'voice_mode_turn.wav', 'voice_mode_three.wav', 'voice_mode_full.wav',
+  'voice_mode_listen.wav', 'voice_mode_flow.wav', 'voice_mode_animals.wav',
+  'voice_mode_song.wav',
+];
+
 void main() {
-  test('assets/games 共 170 个文件且未复制 _tools', () {
+  test('assets/games 共 204 个文件且未复制 _tools', () {
     final root = Directory('assets/games');
     expect(root.existsSync(), isTrue);
     final files = root
         .listSync(recursive: true)
         .whereType<File>()
         .toList();
-    expect(files.length, 170);
+    expect(files.length, 204);
     for (final file in files) {
       expect(file.path.contains('_tools'), isFalse, reason: file.path);
     }
@@ -66,6 +83,29 @@ void main() {
       final pkg = File(
         'docs/游戏模块/平板游戏素材包V1.0/assets/common/voice/$name',
       );
+      expect(app.existsSync(), isTrue, reason: name);
+      expect(pkg.existsSync(), isTrue, reason: name);
+      expect(app.lengthSync(), greaterThan(10000), reason: name);
+      expect(app.readAsBytesSync(), pkg.readAsBytesSync(), reason: name);
+    }
+  });
+
+  test('模式卡片图 18 张齐全且与素材包副本一致', () {
+    for (final name in _modeCards) {
+      final file = 'ui_mode_$name@2x.png';
+      final app = File('assets/games/common/ui/$file');
+      final pkg = File('docs/游戏模块/平板游戏素材包V1.0/assets/common/ui/$file');
+      expect(app.existsSync(), isTrue, reason: file);
+      expect(pkg.existsSync(), isTrue, reason: file);
+      expect(app.lengthSync(), greaterThan(10000), reason: file);
+      expect(app.readAsBytesSync(), pkg.readAsBytesSync(), reason: file);
+    }
+  });
+
+  test('模式名语音 16 条齐全且与素材包副本一致', () {
+    for (final name in _modeVoices) {
+      final app = File('assets/games/common/voice/$name');
+      final pkg = File('docs/游戏模块/平板游戏素材包V1.0/assets/common/voice/$name');
       expect(app.existsSync(), isTrue, reason: name);
       expect(pkg.existsSync(), isTrue, reason: name);
       expect(app.lengthSync(), greaterThan(10000), reason: name);

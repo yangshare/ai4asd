@@ -63,6 +63,12 @@ img("common/ui/ui_progress_ring_fill@2x.png", 480, 480)
 img("common/ui/ui_confetti@2x.png", 1024, 1024)
 for g in ("g1", "g2", "g3", "g4", "g5"):
     img("common/ui/ui_home_icon_%s@2x.png" % g, 480, 480)
+for n in ("g1_pick", "g1_say", "g1_wait", "g1_no",
+          "g2_tap", "g2_putin", "g2_color", "g2_seq", "g2_category",
+          "g3_turn", "g3_wait", "g3_three",
+          "g4_click", "g4_full", "g4_listen", "g4_flow",
+          "g5_animals", "g5_song"):
+    img("common/ui/ui_mode_%s@2x.png" % n, 640, 640)
 
 # g1-g5 图片
 for n in ("g1_item_bubble", "g1_item_yogurt", "g1_item_cookie"):
@@ -113,7 +119,11 @@ voice_g3_turn_mama voice_g3_turn_baba voice_g3_turn_nainai voice_g4_end_01 voice
 voice_g1_demo_pick voice_g1_demo_say voice_g1_demo_wait voice_g1_demo_no
 voice_g2_demo_tap voice_g2_demo_putin voice_g2_demo_color voice_g2_demo_seq voice_g2_demo_category
 voice_g3_demo_turn voice_g3_demo_wait voice_g4_demo_click voice_g4_demo_full voice_g4_demo_choose
-voice_g5_demo_animals voice_g5_demo_song""".split()
+voice_g5_demo_animals voice_g5_demo_song
+voice_mode_pick voice_mode_say voice_mode_wait voice_mode_no
+voice_mode_tap voice_mode_putin voice_mode_color voice_mode_seq voice_mode_category
+voice_mode_turn voice_mode_three voice_mode_full voice_mode_listen voice_mode_flow
+voice_mode_animals voice_mode_song""".split()
 for v in voice_expect:
     wav("common/voice/%s.wav" % v, maxsec=8.0)
 for k in range(1, 7):

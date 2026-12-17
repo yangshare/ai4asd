@@ -95,6 +95,24 @@ common/ui/ui_home_icon_g3@2x.png,image,480x480,223 KB
 common/ui/ui_home_icon_g4@2x.png,image,480x480,233 KB
 common/ui/ui_home_icon_g5@2x.png,image,480x480,233 KB
 common/ui/ui_hourglass@2x.png,image,480x720,280 KB
+common/ui/ui_mode_g1_no@2x.png,image,640x640,51 KB
+common/ui/ui_mode_g1_pick@2x.png,image,640x640,79 KB
+common/ui/ui_mode_g1_say@2x.png,image,640x640,75 KB
+common/ui/ui_mode_g1_wait@2x.png,image,640x640,170 KB
+common/ui/ui_mode_g2_category@2x.png,image,640x640,133 KB
+common/ui/ui_mode_g2_color@2x.png,image,640x640,84 KB
+common/ui/ui_mode_g2_putin@2x.png,image,640x640,48 KB
+common/ui/ui_mode_g2_seq@2x.png,image,640x640,55 KB
+common/ui/ui_mode_g2_tap@2x.png,image,640x640,118 KB
+common/ui/ui_mode_g3_three@2x.png,image,640x640,28 KB
+common/ui/ui_mode_g3_turn@2x.png,image,640x640,48 KB
+common/ui/ui_mode_g3_wait@2x.png,image,640x640,170 KB
+common/ui/ui_mode_g4_click@2x.png,image,640x640,152 KB
+common/ui/ui_mode_g4_flow@2x.png,image,640x640,87 KB
+common/ui/ui_mode_g4_full@2x.png,image,640x640,91 KB
+common/ui/ui_mode_g4_listen@2x.png,image,640x640,50 KB
+common/ui/ui_mode_g5_animals@2x.png,image,640x640,194 KB
+common/ui/ui_mode_g5_song@2x.png,image,640x640,26 KB
 common/ui/ui_progress_fill@2x.png,image,960x96,4 KB
 common/ui/ui_progress_ring_fill@2x.png,image,480x480,35 KB
 common/ui/ui_progress_ring_track@2x.png,image,480x480,33 KB
@@ -154,6 +172,22 @@ common/voice/voice_g4_end_01.wav,audio,2.9s 44100Hz 16bit 1ch,246 KB
 common/voice/voice_g5_demo_animals.wav,audio,6.0s 44100Hz 16bit 1ch,514 KB
 common/voice/voice_g5_demo_song.wav,audio,6.2s 44100Hz 16bit 1ch,537 KB
 common/voice/voice_g5_yes_01.wav,audio,1.5s 44100Hz 16bit 1ch,129 KB
+common/voice/voice_mode_animals.wav,audio,0.9s 44100Hz 16bit 1ch,77 KB
+common/voice/voice_mode_category.wav,audio,0.8s 44100Hz 16bit 1ch,68 KB
+common/voice/voice_mode_color.wav,audio,0.8s 44100Hz 16bit 1ch,71 KB
+common/voice/voice_mode_flow.wav,audio,0.9s 44100Hz 16bit 1ch,75 KB
+common/voice/voice_mode_full.wav,audio,0.7s 44100Hz 16bit 1ch,63 KB
+common/voice/voice_mode_listen.wav,audio,0.8s 44100Hz 16bit 1ch,69 KB
+common/voice/voice_mode_no.wav,audio,0.6s 44100Hz 16bit 1ch,48 KB
+common/voice/voice_mode_pick.wav,audio,0.9s 44100Hz 16bit 1ch,75 KB
+common/voice/voice_mode_putin.wav,audio,0.7s 44100Hz 16bit 1ch,61 KB
+common/voice/voice_mode_say.wav,audio,0.8s 44100Hz 16bit 1ch,70 KB
+common/voice/voice_mode_seq.wav,audio,0.8s 44100Hz 16bit 1ch,72 KB
+common/voice/voice_mode_song.wav,audio,1.1s 44100Hz 16bit 1ch,94 KB
+common/voice/voice_mode_tap.wav,audio,0.7s 44100Hz 16bit 1ch,64 KB
+common/voice/voice_mode_three.wav,audio,1.2s 44100Hz 16bit 1ch,99 KB
+common/voice/voice_mode_turn.wav,audio,1.2s 44100Hz 16bit 1ch,101 KB
+common/voice/voice_mode_wait.wav,audio,0.8s 44100Hz 16bit 1ch,66 KB
 config/g1.json,config,-,2 KB
 config/g2.json,config,-,2 KB
 config/g3.json,config,-,1 KB
