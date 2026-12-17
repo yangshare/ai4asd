@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -7,10 +8,20 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:ai4asd/features/games/core/config/game_config_repository.dart';
+import 'package:ai4asd/features/games/core/config/game_settings.dart';
 import 'package:ai4asd/features/games/core/games_providers.dart';
 import 'package:ai4asd/features/games/home/game_mode_select_screen.dart';
 
 import '../support/game_test_support.dart';
+
+class _ControllableConfigRepository extends GameConfigRepository {
+  _ControllableConfigRepository(Directory dir) : super(gamesDir: dir);
+
+  final Completer<GameConfig> completer = Completer<GameConfig>();
+
+  @override
+  Future<GameConfig> load(String gameId) => completer.future;
+}
 
 /// 当前栈顶匹配路径（兼容 context.go 与 context.push）。
 String _currentPath(GoRouter router) =>
@@ -20,8 +31,9 @@ String _currentPath(GoRouter router) =>
 Future<GoRouter> _pumpPicker(
   WidgetTester tester,
   GameTestEnv env,
-  String gameId,
-) async {
+  String gameId, {
+  GameConfigRepository? configRepository,
+}) async {
   tester.view.physicalSize = const Size(1920, 1200);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(() {
@@ -60,10 +72,11 @@ Future<GoRouter> _pumpPicker(
       overrides: [
         gameDocumentsDirProvider.overrideWithValue(env.gamesDir),
         gameConfigRepositoryProvider.overrideWithValue(
-          GameConfigRepository(
-            gamesDir: env.gamesDir,
-            assetLoader: (key) async => File(key).readAsStringSync(),
-          ),
+          configRepository ??
+              GameConfigRepository(
+                gamesDir: env.gamesDir,
+                assetLoader: (key) async => File(key).readAsStringSync(),
+              ),
         ),
         gameSchedulerProvider.overrideWithValue(env.scheduler),
         gameAudioProvider.overrideWithValue(env.audio),
@@ -297,5 +310,32 @@ void main() {
     );
     final log = File('${env.gamesDir.path}/game_error.log').readAsStringSync();
     expect(log, contains('modes'));
+  });
+
+  testWidgets('加载抛异常：回 /games 不崩溃并写装配失败日志', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final repo = _ControllableConfigRepository(env.gamesDir);
+    final router = await _pumpPicker(tester, env, 'g1', configRepository: repo);
+    expect(_currentPath(router), '/games/g1');
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    // 首帧之后加载失败：必须由 catch 调度新帧，post-frame 跳转才会执行。
+    repo.completer.completeError(StateError('picker boom'));
+    await flush();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.binding.hasScheduledFrame,
+      isTrue,
+      reason: '加载异常后必须调度新帧以执行 post-frame 跳转',
+    );
+    await tester.pump();
+    await flush();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(_currentPath(router), '/games');
+    expect(find.text('games-home-stub'), findsOneWidget);
+    final log = File('${env.gamesDir.path}/game_error.log');
+    expect(log.existsSync(), isTrue);
+    expect(log.readAsStringSync(), contains('模式选择装配失败(g1)'));
   });
 }

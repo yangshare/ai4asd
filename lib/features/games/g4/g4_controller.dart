@@ -171,7 +171,7 @@ class G4Controller extends ChangeNotifier {
     _completeStep(prompted: prompted, promptLevel: prompted ? 1 : 0);
   }
 
-  /// L1 单步简化：步骤 2–5 点主目标区域即完成。
+  /// click 模式单步简化：步骤 2–5 点主目标区域即完成。
   void singleTapStep() {
     if (mode.kind != 'single_click_all' || _transitioning) return;
     switch (_step) {

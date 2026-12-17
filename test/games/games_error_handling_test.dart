@@ -65,7 +65,7 @@ void main() {
     await tester.pump();
     await flush();
     await tester.pump();
-    // g1 L1 现在有 Demo：先点跳过进入 Trial
+    // g1 pick 现在有 Demo：先点跳过进入 Trial
     await tester.tap(find.byKey(const ValueKey('game-skip-button')));
     await tester.pump();
     await flush();

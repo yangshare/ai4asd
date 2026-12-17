@@ -71,7 +71,7 @@ class _GameModeSelectScreenState extends ConsumerState<GameModeSelectScreen> {
         // 数据目录不可用等情况下不再二次抛出。
       }
       if (!mounted) return;
-      _invalid = true;
+      setState(() => _invalid = true);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) context.go('/games');
       });

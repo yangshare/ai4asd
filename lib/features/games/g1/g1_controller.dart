@@ -20,7 +20,7 @@ class G1Option {
   final bool isNo;
 }
 
-/// g1 我想要：S1 出题 → S2 等待选择 →（L4 S2W 沙漏）→ S3 示范 → S4 发声等待
+/// g1 我想要：S1 出题 → S2 等待选择 →（wait 模式 S2W 沙漏）→ S3 示范 → S4 发声等待
 /// → S5 兑现提示 → S6 10 秒奖励。
 class G1Controller extends ChangeNotifier {
   G1Controller({
