@@ -206,43 +206,65 @@ def sfx_g3_song():
     save(os.path.join(HERE, "..", "assets", "common", "voice", "voice_g3_song.wav"), x)
 
 # ---------- g5 动物叫声占位（卡通合成，建议后续替换真人/素材库） ----------
-def animal_cat():
-    dur = 0.75
-    x = glide(750, 420, dur, 1.2)
+def harm_glide(f0, f1, dur, curve=1.0, harmonics=((1, 1.0),)):
+    """带泛音的滑音：泛音抬高到 500-2000Hz，小喇叭上也能听清。"""
     n = int(SR * dur)
     t = np.arange(n) / SR
-    f2 = glide(1250, 850, dur, 1.2)
-    x = x + 0.5 * f2
-    e = attack_env(n, 90) * env_decay(n, 0.35)
-    x = x * e + lowpass(noise(dur), 0.2) * e * 0.15
+    f = f0 + (f1 - f0) * (t / dur) ** curve
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = np.zeros(n)
+    for k, amp in harmonics:
+        x = x + amp * np.sin(k * ph)
+    return x
+
+def animal_cat():
+    # “喵”：高滑音本身能量在 500-2000Hz，补一点二次泛音更亮。
+    dur = 0.75
+    n = int(SR * dur)
+    x = harm_glide(760, 440, dur, 1.2, ((1, 1.0), (2, 0.3)))
+    x = x + 0.5 * harm_glide(1300, 900, dur, 1.2)
+    e = attack_env(n, 80) * env_decay(n, 0.38)
+    x = x * e + lowpass(noise(dur), 0.25) * e * 0.12
     save(os.path.join(G5A, "sounds", "sfx_animal_cat.wav"), x)
 
 def animal_dog():
+    # “汪汪”：两声短促吠叫，基频 320-560Hz 叠加 2/3 次泛音，
+    # 避免原 110-220Hz 低频在小喇叭上几乎听不见。
     x = silence(0.02)
-    for t0 in (0.0, 0.22):
-        n = int(SR * 0.16)
-        b = glide(220, 110, 0.16, 0.8) * env_decay(n, 0.05)
-        b += lowpass(noise(0.16), 0.3) * env_decay(n, 0.02) * 0.7
-        x = cat(x, silence(t0 - len(x) / SR) if t0 > len(x) / SR else silence(0), b)
+    for t0 in (0.0, 0.24):
+        dur = 0.17
+        n = int(SR * dur)
+        b = harm_glide(560, 320, dur, 0.7, ((1, 1.0), (2, 0.55), (3, 0.25)))
+        b = b * attack_env(n, 8) * env_decay(n, 0.07)
+        b = b + lowpass(noise(dur), 0.35) * attack_env(n, 4) * env_decay(n, 0.035) * 0.5
+        x = cat(x, silence(max(0.0, t0 - len(x) / SR)), b)
     save(os.path.join(G5A, "sounds", "sfx_animal_dog.wav"), x)
 
 def animal_duck():
+    # “嘎嘎嘎”：三声方波化下滑音，基频 286-440Hz，泛音更亮。
     x = silence(0.02)
-    for t0 in (0.0, 0.17, 0.34):
-        n = int(SR * 0.14)
+    for t0 in (0.0, 0.18, 0.36):
+        dur = 0.14
+        n = int(SR * dur)
         t = np.arange(n) / SR
-        q = np.sign(np.sin(2 * np.pi * (310 * (1 - 0.4 * t / 0.14)) * t)) * env_decay(n, 0.05)
-        q += lowpass(noise(0.14), 0.45) * env_decay(n, 0.03) * 0.6
-        x = cat(x, silence(t0 - len(x) / SR) if t0 > len(x) / SR else silence(0), q)
+        f = 440 * (1 - 0.35 * t / dur)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        q = np.sign(np.sin(ph)) * 0.6 + 0.4 * np.sin(2 * ph)
+        q = q * attack_env(n, 8) * env_decay(n, 0.06)
+        q = q + lowpass(noise(dur), 0.45) * env_decay(n, 0.03) * 0.35
+        x = cat(x, silence(max(0.0, t0 - len(x) / SR)), q)
     save(os.path.join(G5A, "sounds", "sfx_animal_duck.wav"), x)
 
 def animal_sheep():
+    # “咩”：基频抬到约 480Hz 并加 2/3 次泛音（原 430Hz 方波能量多压在 200-500Hz）。
     dur = 0.85
     n = int(SR * dur)
     t = np.arange(n) / SR
-    trem = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 6.5 * t))
-    x = np.sign(np.sin(2 * np.pi * 430 * t)) * trem
-    x = lowpass(x, 0.35) * attack_env(n, 60) * env_decay(n, 0.4)
+    f = 480 + 30 * np.sin(2 * np.pi * 2.5 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    trem = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 7.0 * t))
+    x = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph)) * trem
+    x = lowpass(x, 0.45) * attack_env(n, 60) * env_decay(n, 0.42)
     save(os.path.join(G5A, "sounds", "sfx_animal_sheep.wav"), x)
 
 if __name__ == "__main__":

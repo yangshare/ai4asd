@@ -28,6 +28,13 @@ abstract class GameAudioBackend {
   Future<void> dispose();
 }
 
+/// 游戏三通道共用的 AudioContext：Android 不申请系统音频焦点
+/// （默认的 AUDIOFOCUS_GAIN 会让 voice / sfx / reward 三个播放器互相抢焦点：
+/// 新请求焦点的播放器会让另一个收到 AUDIOFOCUS_LOSS，被 audioplayers 直接
+/// 暂停且不会恢复，表现为「答对了」语音/重复叫声/儿歌被音效打断或无声）。
+AudioContext buildGameAudioContext() =>
+    AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build();
+
 class _AudioplayersBackend implements GameAudioBackend {
   _AudioplayersBackend() {
     for (final entry in _players.entries) {
@@ -35,6 +42,10 @@ class _AudioplayersBackend implements GameAudioBackend {
         _callbacks[entry.key]?.call();
       });
     }
+    final context = buildGameAudioContext();
+    _contextReady = Future.wait([
+      for (final player in _players.values) player.setAudioContext(context),
+    ]).then((_) {}, onError: (_) {});
   }
 
   final Map<String, AudioPlayer> _players = {
@@ -44,6 +55,7 @@ class _AudioplayersBackend implements GameAudioBackend {
   };
   final Map<String, StreamSubscription<void>> _subs = {};
   final Map<String, void Function()?> _callbacks = {};
+  late final Future<void> _contextReady;
 
   @override
   void setCompletionCallback(String channel, void Function()? callback) {
@@ -58,6 +70,7 @@ class _AudioplayersBackend implements GameAudioBackend {
     required double rate,
     Duration? position,
   }) async {
+    await _contextReady;
     final player = _players[channel]!;
     await player.setPlaybackRate(rate);
     if (channel == 'sfx') {
@@ -77,6 +90,7 @@ class _AudioplayersBackend implements GameAudioBackend {
 
   @override
   Future<Duration?> duration(String channel) async {
+    await _contextReady;
     try {
       return await _players[channel]!.getDuration();
     } catch (_) {
@@ -86,6 +100,7 @@ class _AudioplayersBackend implements GameAudioBackend {
 
   @override
   Future<void> stop(String channel) async {
+    await _contextReady;
     try {
       await _players[channel]!.stop();
     } catch (_) {}
@@ -93,6 +108,7 @@ class _AudioplayersBackend implements GameAudioBackend {
 
   @override
   Future<void> pause(String channel) async {
+    await _contextReady;
     try {
       await _players[channel]!.pause();
     } catch (_) {}
@@ -100,6 +116,7 @@ class _AudioplayersBackend implements GameAudioBackend {
 
   @override
   Future<void> resume(String channel) async {
+    await _contextReady;
     try {
       await _players[channel]!.resume();
     } catch (_) {}
@@ -107,6 +124,7 @@ class _AudioplayersBackend implements GameAudioBackend {
 
   @override
   Future<void> setPlaybackRate(String channel, double rate) async {
+    await _contextReady;
     try {
       await _players[channel]!.setPlaybackRate(rate);
     } catch (_) {}
@@ -114,6 +132,7 @@ class _AudioplayersBackend implements GameAudioBackend {
 
   @override
   Future<void> setVolume(String channel, double volume) async {
+    await _contextReady;
     try {
       await _players[channel]!.setVolume(volume);
     } catch (_) {}
@@ -121,6 +140,7 @@ class _AudioplayersBackend implements GameAudioBackend {
 
   @override
   Future<void> dispose() async {
+    await _contextReady;
     for (final sub in _subs.values) {
       await sub.cancel();
     }

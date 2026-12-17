@@ -303,6 +303,8 @@ class _AnimalCard extends StatelessWidget {
                 ref: useCallFrame ? animal.callFrame : animal.photo,
                 width: size,
                 height: size,
+                // 叫声两帧每 250ms 切换：保留上一帧直到新帧解码完成，避免闪空。
+                gaplessPlayback: true,
               ),
             ),
           ),

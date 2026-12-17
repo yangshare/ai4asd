@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:audioplayers/audioplayers.dart';
 
 import 'package:ai4asd/features/games/core/assets/game_asset_resolver.dart';
 import 'package:ai4asd/features/games/core/audio/audioplayers_game_audio.dart';
@@ -177,6 +178,11 @@ void main() {
     ]);
     backend.complete('voice');
     await flush();
+  });
+
+  test('游戏三通道使用不申请音频焦点的上下文，避免互相抢占暂停', () {
+    final ctx = buildGameAudioContext();
+    expect(ctx.android.audioFocus, AndroidAudioFocus.none);
   });
 
   test('setSfxEnabled(false) 静默音效', () async {

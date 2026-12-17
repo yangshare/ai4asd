@@ -220,6 +220,7 @@ lib/features/games/
   - 音量：语音通道（含奖励曲、g5 动物叫声）默认 0.70，音效通道默认 1.0；`setVoiceVolume(int 0..100)`、`setSfxEnabled(bool)` 由 `GameSettings` 初始化并在后续家长面板接入；g5 动物叫声另受 `animalSoundsEnabled`（默认 true）控制；
   - `lastVoiceRef` 记录最近一次语音，`replayLastVoice()` 重播之；点灰灰重听只重播、**不**改变当前题记录的 `prompt`。
 - 播放完成通过 audioplayers 的 `onPlayerComplete`（或超时兜底）驱动；`stopVoice` 应让未完成 Future 正常结束而不抛异常。
+- 三个播放器统一使用不申请 Android 音频焦点的 `AudioContext`（`AudioContextConfigFocus.mixWithOthers` / `AndroidAudioFocus.none`）：否则 `sfx`/`reward` 与 `voice` 同时播放时会互相抢焦点，导致被抢的通道被 audioplayers 暂停且不恢复（表现为「答对了」语音与重复叫声、g5 B 模式续播儿歌、模式名语音被音效打断无声）。
 - 应用生命周期：`GameShellScreen` 监听 `AppLifecycleState.paused/hidden/resumed`，分别调用 `pauseAll()`/`resumeAll()`；切后台期间不推进游戏调度器（调度器可暂停，回前台继续）。
 - 音效开关关闭时（本期固定为开）所有 `playSfx` 与动物叫声静默但流程照常；语音音量设置直接作用于 voice/reward 播放器。
 
