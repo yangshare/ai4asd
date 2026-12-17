@@ -171,14 +171,17 @@ class G3Screen extends StatelessWidget {
                           ),
                         ),
                 ),
-              if (demo && c.demoGhost)
+              // 泡泡爆裂后手指必须跟着消失：留在原地会指着空气误导孩子。
+              if (demo && c.demoGhost && !showPop)
                 Positioned(
-                  left: G3Layout.motionCenterX + 120,
-                  top: c.demoBubble.dy - 40,
+                  left: bubbleCenter!.dx -
+                      G3Layout.ghostSize * G3Layout.ghostFingertipRatio.dx,
+                  top: bubbleCenter.dy -
+                      G3Layout.ghostSize * G3Layout.ghostFingertipRatio.dy,
                   child: const Icon(
                     Icons.touch_app,
                     key: ValueKey('g3-demo-ghost'),
-                    size: 130,
+                    size: G3Layout.ghostSize,
                     color: Color(0xCC5D4037),
                   ),
                 ),

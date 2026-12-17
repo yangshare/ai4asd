@@ -25,6 +25,13 @@ class G3Layout {
   static const double stableCenterY = 1120; // 顶部边缘越过 80% 线 y=960
   static const double minCenterY = 240; // 顶部留 80 边距（中心 = 80 + 160）
   static const Rect pauseHotspot = Rect.fromLTWH(0, 1080, 240, 120);
+
+  /// Demo 幽灵手指图标边长。
+  static const double ghostSize = 130;
+
+  /// `Icons.touch_app` 指尖圆环中心在图标框内的相对位置（实测 140px 下为
+  /// (66.5, 43.5)）：手指必须按指尖对齐泡泡中心，否则孩子会照着去点空白处。
+  static const Offset ghostFingertipRatio = Offset(0.475, 0.311);
 }
 
 /// g3 泡泡轮流站：T3b 等待轮 → T1 出泡 → T2 有效戳 / T3 无效戳 → 下一回合。

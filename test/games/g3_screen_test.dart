@@ -74,4 +74,71 @@ void main() {
     expect(controller.paused, isFalse);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('g3 Demo：幽灵手指指尖落在泡泡可见圆内，泡泡爆裂后手指消失',
+      (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    env.audio.autoCompleteVoice = true;
+    final config = await env.loadConfig('g3') as G3Config;
+    final controller = G3Controller(
+      config: config,
+      level: config.levelById('L1'),
+      initialProgress: const GameProgress(levelId: 'L1'),
+      scheduler: env.scheduler,
+      audio: env.audio,
+      dataStore: env.dataStore,
+      progressStore: env.progressStore,
+      settings: env.settings,
+      random: Random(3),
+      onRoundFinished: () {},
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(env.resolver),
+        gameSchedulerProvider.overrideWithValue(env.scheduler),
+        gameAudioProvider.overrideWithValue(env.audio),
+      ],
+      child: MaterialApp(
+        home: GameStage(
+          child: G3Screen(
+            controller: controller,
+            phase: GamePhase.demo,
+          ),
+        ),
+      ),
+    ));
+    controller.startDemo(() {});
+    await flush();
+    env.scheduler.advance(const Duration(seconds: 1));
+    await tester.pump();
+    expect(controller.demoGhost, isTrue);
+    expect(controller.demoPopped, isFalse);
+
+    // MaterialIcons touch_app 的指尖圆环中心：140px 下实测 (66.5, 43.5)。
+    const fingertipRatio = Offset(0.475, 0.311);
+    // g3_bubble_full@2x.png：640px 图内可见圆直径 506px（alpha 包围盒 67..573）。
+    const visibleDiameterRatio = 506 / 640;
+    final bubbleRect = tester.getRect(find.byKey(const ValueKey('g3-bubble')));
+    final iconRect =
+        tester.getRect(find.byKey(const ValueKey('g3-demo-ghost')));
+    final fingertip = iconRect.topLeft +
+        Offset(iconRect.width * fingertipRatio.dx,
+            iconRect.height * fingertipRatio.dy);
+    final visibleRadius = bubbleRect.width * visibleDiameterRatio / 2;
+    expect(
+      (fingertip - bubbleRect.center).distance,
+      lessThanOrEqualTo(visibleRadius),
+      reason: '指尖必须落在泡泡可见圆内，否则会误导孩子去点空白处',
+    );
+
+    // 泡泡爆裂后手指不应继续指着空气。
+    env.scheduler.advance(const Duration(milliseconds: 800));
+    await tester.pump();
+    expect(controller.demoPopped, isTrue);
+    expect(find.byKey(const ValueKey('g3-bubble')), findsOneWidget);
+    expect(find.byKey(const ValueKey('g3-demo-ghost')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
 }
