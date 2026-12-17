@@ -415,7 +415,7 @@ lib/features/games/
 
 ### 6.3 g3 泡泡轮流站
 
-**布局**：顶部 0–20% 回合头像区（当前生效头像按 config `players` 顺序横排，均带 `g3_avatar_frame@2x.png` 圆形裁切，当前头像放大高亮；`cue` 含 `arrow` 时在当前头像旁显示程序绘制箭头）；中部 20–80% 泡泡运动区（背景 `bg` 即 `g3/bg_fallback_sky.jpg`）；底部 80–100% 计数条（10 格进度，按 `bubblesPerRound`）、左下角家长暂停热区（`Rect.fromLTWH(0, 1080, 240, 120)` 设计坐标，长按 3 秒）与暂停热区右侧的灰灰待机（`huihui_idle`，可点击重听当前回合语音）。
+**布局**：顶部 0–20% 回合头像区（当前生效头像按 config `players` 顺序横排，均带 `g3_avatar_frame@2x.png` 圆形裁切，当前头像放大高亮；`cue` 含 `arrow` 时在当前头像旁显示程序绘制箭头）；中部 20–80% 泡泡运动区（背景 `bg` 即 `g3/bg_fallback_sky.jpg`）；底部 80–100% 计数条（10 格进度，按 `bubblesPerRound`）、左下角家长暂停热区（`Rect.fromLTWH(0, 1080, 240, 120)` 设计坐标，长按 3 秒）与暂停热区上方、计数条左侧的年糕待机（`huihui_idle`，可点击重听当前回合语音，不遮挡计数条）。
 
 **回合与泡泡**：
 
