@@ -1,7 +1,23 @@
 /// 游戏配置公共接口。
 abstract class GameConfig {
   String get gameId;
-  List<String> get levelIds;
+  String get title;
+  List<GameModeCard> get modeCards;
+}
+
+/// 模式选择页卡片数据。
+class GameModeCard {
+  const GameModeCard({
+    required this.id,
+    required this.label,
+    required this.image,
+    this.voice = '',
+  });
+
+  final String id;
+  final String label;
+  final String image;
+  final String voice;
 }
 
 /// 表 5 家长设置默认模型（本期只读，无 UI）。
@@ -15,7 +31,6 @@ class GameSettings {
     this.demoVoiceEnabled = true,
     this.vocalConfirmButton = false,
     this.flowChartEnabled = true,
-    this.levelSelection = 'auto',
     this.givers = const [],
     this.reinforcers = const [],
     this.songGap = const {},
@@ -30,7 +45,6 @@ class GameSettings {
   final bool demoVoiceEnabled;
   final bool vocalConfirmButton;
   final bool flowChartEnabled;
-  final String levelSelection;
   final List<String> givers;
   final List<String> reinforcers;
   final Map<String, Object?> songGap;

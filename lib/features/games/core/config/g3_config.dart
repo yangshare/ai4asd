@@ -26,9 +26,12 @@ class G3Bubbles {
   final String pop;
 }
 
-class G3LevelConfig {
-  const G3LevelConfig({
+class G3ModeConfig {
+  const G3ModeConfig({
     required this.id,
+    required this.label,
+    required this.cardImage,
+    this.voice = '',
     required this.speed,
     required this.cue,
     required this.waitTurn,
@@ -38,6 +41,9 @@ class G3LevelConfig {
   });
 
   final String id;
+  final String label;
+  final String cardImage;
+  final String voice;
   final int speed;
   final String cue;
   final int waitTurn;
@@ -45,14 +51,17 @@ class G3LevelConfig {
   final int sway;
   final String demoVoice;
 
-  static G3LevelConfig fromJson(
+  static G3ModeConfig fromJson(
     Map<String, dynamic> json, {
     List<String>? issues,
     String prefix = '',
   }) {
     final r = ConfigReader(json, issues: issues, prefix: prefix);
-    return G3LevelConfig(
-      id: r.string('id', 'L1'),
+    return G3ModeConfig(
+      id: r.string('id', 'turn'),
+      label: r.string('label', '模式'),
+      cardImage: r.string('cardImage', ''),
+      voice: r.string('voice', ''),
       speed: r.integer('speed', 120, min: 1),
       cue: r.optionalString('cue', 'avatar+voice'),
       waitTurn: r.optionalInt('waitTurn', 0, min: 0),
@@ -93,6 +102,7 @@ const _defaultG3NoteSfx = <String>[
 class G3Config implements GameConfig {
   const G3Config({
     required this.gameId,
+    required this.title,
     required this.bubblesPerRound,
     required this.waitSongVoice,
     required this.waitSongSeconds,
@@ -101,11 +111,13 @@ class G3Config implements GameConfig {
     required this.bubbles,
     required this.noteSfx,
     required this.celebrationSfx,
-    required this.levels,
+    required this.modes,
   });
 
   @override
   final String gameId;
+  @override
+  final String title;
   final int bubblesPerRound;
   final String waitSongVoice;
   final int waitSongSeconds;
@@ -114,22 +126,31 @@ class G3Config implements GameConfig {
   final G3Bubbles bubbles;
   final List<String> noteSfx;
   final String celebrationSfx;
-  final List<G3LevelConfig> levels;
+  final List<G3ModeConfig> modes;
 
   @override
-  List<String> get levelIds => levels.map((l) => l.id).toList();
+  List<GameModeCard> get modeCards => [
+        for (final mode in modes)
+          GameModeCard(
+            id: mode.id,
+            label: mode.label,
+            image: mode.cardImage,
+            voice: mode.voice,
+          ),
+      ];
 
-  G3LevelConfig firstLevel() => levels.first;
+  G3ModeConfig firstMode() => modes.first;
 
-  G3LevelConfig levelById(String? id) {
-    for (final level in levels) {
-      if (level.id == id) return level;
+  G3ModeConfig modeById(String? id) {
+    for (final mode in modes) {
+      if (mode.id == id) return mode;
     }
-    return levels.first;
+    return modes.first;
   }
 
   static G3Config fallback() => const G3Config(
         gameId: 'g3',
+        title: '泡泡轮流站',
         bubblesPerRound: 10,
         waitSongVoice: 'voice_g3_song.wav',
         waitSongSeconds: 5,
@@ -144,14 +165,17 @@ class G3Config implements GameConfig {
         ),
         noteSfx: _defaultG3NoteSfx,
         celebrationSfx: 'sfx_firework.wav',
-        levels: [
-          G3LevelConfig(
-            id: 'L1',
-            speed: 120,
-            cue: 'avatar+voice+arrow',
+        modes: [
+          G3ModeConfig(
+            id: 'turn',
+            label: '轮流戳泡泡',
+            cardImage: 'ui_mode_g3_turn@2x.png',
+            voice: 'voice_mode_turn.wav',
+            speed: 200,
+            cue: 'avatar+voice',
             waitTurn: 0,
             avatars: 2,
-            sway: 40,
+            sway: 60,
             demoVoice: 'voice_g3_demo_turn.wav',
           ),
         ],
@@ -215,21 +239,22 @@ class G3Config implements GameConfig {
         .whereType<String>()
         .where((s) => s.isNotEmpty)
         .toList();
-    final levelsRaw = r.list('levels', const []);
-    final levels = <G3LevelConfig>[];
-    for (var i = 0; i < levelsRaw.length; i++) {
-      final v = levelsRaw[i];
+    final modesRaw = r.list('modes', const []);
+    final modes = <G3ModeConfig>[];
+    for (var i = 0; i < modesRaw.length; i++) {
+      final v = modesRaw[i];
       if (v is! Map<String, dynamic>) {
-        r.issue('levels[$i] 类型不符，已忽略');
+        r.issue('modes[$i] 类型不符，已忽略');
         continue;
       }
-      levels.add(
-        G3LevelConfig.fromJson(v, issues: out, prefix: 'levels[$i].'),
+      modes.add(
+        G3ModeConfig.fromJson(v, issues: out, prefix: 'modes[$i].'),
       );
     }
-    if (levels.isEmpty) r.issue('levels 为空，使用默认 L1');
+    if (modes.isEmpty) r.issue('modes 为空，使用默认 turn');
     return G3Config(
       gameId: r.optionalString('gameId', 'g3'),
+      title: r.string('title', '泡泡轮流站'),
       bubblesPerRound: r.integer('bubblesPerRound', 10, min: 1),
       waitSongVoice: r.string('waitSongVoice', 'voice_g3_song.wav'),
       waitSongSeconds: r.optionalInt('waitSongSeconds', 5, min: 0),
@@ -238,7 +263,7 @@ class G3Config implements GameConfig {
       bubbles: bubbles,
       noteSfx: noteSfx.isEmpty ? _defaultG3NoteSfx : noteSfx,
       celebrationSfx: r.string('celebrationSfx', 'sfx_firework.wav'),
-      levels: levels.isEmpty ? [fallback().levels.first] : levels,
+      modes: modes.isEmpty ? [fallback().modes.first] : modes,
     );
   }
 }

@@ -47,7 +47,7 @@ class G3Layout {
 class G3Controller extends ChangeNotifier {
   G3Controller({
     required this.config,
-    required this.level,
+    required this.mode,
     required this.scheduler,
     required this.audio,
     required this.dataStore,
@@ -57,7 +57,7 @@ class G3Controller extends ChangeNotifier {
   }) : random = random ?? math.Random();
 
   final G3Config config;
-  final G3LevelConfig level;
+  final G3ModeConfig mode;
   final GameScheduler scheduler;
   final GameAudio audio;
   final GameDataStore dataStore;
@@ -109,7 +109,7 @@ class G3Controller extends ChangeNotifier {
   List<G3Player> get activePlayers {
     final players = config.avatars.players;
     if (players.isEmpty) return const [];
-    final count = level.avatars.clamp(1, players.length).toInt();
+    final count = mode.avatars.clamp(1, players.length).toInt();
     return players.take(count).toList();
   }
 
@@ -135,7 +135,7 @@ class G3Controller extends ChangeNotifier {
     _bubbleAgeMs = 0;
     _tickTimer?.cancel();
     _tickTimer = null;
-    if (level.waitTurn > 0) {
+    if (mode.waitTurn > 0) {
       _state = G3State.waitTurn;
       notifyListeners();
       _playWaitSong(generation);
@@ -203,8 +203,8 @@ class G3Controller extends ChangeNotifier {
   void _updateBubble() {
     final age = _bubbleAgeMs / 1000.0;
     final x = G3Layout.motionCenterX +
-        level.sway * math.sin(2 * math.pi * age / 2.0);
-    final rising = G3Layout.spawnCenterY - level.speed * age;
+        mode.sway * math.sin(2 * math.pi * age / 2.0);
+    final rising = G3Layout.spawnCenterY - mode.speed * age;
     final double y;
     if (rising > G3Layout.minCenterY) {
       y = rising;
@@ -262,7 +262,7 @@ class G3Controller extends ChangeNotifier {
     final event = GameEvent(
       ts: formatGameTimestamp(now),
       game: 'g3',
-      level: level.id,
+      level: mode.id,
       trial: _count,
       stimulus: 'bubble',
       result: GameResult.independent,
@@ -344,7 +344,7 @@ class G3Controller extends ChangeNotifier {
     playDemoNarration(
       audio: audio,
       settings: settings,
-      voiceRef: level.demoVoice,
+      voiceRef: mode.demoVoice,
       isCurrent: () => _isDemoCurrent(generation),
       onDone: () => _startDemoAnimation(generation, onDone),
     );

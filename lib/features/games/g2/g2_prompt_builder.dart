@@ -24,7 +24,7 @@ class G2Prompt {
   final bool drag;
 }
 
-/// 由 g2 配置推导 L1–L5 指令题；不可用指令键（askVoices/askTexts 缺一）跳过。
+/// 由 g2 配置推导各模式指令题；不可用指令键（askVoices/askTexts 缺一）跳过。
 class G2PromptBuilder {
   G2PromptBuilder({required this.config, Random? random})
       : random = random ?? Random();
@@ -35,20 +35,20 @@ class G2PromptBuilder {
   bool _usable(String key) =>
       config.askVoices.containsKey(key) && config.askTexts.containsKey(key);
 
-  G2Prompt? build(G2LevelConfig level, {void Function(String)? onIssue}) {
-    switch (level.template) {
+  G2Prompt? build(G2ModeConfig mode, {void Function(String)? onIssue}) {
+    switch (mode.template) {
       case 'tap':
-        return _buildTap(level, onIssue);
+        return _buildTap(mode, onIssue);
       case 'putin_or_give':
-        return _buildPutinOrGive(level, onIssue);
+        return _buildPutinOrGive(mode, onIssue);
       case 'color':
-        return _buildColor(level, onIssue);
+        return _buildColor(mode, onIssue);
       case 'seq':
-        return _buildSeq(level, onIssue);
+        return _buildSeq(mode, onIssue);
       case 'category':
-        return _buildCategory(level, onIssue);
+        return _buildCategory(mode, onIssue);
       default:
-        onIssue?.call('g2 未知模板: ${level.template}');
+        onIssue?.call('g2 未知模板: ${mode.template}');
         return null;
     }
   }
@@ -101,7 +101,7 @@ class G2PromptBuilder {
     return null;
   }
 
-  G2Prompt? _buildTap(G2LevelConfig level, void Function(String)? onIssue) {
+  G2Prompt? _buildTap(G2ModeConfig mode, void Function(String)? onIssue) {
     final candidates = <G2Item>[];
     for (final item in config.items) {
       if (item.voiceKey.isEmpty) continue;
@@ -120,9 +120,9 @@ class G2PromptBuilder {
     final distractors = _pickDistractors(
       excludedLabels: [target],
       excludedIds: [target.id],
-      count: level.choices - 1,
+      count: mode.choices - 1,
     );
-    if (distractors.length < level.choices - 1) {
+    if (distractors.length < mode.choices - 1) {
       onIssue?.call('g2 tap 干扰项不足');
     }
     return _make(
@@ -131,13 +131,13 @@ class G2PromptBuilder {
       optionIds: [target.id, ...distractors],
       targetIds: [target.id],
       zone: null,
-      drag: level.drag,
+      drag: mode.drag,
       onIssue: onIssue,
     );
   }
 
   G2Prompt? _buildPutinOrGive(
-    G2LevelConfig level,
+    G2ModeConfig mode,
     void Function(String)? onIssue,
   ) {
     final candidates = <({G2Item item, String action, String key, String zone})>[];
@@ -170,7 +170,7 @@ class G2PromptBuilder {
     final distractors = _pickDistractors(
       excludedLabels: [chosen.item],
       excludedIds: [chosen.item.id],
-      count: level.choices - 1,
+      count: mode.choices - 1,
     );
     return _make(
       key: chosen.key,
@@ -178,12 +178,12 @@ class G2PromptBuilder {
       optionIds: [chosen.item.id, ...distractors],
       targetIds: [chosen.item.id],
       zone: chosen.zone,
-      drag: level.drag,
+      drag: mode.drag,
       onIssue: onIssue,
     );
   }
 
-  G2Prompt? _buildColor(G2LevelConfig level, void Function(String)? onIssue) {
+  G2Prompt? _buildColor(G2ModeConfig mode, void Function(String)? onIssue) {
     final candidates = <G2Item>[];
     for (final item in config.items) {
       final colorKey = item.colorKey;
@@ -205,7 +205,7 @@ class G2PromptBuilder {
     final distractors = _pickDistractors(
       excludedLabels: [target],
       excludedIds: [target.id],
-      count: level.choices - 1,
+      count: mode.choices - 1,
     );
     return _make(
       key: 'color_${target.colorKey}_${target.voiceKey}',
@@ -213,12 +213,12 @@ class G2PromptBuilder {
       optionIds: [target.id, ...distractors],
       targetIds: [target.id],
       zone: null,
-      drag: level.drag,
+      drag: mode.drag,
       onIssue: onIssue,
     );
   }
 
-  G2Prompt? _buildSeq(G2LevelConfig level, void Function(String)? onIssue) {
+  G2Prompt? _buildSeq(G2ModeConfig mode, void Function(String)? onIssue) {
     final seqKeys = config.askVoices.keys
         .where((key) => key.startsWith('seq_'))
         .toList()
@@ -250,7 +250,7 @@ class G2PromptBuilder {
     final distractors = _pickDistractors(
       excludedLabels: [chosen.a, chosen.b],
       excludedIds: [chosen.a.id, chosen.b.id],
-      count: max(0, level.choices - 2),
+      count: max(0, mode.choices - 2),
     );
     return _make(
       key: chosen.key,
@@ -258,13 +258,13 @@ class G2PromptBuilder {
       optionIds: [chosen.a.id, chosen.b.id, ...distractors],
       targetIds: [chosen.a.id, chosen.b.id],
       zone: 'basket',
-      drag: level.drag,
+      drag: mode.drag,
       onIssue: onIssue,
     );
   }
 
   G2Prompt? _buildCategory(
-    G2LevelConfig level,
+    G2ModeConfig mode,
     void Function(String)? onIssue,
   ) {
     final categories = <String>[];
@@ -297,7 +297,7 @@ class G2PromptBuilder {
     final rest = config.items.where((item) => !chosen.contains(item)).toList()
       ..shuffle(random);
     for (final item in rest) {
-      if (chosen.length >= level.choices) break;
+      if (chosen.length >= mode.choices) break;
       chosen.add(item);
     }
     final targetIds = chosen
@@ -310,7 +310,7 @@ class G2PromptBuilder {
       optionIds: chosen.map((e) => e.id).toList(),
       targetIds: targetIds,
       zone: 'huihui',
-      drag: level.drag,
+      drag: mode.drag,
       onIssue: onIssue,
     );
   }

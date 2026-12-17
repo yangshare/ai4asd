@@ -10,15 +10,15 @@ import '../support/game_test_support.dart';
 
 Future<G3Controller> _make(
   GameTestEnv env, {
-  String levelId = 'L1',
+  String modeId = 'turn',
   GameSettings settings = const GameSettings(),
   void Function()? onFinished,
 }) async {
   final config = await env.loadConfig('g3') as G3Config;
-  final level = config.levelById(levelId);
+  final mode = config.modeById(modeId);
   return G3Controller(
     config: config,
-    level: level,
+    mode: mode,
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
@@ -39,7 +39,7 @@ void main() {
     expect(c.state, G3State.spawning);
     expect(c.bubbleCenter, isNotNull);
 
-    env.scheduler.advance(const Duration(milliseconds: 600));
+    env.scheduler.advance(const Duration(milliseconds: 300));
     expect(c.state, G3State.spawning);
     c.tapAt(c.bubbleCenter!);
     expect(c.wobbleToken, 1);
@@ -56,7 +56,7 @@ void main() {
     expect(c.count, 1);
     final event = env.todayEvents.single;
     expect(event.game, 'g3');
-    expect(event.level, 'L1');
+    expect(event.level, 'turn');
     expect(event.trial, 1);
     expect(event.stimulus, 'bubble');
     expect(event.result.name, 'independent');
@@ -83,7 +83,7 @@ void main() {
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
     var finished = 0;
-    final c = await _make(env, levelId: 'L2', onFinished: () => finished++);
+    final c = await _make(env, modeId: 'turn', onFinished: () => finished++);
     addTearDown(c.dispose);
     c.startTrial();
     for (var i = 0; i < 10; i++) {
@@ -112,10 +112,10 @@ void main() {
     expect(env.audio.sfxLog, contains('sfx_firework.wav'));
   });
 
-  test('L3 等待轮短歌锁输入，L4 三名头像依次轮换', () async {
+  test('three 等待轮短歌锁输入，三名头像依次轮换', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L4');
+    final c = await _make(env, modeId: 'three');
     addTearDown(c.dispose);
     expect(c.activePlayers.map((p) => p.name).toList(),
         ['宝宝', '妈妈', '爸爸']);
@@ -196,7 +196,7 @@ void main() {
   test('点灰灰重听：等待轮重播短歌，turnVoice 为空忽略', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L3');
+    final c = await _make(env, modeId: 'wait');
     addTearDown(c.dispose);
     c.startTrial();
     expect(c.state, G3State.waitTurn);
@@ -216,7 +216,7 @@ void main() {
   test('等待轮中段重播短歌：旧短歌被打断不提前出泡，重播播完才进 T1', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L3');
+    final c = await _make(env, modeId: 'wait');
     addTearDown(c.dispose);
     c.startTrial();
     expect(c.state, G3State.waitTurn);
@@ -250,7 +250,7 @@ void main() {
   test('等待轮开头 50ms 内重播：旧 future 完成不提前出泡，重播播完才进 T1', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L3');
+    final c = await _make(env, modeId: 'wait');
     addTearDown(c.dispose);
     c.startTrial();
     expect(c.state, G3State.waitTurn);
@@ -276,7 +276,7 @@ void main() {
   test('等待轮短歌 future 挂起时按 waitSongSeconds 兜底出泡', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L3');
+    final c = await _make(env, modeId: 'wait');
     addTearDown(c.dispose);
     c.startTrial();
     expect(c.state, G3State.waitTurn);
@@ -298,7 +298,7 @@ void main() {
   test('Demo：先播讲解再演示幽灵戳泡泡，3 秒后回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L1');
+    final c = await _make(env, modeId: 'turn');
     addTearDown(c.dispose);
     var done = 0;
     c.startDemo(() => done++);
@@ -330,7 +330,7 @@ void main() {
     addTearDown(env.dispose);
     final c = await _make(
       env,
-      levelId: 'L3',
+      modeId: 'wait',
       settings: const GameSettings(demoVoiceEnabled: false),
     );
     addTearDown(c.dispose);
@@ -347,7 +347,7 @@ void main() {
   test('Demo 讲解期间取消不启动动画不回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L3');
+    final c = await _make(env, modeId: 'wait');
     addTearDown(c.dispose);
     var done = 0;
     c.startDemo(() => done++);

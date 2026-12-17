@@ -29,7 +29,7 @@ enum G5State {
 class G5Controller extends ChangeNotifier {
   G5Controller({
     required this.config,
-    required this.level,
+    required this.mode,
     required this.scheduler,
     required this.audio,
     required this.dataStore,
@@ -39,7 +39,7 @@ class G5Controller extends ChangeNotifier {
   }) : random = random ?? Random();
 
   final G5Config config;
-  final G5LevelConfig level;
+  final G5ModeConfig mode;
   final GameScheduler scheduler;
   final GameAudio audio;
   final GameDataStore dataStore;
@@ -83,7 +83,7 @@ class G5Controller extends ChangeNotifier {
   bool _demoHintPulse = false;
   bool _demoCallFrame = false;
 
-  bool get isAMode => level.mode == 'A';
+  bool get isAMode => mode.kind == 'A';
   G5State get state => _state;
   List<G5Animal> get activeAnimals => _activeAnimals;
   Set<String> get completedAnimalIds => _completedAnimalIds;
@@ -234,7 +234,7 @@ class G5Controller extends ChangeNotifier {
     _showPraiseHint = false;
     notifyListeners();
     _timer?.cancel();
-    _timer = scheduler.schedule(Duration(seconds: level.wait), () {
+    _timer = scheduler.schedule(Duration(seconds: mode.wait), () {
       if (_disposed || generation != _generation || _state != G5State.a3) {
         return;
       }
@@ -332,7 +332,7 @@ class G5Controller extends ChangeNotifier {
     final event = GameEvent(
       ts: formatGameTimestamp(scheduler.now()),
       game: 'g5',
-      level: level.id,
+      level: mode.id,
       trial: _aTrialNumber,
       stimulus: animal.id,
       result: result,
@@ -381,7 +381,7 @@ class G5Controller extends ChangeNotifier {
   }
 
   List<int> _computePausePositions(G5SongLine line) {
-    final gapPerLine = level.gapPerLine;
+    final gapPerLine = mode.gapPerLine;
     if (gapPerLine <= 0) return const [];
     final raw = config.gapPositionsFor(gapPerLine);
     final length = line.text.length;
@@ -614,7 +614,7 @@ class G5Controller extends ChangeNotifier {
     final event = GameEvent(
       ts: formatGameTimestamp(scheduler.now()),
       game: 'g5',
-      level: level.id,
+      level: mode.id,
       trial: _bTrialNumber,
       stimulus: stimulus,
       result: result,
@@ -654,7 +654,7 @@ class G5Controller extends ChangeNotifier {
     playDemoNarration(
       audio: audio,
       settings: settings,
-      voiceRef: level.demoVoice,
+      voiceRef: mode.demoVoice,
       isCurrent: () => _isDemoCurrent(generation),
       onDone: () => _startDemoAnimation(generation, onDone),
     );

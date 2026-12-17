@@ -19,7 +19,7 @@ import 'g3_controller.dart';
 class G3Runtime implements GameRuntime {
   G3Runtime({
     required G3Config config,
-    required G3LevelConfig level,
+    required G3ModeConfig mode,
     required GameScheduler scheduler,
     required GameAudio audio,
     required GameDataStore dataStore,
@@ -28,7 +28,7 @@ class G3Runtime implements GameRuntime {
     required VoidCallback onRoundFinished,
   }) : controller = G3Controller(
           config: config,
-          level: level,
+          mode: mode,
           scheduler: scheduler,
           audio: audio,
           dataStore: dataStore,
@@ -80,7 +80,7 @@ class G3Screen extends StatelessWidget {
     final players = c.activePlayers;
     final bubbleCenter = demo ? c.demoBubble : c.bubbleCenter;
     final showPop = demo ? c.demoPopped : c.state == G3State.popping;
-    final arrow = c.level.cue.contains('arrow');
+    final arrow = c.mode.cue.contains('arrow');
     return TickerMode(
       enabled: !c.paused,
       child: GameScene(

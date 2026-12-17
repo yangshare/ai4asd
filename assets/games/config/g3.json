@@ -1,5 +1,6 @@
 {
   "gameId": "g3",
+  "title": "泡泡轮流站",
   "bubblesPerRound": 10,
   "waitSongVoice": "voice_g3_song.wav",
   "waitSongSeconds": 5,
@@ -41,43 +42,10 @@
     "sfx_bubble_note_05.wav"
   ],
   "celebrationSfx": "sfx_firework.wav",
-  "levels": [
-    {
-      "id": "L1",
-      "speed": 120,
-      "cue": "avatar+voice+arrow",
-      "waitTurn": 0,
-      "avatars": 2,
-      "sway": 40,
-      "demoVoice": "voice_g3_demo_turn.wav"
-    },
-    {
-      "id": "L2",
-      "speed": 200,
-      "cue": "avatar+voice",
-      "waitTurn": 0,
-      "avatars": 2,
-      "sway": 60,
-      "demoVoice": "voice_g3_demo_turn.wav"
-    },
-    {
-      "id": "L3",
-      "speed": 200,
-      "cue": "avatar+voice",
-      "waitTurn": 5,
-      "avatars": 2,
-      "sway": 70,
-      "demoVoice": "voice_g3_demo_wait.wav"
-    },
-    {
-      "id": "L4",
-      "speed": 200,
-      "cue": "avatar+voice",
-      "waitTurn": 5,
-      "avatars": 3,
-      "sway": 80,
-      "demoVoice": "voice_g3_demo_wait.wav"
-    }
+  "modes": [
+    { "id": "turn", "label": "轮流戳泡泡", "cardImage": "ui_mode_g3_turn@2x.png", "voice": "voice_mode_turn.wav", "speed": 200, "cue": "avatar+voice", "waitTurn": 0, "avatars": 2, "sway": 60, "demoVoice": "voice_g3_demo_turn.wav" },
+    { "id": "wait", "label": "等一等", "cardImage": "ui_mode_g3_wait@2x.png", "voice": "voice_mode_wait.wav", "speed": 200, "cue": "avatar+voice", "waitTurn": 5, "avatars": 2, "sway": 70, "demoVoice": "voice_g3_demo_wait.wav" },
+    { "id": "three", "label": "三个人轮流", "cardImage": "ui_mode_g3_three@2x.png", "voice": "voice_mode_three.wav", "speed": 200, "cue": "avatar+voice", "waitTurn": 5, "avatars": 3, "sway": 80, "demoVoice": "voice_g3_demo_wait.wav" }
   ],
   "bg": "g3/bg_fallback_sky.jpg"
 }

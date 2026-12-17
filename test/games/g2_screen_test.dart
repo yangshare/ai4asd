@@ -44,31 +44,31 @@ Offset _designToGlobal(WidgetTester tester, Offset point) {
       );
 }
 
-/// 找一个 L5 类别题：至少 2 个正确目标（targetIds.first 之外还有可选正确项）。
+/// 找一个 category 类别题：至少 2 个正确目标（targetIds.first 之外还有可选正确项）。
 ({int seed, G2Prompt prompt}) _findCategoryPrompt(G2Config config) {
-  final level = config.levelById('L5');
+  final mode = config.modeById('category');
   for (var seed = 0; seed < 200; seed++) {
     final prompt = G2PromptBuilder(config: config, random: Random(seed))
-        .build(level);
+        .build(mode);
     if (prompt != null &&
         prompt.action == 'category' &&
         prompt.targetIds.length >= 2) {
       return (seed: seed, prompt: prompt);
     }
   }
-  throw StateError('未找到含多个正确目标的 L5 类别题');
+  throw StateError('未找到含多个正确目标的 category 类别题');
 }
 
 Future<G2Controller> _pumpG2Screen(
   WidgetTester tester,
   GameTestEnv env,
   G2Config config, {
-  required String levelId,
+  required String modeId,
   required int seed,
 }) async {
   final controller = G2Controller(
     config: config,
-    level: config.levelById(levelId),
+    mode: config.modeById(modeId),
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
@@ -115,7 +115,7 @@ void main() {
     final config = await env.loadConfig('g2') as G2Config;
     final controller = G2Controller(
       config: config,
-      level: config.levelById('L1'),
+      mode: config.modeById('tap'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -152,14 +152,14 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g2 屏幕：L2 拖拽物品到目标区命中', (tester) async {
+  testWidgets('g2 屏幕：putin 拖拽物品到目标区命中', (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
     final config = await env.loadConfig('g2') as G2Config;
     final controller = G2Controller(
       config: config,
-      level: config.levelById('L2'),
+      mode: config.modeById('putin'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -212,7 +212,7 @@ void main() {
     final config = await env.loadConfig('g2') as G2Config;
     final controller = G2Controller(
       config: config,
-      level: config.levelById('L2'),
+      mode: config.modeById('putin'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -282,7 +282,7 @@ void main() {
     final config = await env.loadConfig('g2') as G2Config;
     final controller = G2Controller(
       config: config,
-      level: config.levelById('L1'),
+      mode: config.modeById('tap'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -333,7 +333,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g2 演示：L4 顺序题幽灵手指先后指向两件目标物品', (tester) async {
+  testWidgets('g2 演示：seq 顺序题幽灵手指先后指向两件目标物品', (tester) async {
     tester.view.physicalSize = const Size(1920, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
@@ -345,7 +345,7 @@ void main() {
     final config = await env.loadConfig('g2') as G2Config;
     final controller = G2Controller(
       config: config,
-      level: config.levelById('L4'),
+      mode: config.modeById('seq'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -411,7 +411,7 @@ void main() {
     final config = await env.loadConfig('g2') as G2Config;
     final controller = G2Controller(
       config: config,
-      level: config.levelById('L2'),
+      mode: config.modeById('putin'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -461,7 +461,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g2 屏幕：L5 类别题拖对物品后留在年糕处缩小、不重播飞入也不飞回',
+  testWidgets('g2 屏幕：category 类别题拖对物品后留在年糕处缩小、不重播飞入也不飞回',
       (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
@@ -472,7 +472,7 @@ void main() {
       tester,
       env,
       config,
-      levelId: 'L5',
+      modeId: 'category',
       seed: found.seed,
     );
     final prompt = controller.prompt!;
@@ -528,7 +528,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g2 屏幕：L5 类别题点选正确物品后飞入年糕下半身并缩小',
+  testWidgets('g2 屏幕：category 类别题点选正确物品后飞入年糕下半身并缩小',
       (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
@@ -539,7 +539,7 @@ void main() {
       tester,
       env,
       config,
-      levelId: 'L5',
+      modeId: 'category',
       seed: found.seed,
     );
     final prompt = controller.prompt!;
@@ -585,7 +585,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g2 屏幕：L4 顺序题最后一步拖入篮子后物品留在篮子且不重播飞入',
+  testWidgets('g2 屏幕：seq 顺序题最后一步拖入篮子后物品留在篮子且不重播飞入',
       (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
@@ -595,7 +595,7 @@ void main() {
       tester,
       env,
       config,
-      levelId: 'L4',
+      modeId: 'seq',
       seed: 3,
     );
     final prompt = controller.prompt!;

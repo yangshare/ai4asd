@@ -1,19 +1,75 @@
 {
   "gameId": "g2",
+  "title": "听指令小管家",
   "trialsPerRound": 4,
   "retryVoice": "voice_g2_retry_01.wav",
   "bg": "g2/bg/g2_bg_room.jpg",
   "containers": [
-    { "id": "basket", "label": "篮子", "photo": "g2/containers/g2_container_basket@2x.png" }
+    {
+      "id": "basket",
+      "label": "篮子",
+      "photo": "g2/containers/g2_container_basket@2x.png"
+    }
   ],
-  "huihuiTarget": { "label": "年糕", "useCharacter": true },
+  "huihuiTarget": {
+    "label": "年糕",
+    "useCharacter": true
+  },
   "items": [
-    { "id": "apple_red", "label": "苹果", "color": "红色", "category": "eat", "photo": "g2/items/g2_item_apple_red_normal@2x.png" },
-    { "id": "apple_green", "label": "苹果", "color": "绿色", "category": "eat", "photo": "g2/items/g2_item_apple_green_normal@2x.png" },
-    { "id": "banana_yellow", "label": "香蕉", "color": "黄色", "category": "eat", "photo": "g2/items/g2_item_banana_yellow_normal@2x.png" },
-    { "id": "car_blue", "label": "小汽车", "color": "蓝色", "category": "toy", "photo": "g2/items/g2_item_car_blue_normal@2x.png" },
-    { "id": "ball_red", "label": "皮球", "color": "红色", "category": "toy", "photo": "g2/items/g2_item_ball_red_normal@2x.png" },
-    { "id": "block_colorful", "label": "积木", "color": "彩色", "category": "toy", "photo": "g2/items/g2_item_block_colorful_normal@2x.png" }
+    {
+      "id": "apple_red",
+      "label": "苹果",
+      "color": "红色",
+      "category": "eat",
+      "photo": "g2/items/g2_item_apple_red_normal@2x.png",
+      "voiceKey": "apple",
+      "colorKey": "red"
+    },
+    {
+      "id": "apple_green",
+      "label": "苹果",
+      "color": "绿色",
+      "category": "eat",
+      "photo": "g2/items/g2_item_apple_green_normal@2x.png",
+      "voiceKey": "apple",
+      "colorKey": "green"
+    },
+    {
+      "id": "banana_yellow",
+      "label": "香蕉",
+      "color": "黄色",
+      "category": "eat",
+      "photo": "g2/items/g2_item_banana_yellow_normal@2x.png",
+      "voiceKey": "banana",
+      "colorKey": "yellow"
+    },
+    {
+      "id": "car_blue",
+      "label": "小汽车",
+      "color": "蓝色",
+      "category": "toy",
+      "photo": "g2/items/g2_item_car_blue_normal@2x.png",
+      "voiceKey": "car",
+      "colorKey": "blue"
+    },
+    {
+      "id": "ball_red",
+      "label": "皮球",
+      "color": "红色",
+      "category": "toy",
+      "photo": "g2/items/g2_item_ball_red_normal@2x.png",
+      "voiceKey": "ball",
+      "colorKey": "red"
+    },
+    {
+      "id": "block_colorful",
+      "label": "积木",
+      "color": "彩色",
+      "category": "toy",
+      "photo": "g2/items/g2_item_block_colorful_normal@2x.png",
+      "voiceKey": "block",
+      "colorKey": "colorful"
+    }
   ],
   "askVoices": {
     "tap_apple": "voice_g2_ask_tap_apple.wav",
@@ -34,11 +90,30 @@
     "cat_eat": "voice_g2_ask_cat_eat.wav",
     "cat_toy": "voice_g2_ask_cat_toy.wav"
   },
-  "levels": [
-    { "id": "L1", "template": "tap", "choices": 2, "drag": false },
-    { "id": "L2", "template": "putin_or_give", "choices": 3, "drag": true },
-    { "id": "L3", "template": "color", "choices": 3, "drag": false },
-    { "id": "L4", "template": "seq", "choices": 3, "drag": true },
-    { "id": "L5", "template": "category", "choices": 4, "drag": true }
-  ]
+  "modes": [
+    { "id": "tap", "label": "点一点", "cardImage": "ui_mode_g2_tap@2x.png", "voice": "voice_mode_tap.wav", "template": "tap", "choices": 2, "drag": false, "demoVoice": "voice_g2_demo_tap.wav" },
+    { "id": "putin", "label": "放一放", "cardImage": "ui_mode_g2_putin@2x.png", "voice": "voice_mode_putin.wav", "template": "putin_or_give", "choices": 3, "drag": true, "demoVoice": "voice_g2_demo_putin.wav" },
+    { "id": "color", "label": "看颜色", "cardImage": "ui_mode_g2_color@2x.png", "voice": "voice_mode_color.wav", "template": "color", "choices": 3, "drag": false, "demoVoice": "voice_g2_demo_color.wav" },
+    { "id": "seq", "label": "按顺序", "cardImage": "ui_mode_g2_seq@2x.png", "voice": "voice_mode_seq.wav", "template": "seq", "choices": 3, "drag": true, "demoVoice": "voice_g2_demo_seq.wav" },
+    { "id": "category", "label": "分分类", "cardImage": "ui_mode_g2_category@2x.png", "voice": "voice_mode_category.wav", "template": "category", "choices": 4, "drag": true, "demoVoice": "voice_g2_demo_category.wav" }
+  ],
+  "askTexts": {
+    "tap_apple": "点苹果",
+    "tap_banana": "点香蕉",
+    "tap_car": "点小汽车",
+    "tap_ball": "点皮球",
+    "tap_block": "点积木",
+    "putin_apple": "把苹果放进篮子",
+    "putin_ball": "把皮球放进篮子",
+    "give_car": "把小汽车给年糕",
+    "give_block": "把积木给年糕",
+    "color_red_apple": "红色的苹果",
+    "color_green_apple": "绿色的苹果",
+    "color_yellow_banana": "黄色的香蕉",
+    "color_blue_car": "蓝色的小汽车",
+    "seq_apple_banana": "先放苹果，再放香蕉",
+    "seq_car_ball": "先放小汽车，再放皮球",
+    "cat_eat": "把吃的东西给年糕",
+    "cat_toy": "把玩的东西给年糕"
+  }
 }

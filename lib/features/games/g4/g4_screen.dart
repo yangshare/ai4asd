@@ -17,7 +17,7 @@ import 'g4_controller.dart';
 class G4Runtime implements GameRuntime {
   G4Runtime({
     required G4Config config,
-    required G4LevelConfig level,
+    required G4ModeConfig mode,
     required GameScheduler scheduler,
     required GameAudio audio,
     required GameDataStore dataStore,
@@ -26,7 +26,7 @@ class G4Runtime implements GameRuntime {
     required VoidCallback onRoundFinished,
   }) : controller = G4Controller(
           config: config,
-          level: level,
+          mode: mode,
           scheduler: scheduler,
           audio: audio,
           dataStore: dataStore,
@@ -264,7 +264,7 @@ class _G4ScreenState extends State<G4Screen> {
     final food = c.selectedFood ??
         (c.config.foods.isEmpty ? null : c.config.foods.first);
     if (food == null) return const [];
-    final l1 = c.level.mode == 'single_click_all';
+    final l1 = c.mode.kind == 'single_click_all';
     return [
       Positioned.fromRect(
         rect: G4Layout.foodCardRect,
@@ -301,7 +301,7 @@ class _G4ScreenState extends State<G4Screen> {
   }
 
   List<Widget> _cookScene() {
-    final l1 = c.level.mode == 'single_click_all';
+    final l1 = c.mode.kind == 'single_click_all';
     final snapped = c.potSnapped || c.cooking;
     final potTopLeft = snapped
         ? Offset(
@@ -440,7 +440,7 @@ class _G4ScreenState extends State<G4Screen> {
   }
 
   List<Widget> _blowScene() {
-    final l1 = c.level.mode == 'single_click_all';
+    final l1 = c.mode.kind == 'single_click_all';
     return [
       if (c.selectedFood != null)
         Positioned.fromRect(
@@ -505,7 +505,7 @@ class _G4ScreenState extends State<G4Screen> {
   }
 
   List<Widget> _feedScene() {
-    final l1 = c.level.mode == 'single_click_all';
+    final l1 = c.mode.kind == 'single_click_all';
     final food = c.selectedFood;
     final photo = food?.photo ?? '';
     final topLeft = G4Layout.foodCardRect.topLeft + _feedDragDelta;

@@ -23,7 +23,7 @@ void main() {
     final config = await env.loadConfig('g5') as G5Config;
     final controller = G5Controller(
       config: config,
-      level: config.levelById('L1'),
+      mode: config.modeById('animals'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -72,7 +72,7 @@ void main() {
     final config = await env.loadConfig('g5') as G5Config;
     final controller = G5Controller(
       config: config,
-      level: config.levelById('L3'),
+      mode: config.modeById('song'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -131,7 +131,7 @@ void main() {
         as G5Config;
     final controller = G5Controller(
       config: config,
-      level: config.levelById('L1'),
+      mode: config.modeById('animals'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -175,7 +175,7 @@ void main() {
     final config = await env.loadConfig('g5') as G5Config;
     final controller = G5Controller(
       config: config,
-      level: config.levelById('L3'),
+      mode: config.modeById('song'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,

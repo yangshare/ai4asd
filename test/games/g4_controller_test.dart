@@ -11,15 +11,15 @@ import '../support/game_test_support.dart';
 
 Future<G4Controller> _make(
   GameTestEnv env, {
-  String levelId = 'L1',
+  String modeId = 'click',
   GameSettings settings = const GameSettings(),
   void Function()? onFinished,
 }) async {
   final config = await env.loadConfig('g4') as G4Config;
-  final level = config.levelById(levelId);
+  final mode = config.modeById(modeId);
   return G4Controller(
     config: config,
-    level: level,
+    mode: mode,
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
@@ -76,11 +76,11 @@ void _toFeed(GameTestEnv env, G4Controller c) {
 }
 
 void main() {
-  test('L1 五步全单击，事件 5 条并回调一次', () async {
+  test('click 五步全单击，事件 5 条并回调一次', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     var finished = 0;
-    final c = await _make(env, levelId: 'L1', onFinished: () => finished++);
+    final c = await _make(env, modeId: 'click', onFinished: () => finished++);
     addTearDown(c.dispose);
     c.startTrial();
     expect(c.step, G4Step.select);
@@ -109,7 +109,7 @@ void main() {
   test('startTrial 前调用 selectFood 被忽略，不抛空断言', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L2');
+    final c = await _make(env, modeId: 'full');
     addTearDown(c.dispose);
     c.selectFood('fish');
     expect(c.step, G4Step.select);
@@ -121,10 +121,10 @@ void main() {
     expect(c.selectedFood?.id, 'fish');
   });
 
-  test('L2 切线：79% 带内失败、80% 带内成功且行程达标', () async {
+  test('full 切线：79% 带内失败、80% 带内成功且行程达标', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L2');
+    final c = await _make(env, modeId: 'full');
     addTearDown(c.dispose);
     _toCut(env, c);
     _performCut(c, inBand: 79, total: 100);
@@ -136,10 +136,10 @@ void main() {
     expect(env.todayEvents.last.stimulus, 'cut');
   });
 
-  test('L2 拖锅：外扩 20% 外回弹不算错；命中后 boilSeconds 进度条完成', () async {
+  test('full 拖锅：外扩 20% 外回弹不算错；命中后 boilSeconds 进度条完成', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L2');
+    final c = await _make(env, modeId: 'full');
     addTearDown(c.dispose);
     _toCook(env, c);
     c.endPotDrop(const Offset(100, 100));
@@ -157,10 +157,10 @@ void main() {
         ['select', 'cut', 'cook']);
   });
 
-  test('L2 吹气：长按 1500ms 填满；松手 0.5 倍回落不清零，再按继续', () async {
+  test('full 吹气：长按 1500ms 填满；松手 0.5 倍回落不清零，再按继续', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L2');
+    final c = await _make(env, modeId: 'full');
     addTearDown(c.dispose);
     _toBlow(env, c);
     c.startBlowHold();
@@ -177,11 +177,11 @@ void main() {
         ['select', 'cut', 'cook', 'blow']);
   });
 
-  test('L2 喂食：嘴部区域外回弹；命中完成流程', () async {
+  test('full 喂食：嘴部区域外回弹；命中完成流程', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     var finished = 0;
-    final c = await _make(env, levelId: 'L2', onFinished: () => finished++);
+    final c = await _make(env, modeId: 'full', onFinished: () => finished++);
     addTearDown(c.dispose);
     _toFeed(env, c);
     c.endFeedDrop(const Offset(100, 100));
@@ -198,10 +198,10 @@ void main() {
     expect(env.audio.sfxLog, containsAll(['sfx_chomp.wav', 'sfx_purr.wav', 'sfx_heart.wav']));
   });
 
-  test('L3 步骤 1 听指令选：错点仅晃动且 result/prompt 标记 prompted/1', () async {
+  test('listen 步骤 1 听指令选：错点仅晃动且 result/prompt 标记 prompted/1', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L3');
+    final c = await _make(env, modeId: 'listen');
     addTearDown(c.dispose);
     c.startTrial();
     expect(c.step1CueVisible, isTrue);
@@ -234,11 +234,11 @@ void main() {
     expect(events.skip(1).every((e) => e.prompt == 0), isTrue);
   });
 
-  test('L4 flowChart half_then_off：步骤 1–2 显示，步骤 3 起隐藏；step1Cue=false',
+  test('flow flowChart half_then_off：步骤 1–2 显示，步骤 3 起隐藏；step1Cue=false',
       () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L4');
+    final c = await _make(env, modeId: 'flow');
     addTearDown(c.dispose);
     c.startTrial();
     expect(c.step1CueVisible, isFalse);
@@ -261,7 +261,7 @@ void main() {
   test('Demo：先播讲解再点亮流程图标与食物脉冲，4 秒后回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L2');
+    final c = await _make(env, modeId: 'full');
     addTearDown(c.dispose);
     var done = 0;
     c.startDemo(() => done++);
@@ -295,7 +295,7 @@ void main() {
     addTearDown(env.dispose);
     final c = await _make(
       env,
-      levelId: 'L3',
+      modeId: 'listen',
       settings: const GameSettings(demoVoiceEnabled: false),
     );
     addTearDown(c.dispose);
@@ -312,7 +312,7 @@ void main() {
   test('Demo 讲解期间取消不启动动画不回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L3');
+    final c = await _make(env, modeId: 'listen');
     addTearDown(c.dispose);
     var done = 0;
     c.startDemo(() => done++);

@@ -28,12 +28,12 @@ List<double> _bodyTransform(WidgetTester tester) {
 Future<G1Controller> _pumpG1Demo(
   WidgetTester tester,
   GameTestEnv env,
-  String levelId,
+  String modeId,
 ) async {
   final config = await env.loadConfig('g1') as G1Config;
   final controller = G1Controller(
     config: config,
-    level: config.levelById(levelId),
+    mode: config.modeById(modeId),
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
@@ -65,7 +65,7 @@ void main() {
     final config = await env.loadConfig('g1') as G1Config;
     final controller = G1Controller(
       config: config,
-      level: config.levelById('L1'),
+      mode: config.modeById('pick'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -115,7 +115,7 @@ void main() {
     final config = await env.loadConfig('g1') as G1Config;
     final controller = G1Controller(
       config: config,
-      level: config.levelById('L1'),
+      mode: config.modeById('pick'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -167,10 +167,10 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g1 Demo：L4 沙漏在 Demo 全程可见', (tester) async {
+  testWidgets('g1 Demo：wait 沙漏在 Demo 全程可见', (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final controller = await _pumpG1Demo(tester, env, 'L4');
+    final controller = await _pumpG1Demo(tester, env, 'wait');
     controller.startDemo(() {});
     await tester.pump();
     expect(find.byKey(const ValueKey('g1-hourglass')), findsOneWidget);
@@ -181,10 +181,10 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g1 Demo：L5 显示 2 张物品卡 + 不要卡共 3 张', (tester) async {
+  testWidgets('g1 Demo：no 显示 2 张物品卡 + 不要卡共 3 张', (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final controller = await _pumpG1Demo(tester, env, 'L5');
+    final controller = await _pumpG1Demo(tester, env, 'no');
     controller.startDemo(() {});
     await tester.pump();
     expect(find.byKey(const ValueKey('g1-option-no')), findsOneWidget);

@@ -63,7 +63,7 @@ class G2Layout {
 class G2Controller extends ChangeNotifier {
   G2Controller({
     required this.config,
-    required this.level,
+    required this.mode,
     required this.scheduler,
     required this.audio,
     required this.dataStore,
@@ -75,7 +75,7 @@ class G2Controller extends ChangeNotifier {
   }
 
   final G2Config config;
-  final G2LevelConfig level;
+  final G2ModeConfig mode;
   final GameScheduler scheduler;
   final GameAudio audio;
   final GameDataStore dataStore;
@@ -171,9 +171,9 @@ class G2Controller extends ChangeNotifier {
   }
 
   void _startTrial() {
-    final prompt = _builder.build(level, onIssue: _log);
+    final prompt = _builder.build(mode, onIssue: _log);
     if (prompt == null) {
-      _log('g2 无法为 ${level.id} 生成题目');
+      _log('g2 无法为 ${mode.id} 生成题目');
       onRoundFinished();
       return;
     }
@@ -368,7 +368,7 @@ class G2Controller extends ChangeNotifier {
     final event = GameEvent(
       ts: formatGameTimestamp(now),
       game: 'g2',
-      level: level.id,
+      level: mode.id,
       trial: _trial,
       stimulus: p.key,
       result: result,
@@ -403,7 +403,7 @@ class G2Controller extends ChangeNotifier {
     cancelDemo();
     _demoActive = true;
     final generation = ++_demoGeneration;
-    final prompt = _builder.build(level, onIssue: _log);
+    final prompt = _builder.build(mode, onIssue: _log);
     _demoPrompt = prompt;
     _demoShowGhost = false;
     _demoGhostStep = 0;
@@ -411,7 +411,7 @@ class G2Controller extends ChangeNotifier {
     playDemoNarration(
       audio: audio,
       settings: settings,
-      voiceRef: level.demoVoice,
+      voiceRef: mode.demoVoice,
       isCurrent: () => _isDemoCurrent(generation),
       onDone: () => _startDemoAnimation(generation, prompt, onDone),
     );

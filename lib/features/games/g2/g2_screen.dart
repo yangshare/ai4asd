@@ -18,7 +18,7 @@ import 'g2_prompt_builder.dart';
 class G2Runtime implements GameRuntime {
   G2Runtime({
     required G2Config config,
-    required G2LevelConfig level,
+    required G2ModeConfig mode,
     required GameScheduler scheduler,
     required GameAudio audio,
     required GameDataStore dataStore,
@@ -27,7 +27,7 @@ class G2Runtime implements GameRuntime {
     required VoidCallback onRoundFinished,
   }) : controller = G2Controller(
           config: config,
-          level: level,
+          mode: mode,
           scheduler: scheduler,
           audio: audio,
           dataStore: dataStore,

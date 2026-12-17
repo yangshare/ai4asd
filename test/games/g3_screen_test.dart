@@ -23,7 +23,7 @@ void main() {
     final config = await env.loadConfig('g3') as G3Config;
     final controller = G3Controller(
       config: config,
-      level: config.levelById('L1'),
+      mode: config.modeById('turn'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -81,7 +81,7 @@ void main() {
     final config = await env.loadConfig('g3') as G3Config;
     final controller = G3Controller(
       config: config,
-      level: config.levelById('L1'),
+      mode: config.modeById('turn'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -128,7 +128,7 @@ void main() {
     final config = await env.loadConfig('g3') as G3Config;
     final controller = G3Controller(
       config: config,
-      level: config.levelById('L1'),
+      mode: config.modeById('turn'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,

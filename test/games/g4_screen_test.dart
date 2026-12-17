@@ -14,13 +14,13 @@ import 'package:ai4asd/features/games/g4/g4_screen.dart';
 import '../support/game_test_support.dart';
 
 void main() {
-  testWidgets('g4 屏幕 L1：五步单击走通并写 5 条事件', (tester) async {
+  testWidgets('g4 屏幕 click：五步单击走通并写 5 条事件', (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     final config = await env.loadConfig('g4') as G4Config;
     final controller = G4Controller(
       config: config,
-      level: config.levelById('L1'),
+      mode: config.modeById('click'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
@@ -66,13 +66,13 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g4 屏幕 L2：拖锅/拖食物手势取消后偏移归零', (tester) async {
+  testWidgets('g4 屏幕 full：拖锅/拖食物手势取消后偏移归零', (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     final config = await env.loadConfig('g4') as G4Config;
     final controller = G4Controller(
       config: config,
-      level: config.levelById('L2'),
+      mode: config.modeById('full'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,

@@ -22,9 +22,9 @@ void main() {
   });
 
   test('tap 只选可用键、干扰项排除同 label、选项不重复', () {
-    final level = config.levelById('L1');
+    final mode = config.modeById('tap');
     for (var i = 0; i < 60; i++) {
-      final prompt = builder.build(level)!;
+      final prompt = builder.build(mode)!;
       expect(prompt.key, startsWith('tap_'));
       expect(config.askVoices.containsKey(prompt.key), isTrue);
       expect(config.askTexts.containsKey(prompt.key), isTrue);
@@ -42,9 +42,9 @@ void main() {
   });
 
   test('putin_or_give 键与区域匹配', () {
-    final level = config.levelById('L2');
+    final mode = config.modeById('putin');
     for (var i = 0; i < 60; i++) {
-      final prompt = builder.build(level)!;
+      final prompt = builder.build(mode)!;
       expect(prompt.key, anyOf(startsWith('putin_'), startsWith('give_')));
       expect(prompt.drag, isTrue);
       expect(prompt.optionIds.length, 3);
@@ -60,9 +60,9 @@ void main() {
   });
 
   test('color 题干扰项排除同 label 颜色变体', () {
-    final level = config.levelById('L3');
+    final mode = config.modeById('color');
     for (var i = 0; i < 60; i++) {
-      final prompt = builder.build(level)!;
+      final prompt = builder.build(mode)!;
       expect(prompt.key, startsWith('color_'));
       expect(prompt.action, 'color');
       expect(prompt.optionIds.length, 3);
@@ -77,9 +77,9 @@ void main() {
   });
 
   test('seq 题 2 目标 + 干扰项且顺序正确', () {
-    final level = config.levelById('L4');
+    final mode = config.modeById('seq');
     for (var i = 0; i < 60; i++) {
-      final prompt = builder.build(level)!;
+      final prompt = builder.build(mode)!;
       expect(prompt.key, startsWith('seq_'));
       expect(prompt.action, 'seq');
       expect(prompt.optionIds.length, 3);
@@ -102,9 +102,9 @@ void main() {
   });
 
   test('category 题含目标与非目标、任一目标物品为正确', () {
-    final level = config.levelById('L5');
+    final mode = config.modeById('category');
     for (var i = 0; i < 60; i++) {
-      final prompt = builder.build(level)!;
+      final prompt = builder.build(mode)!;
       expect(prompt.key, anyOf('cat_eat', 'cat_toy'));
       expect(prompt.action, 'category');
       expect(prompt.optionIds.length, 4);
@@ -137,9 +137,9 @@ void main() {
     final patched = G2Config.fromJson(raw, issues: issues);
     final patchedBuilder =
         G2PromptBuilder(config: patched, random: Random(5));
-    final level = patched.levelById('L1');
+    final mode = patched.modeById('tap');
     for (var i = 0; i < 80; i++) {
-      final prompt = patchedBuilder.build(level, onIssue: issues.add)!;
+      final prompt = patchedBuilder.build(mode, onIssue: issues.add)!;
       expect(prompt.key, isNot('tap_car'));
     }
     expect(issues.any((e) => e.contains('tap_car')), isTrue);

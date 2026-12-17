@@ -20,7 +20,7 @@ import 'g1_controller.dart';
 class G1Runtime implements GameRuntime {
   G1Runtime({
     required G1Config config,
-    required G1Level level,
+    required G1ModeConfig mode,
     required GameScheduler scheduler,
     required GameAudio audio,
     required GameDataStore dataStore,
@@ -29,7 +29,7 @@ class G1Runtime implements GameRuntime {
     required VoidCallback onRoundFinished,
   }) : controller = G1Controller(
           config: config,
-          level: level,
+          mode: mode,
           scheduler: scheduler,
           audio: audio,
           dataStore: dataStore,
@@ -112,7 +112,7 @@ class G1Screen extends StatelessWidget {
               ),
             ),
           if (demo) ..._demoSlides(c) else ..._optionCards(c),
-          if (demo && c.level.special == 'wait_card') _hourglass(c),
+          if (demo && c.mode.special == 'wait_card') _hourglass(c),
           if (!demo && c.state == G1State.s2w) _hourglass(c),
           if (!demo && c.state == G1State.s3) _wantText(c),
           if (!demo && c.state == G1State.s4 && c.config.vocalConfirmButton)
@@ -192,7 +192,7 @@ class G1Screen extends StatelessWidget {
     return Positioned(
       left: 810,
       top: 340,
-      child: _Hourglass(ref: c.level.hourglass),
+      child: _Hourglass(ref: c.mode.hourglass),
     );
   }
 

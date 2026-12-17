@@ -25,7 +25,7 @@ class G1Option {
 class G1Controller extends ChangeNotifier {
   G1Controller({
     required this.config,
-    required this.level,
+    required this.mode,
     required this.scheduler,
     required this.audio,
     required this.dataStore,
@@ -35,7 +35,7 @@ class G1Controller extends ChangeNotifier {
   }) : random = random ?? Random();
 
   final G1Config config;
-  final G1Level level;
+  final G1ModeConfig mode;
   final GameScheduler scheduler;
   final GameAudio audio;
   final GameDataStore dataStore;
@@ -107,13 +107,13 @@ class G1Controller extends ChangeNotifier {
   List<G1Option> _buildOptions() {
     final pool = [...config.items]..shuffle(random);
     final rawCount =
-        level.special == 'no_option' ? level.choices - 1 : level.choices;
+        mode.special == 'no_option' ? mode.choices - 1 : mode.choices;
     final take = rawCount.clamp(1, pool.length).toInt();
     final options = pool
         .take(take)
         .map((item) => G1Option(item: item, isNo: false))
         .toList();
-    if (level.special == 'no_option') {
+    if (mode.special == 'no_option') {
       options.add(G1Option(item: config.noCard, isNo: true));
     }
     options.shuffle(random);
@@ -143,7 +143,7 @@ class G1Controller extends ChangeNotifier {
     _durationMs =
         scheduler.now().difference(_trialStartAt!).inMilliseconds;
     if (_durationMs < 0) _durationMs = 0;
-    if (level.special == 'wait_card') {
+    if (mode.special == 'wait_card') {
       _enterS2W();
     } else {
       _enterS3();
@@ -156,12 +156,12 @@ class G1Controller extends ChangeNotifier {
     _state = G1State.s2w;
     notifyListeners();
     unawaited(audio.playVoice(config.waitVoice, queue: false, interrupt: true));
-    if (level.wait <= 0) {
+    if (mode.wait <= 0) {
       _enterS3();
       return;
     }
     _timer?.cancel();
-    _timer = scheduler.schedule(Duration(seconds: level.wait), () {
+    _timer = scheduler.schedule(Duration(seconds: mode.wait), () {
       if (_disposed || generation != _generation || _state != G1State.s2w) {
         return;
       }
@@ -233,14 +233,14 @@ class G1Controller extends ChangeNotifier {
     _generation++;
     final generation = _generation;
     _vocal = false;
-    if (level.wait <= 0) {
+    if (mode.wait <= 0) {
       _enterS5();
       return;
     }
     _state = G1State.s4;
     notifyListeners();
     _timer?.cancel();
-    _timer = scheduler.schedule(Duration(seconds: level.wait), () {
+    _timer = scheduler.schedule(Duration(seconds: mode.wait), () {
       if (_disposed || generation != _generation || _state != G1State.s4) {
         return;
       }
@@ -278,7 +278,7 @@ class G1Controller extends ChangeNotifier {
     final event = GameEvent(
       ts: formatGameTimestamp(scheduler.now()),
       game: 'g1',
-      level: level.id,
+      level: mode.id,
       trial: _trial,
       stimulus: selected.id,
       result: GameResult.independent,
@@ -328,11 +328,11 @@ class G1Controller extends ChangeNotifier {
     _demoActive = true;
     final generation = ++_demoGeneration;
     final G1Item? demoItem;
-    if (level.special == 'no_option') {
+    if (mode.special == 'no_option') {
       final pool = [...config.items]..shuffle(random);
       final take = pool.isEmpty
           ? 0
-          : (level.choices - 1).clamp(1, pool.length).toInt();
+          : (mode.choices - 1).clamp(1, pool.length).toInt();
       final shown = pool.take(take).toList();
       demoItem = shown.isEmpty ? null : shown.first;
       _demoOptions = [
@@ -351,7 +351,7 @@ class G1Controller extends ChangeNotifier {
     playDemoNarration(
       audio: audio,
       settings: settings,
-      voiceRef: level.demoVoice,
+      voiceRef: mode.demoVoice,
       isCurrent: () => _isDemoCurrent(generation),
       onDone: () => _startDemoAnimation(generation, demoItem, onDone),
     );

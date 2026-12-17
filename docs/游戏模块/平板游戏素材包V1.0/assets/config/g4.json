@@ -1,5 +1,6 @@
 {
   "gameId": "g4",
+  "title": "照顾年糕",
   "bg": "g4/bg/g4_bg_kitchen.jpg",
   "boilSeconds": 3,
   "blowHoldMs": 1500,
@@ -36,10 +37,10 @@
     "ringTrack": "ui_progress_ring_track@2x.png",
     "ringFill": "ui_progress_ring_fill@2x.png"
   },
-  "levels": [
-    { "id": "L1", "mode": "single_click_all", "flowChart": "on" },
-    { "id": "L2", "mode": "full_input", "flowChart": "on" },
-    { "id": "L3", "mode": "listen_choose_step1", "flowChart": "on" },
-    { "id": "L4", "mode": "full_input", "flowChart": "half_then_off", "step1Cue": false }
+  "modes": [
+    { "id": "click", "label": "点一点", "cardImage": "ui_mode_g4_click@2x.png", "voice": "voice_mode_tap.wav", "kind": "single_click_all", "flowChart": "on", "step1Cue": true, "demoVoice": "voice_g4_demo_click.wav" },
+    { "id": "full", "label": "做一做", "cardImage": "ui_mode_g4_full@2x.png", "voice": "voice_mode_full.wav", "kind": "full_input", "flowChart": "on", "step1Cue": true, "demoVoice": "voice_g4_demo_full.wav" },
+    { "id": "listen", "label": "听指令", "cardImage": "ui_mode_g4_listen@2x.png", "voice": "voice_mode_listen.wav", "kind": "listen_choose_step1", "flowChart": "on", "step1Cue": true, "demoVoice": "voice_g4_demo_choose.wav" },
+    { "id": "flow", "label": "记流程", "cardImage": "ui_mode_g4_flow@2x.png", "voice": "voice_mode_flow.wav", "kind": "full_input", "flowChart": "half_then_off", "step1Cue": false, "demoVoice": "voice_g4_demo_full.wav" }
   ]
 }

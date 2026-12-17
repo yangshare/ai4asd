@@ -1,5 +1,6 @@
 {
   "gameId": "g1",
+  "title": "我想要",
   "trialsPerRound": 4,
   "waitSeconds": 3,
   "vocalConfirmButton": false,
@@ -20,11 +21,10 @@
     { "id": "cookie", "label": "饼干", "photo": "g1/items/g1_item_cookie_normal@2x.png", "voice": "voice_g1_want_cookie.wav" }
   ],
   "noCard": { "id": "no", "label": "不要", "photo": "g1/items/g1_item_no_normal@2x.png" },
-  "levels": [
-    { "id": "L1", "choices": 2, "demo": true, "demoVoice": "voice_g1_demo_pick.wav", "wait": 0, "special": "none", "pass": { "type": "streak", "count": 3 } },
-    { "id": "L2", "choices": 2, "demo": true, "demoVoice": "voice_g1_demo_say.wav", "wait": 3, "special": "vocal_wait", "pass": { "type": "vocal_or_calm" } },
-    { "id": "L3", "choices": 3, "demo": true, "demoVoice": "voice_g1_demo_say.wav", "wait": 3, "special": "none", "pass": { "type": "streak", "count": 5 } },
-    { "id": "L4", "choices": 3, "demo": true, "demoVoice": "voice_g1_demo_wait.wav", "wait": 5, "special": "wait_card", "hourglass": "ui_hourglass@2x.png", "pass": { "type": "parent_judge" } },
-    { "id": "L5", "choices": 3, "demo": true, "demoVoice": "voice_g1_demo_no.wav", "wait": 3, "special": "no_option", "pass": { "type": "parent_judge" } }
+  "modes": [
+    { "id": "pick", "label": "选一选", "cardImage": "ui_mode_g1_pick@2x.png", "voice": "voice_mode_pick.wav", "choices": 2, "demo": true, "wait": 0, "special": "none", "demoVoice": "voice_g1_demo_pick.wav" },
+    { "id": "say", "label": "说一说", "cardImage": "ui_mode_g1_say@2x.png", "voice": "voice_mode_say.wav", "choices": 2, "demo": true, "wait": 3, "special": "vocal_wait", "demoVoice": "voice_g1_demo_say.wav" },
+    { "id": "wait", "label": "等一等", "cardImage": "ui_mode_g1_wait@2x.png", "voice": "voice_mode_wait.wav", "choices": 3, "demo": true, "wait": 5, "special": "wait_card", "hourglass": "ui_hourglass@2x.png", "demoVoice": "voice_g1_demo_wait.wav" },
+    { "id": "no", "label": "不要", "cardImage": "ui_mode_g1_no@2x.png", "voice": "voice_mode_no.wav", "choices": 3, "demo": true, "wait": 3, "special": "no_option", "demoVoice": "voice_g1_demo_no.wav" }
   ]
 }

@@ -1,5 +1,6 @@
 {
   "gameId": "g5",
+  "title": "年糕音乐会",
   "bg": "g5/bg/g5_bg_stage.jpg",
   "yesVoice": "voice_g5_yes_01.wav",
   "waitSeconds": 3,
@@ -143,42 +144,9 @@
       ]
     }
   ],
-  "levels": [
-    {
-      "id": "L1",
-      "mode": "A",
-      "gapPerLine": 1,
-      "wait": 6,
-      "demoVoice": "voice_g5_demo_animals.wav"
-    },
-    {
-      "id": "L2",
-      "mode": "A",
-      "gapPerLine": 1,
-      "wait": 4,
-      "demoVoice": "voice_g5_demo_animals.wav"
-    },
-    {
-      "id": "L3",
-      "mode": "B",
-      "gapPerLine": 1,
-      "wait": 6,
-      "demoVoice": "voice_g5_demo_song.wav"
-    },
-    {
-      "id": "L4",
-      "mode": "B",
-      "gapPerLine": 2,
-      "wait": 4,
-      "demoVoice": "voice_g5_demo_song.wav"
-    },
-    {
-      "id": "L5",
-      "mode": "B",
-      "gapPerLine": 3,
-      "wait": 3,
-      "demoVoice": "voice_g5_demo_song.wav"
-    }
+  "modes": [
+    { "id": "animals", "label": "动物叫声", "cardImage": "ui_mode_g5_animals@2x.png", "voice": "voice_mode_animals.wav", "kind": "A", "gapPerLine": 1, "wait": 6, "demoVoice": "voice_g5_demo_animals.wav" },
+    { "id": "song", "label": "儿歌填词", "cardImage": "ui_mode_g5_song@2x.png", "voice": "voice_mode_song.wav", "kind": "B", "gapPerLine": 1, "wait": 6, "demoVoice": "voice_g5_demo_song.wav" }
   ],
   "gapPositions": {
     "1": [

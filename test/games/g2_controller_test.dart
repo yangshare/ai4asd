@@ -11,15 +11,15 @@ import '../support/game_test_support.dart';
 
 Future<G2Controller> _make(
   GameTestEnv env, {
-  String levelId = 'L1',
+  String modeId = 'tap',
   GameSettings? settings,
   void Function()? onFinished,
 }) async {
   final config = await env.loadConfig('g2') as G2Config;
-  final level = config.levelById(levelId);
+  final mode = config.modeById(modeId);
   return G2Controller(
     config: config,
-    level: level,
+    mode: mode,
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
@@ -125,11 +125,11 @@ void main() {
     expect(event.prompt, 0);
   });
 
-  test('L2 拖拽判定：未入区回弹不算错、放错/错区进 S3b、正确区命中', () async {
+  test('putin 拖拽判定：未入区回弹不算错、放错/错区进 S3b、正确区命中', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
-    final c = await _make(env, levelId: 'L2');
+    final c = await _make(env, modeId: 'putin');
     addTearDown(c.dispose);
     c.startTrial();
     await flush();
@@ -167,11 +167,11 @@ void main() {
     expect(env.todayEvents.single.prompt, 2);
   });
 
-  test('L2 拖拽正确入区直接命中', () async {
+  test('putin 拖拽正确入区直接命中', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
-    final c = await _make(env, levelId: 'L2');
+    final c = await _make(env, modeId: 'putin');
     addTearDown(c.dispose);
     c.startTrial();
     await flush();
@@ -188,7 +188,7 @@ void main() {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
-    final c = await _make(env, levelId: 'L2');
+    final c = await _make(env, modeId: 'putin');
     addTearDown(c.dispose);
     c.startTrial();
     await flush();
@@ -212,11 +212,11 @@ void main() {
     expect(c.dropPosition, isNull);
   });
 
-  test('L4 顺序：先放第二步物品进 S3b，按顺序放两步才正确', () async {
+  test('seq 顺序：先放第二步物品进 S3b，按顺序放两步才正确', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
-    final c = await _make(env, levelId: 'L4');
+    final c = await _make(env, modeId: 'seq');
     addTearDown(c.dispose);
     c.startTrial();
     await flush();
@@ -241,11 +241,11 @@ void main() {
     expect(env.todayEvents.single.stimulus, p.key);
   });
 
-  test('L4 顺序：第一步已接受后再点击/拖放不触发 S3b、不增加 wrongCount', () async {
+  test('seq 顺序：第一步已接受后再点击/拖放不触发 S3b、不增加 wrongCount', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
-    final c = await _make(env, levelId: 'L4');
+    final c = await _make(env, modeId: 'seq');
     addTearDown(c.dispose);
     c.startTrial();
     await flush();
@@ -278,11 +278,11 @@ void main() {
     expect(event.prompt, 0);
   });
 
-  test('L5 类别题任一目标类别物品正确', () async {
+  test('category 类别题任一目标类别物品正确', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
-    final c = await _make(env, levelId: 'L5');
+    final c = await _make(env, modeId: 'category');
     addTearDown(c.dispose);
     c.startTrial();
     await flush();
@@ -293,10 +293,10 @@ void main() {
     expect(c.state, G2State.s3);
   });
 
-  test('Demo L5：讲解→指令语音→幽灵→2400ms 后回调', () async {
+  test('Demo category：讲解→指令语音→幽灵→2400ms 后回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L5');
+    final c = await _make(env, modeId: 'category');
     addTearDown(c.dispose);
     var done = 0;
     c.startDemo(() => done++);
@@ -329,10 +329,10 @@ void main() {
     expect(env.todayEvents, isEmpty);
   });
 
-  test('Demo L4：幽灵分两步拖拽，4400ms 后回调', () async {
+  test('Demo seq：幽灵分两步拖拽，4400ms 后回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L4');
+    final c = await _make(env, modeId: 'seq');
     addTearDown(c.dispose);
     var done = 0;
     c.startDemo(() => done++);
@@ -360,7 +360,7 @@ void main() {
   test('Demo 重复开始时旧代际回调被忽略', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L5');
+    final c = await _make(env, modeId: 'category');
     addTearDown(c.dispose);
     var first = 0;
     var second = 0;
@@ -385,7 +385,7 @@ void main() {
   test('Demo 取消后语音播完不再显示幽灵、不触发结束回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L5');
+    final c = await _make(env, modeId: 'category');
     addTearDown(c.dispose);
     var done = 0;
     c.startDemo(() => done++);
@@ -403,7 +403,7 @@ void main() {
     addTearDown(env.dispose);
     final c = await _make(
       env,
-      levelId: 'L5',
+      modeId: 'category',
       settings: const GameSettings(demoVoiceEnabled: false),
     );
     addTearDown(c.dispose);

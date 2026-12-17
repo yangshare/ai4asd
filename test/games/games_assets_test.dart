@@ -113,17 +113,35 @@ void main() {
     }
   });
 
-  test('五份配置每关都有 demoVoice 且 g1 L1 开启 Demo', () {
+  test('五份配置每个模式字段齐全且 g1 全部开启 Demo', () {
+    const titles = {
+      'g1': '我想要',
+      'g2': '听指令小管家',
+      'g3': '泡泡轮流站',
+      'g4': '照顾年糕',
+      'g5': '年糕音乐会',
+    };
     for (final gameId in ['g1', 'g2', 'g3', 'g4', 'g5']) {
-      final levels = (_config(gameId)['levels'] as List).cast<Map>();
-      for (final level in levels) {
-        expect(level['demoVoice'], isA<String>(), reason: '$gameId ${level['id']}');
-        expect((level['demoVoice'] as String).isNotEmpty, isTrue,
-            reason: '$gameId ${level['id']}');
+      final data = _config(gameId);
+      expect(data['title'], titles[gameId], reason: gameId);
+      final modes = (data['modes'] as List).cast<Map>();
+      expect(modes, isNotEmpty, reason: gameId);
+      for (final mode in modes) {
+        expect(mode['demoVoice'], isA<String>(), reason: '$gameId ${mode['id']}');
+        expect((mode['demoVoice'] as String).isNotEmpty, isTrue,
+            reason: '$gameId ${mode['id']}');
+        for (final key in ['label', 'cardImage', 'voice']) {
+          expect(mode[key], isA<String>(),
+              reason: '$gameId ${mode['id']} $key');
+          expect((mode[key] as String).isNotEmpty, isTrue,
+              reason: '$gameId ${mode['id']} $key');
+        }
       }
     }
-    final g1Levels = (_config('g1')['levels'] as List).cast<Map>();
-    expect(g1Levels.first['demo'], isTrue);
+    final g1Modes = (_config('g1')['modes'] as List).cast<Map>();
+    for (final mode in g1Modes) {
+      expect(mode['demo'], isTrue, reason: 'g1 ${mode['id']}');
+    }
   });
 
   test('五份配置引用的图片/音频均存在', () {
@@ -177,13 +195,13 @@ void main() {
     }
   });
 
-  test('g3 配置补充 bg 与各关 sway', () {
+  test('g3 配置补充 bg 与各模式 sway', () {
     final data = _config('g3');
     expect(data['bg'], 'g3/bg_fallback_sky.jpg');
     expect(File('assets/games/g3/bg_fallback_sky.jpg').existsSync(), isTrue);
-    final levels = (data['levels'] as List).cast<Map>();
-    final sw = {for (final l in levels) l['id'] as String: l['sway']};
-    expect(sw, {'L1': 40, 'L2': 60, 'L3': 70, 'L4': 80});
+    final modes = (data['modes'] as List).cast<Map>();
+    final sw = {for (final m in modes) m['id'] as String: m['sway']};
+    expect(sw, {'turn': 60, 'wait': 70, 'three': 80});
   });
 
   test('g5 配置 gapPositions 与 charTimingsMs 合法', () {

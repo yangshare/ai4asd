@@ -1,5 +1,6 @@
 {
   "gameId": "g3",
+  "title": "泡泡轮流站",
   "bubblesPerRound": 10,
   "waitSongVoice": "voice_g3_song.wav",
   "waitSongSeconds": 5,
@@ -7,10 +8,26 @@
     "frame": "g3/avatars/g3_avatar_frame@2x.png",
     "note": "孩子与全部家人头像应由家长面板录入真实照片；下方为占位配置",
     "players": [
-      { "name": "宝宝", "photo": null, "turnVoice": null },
-      { "name": "妈妈", "photo": "g3/avatars/g3_avatar_mama_normal@2x.png", "turnVoice": "voice_g3_turn_mama.wav" },
-      { "name": "爸爸", "photo": "g3/avatars/g3_avatar_baba_normal@2x.png", "turnVoice": "voice_g3_turn_baba.wav" },
-      { "name": "奶奶", "photo": "g3/avatars/g3_avatar_nainai_normal@2x.png", "turnVoice": "voice_g3_turn_nainai.wav" }
+      {
+        "name": "宝宝",
+        "photo": null,
+        "turnVoice": null
+      },
+      {
+        "name": "妈妈",
+        "photo": "g3/avatars/g3_avatar_mama_normal@2x.png",
+        "turnVoice": "voice_g3_turn_mama.wav"
+      },
+      {
+        "name": "爸爸",
+        "photo": "g3/avatars/g3_avatar_baba_normal@2x.png",
+        "turnVoice": "voice_g3_turn_baba.wav"
+      },
+      {
+        "name": "奶奶",
+        "photo": "g3/avatars/g3_avatar_nainai_normal@2x.png",
+        "turnVoice": "voice_g3_turn_nainai.wav"
+      }
     ]
   },
   "bubbles": {
@@ -25,10 +42,10 @@
     "sfx_bubble_note_05.wav"
   ],
   "celebrationSfx": "sfx_firework.wav",
-  "levels": [
-    { "id": "L1", "speed": 120, "cue": "avatar+voice+arrow", "waitTurn": 0, "avatars": 2 },
-    { "id": "L2", "speed": 200, "cue": "avatar+voice", "waitTurn": 0, "avatars": 2 },
-    { "id": "L3", "speed": 200, "cue": "avatar+voice", "waitTurn": 5, "avatars": 2 },
-    { "id": "L4", "speed": 200, "cue": "avatar+voice", "waitTurn": 5, "avatars": 3 }
-  ]
+  "modes": [
+    { "id": "turn", "label": "轮流戳泡泡", "cardImage": "ui_mode_g3_turn@2x.png", "voice": "voice_mode_turn.wav", "speed": 200, "cue": "avatar+voice", "waitTurn": 0, "avatars": 2, "sway": 60, "demoVoice": "voice_g3_demo_turn.wav" },
+    { "id": "wait", "label": "等一等", "cardImage": "ui_mode_g3_wait@2x.png", "voice": "voice_mode_wait.wav", "speed": 200, "cue": "avatar+voice", "waitTurn": 5, "avatars": 2, "sway": 70, "demoVoice": "voice_g3_demo_wait.wav" },
+    { "id": "three", "label": "三个人轮流", "cardImage": "ui_mode_g3_three@2x.png", "voice": "voice_mode_three.wav", "speed": 200, "cue": "avatar+voice", "waitTurn": 5, "avatars": 3, "sway": 80, "demoVoice": "voice_g3_demo_wait.wav" }
+  ],
+  "bg": "g3/bg_fallback_sky.jpg"
 }

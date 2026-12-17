@@ -99,14 +99,14 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
 
       switch (config) {
         case G1Config c:
-          final level1 = c.firstLevel();
-          hasDemo = level1.demo;
+          final mode1 = c.firstMode();
+          hasDemo = mode1.demo;
           skipReward = true;
           byeVoice = 'voice_com_bye.wav';
           lifecycle = buildLifecycle();
           runtime = G1Runtime(
             config: c,
-            level: level1,
+            mode: mode1,
             scheduler: scheduler,
             audio: audio,
             dataStore: dataStore,
@@ -116,14 +116,14 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           );
           break;
         case G2Config c:
-          final level2 = c.firstLevel();
+          final mode2 = c.firstMode();
           hasDemo = true;
           skipReward = false;
           byeVoice = 'voice_com_bye.wav';
           lifecycle = buildLifecycle();
           runtime = G2Runtime(
             config: c,
-            level: level2,
+            mode: mode2,
             scheduler: scheduler,
             audio: audio,
             dataStore: dataStore,
@@ -133,14 +133,14 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           );
           break;
         case G3Config c:
-          final level3 = c.firstLevel();
+          final mode3 = c.firstMode();
           hasDemo = true;
           skipReward = false;
           byeVoice = 'voice_com_bye.wav';
           lifecycle = buildLifecycle();
           runtime = G3Runtime(
             config: c,
-            level: level3,
+            mode: mode3,
             scheduler: scheduler,
             audio: audio,
             dataStore: dataStore,
@@ -150,7 +150,7 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           );
           break;
         case G4Config c:
-          final level4 = c.firstLevel();
+          final mode4 = c.firstMode();
           hasDemo = true;
           skipReward = false;
           byeVoice = c.endVoice.isNotEmpty
@@ -159,7 +159,7 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           lifecycle = buildLifecycle();
           runtime = G4Runtime(
             config: c,
-            level: level4,
+            mode: mode4,
             scheduler: scheduler,
             audio: audio,
             dataStore: dataStore,
@@ -169,14 +169,14 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           );
           break;
         case G5Config c:
-          final level5 = c.firstLevel();
+          final mode5 = c.firstMode();
           hasDemo = true;
           skipReward = false;
           byeVoice = 'voice_com_bye.wav';
           lifecycle = buildLifecycle();
           runtime = G5Runtime(
             config: c,
-            level: level5,
+            mode: mode5,
             scheduler: scheduler,
             audio: audio,
             dataStore: dataStore,

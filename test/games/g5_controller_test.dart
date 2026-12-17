@@ -13,17 +13,17 @@ import '../support/game_test_support.dart';
 
 Future<G5Controller> _make(
   GameTestEnv env, {
-  String levelId = 'L1',
+  String modeId = 'animals',
   String? overrideText,
   void Function()? onFinished,
   GameSettings settings = const GameSettings(),
 }) async {
   final config =
       await env.loadConfig('g5', overrideText: overrideText) as G5Config;
-  final level = config.levelById(levelId);
+  final mode = config.modeById(modeId);
   return G5Controller(
     config: config,
-    level: level,
+    mode: mode,
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
@@ -37,7 +37,7 @@ void main() {
   test('A 模式：点动物→叫声→等待→确认→事件 independent/vocal=true', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L1');
+    final c = await _make(env, modeId: 'animals');
     addTearDown(c.dispose);
     c.startTrial();
     expect(c.state, G5State.a1);
@@ -62,7 +62,7 @@ void main() {
     await flush();
     final event = env.todayEvents.single;
     expect(event.game, 'g5');
-    expect(event.level, 'L1');
+    expect(event.level, 'animals');
     expect(event.trial, 1);
     expect(event.stimulus, 'cat');
     expect(event.result, GameResult.independent);
@@ -76,7 +76,7 @@ void main() {
   test('A 模式：叫声 future 挂起时 1200ms 兜底进入 A3', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L1');
+    final c = await _make(env, modeId: 'animals');
     addTearDown(c.dispose);
     c.startTrial();
     c.tapAnimal('cat');
@@ -96,7 +96,7 @@ void main() {
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
     var finished = 0;
-    final c = await _make(env, levelId: 'L1', onFinished: () => finished++);
+    final c = await _make(env, modeId: 'animals', onFinished: () => finished++);
     addTearDown(c.dispose);
     c.startTrial();
     for (final id in ['cat', 'dog', 'duck', 'sheep']) {
@@ -123,7 +123,7 @@ void main() {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
-    final c = await _make(env, levelId: 'L1');
+    final c = await _make(env, modeId: 'animals');
     addTearDown(c.dispose);
     c.startTrial();
     c.tapAnimal('dog');
@@ -164,11 +164,11 @@ void main() {
     expect(log, contains('enabled=false'));
   });
 
-  test('B 模式 L3：每句 1 个暂停点，确认后继续播完，6 句事件', () async {
+  test('B 模式 song：每句 1 个暂停点，确认后继续播完，6 句事件', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     var finished = 0;
-    final c = await _make(env, levelId: 'L3', onFinished: () => finished++);
+    final c = await _make(env, modeId: 'song', onFinished: () => finished++);
     addTearDown(c.dispose);
     final song = c.config.songs.first;
     final firstLine = song.lines.first;
@@ -217,10 +217,21 @@ void main() {
     expect(events.every((e) => e.durationMs == 1000), isTrue);
   });
 
-  test('B 模式 L4：暂停点 G1/G2；超时整句重播并跳过本句剩余暂停点', () async {
+  test('B 模式 song：暂停点 G1/G2；超时整句重播并跳过本句剩余暂停点', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L4');
+    final raw =
+        jsonDecode(File('assets/games/config/g5.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final songMode = (raw['modes'] as List)
+        .cast<Map<String, dynamic>>()
+        .firstWhere((m) => m['id'] == 'song');
+    songMode['gapPerLine'] = 2;
+    final c = await _make(
+      env,
+      modeId: 'song',
+      overrideText: jsonEncode(raw),
+    );
     addTearDown(c.dispose);
     final song = c.config.songs.first;
     final t2 = song.lines[1].charTimingsMs;
@@ -282,7 +293,7 @@ void main() {
     final song = (raw['songs'] as List).first as Map<String, dynamic>;
     final lines = song['lines'] as List;
     (lines.first as Map<String, dynamic>)['charTimingsMs'] = [];
-    final c = await _make(env, levelId: 'L3', overrideText: jsonEncode(raw));
+    final c = await _make(env, modeId: 'song', overrideText: jsonEncode(raw));
     addTearDown(c.dispose);
     c.startTrial();
     expect(env.audio.segmentLog.first,
@@ -303,7 +314,7 @@ void main() {
   test('Demo A 模式：讲解播完才播动物叫声，2400ms 后回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L1');
+    final c = await _make(env, modeId: 'animals');
     addTearDown(c.dispose);
     var done = 0;
     c.startDemo(() => done++);
@@ -332,7 +343,7 @@ void main() {
   test('Demo B 模式：提示图与答对了脉冲，讲解后 2400ms 回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L3');
+    final c = await _make(env, modeId: 'song');
     addTearDown(c.dispose);
     var done = 0;
     c.startDemo(() => done++);
@@ -357,7 +368,7 @@ void main() {
     addTearDown(env.dispose);
     final c = await _make(
       env,
-      levelId: 'L1',
+      modeId: 'animals',
       settings: const GameSettings(demoVoiceEnabled: false),
     );
     addTearDown(c.dispose);
@@ -374,7 +385,7 @@ void main() {
   test('Demo 讲解期间取消：迟到完成不启动动画不回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L1');
+    final c = await _make(env, modeId: 'animals');
     addTearDown(c.dispose);
     var done = 0;
     c.startDemo(() => done++);
@@ -392,7 +403,7 @@ void main() {
   test('Demo 重复 startDemo 只由最新代际触发一次回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L1');
+    final c = await _make(env, modeId: 'animals');
     addTearDown(c.dispose);
     var first = 0;
     var second = 0;

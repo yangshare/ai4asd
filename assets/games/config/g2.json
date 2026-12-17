@@ -1,5 +1,6 @@
 {
   "gameId": "g2",
+  "title": "听指令小管家",
   "trialsPerRound": 4,
   "retryVoice": "voice_g2_retry_01.wav",
   "bg": "g2/bg/g2_bg_room.jpg",
@@ -89,42 +90,12 @@
     "cat_eat": "voice_g2_ask_cat_eat.wav",
     "cat_toy": "voice_g2_ask_cat_toy.wav"
   },
-  "levels": [
-    {
-      "id": "L1",
-      "template": "tap",
-      "choices": 2,
-      "drag": false,
-      "demoVoice": "voice_g2_demo_tap.wav"
-    },
-    {
-      "id": "L2",
-      "template": "putin_or_give",
-      "choices": 3,
-      "drag": true,
-      "demoVoice": "voice_g2_demo_putin.wav"
-    },
-    {
-      "id": "L3",
-      "template": "color",
-      "choices": 3,
-      "drag": false,
-      "demoVoice": "voice_g2_demo_color.wav"
-    },
-    {
-      "id": "L4",
-      "template": "seq",
-      "choices": 3,
-      "drag": true,
-      "demoVoice": "voice_g2_demo_seq.wav"
-    },
-    {
-      "id": "L5",
-      "template": "category",
-      "choices": 4,
-      "drag": true,
-      "demoVoice": "voice_g2_demo_category.wav"
-    }
+  "modes": [
+    { "id": "tap", "label": "点一点", "cardImage": "ui_mode_g2_tap@2x.png", "voice": "voice_mode_tap.wav", "template": "tap", "choices": 2, "drag": false, "demoVoice": "voice_g2_demo_tap.wav" },
+    { "id": "putin", "label": "放一放", "cardImage": "ui_mode_g2_putin@2x.png", "voice": "voice_mode_putin.wav", "template": "putin_or_give", "choices": 3, "drag": true, "demoVoice": "voice_g2_demo_putin.wav" },
+    { "id": "color", "label": "看颜色", "cardImage": "ui_mode_g2_color@2x.png", "voice": "voice_mode_color.wav", "template": "color", "choices": 3, "drag": false, "demoVoice": "voice_g2_demo_color.wav" },
+    { "id": "seq", "label": "按顺序", "cardImage": "ui_mode_g2_seq@2x.png", "voice": "voice_mode_seq.wav", "template": "seq", "choices": 3, "drag": true, "demoVoice": "voice_g2_demo_seq.wav" },
+    { "id": "category", "label": "分分类", "cardImage": "ui_mode_g2_category@2x.png", "voice": "voice_mode_category.wav", "template": "category", "choices": 4, "drag": true, "demoVoice": "voice_g2_demo_category.wav" }
   ],
   "askTexts": {
     "tap_apple": "点苹果",

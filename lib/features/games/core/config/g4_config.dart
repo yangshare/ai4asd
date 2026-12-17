@@ -42,30 +42,39 @@ class G4ProgressRefs {
   final String ringFill;
 }
 
-class G4LevelConfig {
-  const G4LevelConfig({
+class G4ModeConfig {
+  const G4ModeConfig({
     required this.id,
-    required this.mode,
+    required this.label,
+    required this.cardImage,
+    this.voice = '',
+    required this.kind,
     required this.flowChart,
     required this.step1Cue,
     this.demoVoice = '',
   });
 
   final String id;
-  final String mode;
+  final String label;
+  final String cardImage;
+  final String voice;
+  final String kind;
   final String flowChart;
   final bool step1Cue;
   final String demoVoice;
 
-  static G4LevelConfig fromJson(
+  static G4ModeConfig fromJson(
     Map<String, dynamic> json, {
     List<String>? issues,
     String prefix = '',
   }) {
     final r = ConfigReader(json, issues: issues, prefix: prefix);
-    return G4LevelConfig(
-      id: r.string('id', 'L1'),
-      mode: r.string('mode', 'full_input'),
+    return G4ModeConfig(
+      id: r.string('id', 'click'),
+      label: r.string('label', '模式'),
+      cardImage: r.string('cardImage', ''),
+      voice: r.string('voice', ''),
+      kind: r.string('kind', 'full_input'),
       flowChart: r.optionalString('flowChart', 'on'),
       step1Cue: r.optionalBool('step1Cue', true),
       demoVoice: r.optionalString('demoVoice', ''),
@@ -121,6 +130,7 @@ const _defaultG4FlowIcons = <G4FlowIcon>[
 class G4Config implements GameConfig {
   const G4Config({
     required this.gameId,
+    required this.title,
     required this.bg,
     required this.boilSeconds,
     required this.blowHoldMs,
@@ -130,11 +140,13 @@ class G4Config implements GameConfig {
     required this.tools,
     required this.sfx,
     required this.progress,
-    required this.levels,
+    required this.modes,
   });
 
   @override
   final String gameId;
+  @override
+  final String title;
   final String bg;
   final int boilSeconds;
   final int blowHoldMs;
@@ -144,18 +156,26 @@ class G4Config implements GameConfig {
   final G4Tools tools;
   final Map<String, String> sfx;
   final G4ProgressRefs progress;
-  final List<G4LevelConfig> levels;
+  final List<G4ModeConfig> modes;
 
   @override
-  List<String> get levelIds => levels.map((l) => l.id).toList();
+  List<GameModeCard> get modeCards => [
+        for (final mode in modes)
+          GameModeCard(
+            id: mode.id,
+            label: mode.label,
+            image: mode.cardImage,
+            voice: mode.voice,
+          ),
+      ];
 
-  G4LevelConfig firstLevel() => levels.first;
+  G4ModeConfig firstMode() => modes.first;
 
-  G4LevelConfig levelById(String? id) {
-    for (final level in levels) {
-      if (level.id == id) return level;
+  G4ModeConfig modeById(String? id) {
+    for (final mode in modes) {
+      if (mode.id == id) return mode;
     }
-    return levels.first;
+    return modes.first;
   }
 
   G4Food? foodById(String id) {
@@ -167,6 +187,7 @@ class G4Config implements GameConfig {
 
   static G4Config fallback() => const G4Config(
         gameId: 'g4',
+        title: '照顾年糕',
         bg: 'g4/bg/g4_bg_kitchen.jpg',
         boilSeconds: 3,
         blowHoldMs: 1500,
@@ -184,10 +205,13 @@ class G4Config implements GameConfig {
           ringTrack: 'ui_progress_ring_track@2x.png',
           ringFill: 'ui_progress_ring_fill@2x.png',
         ),
-        levels: [
-          G4LevelConfig(
-            id: 'L1',
-            mode: 'single_click_all',
+        modes: [
+          G4ModeConfig(
+            id: 'click',
+            label: '点一点',
+            cardImage: 'ui_mode_g4_click@2x.png',
+            voice: 'voice_mode_tap.wav',
+            kind: 'single_click_all',
             flowChart: 'on',
             step1Cue: true,
             demoVoice: 'voice_g4_demo_click.wav',
@@ -271,23 +295,24 @@ class G4Config implements GameConfig {
         ringFill: pr.string('ringFill', progress.ringFill),
       );
     }
-    final levelsRaw = r.list('levels', const []);
-    final levels = <G4LevelConfig>[];
-    for (var i = 0; i < levelsRaw.length; i++) {
-      final v = levelsRaw[i];
+    final modesRaw = r.list('modes', const []);
+    final modes = <G4ModeConfig>[];
+    for (var i = 0; i < modesRaw.length; i++) {
+      final v = modesRaw[i];
       if (v is! Map<String, dynamic>) {
-        r.issue('levels[$i] 类型不符，已忽略');
+        r.issue('modes[$i] 类型不符，已忽略');
         continue;
       }
-      levels.add(
-        G4LevelConfig.fromJson(v, issues: out, prefix: 'levels[$i].'),
+      modes.add(
+        G4ModeConfig.fromJson(v, issues: out, prefix: 'modes[$i].'),
       );
     }
     if (flowIcons.isEmpty) r.issue('flowIcons 为空，使用默认值');
     if (foods.isEmpty) r.issue('foods 为空，使用默认值');
-    if (levels.isEmpty) r.issue('levels 为空，使用默认 L1');
+    if (modes.isEmpty) r.issue('modes 为空，使用默认 click');
     return G4Config(
       gameId: r.optionalString('gameId', 'g4'),
+      title: r.string('title', '照顾年糕'),
       bg: r.string('bg', 'g4/bg/g4_bg_kitchen.jpg'),
       boilSeconds: r.integer('boilSeconds', 3, min: 1, max: 8),
       blowHoldMs: r.integer('blowHoldMs', 1500, min: 100),
@@ -297,7 +322,7 @@ class G4Config implements GameConfig {
       tools: tools,
       sfx: sfx,
       progress: progress,
-      levels: levels.isEmpty ? [fallback().levels.first] : levels,
+      modes: modes.isEmpty ? [fallback().modes.first] : modes,
     );
   }
 }

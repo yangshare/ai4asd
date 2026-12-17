@@ -19,7 +19,7 @@ import 'g5_controller.dart';
 class G5Runtime implements GameRuntime {
   G5Runtime({
     required G5Config config,
-    required G5LevelConfig level,
+    required G5ModeConfig mode,
     required GameScheduler scheduler,
     required GameAudio audio,
     required GameDataStore dataStore,
@@ -28,7 +28,7 @@ class G5Runtime implements GameRuntime {
     required VoidCallback onRoundFinished,
   }) : controller = G5Controller(
           config: config,
-          level: level,
+          mode: mode,
           scheduler: scheduler,
           audio: audio,
           dataStore: dataStore,

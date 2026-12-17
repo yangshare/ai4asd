@@ -26,69 +26,48 @@ class G1Item {
   final String voice;
 }
 
-class G1Pass {
-  const G1Pass({required this.type, this.count = 1});
-
-  final String type;
-  final int count;
-
-  static G1Pass fromJson(
-    Map<String, dynamic> json, {
-    List<String>? issues,
-    String prefix = '',
-  }) {
-    final r = ConfigReader(json, issues: issues, prefix: prefix);
-    return G1Pass(
-      type: r.optionalString('type', 'parent_judge'),
-      count: r.optionalInt('count', 1, min: 1),
-    );
-  }
-}
-
-class G1Level {
-  const G1Level({
+class G1ModeConfig {
+  const G1ModeConfig({
     required this.id,
+    required this.label,
+    required this.cardImage,
+    this.voice = '',
     required this.choices,
     required this.demo,
     required this.wait,
     required this.special,
-    required this.pass,
     this.hourglass = 'ui_hourglass@2x.png',
     this.demoVoice = '',
   });
 
   final String id;
+  final String label;
+  final String cardImage;
+  final String voice;
   final int choices;
   final bool demo;
   final int wait;
   final String special;
   final String hourglass;
   final String demoVoice;
-  final G1Pass pass;
 
-  static G1Level fromJson(
+  static G1ModeConfig fromJson(
     Map<String, dynamic> json, {
     List<String>? issues,
     String prefix = '',
   }) {
-    final out = issues ?? <String>[];
-    final r = ConfigReader(json, issues: out, prefix: prefix);
-    final passRaw = json['pass'];
-    G1Pass pass = const G1Pass(type: 'parent_judge', count: 1);
-    if (passRaw is Map<String, dynamic>) {
-      pass = G1Pass.fromJson(passRaw, issues: out, prefix: '${prefix}pass.');
-    } else {
-      r.issue('pass 缺失，使用默认 parent_judge');
-    }
-    return G1Level(
-      id: r.string('id', 'L1'),
+    final r = ConfigReader(json, issues: issues, prefix: prefix);
+    return G1ModeConfig(
+      id: r.string('id', 'pick'),
+      label: r.string('label', '模式'),
+      cardImage: r.string('cardImage', ''),
+      voice: r.string('voice', ''),
       choices: r.integer('choices', 2, min: 1),
       demo: r.boolean('demo', false),
       wait: r.integer('wait', 0, min: 0),
       special: r.string('special', 'none'),
       hourglass: r.optionalString('hourglass', 'ui_hourglass@2x.png'),
       demoVoice: r.optionalString('demoVoice', ''),
-      pass: pass,
     );
   }
 }
@@ -141,6 +120,7 @@ const _defaultG1NoCard = G1Item(
 class G1Config implements GameConfig {
   const G1Config({
     required this.gameId,
+    required this.title,
     required this.trialsPerRound,
     required this.waitSeconds,
     required this.vocalConfirmButton,
@@ -153,11 +133,13 @@ class G1Config implements GameConfig {
     required this.givers,
     required this.items,
     required this.noCard,
-    required this.levels,
+    required this.modes,
   });
 
   @override
   final String gameId;
+  @override
+  final String title;
   final int trialsPerRound;
   final int waitSeconds;
   final bool vocalConfirmButton;
@@ -170,22 +152,31 @@ class G1Config implements GameConfig {
   final List<G1Giver> givers;
   final List<G1Item> items;
   final G1Item noCard;
-  final List<G1Level> levels;
+  final List<G1ModeConfig> modes;
 
   @override
-  List<String> get levelIds => levels.map((l) => l.id).toList();
+  List<GameModeCard> get modeCards => [
+        for (final mode in modes)
+          GameModeCard(
+            id: mode.id,
+            label: mode.label,
+            image: mode.cardImage,
+            voice: mode.voice,
+          ),
+      ];
 
-  G1Level firstLevel() => levels.first;
+  G1ModeConfig firstMode() => modes.first;
 
-  G1Level levelById(String? id) {
-    for (final level in levels) {
-      if (level.id == id) return level;
+  G1ModeConfig modeById(String? id) {
+    for (final mode in modes) {
+      if (mode.id == id) return mode;
     }
-    return levels.first;
+    return modes.first;
   }
 
   static G1Config fallback() => G1Config(
         gameId: 'g1',
+        title: '我想要',
         trialsPerRound: 4,
         waitSeconds: 3,
         vocalConfirmButton: false,
@@ -198,15 +189,17 @@ class G1Config implements GameConfig {
         givers: _defaultG1Givers,
         items: _defaultG1Items,
         noCard: _defaultG1NoCard,
-        levels: const [
-          G1Level(
-            id: 'L1',
+        modes: const [
+          G1ModeConfig(
+            id: 'pick',
+            label: '选一选',
+            cardImage: 'ui_mode_g1_pick@2x.png',
+            voice: 'voice_mode_pick.wav',
             choices: 2,
             demo: true,
             wait: 0,
             special: 'none',
             demoVoice: 'voice_g1_demo_pick.wav',
-            pass: G1Pass(type: 'streak', count: 3),
           ),
         ],
       );
@@ -260,21 +253,22 @@ class G1Config implements GameConfig {
     } else {
       r.issue('noCard 缺失，使用默认值');
     }
-    final levelsRaw = r.list('levels', const []);
-    final levels = <G1Level>[];
-    for (var i = 0; i < levelsRaw.length; i++) {
-      final v = levelsRaw[i];
+    final modesRaw = r.list('modes', const []);
+    final modes = <G1ModeConfig>[];
+    for (var i = 0; i < modesRaw.length; i++) {
+      final v = modesRaw[i];
       if (v is! Map<String, dynamic>) {
-        r.issue('levels[$i] 类型不符，已忽略');
+        r.issue('modes[$i] 类型不符，已忽略');
         continue;
       }
-      levels.add(G1Level.fromJson(v, issues: out, prefix: 'levels[$i].'));
+      modes.add(G1ModeConfig.fromJson(v, issues: out, prefix: 'modes[$i].'));
     }
     if (givers.isEmpty) r.issue('givers 为空，使用默认值');
     if (items.isEmpty) r.issue('items 为空，使用默认值');
-    if (levels.isEmpty) r.issue('levels 为空，使用默认 L1');
+    if (modes.isEmpty) r.issue('modes 为空，使用默认 pick');
     return G1Config(
       gameId: r.optionalString('gameId', 'g1'),
+      title: r.string('title', '我想要'),
       trialsPerRound: r.integer('trialsPerRound', 4, min: 1),
       waitSeconds: r.integer('waitSeconds', 3, min: 0),
       vocalConfirmButton: r.boolean('vocalConfirmButton', false),
@@ -287,9 +281,7 @@ class G1Config implements GameConfig {
       givers: givers.isEmpty ? _defaultG1Givers : givers,
       items: items.isEmpty ? _defaultG1Items : items,
       noCard: noCard,
-      levels: levels.isEmpty
-          ? [fallback().levels.first]
-          : levels,
+      modes: modes.isEmpty ? [fallback().modes.first] : modes,
     );
   }
 }

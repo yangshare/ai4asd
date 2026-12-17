@@ -48,30 +48,39 @@ class G5Song {
   final List<G5SongLine> lines;
 }
 
-class G5LevelConfig {
-  const G5LevelConfig({
+class G5ModeConfig {
+  const G5ModeConfig({
     required this.id,
-    required this.mode,
+    required this.label,
+    required this.cardImage,
+    this.voice = '',
+    required this.kind,
     required this.gapPerLine,
     required this.wait,
     this.demoVoice = '',
   });
 
   final String id;
-  final String mode;
+  final String label;
+  final String cardImage;
+  final String voice;
+  final String kind;
   final int gapPerLine;
   final int wait;
   final String demoVoice;
 
-  static G5LevelConfig fromJson(
+  static G5ModeConfig fromJson(
     Map<String, dynamic> json, {
     List<String>? issues,
     String prefix = '',
   }) {
     final r = ConfigReader(json, issues: issues, prefix: prefix);
-    return G5LevelConfig(
-      id: r.string('id', 'L1'),
-      mode: r.string('mode', 'A'),
+    return G5ModeConfig(
+      id: r.string('id', 'animals'),
+      label: r.string('label', '模式'),
+      cardImage: r.string('cardImage', ''),
+      voice: r.string('voice', ''),
+      kind: r.string('kind', 'A'),
       gapPerLine: r.optionalInt('gapPerLine', 0, min: 0),
       wait: r.optionalInt('wait', 3, min: 0),
       demoVoice: r.optionalString('demoVoice', ''),
@@ -123,6 +132,7 @@ const _defaultG5GapPositions = <int, List<int>>{
 class G5Config implements GameConfig {
   const G5Config({
     required this.gameId,
+    required this.title,
     required this.bg,
     required this.yesVoice,
     required this.waitSeconds,
@@ -131,11 +141,13 @@ class G5Config implements GameConfig {
     required this.animals,
     required this.songs,
     required this.gapPositions,
-    required this.levels,
+    required this.modes,
   });
 
   @override
   final String gameId;
+  @override
+  final String title;
   final String bg;
   final String yesVoice;
   final int waitSeconds;
@@ -144,18 +156,26 @@ class G5Config implements GameConfig {
   final List<G5Animal> animals;
   final List<G5Song> songs;
   final Map<int, List<int>> gapPositions;
-  final List<G5LevelConfig> levels;
+  final List<G5ModeConfig> modes;
 
   @override
-  List<String> get levelIds => levels.map((l) => l.id).toList();
+  List<GameModeCard> get modeCards => [
+        for (final mode in modes)
+          GameModeCard(
+            id: mode.id,
+            label: mode.label,
+            image: mode.cardImage,
+            voice: mode.voice,
+          ),
+      ];
 
-  G5LevelConfig firstLevel() => levels.first;
+  G5ModeConfig firstMode() => modes.first;
 
-  G5LevelConfig levelById(String? id) {
-    for (final level in levels) {
-      if (level.id == id) return level;
+  G5ModeConfig modeById(String? id) {
+    for (final mode in modes) {
+      if (mode.id == id) return mode;
     }
-    return levels.first;
+    return modes.first;
   }
 
   List<int> gapPositionsFor(int gapPerLine) =>
@@ -163,6 +183,7 @@ class G5Config implements GameConfig {
 
   static G5Config fallback() => const G5Config(
         gameId: 'g5',
+        title: '年糕音乐会',
         bg: 'g5/bg/g5_bg_stage.jpg',
         yesVoice: 'voice_g5_yes_01.wav',
         waitSeconds: 3,
@@ -171,10 +192,13 @@ class G5Config implements GameConfig {
         animals: _defaultG5Animals,
         songs: [],
         gapPositions: _defaultG5GapPositions,
-        levels: [
-          G5LevelConfig(
-            id: 'L1',
-            mode: 'A',
+        modes: [
+          G5ModeConfig(
+            id: 'animals',
+            label: '动物叫声',
+            cardImage: 'ui_mode_g5_animals@2x.png',
+            voice: 'voice_mode_animals.wav',
+            kind: 'A',
             gapPerLine: 1,
             wait: 6,
             demoVoice: 'voice_g5_demo_animals.wav',
@@ -268,22 +292,23 @@ class G5Config implements GameConfig {
     } else {
       r.issue('gapPositions 缺失，使用默认值');
     }
-    final levelsRaw = r.list('levels', const []);
-    final levels = <G5LevelConfig>[];
-    for (var i = 0; i < levelsRaw.length; i++) {
-      final v = levelsRaw[i];
+    final modesRaw = r.list('modes', const []);
+    final modes = <G5ModeConfig>[];
+    for (var i = 0; i < modesRaw.length; i++) {
+      final v = modesRaw[i];
       if (v is! Map<String, dynamic>) {
-        r.issue('levels[$i] 类型不符，已忽略');
+        r.issue('modes[$i] 类型不符，已忽略');
         continue;
       }
-      levels.add(
-        G5LevelConfig.fromJson(v, issues: out, prefix: 'levels[$i].'),
+      modes.add(
+        G5ModeConfig.fromJson(v, issues: out, prefix: 'modes[$i].'),
       );
     }
     if (animals.isEmpty) r.issue('animals 为空，使用默认值');
-    if (levels.isEmpty) r.issue('levels 为空，使用默认 L1');
+    if (modes.isEmpty) r.issue('modes 为空，使用默认 animals');
     return G5Config(
       gameId: r.optionalString('gameId', 'g5'),
+      title: r.string('title', '年糕音乐会'),
       bg: r.string('bg', 'g5/bg/g5_bg_stage.jpg'),
       yesVoice: r.string('yesVoice', 'voice_g5_yes_01.wav'),
       waitSeconds: r.optionalInt('waitSeconds', 3, min: 0),
@@ -293,7 +318,7 @@ class G5Config implements GameConfig {
       songs: songs,
       gapPositions:
           gapPositions.isEmpty ? _defaultG5GapPositions : gapPositions,
-      levels: levels.isEmpty ? [fallback().levels.first] : levels,
+      modes: modes.isEmpty ? [fallback().modes.first] : modes,
     );
   }
 }

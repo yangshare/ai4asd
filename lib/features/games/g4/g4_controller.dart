@@ -41,7 +41,7 @@ class G4Layout {
 class G4Controller extends ChangeNotifier {
   G4Controller({
     required this.config,
-    required this.level,
+    required this.mode,
     required this.scheduler,
     required this.audio,
     required this.dataStore,
@@ -51,7 +51,7 @@ class G4Controller extends ChangeNotifier {
   }) : random = random ?? Random();
 
   final G4Config config;
-  final G4LevelConfig level;
+  final G4ModeConfig mode;
   final GameScheduler scheduler;
   final GameAudio audio;
   final GameDataStore dataStore;
@@ -114,10 +114,10 @@ class G4Controller extends ChangeNotifier {
   int get reboundToken => _reboundToken;
   int get step1HintToken => _step1HintToken;
   bool get step1CueVisible =>
-      level.mode == 'listen_choose_step1' && level.step1Cue;
+      mode.kind == 'listen_choose_step1' && mode.step1Cue;
   bool get showFlowChart =>
-      level.flowChart == 'on' ||
-      (level.flowChart == 'half_then_off' && _step.index <= 1);
+      mode.flowChart == 'on' ||
+      (mode.flowChart == 'half_then_off' && _step.index <= 1);
   bool get demoActive => _demoActive;
   int get demoFlowIndex => _demoFlowIndex;
   bool get demoFoodPulse => _demoFoodPulse;
@@ -126,7 +126,7 @@ class G4Controller extends ChangeNotifier {
     _selectedFood = null;
     _step1Wrong = false;
     _feedCelebrating = false;
-    _targetFood = level.mode == 'listen_choose_step1' && config.foods.isNotEmpty
+    _targetFood = mode.kind == 'listen_choose_step1' && config.foods.isNotEmpty
         ? config.foods[random.nextInt(config.foods.length)]
         : null;
     _step = G4Step.select;
@@ -157,7 +157,7 @@ class G4Controller extends ChangeNotifier {
     if (_transitioning || _step != G4Step.select) return;
     final food = config.foodById(foodId);
     if (food == null) return;
-    if (level.mode == 'listen_choose_step1' &&
+    if (mode.kind == 'listen_choose_step1' &&
         _targetFood != null &&
         food.id != _targetFood!.id) {
       _step1Wrong = true;
@@ -167,13 +167,13 @@ class G4Controller extends ChangeNotifier {
     }
     _selectedFood = food;
     unawaited(audio.playSfx(config.sfx['select'] ?? 'sfx_ding.wav'));
-    final prompted = level.mode == 'listen_choose_step1' && _step1Wrong;
+    final prompted = mode.kind == 'listen_choose_step1' && _step1Wrong;
     _completeStep(prompted: prompted, promptLevel: prompted ? 1 : 0);
   }
 
   /// L1 单步简化：步骤 2–5 点主目标区域即完成。
   void singleTapStep() {
-    if (level.mode != 'single_click_all' || _transitioning) return;
+    if (mode.kind != 'single_click_all' || _transitioning) return;
     switch (_step) {
       case G4Step.select:
         break;
@@ -200,7 +200,7 @@ class G4Controller extends ChangeNotifier {
   void beginCutDrag(Offset point) {
     if (_transitioning ||
         _step != G4Step.cut ||
-        level.mode == 'single_click_all') {
+        mode.kind == 'single_click_all') {
       return;
     }
     _cutting = true;
@@ -252,7 +252,7 @@ class G4Controller extends ChangeNotifier {
   void endPotDrop(Offset center) {
     if (_transitioning ||
         _step != G4Step.cook ||
-        level.mode == 'single_click_all' ||
+        mode.kind == 'single_click_all' ||
         _cooking) {
       return;
     }
@@ -300,7 +300,7 @@ class G4Controller extends ChangeNotifier {
   void startBlowHold() {
     if (_transitioning ||
         _step != G4Step.blow ||
-        level.mode == 'single_click_all' ||
+        mode.kind == 'single_click_all' ||
         _blowing) {
       return;
     }
@@ -346,7 +346,7 @@ class G4Controller extends ChangeNotifier {
   void endFeedDrop(Offset center) {
     if (_transitioning ||
         _step != G4Step.feed ||
-        level.mode == 'single_click_all') {
+        mode.kind == 'single_click_all') {
       return;
     }
     if (!G4Layout.huihuiMouthRect().contains(center)) {
@@ -358,7 +358,7 @@ class G4Controller extends ChangeNotifier {
   }
 
   void tapHuihui() {
-    if (level.mode == 'listen_choose_step1' && _step == G4Step.select) {
+    if (mode.kind == 'listen_choose_step1' && _step == G4Step.select) {
       _wobbleTargetToken++;
       _step1HintToken++;
       notifyListeners();
@@ -419,7 +419,7 @@ class G4Controller extends ChangeNotifier {
     final event = GameEvent(
       ts: formatGameTimestamp(now),
       game: 'g4',
-      level: level.id,
+      level: mode.id,
       trial: step.index + 1,
       stimulus: _stimulusFor(step),
       result: prompted ? GameResult.prompted : GameResult.independent,
@@ -465,7 +465,7 @@ class G4Controller extends ChangeNotifier {
     playDemoNarration(
       audio: audio,
       settings: settings,
-      voiceRef: level.demoVoice,
+      voiceRef: mode.demoVoice,
       isCurrent: () => _isDemoCurrent(generation),
       onDone: () => _startDemoAnimation(generation, onDone),
     );

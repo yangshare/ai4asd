@@ -12,17 +12,17 @@ import '../support/game_test_support.dart';
 
 Future<G1Controller> _make(
   GameTestEnv env, {
-  String levelId = 'L1',
+  String modeId = 'pick',
   String? overrideText,
   GameSettings settings = const GameSettings(),
   void Function()? onFinished,
 }) async {
   final config =
       await env.loadConfig('g1', overrideText: overrideText) as G1Config;
-  final level = config.levelById(levelId);
+  final mode = config.modeById(modeId);
   return G1Controller(
     config: config,
-    level: level,
+    mode: mode,
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
@@ -74,7 +74,7 @@ void main() {
     expect(events.length, 1);
     final event = events.single;
     expect(event.game, 'g1');
-    expect(event.level, 'L1');
+    expect(event.level, 'pick');
     expect(event.trial, 1);
     expect(event.stimulus, option.item.id);
     expect(event.result.name, 'independent');
@@ -144,11 +144,11 @@ void main() {
     expect(File('${env.gamesDir.path}/progress.json').existsSync(), isFalse);
   });
 
-  test('L4 S2W 沙漏等待不可跳过且 duration 不含等待', () async {
+  test('wait S2W 沙漏等待不可跳过且 duration 不含等待', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
-    final c = await _make(env, levelId: 'L4');
+    final c = await _make(env, modeId: 'wait');
     addTearDown(c.dispose);
     c.startTrial();
     await flush();
@@ -173,11 +173,11 @@ void main() {
     expect(env.todayEvents.single.durationMs, 2000);
   });
 
-  test('L5 「不要」卡重开 S1、不计 trial、不写事件', () async {
+  test('no 「不要」卡重开 S1、不计 trial、不写事件', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
-    final c = await _make(env, levelId: 'L5');
+    final c = await _make(env, modeId: 'no');
     addTearDown(c.dispose);
     c.startTrial();
     await flush();
@@ -217,7 +217,7 @@ void main() {
     raw['vocalConfirmButton'] = true;
     final on = await _make(
       env,
-      levelId: 'L2',
+      modeId: 'say',
       overrideText: jsonEncode(raw),
     );
     addTearDown(on.dispose);
@@ -238,7 +238,7 @@ void main() {
     final env2 = GameTestEnv();
     addTearDown(env2.dispose);
     env2.audio.autoCompleteVoice = true;
-    final off = await _make(env2, levelId: 'L2');
+    final off = await _make(env2, modeId: 'say');
     addTearDown(off.dispose);
     off.startTrial();
     await flush();
@@ -278,7 +278,7 @@ void main() {
   test('Demo：讲解→任务音→文字→结束，不写事件', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L2');
+    final c = await _make(env, modeId: 'say');
     addTearDown(c.dispose);
     var done = 0;
     c.startDemo(() => done++);
@@ -309,10 +309,10 @@ void main() {
     expect(env.todayEvents, isEmpty);
   });
 
-  test('Demo L5 选项为 2 张随机物品卡 + 不要卡', () async {
+  test('Demo no 选项为 2 张随机物品卡 + 不要卡', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L5');
+    final c = await _make(env, modeId: 'no');
     addTearDown(c.dispose);
     c.startDemo(() {});
     expect(c.demoOptions.length, 3);
@@ -326,7 +326,7 @@ void main() {
     addTearDown(env.dispose);
     final c = await _make(
       env,
-      levelId: 'L2',
+      modeId: 'say',
       settings: const GameSettings(demoVoiceEnabled: false),
     );
     addTearDown(c.dispose);
@@ -343,7 +343,7 @@ void main() {
   test('Demo 讲解期间取消：迟到完成不启动动画、不回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
-    final c = await _make(env, levelId: 'L2');
+    final c = await _make(env, modeId: 'say');
     addTearDown(c.dispose);
     var done = 0;
     c.startDemo(() => done++);

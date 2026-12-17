@@ -39,9 +39,12 @@ class G2Item {
   final String? colorKey;
 }
 
-class G2LevelConfig {
-  const G2LevelConfig({
+class G2ModeConfig {
+  const G2ModeConfig({
     required this.id,
+    required this.label,
+    required this.cardImage,
+    this.voice = '',
     required this.template,
     required this.choices,
     required this.drag,
@@ -49,19 +52,25 @@ class G2LevelConfig {
   });
 
   final String id;
+  final String label;
+  final String cardImage;
+  final String voice;
   final String template;
   final int choices;
   final bool drag;
   final String demoVoice;
 
-  static G2LevelConfig fromJson(
+  static G2ModeConfig fromJson(
     Map<String, dynamic> json, {
     List<String>? issues,
     String prefix = '',
   }) {
     final r = ConfigReader(json, issues: issues, prefix: prefix);
-    return G2LevelConfig(
-      id: r.string('id', 'L1'),
+    return G2ModeConfig(
+      id: r.string('id', 'tap'),
+      label: r.string('label', '模式'),
+      cardImage: r.string('cardImage', ''),
+      voice: r.string('voice', ''),
       template: r.string('template', 'tap'),
       choices: r.integer('choices', 2, min: 1),
       drag: r.boolean('drag', false),
@@ -140,6 +149,7 @@ const _defaultG2AskTexts = <String, String>{
 class G2Config implements GameConfig {
   const G2Config({
     required this.gameId,
+    required this.title,
     required this.trialsPerRound,
     required this.retryVoice,
     required this.bg,
@@ -148,11 +158,13 @@ class G2Config implements GameConfig {
     required this.items,
     required this.askVoices,
     required this.askTexts,
-    required this.levels,
+    required this.modes,
   });
 
   @override
   final String gameId;
+  @override
+  final String title;
   final int trialsPerRound;
   final String retryVoice;
   final String bg;
@@ -161,18 +173,26 @@ class G2Config implements GameConfig {
   final List<G2Item> items;
   final Map<String, String> askVoices;
   final Map<String, String> askTexts;
-  final List<G2LevelConfig> levels;
+  final List<G2ModeConfig> modes;
 
   @override
-  List<String> get levelIds => levels.map((l) => l.id).toList();
+  List<GameModeCard> get modeCards => [
+        for (final mode in modes)
+          GameModeCard(
+            id: mode.id,
+            label: mode.label,
+            image: mode.cardImage,
+            voice: mode.voice,
+          ),
+      ];
 
-  G2LevelConfig firstLevel() => levels.first;
+  G2ModeConfig firstMode() => modes.first;
 
-  G2LevelConfig levelById(String? id) {
-    for (final level in levels) {
-      if (level.id == id) return level;
+  G2ModeConfig modeById(String? id) {
+    for (final mode in modes) {
+      if (mode.id == id) return mode;
     }
-    return levels.first;
+    return modes.first;
   }
 
   G2Item? itemById(String? id) {
@@ -185,6 +205,7 @@ class G2Config implements GameConfig {
 
   static G2Config fallback() => G2Config(
         gameId: 'g2',
+        title: '听指令小管家',
         trialsPerRound: 4,
         retryVoice: 'voice_g2_retry_01.wav',
         bg: 'g2/bg/g2_bg_room.jpg',
@@ -199,9 +220,12 @@ class G2Config implements GameConfig {
         items: _defaultG2Items,
         askVoices: _defaultG2AskVoices,
         askTexts: _defaultG2AskTexts,
-        levels: const [
-          G2LevelConfig(
-            id: 'L1',
+        modes: const [
+          G2ModeConfig(
+            id: 'tap',
+            label: '点一点',
+            cardImage: 'ui_mode_g2_tap@2x.png',
+            voice: 'voice_mode_tap.wav',
             template: 'tap',
             choices: 2,
             drag: false,
@@ -263,25 +287,26 @@ class G2Config implements GameConfig {
     }
     final askVoices = r.stringMap('askVoices');
     final askTexts = r.stringMap('askTexts');
-    final levelsRaw = r.list('levels', const []);
-    final levels = <G2LevelConfig>[];
-    for (var i = 0; i < levelsRaw.length; i++) {
-      final v = levelsRaw[i];
+    final modesRaw = r.list('modes', const []);
+    final modes = <G2ModeConfig>[];
+    for (var i = 0; i < modesRaw.length; i++) {
+      final v = modesRaw[i];
       if (v is! Map<String, dynamic>) {
-        r.issue('levels[$i] 类型不符，已忽略');
+        r.issue('modes[$i] 类型不符，已忽略');
         continue;
       }
-      levels.add(
-        G2LevelConfig.fromJson(v, issues: out, prefix: 'levels[$i].'),
+      modes.add(
+        G2ModeConfig.fromJson(v, issues: out, prefix: 'modes[$i].'),
       );
     }
     if (containers.isEmpty) r.issue('containers 为空，使用默认值');
     if (items.isEmpty) r.issue('items 为空，使用默认值');
     if (askVoices.isEmpty) r.issue('askVoices 为空，使用默认抓取指令');
     if (askTexts.isEmpty) r.issue('askTexts 为空，使用默认抓取指令');
-    if (levels.isEmpty) r.issue('levels 为空，使用默认 L1');
+    if (modes.isEmpty) r.issue('modes 为空，使用默认 tap');
     return G2Config(
       gameId: r.optionalString('gameId', 'g2'),
+      title: r.string('title', '听指令小管家'),
       trialsPerRound: r.integer('trialsPerRound', 4, min: 1),
       retryVoice: r.string('retryVoice', 'voice_g2_retry_01.wav'),
       bg: r.string('bg', 'g2/bg/g2_bg_room.jpg'),
@@ -298,7 +323,7 @@ class G2Config implements GameConfig {
       items: items.isEmpty ? _defaultG2Items : items,
       askVoices: askVoices.isEmpty ? _defaultG2AskVoices : askVoices,
       askTexts: askTexts.isEmpty ? _defaultG2AskTexts : askTexts,
-      levels: levels.isEmpty ? [fallback().levels.first] : levels,
+      modes: modes.isEmpty ? [fallback().modes.first] : modes,
     );
   }
 }
