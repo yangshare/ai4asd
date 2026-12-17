@@ -8,8 +8,6 @@ import '../core/audio/game_audio.dart';
 import '../core/config/g2_config.dart';
 import '../core/config/game_settings.dart';
 import '../core/data/game_data_store.dart';
-import '../core/data/game_progress.dart';
-import '../core/data/game_progress_store.dart';
 import '../core/lifecycle/game_lifecycle.dart';
 import '../core/lifecycle/game_scheduler.dart';
 import '../core/stage/game_scene.dart';
@@ -21,22 +19,18 @@ class G2Runtime implements GameRuntime {
   G2Runtime({
     required G2Config config,
     required G2LevelConfig level,
-    required GameProgress initialProgress,
     required GameScheduler scheduler,
     required GameAudio audio,
     required GameDataStore dataStore,
-    required GameProgressStore progressStore,
     required GameSettings settings,
     required Random random,
     required VoidCallback onRoundFinished,
   }) : controller = G2Controller(
           config: config,
           level: level,
-          initialProgress: initialProgress,
           scheduler: scheduler,
           audio: audio,
           dataStore: dataStore,
-          progressStore: progressStore,
           settings: settings,
           random: random,
           onRoundFinished: onRoundFinished,

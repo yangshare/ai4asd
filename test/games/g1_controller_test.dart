@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/features/games/core/config/g1_config.dart';
 import 'package:ai4asd/features/games/core/config/game_settings.dart';
-import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/g1/g1_controller.dart';
 
 import '../support/game_test_support.dart';
@@ -24,11 +23,9 @@ Future<G1Controller> _make(
   return G1Controller(
     config: config,
     level: level,
-    initialProgress: GameProgress(levelId: level.id),
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
-    progressStore: env.progressStore,
     settings: settings,
     random: Random(1),
     onRoundFinished: onFinished ?? () {},
@@ -118,7 +115,7 @@ void main() {
     await flush();
   });
 
-  test('一轮 4 题、兑现人轮换、streak 过关推进 L2', () async {
+  test('一轮 4 题、兑现人轮换、结束回调一次且不写进度', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
@@ -144,57 +141,7 @@ void main() {
     expect(events.map((e) => e.giver).toList(),
         ['妈妈', '爸爸', '奶奶', '妈妈']);
     expect(env.audio.rewardLog.length, 4);
-    final progress =
-        await env.progressStore.load('g1', defaultLevelId: 'L1');
-    expect(progress.levelId, 'L2');
-    expect(progress.streak, 0);
-  });
-
-  test('L3 跨轮 streak 累计：首轮 4 记 streak=4，次轮继续过关 L4', () async {
-    final env = GameTestEnv();
-    addTearDown(env.dispose);
-    env.audio.autoCompleteVoice = true;
-    final config = await env.loadConfig('g1') as G1Config;
-    final level = config.levelById('L3');
-
-    Future<int> playRound(GameProgress initial) async {
-      var finished = 0;
-      final c = G1Controller(
-        config: config,
-        level: level,
-        initialProgress: initial,
-        scheduler: env.scheduler,
-        audio: env.audio,
-        dataStore: env.dataStore,
-        progressStore: env.progressStore,
-        settings: env.settings,
-        random: Random(1),
-        onRoundFinished: () => finished++,
-      );
-      c.startTrial();
-      await flush();
-      for (var i = 0; i < 4; i++) {
-        c.tapOption(c.options.firstWhere((o) => !o.isNo));
-        await flush();
-        env.scheduler.advance(const Duration(seconds: 3));
-        await flush();
-        c.continueFromS5();
-        env.scheduler.advance(const Duration(seconds: 10));
-        await flush();
-      }
-      c.dispose();
-      return finished;
-    }
-
-    expect(await playRound(const GameProgress(levelId: 'L3', streak: 0)), 1);
-    var progress =
-        await env.progressStore.load('g1', defaultLevelId: 'L1');
-    expect(progress, const GameProgress(levelId: 'L3', streak: 4));
-
-    expect(await playRound(progress), 1);
-    progress = await env.progressStore.load('g1', defaultLevelId: 'L1');
-    expect(progress.levelId, 'L4');
-    expect(progress.streak, 0);
+    expect(File('${env.gamesDir.path}/progress.json').existsSync(), isFalse);
   });
 
   test('L4 S2W 沙漏等待不可跳过且 duration 不含等待', () async {
@@ -328,7 +275,7 @@ void main() {
     expect(c.state, G1State.s2);
   });
 
-  test('Demo：讲解→任务音→文字→结束，不写事件不改进度', () async {
+  test('Demo：讲解→任务音→文字→结束，不写事件', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     final c = await _make(env, levelId: 'L2');
@@ -360,8 +307,6 @@ void main() {
     expect(done, 1);
     expect(c.demoActive, isFalse);
     expect(env.todayEvents, isEmpty);
-    final progress = await env.progressStore.load('g1', defaultLevelId: 'L1');
-    expect(progress.levelId, 'L1');
   });
 
   test('Demo L5 选项为 2 张随机物品卡 + 不要卡', () async {

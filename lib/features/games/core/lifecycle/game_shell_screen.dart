@@ -24,7 +24,7 @@ import '../games_providers.dart';
 import 'game_lifecycle.dart';
 import 'game_scheduler.dart';
 
-/// 五个游戏的统一壳：加载配置/进度、装配 Runtime 与生命周期、
+/// 五个游戏的统一壳：加载配置、装配 Runtime 与生命周期、
 /// 阶段覆盖层、返回/跳过按钮、前后台暂停与系统返回拦截。
 class GameShellScreen extends ConsumerStatefulWidget {
   const GameShellScreen({super.key, required this.gameId});
@@ -67,14 +67,7 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
   Future<void> _bootstrap() async {
     try {
       final repo = ref.read(gameConfigRepositoryProvider);
-      final progressStore = ref.read(gameProgressStoreProvider);
       final config = await repo.load(widget.gameId);
-      final progress = await progressStore.load(
-        widget.gameId,
-        defaultLevelId: config.levelIds.isNotEmpty
-            ? config.levelIds.first
-            : 'L1',
-      );
       if (!mounted) return;
       final settings = ref.read(gameSettingsProvider);
       final dataStore = ref.read(gameDataStoreProvider);
@@ -106,7 +99,7 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
 
       switch (config) {
         case G1Config c:
-          final level1 = c.levelById(progress.levelId);
+          final level1 = c.firstLevel();
           hasDemo = level1.demo;
           skipReward = true;
           byeVoice = 'voice_com_bye.wav';
@@ -114,18 +107,16 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           runtime = G1Runtime(
             config: c,
             level: level1,
-            initialProgress: progress,
             scheduler: scheduler,
             audio: audio,
             dataStore: dataStore,
-            progressStore: progressStore,
             settings: settings,
             random: random,
             onRoundFinished: () => lifecycle.roundFinished(skipReward: true),
           );
           break;
         case G2Config c:
-          final level2 = c.levelById(progress.levelId);
+          final level2 = c.firstLevel();
           hasDemo = true;
           skipReward = false;
           byeVoice = 'voice_com_bye.wav';
@@ -133,18 +124,16 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           runtime = G2Runtime(
             config: c,
             level: level2,
-            initialProgress: progress,
             scheduler: scheduler,
             audio: audio,
             dataStore: dataStore,
-            progressStore: progressStore,
             settings: settings,
             random: random,
             onRoundFinished: () => lifecycle.roundFinished(),
           );
           break;
         case G3Config c:
-          final level3 = c.levelById(progress.levelId);
+          final level3 = c.firstLevel();
           hasDemo = true;
           skipReward = false;
           byeVoice = 'voice_com_bye.wav';
@@ -152,18 +141,16 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           runtime = G3Runtime(
             config: c,
             level: level3,
-            initialProgress: progress,
             scheduler: scheduler,
             audio: audio,
             dataStore: dataStore,
-            progressStore: progressStore,
             settings: settings,
             random: random,
             onRoundFinished: () => lifecycle.roundFinished(),
           );
           break;
         case G4Config c:
-          final level4 = c.levelById(progress.levelId);
+          final level4 = c.firstLevel();
           hasDemo = true;
           skipReward = false;
           byeVoice = c.endVoice.isNotEmpty
@@ -173,18 +160,16 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           runtime = G4Runtime(
             config: c,
             level: level4,
-            initialProgress: progress,
             scheduler: scheduler,
             audio: audio,
             dataStore: dataStore,
-            progressStore: progressStore,
             settings: settings,
             random: random,
             onRoundFinished: () => lifecycle.roundFinished(),
           );
           break;
         case G5Config c:
-          final level5 = c.levelById(progress.levelId);
+          final level5 = c.firstLevel();
           hasDemo = true;
           skipReward = false;
           byeVoice = 'voice_com_bye.wav';
@@ -192,11 +177,9 @@ class _GameShellScreenState extends ConsumerState<GameShellScreen>
           runtime = G5Runtime(
             config: c,
             level: level5,
-            initialProgress: progress,
             scheduler: scheduler,
             audio: audio,
             dataStore: dataStore,
-            progressStore: progressStore,
             settings: settings,
             random: random,
             onRoundFinished: () => lifecycle.roundFinished(),

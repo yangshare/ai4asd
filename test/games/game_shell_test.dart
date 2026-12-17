@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ai4asd/features/games/core/assets/huihui_player.dart';
 import 'package:ai4asd/features/games/core/config/game_config_repository.dart';
 import 'package:ai4asd/features/games/core/config/game_settings.dart';
-import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_shell_screen.dart';
 
 import '../support/game_test_support.dart';
@@ -125,9 +124,7 @@ void main() {
 
     expect(find.text('games-home-stub'), findsOneWidget);
     expect(env.todayEvents.length, 4);
-    final progress =
-        await env.progressStore.load('g1', defaultLevelId: 'L1');
-    expect(progress.levelId, 'L2');
+    expect(File('${env.gamesDir.path}/progress.json').existsSync(), isFalse);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -316,15 +313,11 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Trial 中途返回：停音频回 /games，进度与 streak 不变、事件保留',
+  testWidgets('Trial 中途返回：停音频回 /games、事件保留',
       (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
-    await env.progressStore.save(
-      'g1',
-      const GameProgress(levelId: 'L1', streak: 1),
-    );
     final router = await pumpGameShell(
       tester,
       initialLocation: '/games/g1',
@@ -363,9 +356,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(router.routerDelegate.currentConfiguration.uri.path, '/games');
     expect(env.audio.stopAllCalls, greaterThanOrEqualTo(1));
-    final progress = await env.progressStore.load('g1', defaultLevelId: 'L1');
-    expect(progress.levelId, 'L1');
-    expect(progress.streak, 1);
     expect(env.todayEvents.length, 1);
     await tester.pumpWidget(const SizedBox());
   });

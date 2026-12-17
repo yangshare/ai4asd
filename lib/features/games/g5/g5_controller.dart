@@ -8,8 +8,6 @@ import '../core/config/g5_config.dart';
 import '../core/config/game_settings.dart';
 import '../core/data/game_data_store.dart';
 import '../core/data/game_event.dart';
-import '../core/data/game_progress.dart';
-import '../core/data/game_progress_store.dart';
 import '../core/lifecycle/demo_narration.dart';
 import '../core/lifecycle/game_scheduler.dart';
 
@@ -32,11 +30,9 @@ class G5Controller extends ChangeNotifier {
   G5Controller({
     required this.config,
     required this.level,
-    required this.initialProgress,
     required this.scheduler,
     required this.audio,
     required this.dataStore,
-    required this.progressStore,
     required this.settings,
     required this.onRoundFinished,
     Random? random,
@@ -44,11 +40,9 @@ class G5Controller extends ChangeNotifier {
 
   final G5Config config;
   final G5LevelConfig level;
-  final GameProgress initialProgress;
   final GameScheduler scheduler;
   final GameAudio audio;
   final GameDataStore dataStore;
-  final GameProgressStore progressStore;
   final GameSettings settings;
   final VoidCallback onRoundFinished;
   final Random random;
@@ -78,7 +72,6 @@ class G5Controller extends ChangeNotifier {
   GameTimer? _frameTicker;
   GameTimer? _highlightTimer;
   GameTimer? _a2FallbackTimer;
-  final List<GameEvent> _roundEvents = [];
   final List<GameTimer> _demoTimers = [];
   final Map<G5SongLine, List<int>> _timingsCache =
       Map<G5SongLine, List<int>>.identity();
@@ -132,7 +125,6 @@ class G5Controller extends ChangeNotifier {
   void _log(String message) => dataStore.logError(message);
 
   void startTrial() {
-    _roundEvents.clear();
     _generation++;
     if (isAMode) {
       _startAMode();
@@ -351,7 +343,6 @@ class G5Controller extends ChangeNotifier {
       giver: '',
       note: '',
     );
-    _roundEvents.add(event);
     unawaited(dataStore.appendEvent(event));
   }
 
@@ -634,20 +625,10 @@ class G5Controller extends ChangeNotifier {
       giver: '',
       note: '',
     );
-    _roundEvents.add(event);
     unawaited(dataStore.appendEvent(event));
   }
 
   void _finishRound() {
-    final updated = settleRoundProgress(
-      levelIds: config.levelIds,
-      current: GameProgress(
-        levelId: level.id,
-        streak: initialProgress.streak,
-      ),
-      roundCompleted: true,
-    );
-    unawaited(progressStore.save('g5', updated));
     onRoundFinished();
   }
 

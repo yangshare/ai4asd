@@ -8,8 +8,6 @@ import '../core/config/g4_config.dart';
 import '../core/config/game_settings.dart';
 import '../core/data/game_data_store.dart';
 import '../core/data/game_event.dart';
-import '../core/data/game_progress.dart';
-import '../core/data/game_progress_store.dart';
 import '../core/lifecycle/demo_narration.dart';
 import '../core/lifecycle/game_scheduler.dart';
 import '../core/stage/game_stage.dart';
@@ -44,11 +42,9 @@ class G4Controller extends ChangeNotifier {
   G4Controller({
     required this.config,
     required this.level,
-    required this.initialProgress,
     required this.scheduler,
     required this.audio,
     required this.dataStore,
-    required this.progressStore,
     required this.settings,
     required this.onRoundFinished,
     Random? random,
@@ -56,11 +52,9 @@ class G4Controller extends ChangeNotifier {
 
   final G4Config config;
   final G4LevelConfig level;
-  final GameProgress initialProgress;
   final GameScheduler scheduler;
   final GameAudio audio;
   final GameDataStore dataStore;
-  final GameProgressStore progressStore;
   final GameSettings settings;
   final VoidCallback onRoundFinished;
   final Random random;
@@ -71,7 +65,6 @@ class G4Controller extends ChangeNotifier {
   bool _step1Wrong = false;
   bool _transitioning = false;
   DateTime? _stepStartAt;
-  final List<GameEvent> _roundEvents = [];
   bool _disposed = false;
   int _generation = 0;
   int _wobbleTargetToken = 0;
@@ -130,7 +123,6 @@ class G4Controller extends ChangeNotifier {
   bool get demoFoodPulse => _demoFoodPulse;
 
   void startTrial() {
-    _roundEvents.clear();
     _selectedFood = null;
     _step1Wrong = false;
     _feedCelebrating = false;
@@ -438,7 +430,6 @@ class G4Controller extends ChangeNotifier {
       giver: '',
       note: '',
     );
-    _roundEvents.add(event);
     unawaited(dataStore.appendEvent(event));
   }
 
@@ -461,15 +452,6 @@ class G4Controller extends ChangeNotifier {
 
   void _finishRound() {
     _generation++;
-    final updated = settleRoundProgress(
-      levelIds: config.levelIds,
-      current: GameProgress(
-        levelId: level.id,
-        streak: initialProgress.streak,
-      ),
-      roundCompleted: true,
-    );
-    unawaited(progressStore.save('g4', updated));
     onRoundFinished();
   }
 

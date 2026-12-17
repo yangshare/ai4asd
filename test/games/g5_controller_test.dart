@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ai4asd/features/games/core/config/g5_config.dart';
 import 'package:ai4asd/features/games/core/config/game_settings.dart';
 import 'package:ai4asd/features/games/core/data/game_event.dart';
-import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/g5/g5_controller.dart';
 
 import '../support/game_test_support.dart';
@@ -25,11 +24,9 @@ Future<G5Controller> _make(
   return G5Controller(
     config: config,
     level: level,
-    initialProgress: GameProgress(levelId: level.id),
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
-    progressStore: env.progressStore,
     settings: settings,
     random: Random(3),
     onRoundFinished: onFinished ?? () {},
@@ -94,7 +91,7 @@ void main() {
     expect(c.state, G5State.a3);
   });
 
-  test('A 模式：完成全部启用动物后进 Reward 回调并推进 L2', () async {
+  test('A 模式：完成全部启用动物后进 Reward 回调', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
@@ -120,9 +117,6 @@ void main() {
     expect(events.map((e) => e.stimulus).toList(),
         ['cat', 'dog', 'duck', 'sheep']);
     expect(events.every((e) => e.vocal), isTrue);
-    final progress =
-        await env.progressStore.load('g5', defaultLevelId: 'L1');
-    expect(progress.levelId, 'L2');
   });
 
   test('A 模式超时兜底：10 秒未确认记 incorrect/vocal=false', () async {
@@ -170,8 +164,7 @@ void main() {
     expect(log, contains('enabled=false'));
   });
 
-  test('B 模式 L3：每句 1 个暂停点，确认后继续播完，6 句事件并推进 L4',
-      () async {
+  test('B 模式 L3：每句 1 个暂停点，确认后继续播完，6 句事件', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     var finished = 0;
@@ -222,9 +215,6 @@ void main() {
     expect(events.every((e) => e.vocal), isTrue);
     expect(events.every((e) => e.prompt == 0), isTrue);
     expect(events.every((e) => e.durationMs == 1000), isTrue);
-    final progress =
-        await env.progressStore.load('g5', defaultLevelId: 'L1');
-    expect(progress.levelId, 'L4');
   });
 
   test('B 模式 L4：暂停点 G1/G2；超时整句重播并跳过本句剩余暂停点', () async {

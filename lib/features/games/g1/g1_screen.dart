@@ -8,8 +8,6 @@ import '../core/audio/game_audio.dart';
 import '../core/config/g1_config.dart';
 import '../core/config/game_settings.dart';
 import '../core/data/game_data_store.dart';
-import '../core/data/game_progress.dart';
-import '../core/data/game_progress_store.dart';
 import '../core/lifecycle/game_lifecycle.dart';
 import '../core/lifecycle/game_scheduler.dart';
 import '../core/stage/game_scene.dart';
@@ -23,22 +21,18 @@ class G1Runtime implements GameRuntime {
   G1Runtime({
     required G1Config config,
     required G1Level level,
-    required GameProgress initialProgress,
     required GameScheduler scheduler,
     required GameAudio audio,
     required GameDataStore dataStore,
-    required GameProgressStore progressStore,
     required GameSettings settings,
     required Random random,
     required VoidCallback onRoundFinished,
   }) : controller = G1Controller(
           config: config,
           level: level,
-          initialProgress: initialProgress,
           scheduler: scheduler,
           audio: audio,
           dataStore: dataStore,
-          progressStore: progressStore,
           settings: settings,
           random: random,
           onRoundFinished: onRoundFinished,

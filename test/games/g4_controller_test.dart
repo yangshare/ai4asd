@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ai4asd/features/games/core/config/g4_config.dart';
 import 'package:ai4asd/features/games/core/config/game_settings.dart';
 import 'package:ai4asd/features/games/core/data/game_event.dart';
-import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/g4/g4_controller.dart';
 
 import '../support/game_test_support.dart';
@@ -21,11 +20,9 @@ Future<G4Controller> _make(
   return G4Controller(
     config: config,
     level: level,
-    initialProgress: GameProgress(levelId: level.id),
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
-    progressStore: env.progressStore,
     settings: settings,
     random: Random(3),
     onRoundFinished: onFinished ?? () {},
@@ -79,7 +76,7 @@ void _toFeed(GameTestEnv env, G4Controller c) {
 }
 
 void main() {
-  test('L1 五步全单击，事件 5 条并推进 L2', () async {
+  test('L1 五步全单击，事件 5 条并回调一次', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     var finished = 0;
@@ -107,9 +104,6 @@ void main() {
     expect(events.map((e) => e.trial).toList(), [1, 2, 3, 4, 5]);
     expect(events.every((e) => e.result == GameResult.independent), isTrue);
     expect(events.every((e) => e.prompt == 0), isTrue);
-    final progress =
-        await env.progressStore.load('g4', defaultLevelId: 'L1');
-    expect(progress.levelId, 'L2');
   });
 
   test('startTrial 前调用 selectFood 被忽略，不抛空断言', () async {
@@ -183,7 +177,7 @@ void main() {
         ['select', 'cut', 'cook', 'blow']);
   });
 
-  test('L2 喂食：嘴部区域外回弹；命中完成流程并推进 L3', () async {
+  test('L2 喂食：嘴部区域外回弹；命中完成流程', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     var finished = 0;
@@ -201,9 +195,6 @@ void main() {
     expect(events.length, 5);
     expect(events.map((e) => e.stimulus).toList(),
         ['select', 'cut', 'cook', 'blow', 'feed']);
-    final progress =
-        await env.progressStore.load('g4', defaultLevelId: 'L1');
-    expect(progress.levelId, 'L3');
     expect(env.audio.sfxLog, containsAll(['sfx_chomp.wav', 'sfx_purr.wav', 'sfx_heart.wav']));
   });
 

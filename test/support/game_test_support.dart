@@ -10,7 +10,6 @@ import 'package:ai4asd/features/games/core/config/game_config_repository.dart';
 import 'package:ai4asd/features/games/core/config/game_settings.dart';
 import 'package:ai4asd/features/games/core/data/game_data_store.dart';
 import 'package:ai4asd/features/games/core/data/game_event.dart';
-import 'package:ai4asd/features/games/core/data/game_progress_store.dart';
 import 'package:ai4asd/features/games/core/games_providers.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_scheduler.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_shell_screen.dart';
@@ -333,8 +332,6 @@ class GameTestEnv {
   final GameSettings settings = const GameSettings();
   late final GameAssetResolver resolver = GameAssetResolver(gamesDir: gamesDir);
   late final GameDataStore dataStore = GameDataStore(gamesDir: gamesDir);
-  late final GameProgressStore progressStore =
-      GameProgressStore(gamesDir: gamesDir);
 
   Future<GameConfig> loadConfig(String gameId, {String? overrideText}) async {
     if (overrideText != null) {

@@ -8,8 +8,6 @@ import '../core/config/g1_config.dart';
 import '../core/config/game_settings.dart';
 import '../core/data/game_data_store.dart';
 import '../core/data/game_event.dart';
-import '../core/data/game_progress.dart';
-import '../core/data/game_progress_store.dart';
 import '../core/lifecycle/demo_narration.dart';
 import '../core/lifecycle/game_scheduler.dart';
 
@@ -28,11 +26,9 @@ class G1Controller extends ChangeNotifier {
   G1Controller({
     required this.config,
     required this.level,
-    required this.initialProgress,
     required this.scheduler,
     required this.audio,
     required this.dataStore,
-    required this.progressStore,
     required this.settings,
     required this.onRoundFinished,
     Random? random,
@@ -40,11 +36,9 @@ class G1Controller extends ChangeNotifier {
 
   final G1Config config;
   final G1Level level;
-  final GameProgress initialProgress;
   final GameScheduler scheduler;
   final GameAudio audio;
   final GameDataStore dataStore;
-  final GameProgressStore progressStore;
   final GameSettings settings;
   final VoidCallback onRoundFinished;
   final Random random;
@@ -62,7 +56,6 @@ class G1Controller extends ChangeNotifier {
   DateTime? _trialStartAt;
   GameTimer? _timer;
   GameTimer? _highlightTimer;
-  final List<GameEvent> _roundEvents = [];
   final List<GameTimer> _demoTimers = [];
   bool _demoActive = false;
   String? _demoItemId;
@@ -85,7 +78,6 @@ class G1Controller extends ChangeNotifier {
 
   void startTrial() {
     _trial = 1;
-    _roundEvents.clear();
     _beginTrial();
   }
 
@@ -297,7 +289,6 @@ class G1Controller extends ChangeNotifier {
       giver: giver.name,
       note: '',
     );
-    _roundEvents.add(event);
     unawaited(dataStore.appendEvent(event));
     _enterS6();
   }
@@ -323,19 +314,6 @@ class G1Controller extends ChangeNotifier {
   }
 
   void _finishRound() {
-    final updated = settleRoundProgress(
-      levelIds: config.levelIds,
-      current: GameProgress(
-        levelId: level.id,
-        streak: initialProgress.streak,
-      ),
-      roundCompleted: true,
-      passType: level.pass.type,
-      passCount: level.pass.count,
-      roundEvents: _roundEvents,
-      trialsPerRound: config.trialsPerRound,
-    );
-    unawaited(progressStore.save('g1', updated));
     onRoundFinished();
   }
 

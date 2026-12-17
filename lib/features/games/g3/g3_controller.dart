@@ -8,8 +8,6 @@ import '../core/config/g3_config.dart';
 import '../core/config/game_settings.dart';
 import '../core/data/game_data_store.dart';
 import '../core/data/game_event.dart';
-import '../core/data/game_progress.dart';
-import '../core/data/game_progress_store.dart';
 import '../core/lifecycle/demo_narration.dart';
 import '../core/lifecycle/game_scheduler.dart';
 
@@ -50,11 +48,9 @@ class G3Controller extends ChangeNotifier {
   G3Controller({
     required this.config,
     required this.level,
-    required this.initialProgress,
     required this.scheduler,
     required this.audio,
     required this.dataStore,
-    required this.progressStore,
     required this.settings,
     required this.onRoundFinished,
     math.Random? random,
@@ -62,11 +58,9 @@ class G3Controller extends ChangeNotifier {
 
   final G3Config config;
   final G3LevelConfig level;
-  final GameProgress initialProgress;
   final GameScheduler scheduler;
   final GameAudio audio;
   final GameDataStore dataStore;
-  final GameProgressStore progressStore;
   final GameSettings settings;
   final VoidCallback onRoundFinished;
   final math.Random random;
@@ -88,7 +82,6 @@ class G3Controller extends ChangeNotifier {
   int _generation = 0;
   GameTimer? _tickTimer;
   GameTimer? _popTimer;
-  final List<GameEvent> _roundEvents = [];
   final List<GameTimer> _demoTimers = [];
   bool _demoActive = false;
   bool _demoGhost = false;
@@ -129,7 +122,6 @@ class G3Controller extends ChangeNotifier {
   void startTrial() {
     _count = 0;
     _playerIndex = 0;
-    _roundEvents.clear();
     _startTurn();
   }
 
@@ -281,7 +273,6 @@ class G3Controller extends ChangeNotifier {
       giver: '',
       note: '',
     );
-    _roundEvents.add(event);
     unawaited(dataStore.appendEvent(event));
     notifyListeners();
     _popTimer?.cancel();
@@ -305,15 +296,6 @@ class G3Controller extends ChangeNotifier {
     if (config.celebrationSfx.isNotEmpty) {
       unawaited(audio.playSfx(config.celebrationSfx));
     }
-    final updated = settleRoundProgress(
-      levelIds: config.levelIds,
-      current: GameProgress(
-        levelId: level.id,
-        streak: initialProgress.streak,
-      ),
-      roundCompleted: true,
-    );
-    unawaited(progressStore.save('g3', updated));
     notifyListeners();
     onRoundFinished();
   }

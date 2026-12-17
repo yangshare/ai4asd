@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:ai4asd/features/games/core/assets/game_asset_image.dart';
 import 'package:ai4asd/features/games/core/config/g2_config.dart';
-import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/core/games_providers.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_lifecycle.dart';
 import 'package:ai4asd/features/games/core/stage/game_stage.dart';
@@ -70,11 +69,9 @@ Future<G2Controller> _pumpG2Screen(
   final controller = G2Controller(
     config: config,
     level: config.levelById(levelId),
-    initialProgress: GameProgress(levelId: levelId),
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
-    progressStore: env.progressStore,
     settings: env.settings,
     random: Random(seed),
     onRoundFinished: () {},
@@ -119,11 +116,9 @@ void main() {
     final controller = G2Controller(
       config: config,
       level: config.levelById('L1'),
-      initialProgress: const GameProgress(levelId: 'L1'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
-      progressStore: env.progressStore,
       settings: env.settings,
       random: Random(3),
       onRoundFinished: () {},
@@ -165,11 +160,9 @@ void main() {
     final controller = G2Controller(
       config: config,
       level: config.levelById('L2'),
-      initialProgress: const GameProgress(levelId: 'L2'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
-      progressStore: env.progressStore,
       settings: env.settings,
       random: Random(3),
       onRoundFinished: () {},
@@ -220,11 +213,9 @@ void main() {
     final controller = G2Controller(
       config: config,
       level: config.levelById('L2'),
-      initialProgress: const GameProgress(levelId: 'L2'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
-      progressStore: env.progressStore,
       settings: env.settings,
       random: Random(3),
       onRoundFinished: () {},
@@ -292,11 +283,9 @@ void main() {
     final controller = G2Controller(
       config: config,
       level: config.levelById('L1'),
-      initialProgress: const GameProgress(levelId: 'L1'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
-      progressStore: env.progressStore,
       settings: env.settings,
       random: Random(3),
       onRoundFinished: () {},
@@ -357,11 +346,9 @@ void main() {
     final controller = G2Controller(
       config: config,
       level: config.levelById('L4'),
-      initialProgress: const GameProgress(levelId: 'L4'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
-      progressStore: env.progressStore,
       settings: env.settings,
       random: Random(3),
       onRoundFinished: () {},
@@ -425,11 +412,9 @@ void main() {
     final controller = G2Controller(
       config: config,
       level: config.levelById('L2'),
-      initialProgress: const GameProgress(levelId: 'L2'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
-      progressStore: env.progressStore,
       settings: env.settings,
       random: Random(3),
       onRoundFinished: () {},

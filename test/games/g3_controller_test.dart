@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/features/games/core/config/g3_config.dart';
 import 'package:ai4asd/features/games/core/config/game_settings.dart';
-import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/g3/g3_controller.dart';
 
 import '../support/game_test_support.dart';
@@ -20,11 +19,9 @@ Future<G3Controller> _make(
   return G3Controller(
     config: config,
     level: level,
-    initialProgress: GameProgress(levelId: level.id),
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
-    progressStore: env.progressStore,
     settings: settings,
     random: Random(3),
     onRoundFinished: onFinished ?? () {},
@@ -81,7 +78,7 @@ void main() {
     expect(env.audio.sfxLog.single, startsWith('sfx_bubble_note_'));
   });
 
-  test('10 个泡泡一轮、2 头像轮流、事件 10 条且过关 L3', () async {
+  test('10 个泡泡一轮、2 头像轮流、事件 10 条并回调一次', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
@@ -113,9 +110,6 @@ void main() {
       expect(notes[i], isNot(notes[i - 1]));
     }
     expect(env.audio.sfxLog, contains('sfx_firework.wav'));
-    final progress =
-        await env.progressStore.load('g3', defaultLevelId: 'L1');
-    expect(progress.levelId, 'L3');
   });
 
   test('L3 等待轮短歌锁输入，L4 三名头像依次轮换', () async {

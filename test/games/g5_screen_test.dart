@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:ai4asd/features/games/core/config/g5_config.dart';
-import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/core/games_providers.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_lifecycle.dart';
 import 'package:ai4asd/features/games/core/stage/game_stage.dart';
@@ -25,11 +24,9 @@ void main() {
     final controller = G5Controller(
       config: config,
       level: config.levelById('L1'),
-      initialProgress: const GameProgress(levelId: 'L1'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
-      progressStore: env.progressStore,
       settings: env.settings,
       random: Random(3),
       onRoundFinished: () {},
@@ -76,11 +73,9 @@ void main() {
     final controller = G5Controller(
       config: config,
       level: config.levelById('L3'),
-      initialProgress: const GameProgress(levelId: 'L3'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
-      progressStore: env.progressStore,
       settings: env.settings,
       random: Random(3),
       onRoundFinished: () {},
@@ -137,11 +132,9 @@ void main() {
     final controller = G5Controller(
       config: config,
       level: config.levelById('L1'),
-      initialProgress: const GameProgress(levelId: 'L1'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
-      progressStore: env.progressStore,
       settings: env.settings,
       random: Random(3),
       onRoundFinished: () {},
@@ -183,11 +176,9 @@ void main() {
     final controller = G5Controller(
       config: config,
       level: config.levelById('L3'),
-      initialProgress: const GameProgress(levelId: 'L3'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
-      progressStore: env.progressStore,
       settings: env.settings,
       random: Random(3),
       onRoundFinished: () {},

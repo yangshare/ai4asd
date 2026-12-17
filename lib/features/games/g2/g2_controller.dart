@@ -8,8 +8,6 @@ import '../core/config/g2_config.dart';
 import '../core/config/game_settings.dart';
 import '../core/data/game_data_store.dart';
 import '../core/data/game_event.dart';
-import '../core/data/game_progress.dart';
-import '../core/data/game_progress_store.dart';
 import '../core/lifecycle/demo_narration.dart';
 import '../core/lifecycle/game_scheduler.dart';
 import '../core/stage/game_stage.dart';
@@ -66,11 +64,9 @@ class G2Controller extends ChangeNotifier {
   G2Controller({
     required this.config,
     required this.level,
-    required this.initialProgress,
     required this.scheduler,
     required this.audio,
     required this.dataStore,
-    required this.progressStore,
     required this.settings,
     required this.onRoundFinished,
     Random? random,
@@ -80,11 +76,9 @@ class G2Controller extends ChangeNotifier {
 
   final G2Config config;
   final G2LevelConfig level;
-  final GameProgress initialProgress;
   final GameScheduler scheduler;
   final GameAudio audio;
   final GameDataStore dataStore;
-  final GameProgressStore progressStore;
   final GameSettings settings;
   final VoidCallback onRoundFinished;
   final Random random;
@@ -107,7 +101,6 @@ class G2Controller extends ChangeNotifier {
   bool _disposed = false;
   int _generation = 0;
   GameTimer? _timer;
-  final List<GameEvent> _roundEvents = [];
   final List<GameTimer> _demoTimers = [];
   bool _demoActive = false;
   G2Prompt? _demoPrompt;
@@ -174,7 +167,6 @@ class G2Controller extends ChangeNotifier {
 
   void startTrial() {
     _trial = 1;
-    _roundEvents.clear();
     _startTrial();
   }
 
@@ -387,7 +379,6 @@ class G2Controller extends ChangeNotifier {
       giver: '',
       note: '',
     );
-    _roundEvents.add(event);
     unawaited(dataStore.appendEvent(event));
     _state = G2State.s3;
     notifyListeners();
@@ -405,15 +396,6 @@ class G2Controller extends ChangeNotifier {
   }
 
   void _finishRound() {
-    final updated = settleRoundProgress(
-      levelIds: config.levelIds,
-      current: GameProgress(
-        levelId: level.id,
-        streak: initialProgress.streak,
-      ),
-      roundCompleted: true,
-    );
-    unawaited(progressStore.save('g2', updated));
     onRoundFinished();
   }
 

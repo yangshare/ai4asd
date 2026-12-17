@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:ai4asd/features/games/core/assets/huihui_player.dart';
 import 'package:ai4asd/features/games/core/config/g1_config.dart';
-import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/core/games_providers.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_lifecycle.dart';
 import 'package:ai4asd/features/games/core/stage/game_stage.dart';
@@ -35,11 +34,9 @@ Future<G1Controller> _pumpG1Demo(
   final controller = G1Controller(
     config: config,
     level: config.levelById(levelId),
-    initialProgress: GameProgress(levelId: levelId),
     scheduler: env.scheduler,
     audio: env.audio,
     dataStore: env.dataStore,
-    progressStore: env.progressStore,
     settings: env.settings,
     random: Random(1),
     onRoundFinished: () {},
@@ -69,11 +66,9 @@ void main() {
     final controller = G1Controller(
       config: config,
       level: config.levelById('L1'),
-      initialProgress: const GameProgress(levelId: 'L1'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
-      progressStore: env.progressStore,
       settings: env.settings,
       random: Random(1),
       onRoundFinished: () {},
@@ -121,11 +116,9 @@ void main() {
     final controller = G1Controller(
       config: config,
       level: config.levelById('L1'),
-      initialProgress: const GameProgress(levelId: 'L1'),
       scheduler: env.scheduler,
       audio: env.audio,
       dataStore: env.dataStore,
-      progressStore: env.progressStore,
       settings: env.settings,
       random: Random(1),
       onRoundFinished: () {},
