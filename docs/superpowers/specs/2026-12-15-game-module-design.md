@@ -1,5 +1,7 @@
 # ai4asd 平板游戏模块设计规格
 
+> 2026-12-17 更新：关卡自动推进、levels 配置、progress.json 与 /games/:gameId 直达游戏已被 docs/superpowers/specs/2026-12-17-game-mode-selection-design.md 取代（改为 /games/:gameId 模式选择页 + modes 配置，每模式固定参数）。§6.x「关卡使用」保留作参数来源参考。
+
 - 日期：2026-12-15
 - 状态：已评审（设计对话确认：并入 ai4asd 作为子模块、架构方案 A 独立游戏子系统、全游戏核心玩法先跑通、各游戏全部配置关卡、本地事件记录 + 最小家长锁）
 - 上游资料：
@@ -31,14 +33,14 @@
 
 ### 2.1 本期交付
 
-1. **入口与路由**：今日计划 AppBar 新增「游戏」图标 → `/games`；`/games/:gameId` 进入游戏；未知 gameId 回 `/games`；模块内拦截系统返回键；退出走家长锁。进入模块前停止现有训练音频。
+1. **入口与路由**：今日计划 AppBar 新增「游戏」图标 → `/games`；路由与页面（`/games/:gameId` 模式选择页、`/games/:gameId/:modeId` 游戏壳）见 2026-12-17-game-mode-selection-design.md；未知 gameId 回 `/games`；模块内拦截系统返回键；退出走家长锁。进入模块前停止现有训练音频。
 2. **游戏 Home**：五个固定素材入口（`ui_home_icon_g1–g5@2x.png`）+ 右上角家长锁热区；进入后按指导文档的视觉风格设计（暖色背景 + 灰灰待机装饰），无文字阅读依赖。
 3. **素材接入**：将素材包 `assets/` 整体复制为应用 `assets/games/`（`_tools/` 不入包）；`pubspec.yaml` 登记全部子目录；应用内配置副本按 §5.2 补充少量字段；素材包原目录与文档保持不动。
 4. **GameCore**：五阶段生命周期（Welcome / Demo / Trial / Reward / Bye）统一壳、Demo 跳过按钮、Reward 固定 10 秒大强化、Bye 仪式；模块内零失败表现（无红叉、无错误警报音、无倒计时压力、无扣分）。
 5. **配置驱动**：五个游戏关卡参数、素材映射、文案/语音映射全部从应用内 `assets/games/config/gN.json` 读取；写入 `GameConfigRepository`，为后续家长面板写回预留 `documents/games/config/` 覆盖层读取逻辑。
 6. **AssetManager**：统一素材路径解析、灰灰序列帧播放器、缺图占位（带素材 ID 的纯色圆角块）与 `manifest_missing.log`（去重记录）、缺音静默跳过并记日志；不崩溃不白屏。
 7. **AudioManager**：语音/音效/奖励曲三通道，默认语音音量 70、音效开；语音排队不打断；同一音效 300ms 去重；点灰灰重听当前题语音；切后台挂起/恢复；动物叫声走语音通道。
-8. **DataStore**：每道题写表 8 字段本地 JSON 事件；`progress.json` 保存每游戏关卡进度与 g1 连续正确计数。
+8. **DataStore**：每道题写表 8 字段本地 JSON 事件；`progress.json` 进度存储已取消，见 2026-12-17-game-mode-selection-design.md。
 9. **最小家长锁**：模块所有页面右上角 240×240 设计坐标隐形热区，长按 3000ms 显示环形进度；完成后面板仅两个按钮「退出回 ai4asd 训练首页」「关闭」。
 10. **五个游戏**（详见 §6）：
     - g1 我想要：S1–S6 全状态机，L1–L5，含 L4 沙漏等待、L5「不要」卡、D1 发声确认按钮（按配置默认关）、兑现人轮换；
@@ -65,7 +67,7 @@
 
 1. **产品形态**：不新建独立 App，而是作为 ai4asd 的子模块；游戏 Home 由今日计划 AppBar 图标进入（指导文档写的独立应用 Home 由本模块内 `/games` 承接）。
 2. **家长面板**：仅实现长按 3 秒家长锁与「退出/关闭」最小面板；表 5 全部设置项与表 12/20 等家长判定按钮后置。
-3. **关卡推进**：无家长选关 UI，本期自动推进（§5.8）；g1 L4/L5 的 `parent_judge` 本期以「完成一轮」视为通过；g2–g5 无 `pass` 配置，统一完成一轮升级。
+3. **关卡推进**：已改为模式选择、不再自动推进（无关卡概念、每模式固定参数），见 2026-12-17-game-mode-selection-design.md；原规则见 §5.8。
 4. **生命周期**：g1 的 S6 泡泡雨按表 4 统一为每道题 10 秒，最后一题 S6 结束直接 Bye（不再重复 Reward）；其余游戏为 Trial → Reward（10 秒）→ Bye。
 5. **g4 L3 步骤 1**：素材包未提供食物指令语音，本期用屏幕文字「选〔食物名〕」+ 目标卡高亮提示替代；待产品补语音后接入。
 6. **g3 家长暂停**：按指导文档 §6.3 保留左下角家长锁式长按 3 秒暂停 + 继续按钮，与右上角全局家长锁互不替代。
@@ -95,11 +97,11 @@
 | 位置 | 改动 |
 |---|---|
 | `lib/features/today/today_screen.dart` | AppBar actions 增加 `IconButton`（`key: ValueKey('today-games-entry')`，`tooltip: '游戏'`，`Icons.sports_esports`）→ `context.push('/games')`；放在现有图标序列最前或「补练」之后均可，不改变其它按钮行为 |
-| `lib/app/router.dart` | 新增 `GoRoute(path: '/games', ... GamesHomeScreen)` 与 `GoRoute(path: '/games/:gameId', ... GameShellScreen(gameId))`；**不**包裹现有 `_ParentGated` 算术门禁 |
+| `lib/app/router.dart` | 新增 `GoRoute(path: '/games', ... GamesHomeScreen)`、`GoRoute(path: '/games/:gameId', ... GameModeSelectScreen(gameId))` 与 `GoRoute(path: '/games/:gameId/:modeId', ... GameShellScreen(gameId, modeId))`（路由与页面见 2026-12-17-game-mode-selection-design.md）；**不**包裹现有 `_ParentGated` 算术门禁 |
 | `pubspec.yaml` | assets 增加 `assets/games/` 下所有含文件的目录（含 `config/`、`common/ui/`、`common/sfx/`、`common/voice/`、`common/huihui/` 及其 8 个动画子目录、`g1/bg|items|givers/`、`g2/bg|items|containers/`、`g3/`、`g3/avatars|bubbles/`、`g4/bg|foods|tools/`、`g5/bg|animals|animals/sounds|songs|hints/`）；不引入新依赖 |
 | 音频共存 | 进入 `/games` 时调用现有 `audioServiceProvider` 的 `stopBgm()` 与 `stopQuestion()`；退出模块/`GameShell` dispose 时停止游戏音频；不自动恢复训练音频 |
 | 横屏/全屏 | 沿用 `main.dart` 已有的 `SystemChrome` 横屏锁定与沉浸式模式，不改动 |
-| 返回键 | `/games` 与 `/games/:gameId` 页面均以 `PopScope(canPop: false)` 拦截系统返回与返回手势，不响应、不退出；退出只能通过家长锁面板按钮 |
+| 返回键 | `/games`、`/games/:gameId` 与 `/games/:gameId/:modeId` 三页均以 `PopScope(canPop: false)` 拦截系统返回与返回手势（见 2026-12-17-game-mode-selection-design.md），不响应、不退出；退出只能通过家长锁面板按钮 |
 
 ### 4.2 模块目录结构（新增，位于 `lib/features/games/`）
 
@@ -184,7 +186,7 @@ lib/features/games/
   3. 解析失败/字段缺失：使用模型内默认值补齐并调用 `debugPrint` + 写入 `documents/games/game_error.log`（每条错误一行）；如整份文件不可读，则使用内置最小默认配置（每游戏 L1 关卡参数、题数与默认素材路径；缺失素材按占位/静音处理），保证仍能进入界面而不崩溃、不白屏。
 - 模型为强类型类（每游戏一个 `*Config` + `*LevelConfig`），`fromJson` 宽松解析（未知字段忽略、类型不符/缺失回落默认值）。
 - 关键默认值（配置缺失时）：`trialsPerRound=4`、`waitSeconds=3`、`timeoutSeconds=10`、`bubblesPerRound=10`、`boilSeconds=3`（配置值夹在 1–8）、`blowHoldMs=1500`、`waitSongSeconds=5`。
-- 关卡以 `levels` 数组顺序为准，当前关卡由进度存储的 id 匹配；找不到时回退到 `levels.first`。
+- 已取代：关卡以 `levels` 数组顺序为准，当前关卡由进度存储的 id 匹配；找不到时回退到 `levels.first`。现改为 `modes` 配置、`modeById` 找不到回退 `modes.first`，见 2026-12-17-game-mode-selection-design.md。
 
 ### 5.3 AssetManager
 
@@ -252,7 +254,7 @@ lib/features/games/
     - 按钮一「退出回 ai4asd 训练首页」：关闭面板 → 停止游戏音频 → `context.go('/')`；
     - 按钮二「关闭」：关闭面板 → 恢复 `TickerMode`、游戏调度器与音频（若来自暂停状态则继续）。
   - 无其它设置项、无关闭热区穿帮。
-- 系统返回键：`/games` 与 `/games/:gameId` 外层 `PopScope(canPop:false, onPopInvokedWithResult: (_) {})`；不弹提示、不退出。
+- 系统返回键：`/games`、`/games/:gameId` 与 `/games/:gameId/:modeId` 三页外层 `PopScope(canPop:false, onPopInvokedWithResult: (_) {})`（三页 PopScope 见 2026-12-17-game-mode-selection-design.md）；不弹提示、不退出。
 - 未知 `gameId`：`GameShellScreen` 在首帧后 `context.go('/games')`，不显示错误页。
 
 ### 5.7 DataStore：事件与进度
@@ -303,7 +305,7 @@ lib/features/games/
 - 首次进入无记录 → `levels.first`、`streak=0`；文件损坏/字段缺失 → 回退默认并记日志。
 - 每轮结束写入一次（同时写入 streak 更新后的值）；读取 API 为 `load(gameId)`，写入 `save(gameId, progress)`。
 
-### 5.8 关卡推进（本期自动推进）
+### 5.8 已取代：关卡推进
 
 - 进入游戏读取该游戏进度得到当前关卡；每轮 Trial 全部结束后，按下列规则判定是否过关：
   - **g1**：按当前关卡配置的 `pass.type`：
@@ -329,7 +331,7 @@ lib/features/games/
 | `demoVoiceEnabled` | true | 已用：Demo 演示语音开关（关闭时不播 Demo 语音，动画与演示继续） |
 | `vocalConfirmButton` | `false` | g1 以 `config.vocalConfirmButton` 为准（交付默认 false） |
 | `flowChartEnabled` | `true` | g4 以关卡 `flowChart` 配置为准（`on` / `half_then_off`） |
-| `levelSelection` | `auto` | 本期恒自动推进（§5.8） |
+| `levelSelection` | `auto` | 已删除，见 2026-12-17-game-mode-selection-design.md |
 | `givers`/`reinforcers`/`songGap`/`resetData` | 见配置/空 | 面板与数据录入后置 |
 
 ## 6. 五个游戏详细规格
@@ -537,7 +539,7 @@ lib/features/games/
 3. 每局进入走完 Welcome→（Demo）→Trial→Reward→Bye（g1 规则见 §6.1）返回 Home；Reward 固定 10 秒；Demo 可跳过。
 4. 零失败表现：全程无红叉、无错误警报音、无倒计时数字压力、无扣分扣星；所有错误路径温和重试或自动继续。
 5. 家长锁：任意游戏页右上角长按 3 秒显示环形进度并弹出仅含「退出回 ai4asd 训练首页」「关闭」的面板；退出回到 `/` 且游戏音频停止；不足 3 秒松手不解锁。
-6. 记录：每道题在 `documents/games/events/YYYY-MM-DD.json` 写入一条 12 字段事件，字段与 §5.7/§6 口径一致；进度写入 `documents/games/progress.json`，重启 App 后继续生效（下一轮进入使用升级后的关卡）。
+6. 记录：每道题在 `documents/games/events/YYYY-MM-DD.json` 写入一条 12 字段事件，字段与 §5.7/§6 口径一致；进度写入 `documents/games/progress.json`，重启 App 后继续生效（下一轮进入使用升级后的关卡）→ 已取消进度写入，改为模式选择、每次重新选模式，见 2026-12-17-game-mode-selection-design.md。
 7. 容错：删掉任一图片/音频后进入游戏不崩溃不白屏，缺图显示带 ID 占位块、缺音静默继续，并写 `manifest_missing.log`；配置损坏可降级运行。
 8. 自动化：`flutter analyze` clean、全部测试通过、debug APK 构建成功；真机手测清单全部通过（五游戏各关一轮、家长锁退出、事件落盘与进度升级、缺素材兜底）。
 
@@ -579,7 +581,7 @@ lib/features/games/
 ### 10.2 修改
 
 - `lib/features/today/today_screen.dart`：AppBar 增加游戏入口图标。
-- `lib/app/router.dart`：新增 `/games`、`/games/:gameId` 路由。
+- `lib/app/router.dart`：新增 `/games`、`/games/:gameId`（模式选择页）、`/games/:gameId/:modeId` 路由（见 2026-12-17-game-mode-selection-design.md）。
 - `pubspec.yaml`：登记 `assets/games/` 下目录。
 - 受影响的现有测试：`test/today_screen_test.dart`（新增图标断言/不破坏现有断言）、`test/today_flow_test.dart` 等若因 AppBar 变化需同步。
 - `docs/superpowers/specs/2026-12-15-game-module-design.md`（本规格）。
