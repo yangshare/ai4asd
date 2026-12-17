@@ -186,10 +186,10 @@ class G3Screen extends StatelessWidget {
                   ),
                 ),
               Positioned(
-                left: 320,
-                right: 320,
-                bottom: 36,
-                height: 72,
+                left: G3Layout.countBarLeft,
+                right: G3Layout.countBarRight,
+                bottom: G3Layout.countBarBottom,
+                height: G3Layout.countBarHeight,
                 child: Row(
                   key: const ValueKey('g3-count-bar'),
                   children: [
@@ -209,13 +209,15 @@ class G3Screen extends StatelessWidget {
                 ),
               ),
               if (phase.showsSceneHuihui)
-                Positioned(
-                  left: 300,
-                  top: 950,
+                Positioned.fromRect(
+                  rect: G3Layout.huihuiRect,
                   child: GestureDetector(
                     key: const ValueKey('g3-huihui'),
                     onTap: c.replayCurrentVoice,
-                    child: const HuihuiPlayer(animId: 'idle', size: 230),
+                    child: const HuihuiPlayer(
+                      animId: 'idle',
+                      size: G3Layout.huihuiSize,
+                    ),
                   ),
                 ),
               if (!demo)

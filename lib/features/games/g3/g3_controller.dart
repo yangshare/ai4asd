@@ -26,6 +26,16 @@ class G3Layout {
   static const double minCenterY = 240; // 顶部留 80 边距（中心 = 80 + 160）
   static const Rect pauseHotspot = Rect.fromLTWH(0, 1080, 240, 120);
 
+  /// 底部计数条（左缘固定 320、距底 36、高 72）。
+  static const double countBarLeft = 320;
+  static const double countBarRight = 320;
+  static const double countBarBottom = 36;
+  static const double countBarHeight = 72;
+
+  /// 场景内年糕：放在暂停热区上方、计数条左侧，不遮挡进度格。
+  static const double huihuiSize = 230;
+  static const Rect huihuiRect = Rect.fromLTWH(50, 840, huihuiSize, huihuiSize);
+
   /// Demo 幽灵手指图标边长。
   static const double ghostSize = 130;
 

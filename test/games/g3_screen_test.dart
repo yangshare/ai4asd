@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:ai4asd/features/games/core/config/g3_config.dart';
+import 'package:ai4asd/features/games/core/assets/huihui_player.dart';
 import 'package:ai4asd/features/games/core/data/game_progress.dart';
 import 'package:ai4asd/features/games/core/games_providers.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_lifecycle.dart';
@@ -72,6 +73,55 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('g3-continue')));
     await tester.pump();
     expect(controller.paused, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('g3 场景年糕在计数条左侧、暂停热区上方，不遮挡进度',
+      (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    env.audio.autoCompleteVoice = true;
+    final config = await env.loadConfig('g3') as G3Config;
+    final controller = G3Controller(
+      config: config,
+      level: config.levelById('L1'),
+      initialProgress: const GameProgress(levelId: 'L1'),
+      scheduler: env.scheduler,
+      audio: env.audio,
+      dataStore: env.dataStore,
+      progressStore: env.progressStore,
+      settings: env.settings,
+      random: Random(3),
+      onRoundFinished: () {},
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(env.resolver),
+        gameSchedulerProvider.overrideWithValue(env.scheduler),
+        gameAudioProvider.overrideWithValue(env.audio),
+      ],
+      child: MaterialApp(
+        home: GameStage(
+          child: G3Screen(
+            controller: controller,
+            phase: GamePhase.trial,
+          ),
+        ),
+      ),
+    ));
+    controller.startTrial();
+    await tester.pump();
+
+    final catRect = tester.getRect(find.byType(HuihuiPlayer));
+    final barRect = tester.getRect(find.byKey(const ValueKey('g3-count-bar')));
+    final hotspotRect =
+        tester.getRect(find.byKey(const ValueKey('g3-pause-hotspot')));
+    expect(catRect.overlaps(barRect), isFalse,
+        reason: '年糕不能趴在计数条上挡住进度格');
+    expect(catRect.overlaps(hotspotRect), isFalse,
+        reason: '年糕不能盖住家长暂停热区');
+    expect(catRect.left, greaterThanOrEqualTo(0));
     await tester.pumpWidget(const SizedBox());
   });
 
