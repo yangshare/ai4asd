@@ -80,8 +80,16 @@ class G1Screen extends StatelessWidget {
     final demo = phase == GamePhase.demo && c.demoActive;
     final inReward =
         phase == GamePhase.trial && !demo && c.state == G1State.s6;
+    final waitNumber = _waitCountdown(c, demo);
     final giverOverlay =
         !demo && c.state == G1State.s5 ? _giverOverlay(c) : null;
+    final Widget? veil = waitNumber != null
+        ? const ColoredBox(color: Color(0x94000000))
+        : (giverOverlay != null
+            ? const ColoredBox(color: Color(0xCCFFFFFF))
+            : null);
+    final Widget? overlay =
+        waitNumber != null ? _waitOverlay(waitNumber) : giverOverlay;
     return GameScene(
       background: GameAssetImage(
         ref: c.config.bg,
@@ -89,10 +97,8 @@ class G1Screen extends StatelessWidget {
         height: GameStage.designHeight,
         fit: BoxFit.cover,
       ),
-      veil: giverOverlay == null
-          ? null
-          : const ColoredBox(color: Color(0xCCFFFFFF)),
-      overlay: giverOverlay,
+      veil: veil,
+      overlay: overlay,
       child: Stack(
         children: [
           if (phase.showsSceneHuihui)
@@ -112,8 +118,6 @@ class G1Screen extends StatelessWidget {
               ),
             ),
           if (demo) ..._demoSlides(c) else ..._optionCards(c),
-          if (demo && c.mode.special == 'wait_card') _hourglass(c),
-          if (!demo && c.state == G1State.s2w) _hourglass(c),
           if (!demo && c.state == G1State.s3) _wantText(c),
           if (!demo && c.state == G1State.s4 && c.config.vocalConfirmButton)
             Positioned(
@@ -188,11 +192,36 @@ class G1Screen extends StatelessWidget {
     ];
   }
 
-  Widget _hourglass(G1Controller c) {
-    return Positioned(
-      left: 810,
-      top: 340,
-      child: _Hourglass(ref: c.mode.hourglass),
+  /// 等待画面（仅 wait_card 模式）：Demo 讲解/提问期与 Trial S2W 显示；
+  /// Demo 进入「我想要 X」示范后隐藏，避免遮挡卡片与示范文字。
+  int? _waitCountdown(G1Controller c, bool demo) {
+    if (c.mode.special != 'wait_card') return null;
+    if (demo) {
+      if (c.demoLabel != null) return null;
+      return c.mode.wait > 0 ? c.mode.wait : null;
+    }
+    return c.state == G1State.s2w ? c.waitRemaining : null;
+  }
+
+  Widget _waitOverlay(int number) {
+    return Center(
+      child: Text(
+        '$number',
+        key: const ValueKey('g1-wait-countdown'),
+        style: const TextStyle(
+          fontSize: 440,
+          height: 1,
+          fontWeight: FontWeight.w900,
+          color: Color(0xFFFFE082),
+          shadows: [
+            Shadow(
+              color: Color(0x8C000000),
+              blurRadius: 50,
+              offset: Offset(0, 12),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -308,35 +337,6 @@ class _OptionCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Hourglass extends StatefulWidget {
-  const _Hourglass({required this.ref});
-
-  final String ref;
-
-  @override
-  State<_Hourglass> createState() => _HourglassState();
-}
-
-class _HourglassState extends State<_Hourglass> {
-  int _nudges = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      key: const ValueKey('g1-hourglass'),
-      onTap: () => setState(() => _nudges++),
-      child: TweenAnimationBuilder<double>(
-        key: ValueKey('hourglass-nudge-$_nudges'),
-        tween: Tween(begin: _nudges.isEven ? 0.0 : -0.08, end: 0.0),
-        duration: const Duration(milliseconds: 200),
-        builder: (_, value, child) =>
-            Transform.rotate(angle: value, child: child),
-        child: GameAssetImage(ref: widget.ref, width: 280, height: 420),
       ),
     );
   }

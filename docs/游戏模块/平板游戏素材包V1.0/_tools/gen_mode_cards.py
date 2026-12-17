@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """模式卡片图生成：18 张 640x640 透明底 PNG（common/ui/ui_mode_<gameId>_<modeId>@2x.png）
-复用现有素材拼图，气泡/箭头/喇叭/问号由脚本绘制，供游戏模式选择页使用
+复用现有素材拼图，气泡/箭头/喇叭/问号/数字由脚本绘制，供游戏模式选择页使用
 """
 import json, os
 from PIL import Image, ImageDraw, ImageFont
@@ -11,6 +11,7 @@ UI = os.path.join(BASE, "common", "ui")
 SIZE = 640
 
 FONT_BOLD = "C:/Windows/Fonts/arialbd.ttf"
+FONT_BLACK = "C:/Windows/Fonts/ariblk.ttf"
 ORANGE = (255, 150, 60, 255)
 BUBBLE_OUTLINE = (105, 175, 225, 255)
 BUBBLE_DOT = (120, 180, 235, 255)
@@ -112,9 +113,9 @@ def speaker(im, cx=505, cy=185, color=ORANGE):
               fill=color, width=16)
 
 
-def bold_font(size):
+def bold_font(size, path=FONT_BOLD):
     try:
-        return ImageFont.truetype(FONT_BOLD, size)
+        return ImageFont.truetype(path, size)
     except OSError:
         return ImageFont.load_default()
 
@@ -132,6 +133,15 @@ def card_g1_say():
     im = new_canvas()
     put(im, sized("g1/items/g1_item_yogurt_normal@2x.png", 320), 230, 380)
     speech_bubble(im)
+    return im
+
+
+def card_g1_wait():
+    """g1 等一等：大数字「5」，与等待时的数字倒计时一致"""
+    im = new_canvas()
+    d = ImageDraw.Draw(im)
+    d.text((SIZE / 2, SIZE / 2), "5", font=bold_font(490, FONT_BLACK),
+           fill=ORANGE, anchor="mm")
     return im
 
 
@@ -268,7 +278,7 @@ def main():
     cards = [
         ("g1_pick", card_g1_pick),
         ("g1_say", card_g1_say),
-        ("g1_wait", card_wait),
+        ("g1_wait", card_g1_wait),
         ("g1_no", card_g1_no),
         ("g2_tap", card_g2_tap),
         ("g2_putin", card_g2_putin),

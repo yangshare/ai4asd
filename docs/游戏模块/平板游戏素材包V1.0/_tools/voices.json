@@ -49,7 +49,7 @@
     {"out": "star_l06.wav", "text": "满天都是小星星"},
     {"out": "voice_g1_demo_pick.wav", "text": "年糕问你想要什么。点一张你喜欢的卡片，听年糕说一说。"},
     {"out": "voice_g1_demo_say.wav", "text": "点一张你喜欢的卡片，听年糕说一遍，然后你大声跟着说。"},
-    {"out": "voice_g1_demo_wait.wav", "text": "点一张你喜欢的卡片，等沙漏走完，听年糕说，再大声跟着说。"},
+    {"out": "voice_g1_demo_wait.wav", "text": "点一张你喜欢的卡片，等数字数完，听年糕说，再大声跟着说。"},
     {"out": "voice_g1_demo_no.wav", "text": "点一张你喜欢的卡片，大声说我想要。不想选，就点不要卡片。"},
     {"out": "voice_g2_demo_tap.wav", "text": "听清年糕说的话，用手指点一点它说的东西。"},
     {"out": "voice_g2_demo_putin.wav", "text": "听清年糕说的话，把东西拖进篮子，或者拖给年糕。"},

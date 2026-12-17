@@ -167,17 +167,100 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g1 Demo：wait 沙漏在 Demo 全程可见', (tester) async {
+  testWidgets('g1 Demo：wait 显示数字等待蒙版，示范文字出现后隐藏', (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     final controller = await _pumpG1Demo(tester, env, 'wait');
     controller.startDemo(() {});
     await tester.pump();
-    expect(find.byKey(const ValueKey('g1-hourglass')), findsOneWidget);
+    expect(find.byKey(const ValueKey('g1-wait-countdown')), findsOneWidget);
+    expect(find.byKey(const ValueKey('g1-hourglass')), findsNothing);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('g1-wait-countdown')))
+          .data,
+      '5',
+    );
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is ColoredBox && w.color == const Color(0x94000000),
+      ),
+      findsOneWidget,
+    );
+    env.audio.completeNextVoice(); // 讲解完 → 播 askVoice
+    await flush();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('g1-wait-countdown')), findsOneWidget);
+    env.audio.completeNextVoice(); // askVoice 完 → 出现示范文字
+    await flush();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('g1-demo-label')), findsOneWidget);
+    expect(find.byKey(const ValueKey('g1-wait-countdown')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('g1 wait S2W：深色蒙版 + 数字倒计时每秒递减', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final config = await env.loadConfig('g1') as G1Config;
+    final controller = G1Controller(
+      config: config,
+      mode: config.modeById('wait'),
+      scheduler: env.scheduler,
+      audio: env.audio,
+      dataStore: env.dataStore,
+      settings: env.settings,
+      random: Random(1),
+      onRoundFinished: () {},
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(env.resolver),
+      ],
+      child: MaterialApp(
+        home: GameStage(
+          child: G1Screen(
+            controller: controller,
+            phase: GamePhase.trial,
+          ),
+        ),
+      ),
+    ));
+    controller.startTrial();
     env.audio.completeNextVoice();
     await flush();
     await tester.pump();
-    expect(find.byKey(const ValueKey('g1-hourglass')), findsOneWidget);
+    expect(controller.state, G1State.s2);
+    expect(find.byKey(const ValueKey('g1-wait-countdown')), findsNothing);
+
+    String countdown() => tester
+        .widget<Text>(find.byKey(const ValueKey('g1-wait-countdown')))
+        .data!;
+    final option = controller.options.firstWhere((o) => !o.isNo);
+    await tester.tap(find.byKey(ValueKey('g1-option-${option.item.id}')));
+    await tester.pump();
+    expect(controller.state, G1State.s2w);
+    expect(find.byKey(const ValueKey('g1-wait-countdown')), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is ColoredBox && w.color == const Color(0x94000000),
+      ),
+      findsOneWidget,
+    );
+    expect(countdown(), '5');
+    for (var remaining = 4; remaining >= 1; remaining--) {
+      env.scheduler.advance(const Duration(seconds: 1));
+      await tester.pump();
+      expect(controller.state, G1State.s2w);
+      expect(countdown(), '$remaining');
+    }
+    env.scheduler.advance(const Duration(seconds: 1));
+    env.audio.completeAllVoices();
+    await flush();
+    await tester.pump();
+    expect(controller.state, G1State.s4);
+    expect(find.byKey(const ValueKey('g1-wait-countdown')), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

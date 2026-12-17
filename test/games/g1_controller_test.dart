@@ -144,7 +144,7 @@ void main() {
     expect(File('${env.gamesDir.path}/progress.json').existsSync(), isFalse);
   });
 
-  test('wait S2W 沙漏等待不可跳过且 duration 不含等待', () async {
+  test('wait S2W 数字倒计时不可跳过且 duration 不含等待', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
@@ -157,18 +157,25 @@ void main() {
     c.tapOption(option);
     expect(c.state, G1State.s2w);
     expect(c.durationMs, 2000);
+    expect(c.waitRemaining, 5);
     expect(env.audio.voiceLog, contains('voice_g1_wait_01.wav'));
     c.tapOption(option);
     expect(c.state, G1State.s2w);
-    env.scheduler.advance(const Duration(seconds: 4));
-    await flush();
-    expect(c.state, G1State.s2w);
+    expect(c.waitRemaining, 5);
+    for (var remaining = 4; remaining >= 1; remaining--) {
+      env.scheduler.advance(const Duration(seconds: 1));
+      await flush();
+      expect(c.state, G1State.s2w);
+      expect(c.waitRemaining, remaining);
+    }
     env.scheduler.advance(const Duration(seconds: 1));
     await flush();
     expect(c.state, G1State.s4);
+    expect(c.waitRemaining, 0);
     env.scheduler.advance(const Duration(seconds: 5));
     await flush();
     expect(c.state, G1State.s5);
+    expect(c.waitRemaining, 0);
     c.continueFromS5();
     expect(env.todayEvents.single.durationMs, 2000);
   });

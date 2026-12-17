@@ -43,7 +43,7 @@
 8. **DataStore**：每道题写表 8 字段本地 JSON 事件；`progress.json` 进度存储已取消，见 2026-12-17-game-mode-selection-design.md。
 9. **最小家长锁**：模块所有页面右上角 240×240 设计坐标隐形热区，长按 3000ms 显示环形进度；完成后面板仅两个按钮「退出回 ai4asd 训练首页」「关闭」。
 10. **五个游戏**（详见 §6）：
-    - g1 我想要：S1–S6 全状态机，L1–L5，含 L4 沙漏等待、L5「不要」卡、D1 发声确认按钮（按配置默认关）、兑现人轮换；
+    - g1 我想要：S1–S6 全状态机，L1–L5，含 L4 数字倒计时等待、L5「不要」卡、D1 发声确认按钮（按配置默认关）、兑现人轮换；
     - g2 听指令小管家：S1–S3c 状态机，L1–L5 五类指令，点选+拖拽判定，重听、重说与微光提示；
     - g3 泡泡轮流站：T0–T4 + T3b，L1–L4，轮流戳泡泡、等待轮短歌、家长暂停/恢复；
     - g4 照顾灰灰：五步固定流程，L1–L4，滑动切线、拖锅上灶+进度条、长按吹气进度环、拖到嘴边；
@@ -235,7 +235,7 @@ lib/features/games/
 
 - Demo 脚本（顺序式：先讲解后动画；不写事件、不修改进度与计数；全部使用已交付素材）：
   - **公共**：进入 Demo 后先由 `playDemoNarration` 播当前关卡 `level.demoVoice`（`lib/features/games/core/lifecycle/demo_narration.dart`；受 `GameSettings.demoVoiceEnabled` 控制）；`demoVoice` 为空、开关关闭或语音资源缺失时立即回调进入动画。讲解期间 Demo 场景的初始静态画面保持可见，定时动画与帧切换不推进。讲解播完后按各游戏下述脚本播原有演示动画与任务音，动画结束统一走 `cancelDemo()` 再进入 Trial；不再固定 5 秒。各控制器以 `_demoGeneration` 代际过滤取消/重入后的迟到回调。
-  - **g1**（`demo=true` 时，当前 L1–L5 均为 `true`）：随机一张物品卡脉冲高亮（L5 演示选项为 `choices-1` 张随机物品卡 + 「不要」卡；L4 Demo 全程显示沙漏图标，复用 Trial 的 `_hourglass`，左 810、上 340）。讲解播完播 `askVoice` → 播完播该物品 `voice` 并同步文字「我想要〔label〕」→ 播完停 800ms 结束（约 +3.0–3.2 秒）；`demoVoiceEnabled=false` 时 +800ms 显示文字、+3000ms 结束且不播任何语音；
+  - **g1**（`demo=true` 时，当前 L1–L5 均为 `true`）：随机一张物品卡脉冲高亮（L5 演示选项为 `choices-1` 张随机物品卡 + 「不要」卡；L4 Demo 在讲解与提问期（`demoLabel == null`）显示与 Trial 共用的等待画面——全屏深色蒙版 + 居中大数字 `wait`，出现示范文字「我想要〔label〕」后隐藏等待画面、露出卡片与文字，见 §6.1 S2W）。讲解播完播 `askVoice` → 播完播该物品 `voice` 并同步文字「我想要〔label〕」→ 播完停 800ms 结束（约 +3.0–3.2 秒）；`demoVoiceEnabled=false` 时 +800ms 显示文字、+3000ms 结束且不播任何语音；
   - **g2**：显示本关布局，目标物品卡脉冲；讲解播完播本关指令语音一遍（`demoVoiceEnabled=false` 时 +800ms 直接出幽灵手指），语音播完后叠加幽灵手指示意动画——`drag=true` 时从目标物品拖到目标区域（1800ms），`drag=false` 时在目标物品上轻点（1200ms），随后停 600ms 结束；L4 顺序题依次演示两段拖拽（第一件 1800ms + 间隔 200ms + 第二件 1800ms + 停 600ms，共 4400ms），目标卡脉冲跟随当前步；无可用题时 +2000ms 结束；
   - **g3**：显示当前关卡头像区，当前头像放大高亮（`cue` 含 `arrow` 时显示箭头）；讲解播完 +1000ms 幽灵手指出现，+1800ms 示意泡泡爆裂（不计数），+3000ms 结束；
   - **g4**：讲解播完，流程图五枚图标按 select→cut→cook→blow→feed 依次点亮（每 600ms 推进一枚：+600/+1200/+1800/+2400），+3000ms 第一张食物卡脉冲，+4000ms 结束；
@@ -354,7 +354,7 @@ lib/features/games/
 |---|---|---|
 | S1 出题 | 播 `askVoice`（`voice_g1_ask_01.wav`）；按关卡 `choices` 抽取选项：L1–L4 从 `items` 随机取 `choices` 张（随机左右位）；L5 取 `choices-1` 张物品 + `noCard`；选项淡入 | 语音播完 → S2 |
 | S2 等待选择 | 等待点击；点击任何卡片即时按下态反馈 | 点中物品卡 →（L4 先转 S2W）S3；点中「不要」卡 → 播 `noVoice` 并重开 S1（不计事件、不计错误、不推进 trial）；灰灰点击重播 `askVoice`；trial 计时起点为 S1 开始，终点为点中物品卡时刻 |
-| S2W 等一下（仅 L4） | 播放 `waitVoice`（`voice_g1_wait_01.wav`），显示 `hourglass`（`ui_hourglass@2x.png`）与灰灰；倒计时 `wait` 秒（L4=5）；期间点击只让沙漏左右轻晃，不跳过 | 倒计时结束 → S3 |
+| S2W 等一下（仅 L4） | 播放 `waitVoice`（`voice_g1_wait_01.wav`）；全屏深色半透明蒙版（`0x94000000`）+ 屏幕正中央暖黄色超大数字（`0xFFFFE082`，440px，无沙漏、无文字）；数字从 `wait`（L4=5）每秒减 1 倒计时（`G1Controller.waitRemaining` 5→4→3→2→1）；期间点击无效果、不跳过 | 倒计时结束（`wait` 秒）→ S3 |
 | S3 示范 | 命中卡放大至 1.2 倍；播物品 `voice`（`voice_g1_want_{id}.wav`）；显示文字「我想要〔label〕」并随音频逐字高亮（高亮进度 = 已播时长/音频总时长 × 字数，误差目标 ≤200ms） | 播完 → S4 |
 | S4 发声等待 | 静默等待 `wait` 秒（L1=0 时直接跳过 S4 进入 S5）；若 `vocalConfirmButton==true`，右下角显示半透明「听到啦」按钮 | 点「听到啦」→ 立即取消等待，播 `praiseVoice`（`voice_g1_praise_01.wav`）+ 灰灰 `happy` 动画，记 `vocal=true` → S5；停满 → S5（`vocal=false`） |
 | S5 兑现提示 | 全屏大图标显示兑现人照片 + 文案「拿给〔称呼〕吧」；播兑现人 `voice`（`voice_g1_give_{giver}.wav`）；选项区锁定；仅「继续」按钮可点 | 家长点「继续」→ 写入本 trial 事件 → S6 |
@@ -367,7 +367,7 @@ lib/features/games/
 | L1 | 2 | true | 0 | none | streak 3 |
 | L2 | 2 | true | 3 | vocal_wait | vocal_or_calm |
 | L3 | 3 | true | 3 | none | streak 5 |
-| L4 | 3 | true | 5 | wait_card（沙漏 5 秒） | parent_judge |
+| L4 | 3 | true | 5 | wait_card（数字倒计时 5 秒） | parent_judge |
 | L5 | 3 | true | 3 | no_option（混入「不要」卡） | parent_judge |
 
 - 当前 L1–L5 `demo` 均为 `true`（`demo=false` 的关卡跳过 GameCore Demo）；`vocalConfirmButton` 取配置顶层字段（默认 false）。
@@ -505,7 +505,7 @@ lib/features/games/
 - `game_progress_store_test.dart`：默认进度、读写 round-trip、损坏回退、自动升级规则（g1 streak/vocal_or_calm/parent_judge；g2–g5 完成一轮；末关封顶）。
 - `game_lifecycle_test.dart`：Welcome→Demo（跳过/自动结束/g1 demo=false）→Trial→Reward（固定 10 秒）→Bye；Bye 语音覆盖（g4）；返回 Home 回调。
 - `parent_lock_test.dart`：长按不足 3000ms 解锁不触发；满 3000ms 触发一次；松手重置进度。
-- `g1_controller_test.dart`：S1–S6 全流程、L4 沙漏等待点击仅晃动、L5「不要」卡重开 S1 不计 trial、D1 按钮开/关时 vocal 记录、兑现人轮换、事件字段、每轮题数、streak 累计（含 L3 跨轮 5 连）。
+- `g1_controller_test.dart`：S1–S6 全流程、L4 数字倒计时等待每秒递减且不可跳过、L5「不要」卡重开 S1 不计 trial、D1 按钮开/关时 vocal 记录、兑现人轮换、事件字段、每轮题数、streak 累计（含 L3 跨轮 5 连）。
 - `g2_prompt_builder_test.dart` + `g2_controller_test.dart`：五类关卡指令生成只选可用键、干扰项排除同 label、选项随机不重复；点选/拖拽判定（外扩 15%/20%、未入区回弹不算错、放错进 S3b）；重听不改 prompt；连错 2 次进入微光；L4 顺序校验；L5 类别任一目标物品正确；事件 result/prompt。
 - `g3_controller_test.dart`：10 个泡泡一轮、轮流顺序与 2/3 头像切换、T3 无效戳无事件无计数、泡泡稳定后可输入、命中半径 ×1.15、等待轮短歌锁输入、T4 结束、暂停/恢复保持状态；事件 10 条。
 - `g4_controller_test.dart`：五步顺序锁定；L1 全单击；L2 滑动切线 80% 带内+80% 行程判定（边界用例：79% 失败、80% 成功）；拖锅吸附外扩 20%；吹气长按进度与松手回落不清零；喂食头部区域命中；L3 步骤 1 目标/错点提示与 result/prompt；L4 流程图半撤除与 step1Cue 关闭；事件 5 条。
@@ -531,7 +531,7 @@ lib/features/games/
 
 1. 从今日计划页点击「游戏」进入 `/games`；Home 五入口固定显示（五个图标素材可辨认）、点击可进入对应游戏；系统返回键在模块内无反应。
 2. 五个游戏全部配置关卡可玩：
-   - g1 L1–L5（含 L4 沙漏、L5 不要卡、D1 按钮按配置默认关）；
+   - g1 L1–L5（含 L4 数字倒计时、L5 不要卡、D1 按钮按配置默认关）；
    - g2 L1–L5（点选/拖拽、重听、S3b/S3c、顺序与类别）；
    - g3 L1–L4（头像/语音/箭头提示、等待轮短歌、无效戳无反应、家长暂停/恢复、10 泡泡自动收尾）；
    - g4 L1–L4（单击简化、滑动切线、拖锅+进度条、长按进度环、喂食、L3/L4 特殊模式）；

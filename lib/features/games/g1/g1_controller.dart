@@ -55,7 +55,9 @@ class G1Controller extends ChangeNotifier {
   int _generation = 0;
   DateTime? _trialStartAt;
   GameTimer? _timer;
+  GameTimer? _waitTickTimer;
   GameTimer? _highlightTimer;
+  int _waitRemaining = 0;
   final List<GameTimer> _demoTimers = [];
   bool _demoActive = false;
   String? _demoItemId;
@@ -71,6 +73,9 @@ class G1Controller extends ChangeNotifier {
   bool get vocal => _vocal;
   double get highlightFraction => _highlightFraction;
   int get durationMs => _durationMs;
+
+  /// S2W 数字倒计时剩余秒数（进入 S2W 时为 `mode.wait`，每秒减 1，离开后归 0）。
+  int get waitRemaining => _waitRemaining;
   bool get demoActive => _demoActive;
   String? get demoItemId => _demoItemId;
   String? get demoLabel => _demoLabel;
@@ -88,6 +93,7 @@ class G1Controller extends ChangeNotifier {
     _vocal = false;
     _highlightFraction = 0;
     _durationMs = 0;
+    _waitRemaining = 0;
     _giver = config.givers[(_trial - 1) % config.givers.length];
     _options = _buildOptions();
     if (!keepStart) _trialStartAt = scheduler.now();
@@ -154,6 +160,7 @@ class G1Controller extends ChangeNotifier {
     _generation++;
     final generation = _generation;
     _state = G1State.s2w;
+    _waitRemaining = mode.wait;
     notifyListeners();
     unawaited(audio.playVoice(config.waitVoice, queue: false, interrupt: true));
     if (mode.wait <= 0) {
@@ -167,6 +174,24 @@ class G1Controller extends ChangeNotifier {
       }
       _enterS3();
     });
+    _startWaitCountdown(generation);
+  }
+
+  void _startWaitCountdown(int generation) {
+    _waitTickTimer?.cancel();
+    void tick() {
+      if (_disposed ||
+          generation != _generation ||
+          _state != G1State.s2w ||
+          _waitRemaining <= 1) {
+        return;
+      }
+      _waitRemaining--;
+      notifyListeners();
+      _waitTickTimer = scheduler.schedule(const Duration(seconds: 1), tick);
+    }
+
+    _waitTickTimer = scheduler.schedule(const Duration(seconds: 1), tick);
   }
 
   void _enterS3() {
@@ -174,6 +199,9 @@ class G1Controller extends ChangeNotifier {
     final generation = _generation;
     final selected = _selected;
     if (selected == null) return;
+    _waitTickTimer?.cancel();
+    _waitTickTimer = null;
+    _waitRemaining = 0;
     _state = G1State.s3;
     _highlightFraction = 0;
     notifyListeners();
@@ -429,6 +457,7 @@ class G1Controller extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _timer?.cancel();
+    _waitTickTimer?.cancel();
     _highlightTimer?.cancel();
     for (final timer in _demoTimers) {
       timer.cancel();

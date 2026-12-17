@@ -97,7 +97,8 @@ void main() {
       final pkg = File('docs/游戏模块/平板游戏素材包V1.0/assets/common/ui/$file');
       expect(app.existsSync(), isTrue, reason: file);
       expect(pkg.existsSync(), isTrue, reason: file);
-      expect(app.lengthSync(), greaterThan(10000), reason: file);
+      // 纯数字卡（g1_wait 大数字 5）约 9 KB，其余复用素材卡更大。
+      expect(app.lengthSync(), greaterThan(5000), reason: file);
       expect(app.readAsBytesSync(), pkg.readAsBytesSync(), reason: file);
     }
   });

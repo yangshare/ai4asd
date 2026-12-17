@@ -31,7 +31,7 @@
 |---|---|---|---|---|
 | pick | 选一选 | choices 2, wait 0, special `none`, demo true | voice_g1_demo_pick.wav | 泡泡水 + 酸奶 + 饼干 三件物品 |
 | say | 说一说 | choices 2, wait 3, special `vocal_wait`, demo true | voice_g1_demo_say.wav | 酸奶 + 对话气泡（脚本绘制） |
-| wait | 等一等 | choices 3, wait 5, special `wait_card`, hourglass 原值, demo true | voice_g1_demo_wait.wav | 沙漏（hourglass 素材） |
+| wait | 等一等 | choices 3, wait 5, special `wait_card`, hourglass 原值, demo true | voice_g1_demo_wait.wav | 大数字 5（脚本绘制，与等待倒计时数字一致） |
 | no | 不要 | choices 3, wait 3, special `no_option`, demo true | voice_g1_demo_no.wav | 「不要」卡（g1_item_no） |
 
 原 L3（choices 3 / wait 3 / special none）并入「选一选」，不单独成模式。

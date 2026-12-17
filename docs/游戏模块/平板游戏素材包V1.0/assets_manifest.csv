@@ -98,7 +98,7 @@ common/ui/ui_hourglass@2x.png,image,480x720,280 KB
 common/ui/ui_mode_g1_no@2x.png,image,640x640,51 KB
 common/ui/ui_mode_g1_pick@2x.png,image,640x640,79 KB
 common/ui/ui_mode_g1_say@2x.png,image,640x640,75 KB
-common/ui/ui_mode_g1_wait@2x.png,image,640x640,170 KB
+common/ui/ui_mode_g1_wait@2x.png,image,640x640,9 KB
 common/ui/ui_mode_g2_category@2x.png,image,640x640,133 KB
 common/ui/ui_mode_g2_color@2x.png,image,640x640,84 KB
 common/ui/ui_mode_g2_putin@2x.png,image,640x640,48 KB
@@ -126,7 +126,7 @@ common/voice/voice_g1_ask_01.wav,audio,1.1s 44100Hz 16bit 1ch,96 KB
 common/voice/voice_g1_demo_no.wav,audio,5.7s 44100Hz 16bit 1ch,492 KB
 common/voice/voice_g1_demo_pick.wav,audio,5.1s 44100Hz 16bit 1ch,443 KB
 common/voice/voice_g1_demo_say.wav,audio,4.7s 44100Hz 16bit 1ch,407 KB
-common/voice/voice_g1_demo_wait.wav,audio,5.5s 44100Hz 16bit 1ch,470 KB
+common/voice/voice_g1_demo_wait.wav,audio,5.4s 44100Hz 16bit 1ch,468 KB
 common/voice/voice_g1_give_baba.wav,audio,1.1s 44100Hz 16bit 1ch,92 KB
 common/voice/voice_g1_give_mama.wav,audio,1.1s 44100Hz 16bit 1ch,93 KB
 common/voice/voice_g1_give_nainai.wav,audio,1.0s 44100Hz 16bit 1ch,89 KB
