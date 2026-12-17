@@ -216,6 +216,11 @@ class _G2ScreenState extends State<G2Screen> {
     final placedIds = prompt?.action == 'seq'
         ? prompt!.targetIds.take(c.seqStep).toSet()
         : const <String>{};
+    // S3 正确后物品已移到目标处展示：原槽位隐藏，避免同一物品出现两次或看起来飞回原位。
+    final flyingId = c.state == G2State.s3 && prompt != null
+        ? c.flyingItemId ??
+            (prompt.targetIds.isEmpty ? null : prompt.targetIds.first)
+        : null;
     final basketPhoto = c.config.containers.isEmpty
         ? 'g2/containers/g2_container_basket@2x.png'
         : c.config.containers.first.photo;
@@ -243,7 +248,8 @@ class _G2ScreenState extends State<G2Screen> {
             ),
           ),
         for (var i = 0; i < items.length; i++)
-          if (!(_dragMoved && _dragItemId == items[i].id))
+          if (!(_dragMoved && _dragItemId == items[i].id) &&
+              items[i].id != flyingId)
             Positioned.fromRect(
               rect: rects[i],
               child: _ItemCard(
@@ -310,8 +316,9 @@ class _G2ScreenState extends State<G2Screen> {
             prompt,
             items,
             rects,
-            c.flyingItemId ??
-                (prompt.targetIds.isEmpty ? null : prompt.targetIds.first),
+            flyingId,
+            byDrag: c.correctByDrag,
+            dropPosition: c.dropPosition,
           ),
       ],
     );
@@ -422,27 +429,53 @@ class _G2ScreenState extends State<G2Screen> {
     );
   }
 
+  /// S3 正确后物品落位：点选时从原位 200ms 飞入；拖拽命中时从松手处直接
+  /// 缩小落位，不再从原位重播一遍飞入。给年糕的物品缩小并停在年糕下半身，
+  /// 避免挡住年糕的表情。
   Widget _flyingItem(
     G2Prompt prompt,
     List<G2Item> items,
     List<Rect> rects,
-    String? targetId,
-  ) {
+    String? targetId, {
+    required bool byDrag,
+    required Offset? dropPosition,
+  }) {
     if (targetId == null) return const SizedBox.shrink();
     final index = items.indexWhere((e) => e.id == targetId);
     if (index < 0) return const SizedBox.shrink();
     final item = items[index];
-    final start = rects[index].center;
-    final target = switch (prompt.zone) {
-      'basket' => G2Layout.basketRect.center,
-      'huihui' => G2Layout.huihuiRect.center,
-      _ => rects[index].center,
+    final origin = rects[index].center;
+    final (endCenter, endSize) = switch (prompt.zone) {
+      'basket' => (G2Layout.basketRect.center, G2Layout.itemSize * 1.1),
+      'huihui' => (G2Layout.huihuiItemCenter, G2Layout.huihuiItemSize),
+      _ => (origin, G2Layout.itemSize * 1.1),
     };
-    return TweenAnimationBuilder<Offset>(
-      key: ValueKey('g2-fly-${prompt.key}-$targetId'),
-      tween: Tween(begin: start, end: target),
+    final startCenter = byDrag ? (dropPosition ?? endCenter) : origin;
+    final startSize = G2Layout.itemSize * 1.1;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(
+        'g2-fly-${prompt.key}-$targetId-${byDrag ? 'drop' : 'tap'}',
+      ),
+      tween: Tween(begin: 0.0, end: 1.0),
       duration: const Duration(milliseconds: 200),
-      builder: (_, position, _) => _floatingCard(item.id, position),
+      curve: Curves.easeOut,
+      builder: (_, t, _) {
+        final center = Offset.lerp(startCenter, endCenter, t)!;
+        final size = startSize + (endSize - startSize) * t;
+        return _itemAt(item.id, center, size);
+      },
+    );
+  }
+
+  Widget _itemAt(String itemId, Offset center, double size) {
+    final item = _c.config.itemById(itemId);
+    if (item == null) return const SizedBox.shrink();
+    return Positioned(
+      left: center.dx - size / 2,
+      top: center.dy - size / 2,
+      width: size,
+      height: size,
+      child: GameAssetImage(ref: item.photo, width: size, height: size),
     );
   }
 }

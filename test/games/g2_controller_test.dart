@@ -187,6 +187,34 @@ void main() {
     expect(env.todayEvents.single.result, GameResult.independent);
   });
 
+  test('命中方式记录：拖拽正确带松手位置，点选正确不带；新 trial 重置', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    env.audio.autoCompleteVoice = true;
+    final c = await _make(env, levelId: 'L2');
+    addTearDown(c.dispose);
+    c.startTrial();
+    await flush();
+    final p = c.prompt!;
+    final zoneRect =
+        p.zone == 'basket' ? G2Layout.basketRect : G2Layout.huihuiRect;
+    final dropPoint = zoneRect.center + const Offset(12, -8);
+    expect(c.dropItem(p.targetIds.first, dropPoint), G2DropResult.accepted);
+    expect(c.correctByDrag, isTrue);
+    expect(c.dropPosition, dropPoint);
+
+    env.scheduler.advance(const Duration(milliseconds: 1000));
+    await flush();
+    expect(c.state, G2State.s2);
+    expect(c.correctByDrag, isFalse);
+    expect(c.dropPosition, isNull);
+
+    c.tapItem(c.prompt!.targetIds.first);
+    expect(c.state, G2State.s3);
+    expect(c.correctByDrag, isFalse);
+    expect(c.dropPosition, isNull);
+  });
+
   test('L4 顺序：先放第二步物品进 S3b，按顺序放两步才正确', () async {
     final env = GameTestEnv();
     addTearDown(env.dispose);

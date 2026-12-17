@@ -29,6 +29,22 @@ List<String> _assetRefsAt(WidgetTester tester, Offset point) {
   return refs;
 }
 
+Finder _assetImage(String ref) => find.byWidgetPredicate(
+      (w) => w is GameAssetImage && w.assetRef == ref,
+    );
+
+/// 将 G2 设计坐标换算为测试窗口的全局坐标（按年糕矩形反推舞台缩放）。
+Offset _designToGlobal(WidgetTester tester, Offset point) {
+  final huihuiRect =
+      tester.getRect(find.byKey(const ValueKey('g2-huihui')));
+  final scale = huihuiRect.width / G2Layout.huihuiRect.width;
+  return huihuiRect.topLeft +
+      Offset(
+        (point.dx - G2Layout.huihuiRect.left) * scale,
+        (point.dy - G2Layout.huihuiRect.top) * scale,
+      );
+}
+
 /// 找一个 L5 类别题：至少 2 个正确目标（targetIds.first 之外还有可选正确项）。
 ({int seed, G2Prompt prompt}) _findCategoryPrompt(G2Config config) {
   final level = config.levelById('L5');
@@ -460,7 +476,8 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g2 屏幕：L5 类别题拖对物品后飞入年糕的是所拖物品', (tester) async {
+  testWidgets('g2 屏幕：L5 类别题拖对物品后留在年糕处缩小、不重播飞入也不飞回',
+      (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
@@ -481,19 +498,53 @@ void main() {
     expect(draggedId, isNot(otherId));
     final draggedPhoto = config.itemById(draggedId)!.photo;
     final otherPhoto = config.itemById(otherId)!.photo;
+    final items = controller.displayItems;
+    final origin = G2Layout
+        .itemRects(items.length)[items.indexWhere((e) => e.id == draggedId)]
+        .center;
 
     final catCenter =
         tester.getCenter(find.byKey(const ValueKey('g2-huihui')));
     await _dragItemTo(tester, draggedId, catCenter);
     expect(controller.state, G2State.s3);
+    expect(controller.correctByDrag, isTrue);
+    // 拖拽已把物品放到年糕处：不从原位重播飞入，原槽位也不再显示该物品。
+    expect(find.byKey(ValueKey('g2-item-$draggedId')), findsNothing);
+    expect(
+      _assetRefsAt(tester, _designToGlobal(tester, origin)),
+      isNot(contains(draggedPhoto)),
+      reason: '拖对后不应再从原位重播飞入动画',
+    );
+
     await tester.pump(const Duration(milliseconds: 250));
-    final refs = _assetRefsAt(tester, catCenter);
-    expect(refs, contains(draggedPhoto));
-    expect(refs, isNot(contains(otherPhoto)));
+    final huihuiRect =
+        tester.getRect(find.byKey(const ValueKey('g2-huihui')));
+    final scale = huihuiRect.width / G2Layout.huihuiRect.width;
+    final restCenter = _designToGlobal(tester, G2Layout.huihuiItemCenter);
+    final itemRect = tester.getRect(_assetImage(draggedPhoto));
+    expect((itemRect.center - restCenter).distance, lessThan(1));
+    expect(itemRect.width, closeTo(G2Layout.huihuiItemSize * scale, 1));
+    expect(
+      itemRect.top,
+      greaterThan(huihuiRect.top + huihuiRect.height * 0.55),
+      reason: '物品应缩小落在年糕下半身，不能挡住年糕的表情',
+    );
+    expect(
+      _assetRefsAt(tester, restCenter),
+      allOf(contains(draggedPhoto), isNot(contains(otherPhoto))),
+    );
+    // 稍后仍在年糕处，不飞回原位。
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(
+      (tester.getRect(_assetImage(draggedPhoto)).center - restCenter).distance,
+      lessThan(1),
+    );
+    expect(find.byKey(ValueKey('g2-item-$draggedId')), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g2 屏幕：L5 类别题点选正确物品后飞入年糕的是所点物品', (tester) async {
+  testWidgets('g2 屏幕：L5 类别题点选正确物品后飞入年糕下半身并缩小',
+      (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
@@ -511,20 +562,46 @@ void main() {
     final otherId = prompt.targetIds.first;
     final tappedPhoto = config.itemById(tappedId)!.photo;
     final otherPhoto = config.itemById(otherId)!.photo;
+    final items = controller.displayItems;
+    final origin = G2Layout
+        .itemRects(items.length)[items.indexWhere((e) => e.id == tappedId)]
+        .center;
 
     await tester.tap(find.byKey(ValueKey('g2-item-$tappedId')));
     await tester.pump();
     expect(controller.state, G2State.s3);
+    expect(controller.correctByDrag, isFalse);
+    expect(find.byKey(ValueKey('g2-item-$tappedId')), findsNothing);
+    // 点选时仍从原位飞入。
+    expect(
+      (tester.getRect(_assetImage(tappedPhoto)).center -
+              _designToGlobal(tester, origin))
+          .distance,
+      lessThan(1),
+    );
+
     await tester.pump(const Duration(milliseconds: 250));
-    final catCenter =
-        tester.getCenter(find.byKey(const ValueKey('g2-huihui')));
-    final refs = _assetRefsAt(tester, catCenter);
-    expect(refs, contains(tappedPhoto));
-    expect(refs, isNot(contains(otherPhoto)));
+    final huihuiRect =
+        tester.getRect(find.byKey(const ValueKey('g2-huihui')));
+    final scale = huihuiRect.width / G2Layout.huihuiRect.width;
+    final restCenter = _designToGlobal(tester, G2Layout.huihuiItemCenter);
+    final itemRect = tester.getRect(_assetImage(tappedPhoto));
+    expect((itemRect.center - restCenter).distance, lessThan(1));
+    expect(itemRect.width, closeTo(G2Layout.huihuiItemSize * scale, 1));
+    expect(
+      itemRect.top,
+      greaterThan(huihuiRect.top + huihuiRect.height * 0.55),
+      reason: '物品应缩小落在年糕下半身，不能挡住年糕的表情',
+    );
+    expect(
+      _assetRefsAt(tester, restCenter),
+      allOf(contains(tappedPhoto), isNot(contains(otherPhoto))),
+    );
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('g2 屏幕：L4 顺序题最后一步飞入篮子的是刚拖入的物品', (tester) async {
+  testWidgets('g2 屏幕：L4 顺序题最后一步拖入篮子后物品留在篮子且不重播飞入',
+      (tester) async {
     final env = GameTestEnv();
     addTearDown(env.dispose);
     env.audio.autoCompleteVoice = true;
@@ -547,10 +624,23 @@ void main() {
     expect(controller.state, G2State.s2);
     await _dragItemTo(tester, second, basketCenter);
     expect(controller.state, G2State.s3);
+    expect(controller.correctByDrag, isTrue);
+    final secondPhoto = config.itemById(second)!.photo;
+    final firstPhoto = config.itemById(first)!.photo;
+    final items = controller.displayItems;
+    final secondOrigin = G2Layout
+        .itemRects(items.length)[items.indexWhere((e) => e.id == second)]
+        .center;
+    // 松手即在篮子处，不从原位重播飞入。
+    expect(find.byKey(ValueKey('g2-item-$second')), findsNothing);
+    expect(
+      _assetRefsAt(tester, _designToGlobal(tester, secondOrigin)),
+      isNot(contains(secondPhoto)),
+    );
     await tester.pump(const Duration(milliseconds: 250));
     final refs = _assetRefsAt(tester, basketCenter);
-    expect(refs, contains(config.itemById(second)!.photo));
-    expect(refs, isNot(contains(config.itemById(first)!.photo)));
+    expect(refs, contains(secondPhoto));
+    expect(refs, isNot(contains(firstPhoto)));
     await tester.pumpWidget(const SizedBox());
   });
 }

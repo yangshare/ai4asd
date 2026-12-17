@@ -25,6 +25,13 @@ class G2Layout {
   static const Rect huihuiRect = Rect.fromLTWH(1440, 380, 420, 420);
   static const double itemSize = 360;
 
+  /// 正确给到年糕后的物品：缩小并落在年糕下半身，避免挡住年糕的表情。
+  static const double huihuiItemSize = 160;
+  static final Offset huihuiItemCenter = Offset(
+    huihuiRect.center.dx,
+    huihuiRect.bottom - huihuiItemSize / 2 - 16,
+  );
+
   static List<Rect> itemRects(int count) {
     switch (count) {
       case 1:
@@ -92,6 +99,8 @@ class G2Controller extends ChangeNotifier {
   int _reboundToken = 0;
   int _shakeToken = 0;
   String? _flyingItemId;
+  bool _correctByDrag = false;
+  Offset? _dropPosition;
   DateTime? _trialStartAt;
   bool _shakeDone = false;
   bool _replayDone = false;
@@ -119,6 +128,13 @@ class G2Controller extends ChangeNotifier {
 
   /// 本 trial 命中正确时实际点选/拖入的物品 id（S3 飞入动画使用）。
   String? get flyingItemId => _flyingItemId;
+
+  /// 命中正确是否由拖拽入区触发：拖拽已把物品放到目标处，
+  /// 不再从原位重播一遍飞入动画。
+  bool get correctByDrag => _correctByDrag;
+
+  /// 拖拽命中正确时的松手位置（设计坐标）；点选命中时为 null。
+  Offset? get dropPosition => _dropPosition;
   bool get demoActive => _demoActive;
   bool get demoShowGhost => _demoShowGhost;
   int get demoGhostToken => _demoGhostToken;
@@ -175,6 +191,8 @@ class G2Controller extends ChangeNotifier {
     _inGlow = false;
     _seqStep = 0;
     _flyingItemId = null;
+    _correctByDrag = false;
+    _dropPosition = null;
     _trialStartAt = scheduler.now();
     _generation++;
     final generation = _generation;
@@ -268,7 +286,7 @@ class G2Controller extends ChangeNotifier {
       if (itemId == currentExpectedId) {
         _seqStep++;
         if (_seqStep >= p.targetIds.length) {
-          _enterS3(itemId);
+          _enterS3(itemId, byDrag: true, dropPosition: dropPosition);
           return G2DropResult.accepted;
         }
         notifyListeners();
@@ -279,14 +297,14 @@ class G2Controller extends ChangeNotifier {
     }
     if (p.action == 'category') {
       if (p.targetIds.contains(itemId)) {
-        _enterS3(itemId);
+        _enterS3(itemId, byDrag: true, dropPosition: dropPosition);
         return G2DropResult.accepted;
       }
       _enterS3b();
       return G2DropResult.wrong;
     }
     if (itemId == p.targetIds.first) {
-      _enterS3(itemId);
+      _enterS3(itemId, byDrag: true, dropPosition: dropPosition);
       return G2DropResult.accepted;
     }
     _enterS3b();
@@ -339,10 +357,16 @@ class G2Controller extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _enterS3(String itemId) {
+  void _enterS3(
+    String itemId, {
+    bool byDrag = false,
+    Offset? dropPosition,
+  }) {
     _generation++;
     final generation = _generation;
     _flyingItemId = itemId;
+    _correctByDrag = byDrag;
+    _dropPosition = byDrag ? dropPosition : null;
     final p = _prompt!;
     final now = scheduler.now();
     final duration = now.difference(_trialStartAt!).inMilliseconds;
