@@ -427,4 +427,231 @@ void main() {
     expect(c.demoActive, isFalse);
     expect(env.todayEvents, isEmpty);
   });
+
+  test('A3 点当前动物重听叫声，不改事件且 duration_ms 仍从首次点中起算', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, modeId: 'animals');
+    addTearDown(c.dispose);
+    c.startTrial();
+    c.tapAnimal('cat');
+    final callSound = c.currentAnimal!.callSound;
+    env.scheduler.advance(const Duration(milliseconds: 500));
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.state, G5State.a3);
+    expect(env.audio.voiceLog, [callSound]);
+
+    env.scheduler.advance(const Duration(seconds: 4));
+    c.tapAnimal('cat');
+    expect(c.state, G5State.a3);
+    expect(c.isReplayingCall, isTrue);
+    expect(c.callFrameIndex, 0);
+    expect(env.audio.voiceLog, [callSound, callSound]);
+    expect(env.todayEvents, isEmpty);
+
+    env.scheduler.advance(const Duration(milliseconds: 250));
+    expect(c.callFrameIndex, 1);
+    expect(c.showCallFrame, isTrue);
+    env.scheduler.advance(const Duration(milliseconds: 250));
+    expect(c.callFrameIndex, 0);
+    env.scheduler.advance(const Duration(milliseconds: 100));
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.isReplayingCall, isFalse);
+    expect(c.callFrameIndex, 0);
+    expect(c.showCallFrame, isFalse);
+
+    c.confirmYes();
+    expect(c.state, G5State.a4);
+    env.scheduler.advance(const Duration(seconds: 2));
+    await flush();
+    final event = env.todayEvents.single;
+    expect(event.result, GameResult.independent);
+    expect(event.durationMs, 5100);
+  });
+
+  test('A3 重听重置呼吸提示与 10 秒超时计时', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, modeId: 'animals');
+    addTearDown(c.dispose);
+    c.startTrial();
+    c.tapAnimal('cat');
+    env.scheduler.advance(const Duration(milliseconds: 500));
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.state, G5State.a3);
+
+    env.scheduler.advance(const Duration(seconds: 4)); // t=4500
+    c.tapAnimal('cat');
+    env.scheduler.advance(const Duration(milliseconds: 600)); // t=5100
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.isReplayingCall, isFalse);
+
+    env.scheduler.advance(const Duration(seconds: 5)); // t=10100（距重听 5.6s）
+    expect(c.showPraiseHint, isFalse);
+    expect(c.state, G5State.a3);
+    env.scheduler.advance(const Duration(seconds: 1)); // t=11100（距重听 6.6s）
+    expect(c.showPraiseHint, isTrue);
+    env.scheduler.advance(const Duration(milliseconds: 3399)); // t=14499
+    expect(c.state, G5State.a3);
+    env.scheduler.advance(const Duration(milliseconds: 1)); // t=14500（距重听 10s）
+    expect(c.state, G5State.a3Timeout);
+  });
+
+  test('A3 点其它动物、A2 期间点动物、已完成动物均不重听', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    env.audio.autoCompleteVoice = true;
+    final c = await _make(env, modeId: 'animals');
+    addTearDown(c.dispose);
+    c.startTrial();
+    c.tapAnimal('cat');
+    c.tapAnimal('cat');
+    c.tapAnimal('dog');
+    expect(c.state, G5State.a2);
+    expect(env.audio.voiceLog.length, 1);
+    await flush();
+    env.scheduler.advance(const Duration(milliseconds: 1200));
+    await flush();
+    expect(c.state, G5State.a3);
+    c.tapAnimal('dog');
+    expect(c.isReplayingCall, isFalse);
+    expect(env.audio.voiceLog.length, 1);
+    expect(c.currentAnimal!.id, 'cat');
+    c.confirmYes();
+    env.scheduler.advance(const Duration(seconds: 2));
+    await flush();
+    expect(c.state, G5State.a1);
+    expect(c.completedAnimalIds, contains('cat'));
+    final before = env.audio.voiceLog.length;
+    c.tapAnimal('cat');
+    expect(c.state, G5State.a1);
+    expect(c.isReplayingCall, isFalse);
+    expect(env.audio.voiceLog.length, before);
+  });
+
+  test('重听期间再点同一动物：打断上一遍、旧完成不结束新一遍并重新计时', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, modeId: 'animals');
+    addTearDown(c.dispose);
+    c.startTrial();
+    c.tapAnimal('cat');
+    env.scheduler.advance(const Duration(milliseconds: 500));
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.state, G5State.a3);
+
+    env.scheduler.advance(const Duration(seconds: 4)); // t=4500
+    c.tapAnimal('cat'); // 第一遍重听
+    expect(env.audio.voiceLog.length, 2);
+    env.scheduler.advance(const Duration(milliseconds: 300)); // t=4800
+    c.tapAnimal('cat'); // 第二遍重听
+    expect(env.audio.voiceLog.length, 3);
+    expect(c.callFrameIndex, 0);
+    env.scheduler.advance(const Duration(milliseconds: 300)); // t=5100
+    env.audio.completeNextVoice(); // 第一遍的迟到完成
+    await flush();
+    expect(c.isReplayingCall, isTrue);
+    env.scheduler.advance(const Duration(milliseconds: 300)); // t=5400
+    env.audio.completeNextVoice(); // 第二遍完成
+    await flush();
+    expect(c.isReplayingCall, isFalse);
+
+    env.scheduler.advance(const Duration(milliseconds: 5399)); // t=10799（距第二遍 5.999s）
+    expect(c.showPraiseHint, isFalse);
+    env.scheduler.advance(const Duration(milliseconds: 1)); // t=10800（距第二遍 6s）
+    expect(c.showPraiseHint, isTrue);
+  });
+
+  test('重听期间点答对了正常进 A4；重听期间超时正常走 a3Timeout', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, modeId: 'animals');
+    addTearDown(c.dispose);
+    c.startTrial();
+    c.tapAnimal('cat');
+    env.scheduler.advance(const Duration(milliseconds: 500));
+    env.audio.completeNextVoice();
+    await flush();
+    env.scheduler.advance(const Duration(seconds: 4)); // t=4500
+    c.tapAnimal('cat');
+    env.scheduler.advance(const Duration(milliseconds: 100)); // t=4600
+    c.confirmYes();
+    expect(c.state, G5State.a4);
+    expect(c.isReplayingCall, isFalse);
+    env.scheduler.advance(const Duration(seconds: 2));
+    await flush();
+    expect(env.todayEvents.single.durationMs, 4600);
+
+    final raw =
+        jsonDecode(File('assets/games/config/g5.json').readAsStringSync())
+            as Map<String, dynamic>;
+    raw['timeoutSeconds'] = 1;
+    final env2 = GameTestEnv();
+    addTearDown(env2.dispose);
+    final c2 =
+        await _make(env2, modeId: 'animals', overrideText: jsonEncode(raw));
+    addTearDown(c2.dispose);
+    c2.startTrial();
+    c2.tapAnimal('cat');
+    env2.scheduler.advance(const Duration(milliseconds: 500));
+    env2.audio.completeNextVoice();
+    await flush();
+    expect(c2.state, G5State.a3); // t=500
+    env2.scheduler.advance(const Duration(milliseconds: 800)); // t=1300
+    c2.tapAnimal('cat');
+    expect(c2.isReplayingCall, isTrue);
+    env2.scheduler.advance(const Duration(milliseconds: 1000)); // t=2300 超时
+    expect(c2.state, G5State.a3Timeout);
+    expect(c2.isReplayingCall, isFalse);
+    expect(c2.showCallFrame, isFalse);
+    env2.scheduler.advance(const Duration(seconds: 1));
+    await flush();
+    final event = env2.todayEvents.single;
+    expect(event.result, GameResult.incorrect);
+    expect(event.durationMs, 2300);
+  });
+
+  test('关闭动物叫声或 callSound 为空时 A3 点动物不重听也不重置计时', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(
+      env,
+      modeId: 'animals',
+      settings: const GameSettings(animalSoundsEnabled: false),
+    );
+    addTearDown(c.dispose);
+    c.startTrial();
+    c.tapAnimal('cat');
+    env.scheduler.advance(const Duration(milliseconds: 1200)); // t=1200 → a3
+    expect(c.state, G5State.a3);
+    expect(env.audio.voiceLog, isEmpty);
+    env.scheduler.advance(const Duration(seconds: 5)); // t=6200
+    c.tapAnimal('cat');
+    expect(c.isReplayingCall, isFalse);
+    expect(env.audio.voiceLog, isEmpty);
+    env.scheduler.advance(const Duration(seconds: 1)); // t=7200 = 进入 A3 后 wait=6s
+    expect(c.showPraiseHint, isTrue);
+
+    final raw =
+        jsonDecode(File('assets/games/config/g5.json').readAsStringSync())
+            as Map<String, dynamic>;
+    ((raw['animals'] as List).first as Map<String, dynamic>)['callSound'] = '';
+    final env2 = GameTestEnv();
+    addTearDown(env2.dispose);
+    final c2 =
+        await _make(env2, modeId: 'animals', overrideText: jsonEncode(raw));
+    addTearDown(c2.dispose);
+    c2.startTrial();
+    c2.tapAnimal('cat');
+    env2.scheduler.advance(const Duration(milliseconds: 1200));
+    expect(c2.state, G5State.a3);
+    c2.tapAnimal('cat');
+    expect(c2.isReplayingCall, isFalse);
+    expect(env2.audio.voiceLog, isEmpty);
+  });
 }

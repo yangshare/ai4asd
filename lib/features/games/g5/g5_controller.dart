@@ -54,6 +54,9 @@ class G5Controller extends ChangeNotifier {
   int _aTrialNumber = 0;
   DateTime? _a2StartAt;
   int _callFrameIndex = 0;
+  bool _replayingCall = false;
+  int _replayToken = 0;
+  GameTimer? _replayFallbackTimer;
   bool _showPraiseHint = false;
   int _a4DurationMs = 0;
   G5Song? _song;
@@ -89,9 +92,13 @@ class G5Controller extends ChangeNotifier {
   Set<String> get completedAnimalIds => _completedAnimalIds;
   G5Animal? get currentAnimal => _currentAnimal;
   int get callFrameIndex => _callFrameIndex;
+  bool get isReplayingCall => _replayingCall;
   bool get showPraiseHint => _showPraiseHint;
   bool get showCallFrame =>
-      _callFrameIndex == 1 && (_state == G5State.a2 || _state == G5State.a4);
+      _callFrameIndex == 1 &&
+      (_state == G5State.a2 ||
+          _state == G5State.a4 ||
+          (_state == G5State.a3 && _replayingCall));
   G5Song? get song => _song;
   int get lineIndex => _lineIndex;
   List<int> get pausePositions => _pausePositions;
@@ -149,6 +156,10 @@ class G5Controller extends ChangeNotifier {
     _aTrialNumber = 0;
     _currentAnimal = null;
     _showPraiseHint = false;
+    _replayingCall = false;
+    _replayToken++;
+    _replayFallbackTimer?.cancel();
+    _replayFallbackTimer = null;
     if (_activeAnimals.isEmpty) {
       _log('g5 无可用动物');
       _state = G5State.done;
@@ -161,7 +172,14 @@ class G5Controller extends ChangeNotifier {
   }
 
   void tapAnimal(String id) {
-    if (!isAMode || _state != G5State.a1) return;
+    if (!isAMode) return;
+    if (_state == G5State.a3) {
+      if (_currentAnimal?.id == id) {
+        _replayCall();
+      }
+      return;
+    }
+    if (_state != G5State.a1) return;
     G5Animal? animal;
     for (final item in _activeAnimals) {
       if (item.id == id && !_completedAnimalIds.contains(id)) {
@@ -186,7 +204,11 @@ class G5Controller extends ChangeNotifier {
     _frameTicker?.cancel();
     _frameTicker = scheduler.schedule(const Duration(milliseconds: 250), () {
       if (_disposed || generation != _generation) return;
-      if (_state != G5State.a2 && _state != G5State.a4) return;
+      if (_state != G5State.a2 &&
+          _state != G5State.a4 &&
+          !(_state == G5State.a3 && _replayingCall)) {
+        return;
+      }
       _callFrameIndex = 1 - _callFrameIndex;
       notifyListeners();
       _startFrameTicker(generation);
@@ -231,8 +253,13 @@ class G5Controller extends ChangeNotifier {
     if (_disposed || generation != _generation) return;
     _a2FallbackTimer?.cancel();
     _state = G5State.a3;
-    _showPraiseHint = false;
+    _replayingCall = false;
+    _scheduleA3Timers(generation);
     notifyListeners();
+  }
+
+  void _scheduleA3Timers(int generation) {
+    _showPraiseHint = false;
     _timer?.cancel();
     _timer = scheduler.schedule(Duration(seconds: mode.wait), () {
       if (_disposed || generation != _generation || _state != G5State.a3) {
@@ -251,11 +278,60 @@ class G5Controller extends ChangeNotifier {
     });
   }
 
+  void _replayCall() {
+    final animal = _currentAnimal;
+    if (animal == null) return;
+    if (!settings.animalSoundsEnabled || animal.callSound.isEmpty) return;
+    _replayToken++;
+    final token = _replayToken;
+    final generation = _generation;
+    _replayingCall = true;
+    _callFrameIndex = 0;
+    _scheduleA3Timers(generation);
+    notifyListeners();
+    _startFrameTicker(generation);
+    _replayFallbackTimer?.cancel();
+    _replayFallbackTimer =
+        scheduler.schedule(const Duration(milliseconds: 1200), () {
+      if (_disposed || token != _replayToken) return;
+      _endReplay();
+    });
+    final started = scheduler.now();
+    unawaited(
+      audio.playVoice(animal.callSound, queue: false, interrupt: true).then((_) {
+        if (_disposed || token != _replayToken || _state != G5State.a3) {
+          return;
+        }
+        final elapsed = scheduler.now().difference(started);
+        if (elapsed < const Duration(milliseconds: 50)) {
+          // 立即完成视为资源缺失：保持兜底计时到固定时长。
+          return;
+        }
+        _endReplay();
+      }),
+    );
+  }
+
+  void _endReplay() {
+    _replayFallbackTimer?.cancel();
+    _replayFallbackTimer = null;
+    if (!_replayingCall) return;
+    _replayingCall = false;
+    _callFrameIndex = 0;
+    _frameTicker?.cancel();
+    if (_state == G5State.a3) notifyListeners();
+  }
+
   void _onA3Timeout() {
     _generation++;
     final generation = _generation;
     _timer?.cancel();
     _timeoutTimer?.cancel();
+    _replayingCall = false;
+    _replayToken++;
+    _replayFallbackTimer?.cancel();
+    _replayFallbackTimer = null;
+    _frameTicker?.cancel();
     final animal = _currentAnimal;
     if (animal == null || _a2StartAt == null) return;
     final now = scheduler.now();
@@ -294,6 +370,10 @@ class G5Controller extends ChangeNotifier {
     final generation = _generation;
     _timer?.cancel();
     _timeoutTimer?.cancel();
+    _replayingCall = false;
+    _replayToken++;
+    _replayFallbackTimer?.cancel();
+    _replayFallbackTimer = null;
     final animal = _currentAnimal;
     if (animal == null || _a2StartAt == null) return;
     final now = scheduler.now();
@@ -348,6 +428,10 @@ class G5Controller extends ChangeNotifier {
 
   void _completeAnimal(G5Animal animal) {
     _frameTicker?.cancel();
+    _replayingCall = false;
+    _replayToken++;
+    _replayFallbackTimer?.cancel();
+    _replayFallbackTimer = null;
     _completedAnimalIds.add(animal.id);
     _currentAnimal = null;
     _showPraiseHint = false;
@@ -720,6 +804,7 @@ class G5Controller extends ChangeNotifier {
     _frameTicker?.cancel();
     _highlightTimer?.cancel();
     _a2FallbackTimer?.cancel();
+    _replayFallbackTimer?.cancel();
     for (final timer in _demoTimers) {
       timer.cancel();
     }
