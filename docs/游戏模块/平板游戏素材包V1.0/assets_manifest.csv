@@ -235,7 +235,7 @@ g5/animals/g5_animal_duck_call@2x.png,image,800x800,285 KB
 g5/animals/g5_animal_duck_normal@2x.png,image,800x800,290 KB
 g5/animals/g5_animal_sheep_call@2x.png,image,800x800,290 KB
 g5/animals/g5_animal_sheep_normal@2x.png,image,800x800,293 KB
-g5/animals/sounds/sfx_animal_cat.wav,audio,0.5s 44100Hz 16bit 1ch,41 KB
+g5/animals/sounds/sfx_animal_cat.wav,audio,1.1s 44100Hz 16bit 1ch,95 KB
 g5/animals/sounds/sfx_animal_dog.wav,audio,0.5s 44100Hz 16bit 1ch,40 KB
 g5/animals/sounds/sfx_animal_duck.wav,audio,0.9s 44100Hz 16bit 1ch,78 KB
 g5/animals/sounds/sfx_animal_sheep.wav,audio,0.8s 44100Hz 16bit 1ch,70 KB

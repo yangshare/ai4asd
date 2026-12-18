@@ -16,11 +16,13 @@ OUT = os.path.join(HERE, "..", "assets", "g5", "animals", "sounds")
 # 输出文件名 -> 来源（BigSoundBank 编号/页面/作者）、裁切区间与淡入淡出
 SOURCES = {
     "sfx_animal_cat.wav": {
-        "id": "0494",
-        "page": "https://bigsoundbank.com/little-meow-of-a-cat-s0494.html",
-        "title": "Little Meow of a Cat #1",
+        # 完整一声「喵～」：起始柔和渐强、中段持续、尾部自然衰减（1.10s）；
+        # 原 0494 Little Meow 仅 0.48s 且音调尖短，用户反馈太短促已替换。
+        "id": "1900",
+        "page": "https://bigsoundbank.com/meow-cat-12-s1900.html",
+        "title": "Meow cat #12",
         "author": "Joseph SARDIN",
-        "start": 0.00, "end": 0.48, "fade_in_ms": 5, "fade_out_ms": 20,
+        "start": 0.45, "end": 1.55, "fade_in_ms": 5, "fade_out_ms": 30,
     },
     "sfx_animal_dog.wav": {
         "id": "0682",
