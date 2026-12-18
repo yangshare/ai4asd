@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""音效合成：common/sfx 全套 + 奖励曲10s + 等待轮短歌5s + g5动物叫声占位 + 音符泡泡x5
+"""音效合成：common/sfx 全套 + 奖励曲10s + 等待轮短歌5s + 音符泡泡x5
+（g5 动物叫声为真实 CC0 录音，由 build_animal_sounds.py 生成，不在此合成）
 规格：wav 44.1kHz 16bit 单声道，峰值-3dB，单个音效<=1s，全套响度归一
 """
 import os, wave
@@ -8,7 +9,6 @@ import numpy as np
 SR = 44100
 HERE = os.path.dirname(os.path.abspath(__file__))
 SFX = os.path.join(HERE, "..", "assets", "common", "sfx")
-G5A = os.path.join(HERE, "..", "assets", "g5", "animals")
 rng = np.random.default_rng(42)
 
 def env_decay(n, tau):
@@ -205,72 +205,9 @@ def sfx_g3_song():
     save(os.path.join(SFX, "sfx_g3_song.wav"), x)
     save(os.path.join(HERE, "..", "assets", "common", "voice", "voice_g3_song.wav"), x)
 
-# ---------- g5 动物叫声占位（卡通合成，建议后续替换真人/素材库） ----------
-def harm_glide(f0, f1, dur, curve=1.0, harmonics=((1, 1.0),)):
-    """带泛音的滑音：泛音抬高到 500-2000Hz，小喇叭上也能听清。"""
-    n = int(SR * dur)
-    t = np.arange(n) / SR
-    f = f0 + (f1 - f0) * (t / dur) ** curve
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    x = np.zeros(n)
-    for k, amp in harmonics:
-        x = x + amp * np.sin(k * ph)
-    return x
-
-def animal_cat():
-    # “喵”：高滑音本身能量在 500-2000Hz，补一点二次泛音更亮。
-    dur = 0.75
-    n = int(SR * dur)
-    x = harm_glide(760, 440, dur, 1.2, ((1, 1.0), (2, 0.3)))
-    x = x + 0.5 * harm_glide(1300, 900, dur, 1.2)
-    e = attack_env(n, 80) * env_decay(n, 0.38)
-    x = x * e + lowpass(noise(dur), 0.25) * e * 0.12
-    save(os.path.join(G5A, "sounds", "sfx_animal_cat.wav"), x)
-
-def animal_dog():
-    # “汪汪”：两声短促吠叫，基频 320-560Hz 叠加 2/3 次泛音，
-    # 避免原 110-220Hz 低频在小喇叭上几乎听不见。
-    x = silence(0.02)
-    for t0 in (0.0, 0.24):
-        dur = 0.17
-        n = int(SR * dur)
-        b = harm_glide(560, 320, dur, 0.7, ((1, 1.0), (2, 0.55), (3, 0.25)))
-        b = b * attack_env(n, 8) * env_decay(n, 0.07)
-        b = b + lowpass(noise(dur), 0.35) * attack_env(n, 4) * env_decay(n, 0.035) * 0.5
-        x = cat(x, silence(max(0.0, t0 - len(x) / SR)), b)
-    save(os.path.join(G5A, "sounds", "sfx_animal_dog.wav"), x)
-
-def animal_duck():
-    # “嘎嘎嘎”：三声方波化下滑音，基频 286-440Hz，泛音更亮。
-    x = silence(0.02)
-    for t0 in (0.0, 0.18, 0.36):
-        dur = 0.14
-        n = int(SR * dur)
-        t = np.arange(n) / SR
-        f = 440 * (1 - 0.35 * t / dur)
-        ph = 2 * np.pi * np.cumsum(f) / SR
-        q = np.sign(np.sin(ph)) * 0.6 + 0.4 * np.sin(2 * ph)
-        q = q * attack_env(n, 8) * env_decay(n, 0.06)
-        q = q + lowpass(noise(dur), 0.45) * env_decay(n, 0.03) * 0.35
-        x = cat(x, silence(max(0.0, t0 - len(x) / SR)), q)
-    save(os.path.join(G5A, "sounds", "sfx_animal_duck.wav"), x)
-
-def animal_sheep():
-    # “咩”：基频抬到约 480Hz 并加 2/3 次泛音（原 430Hz 方波能量多压在 200-500Hz）。
-    dur = 0.85
-    n = int(SR * dur)
-    t = np.arange(n) / SR
-    f = 480 + 30 * np.sin(2 * np.pi * 2.5 * t)
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    trem = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 7.0 * t))
-    x = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph)) * trem
-    x = lowpass(x, 0.45) * attack_env(n, 60) * env_decay(n, 0.42)
-    save(os.path.join(G5A, "sounds", "sfx_animal_sheep.wav"), x)
-
 if __name__ == "__main__":
     sfx_click(); sfx_correct(); sfx_bubble_pop(); sfx_bubble_notes(); sfx_ding()
     sfx_cut(); sfx_boil(); sfx_blow(); sfx_chomp(); sfx_purr(); sfx_heart()
     sfx_clap(); sfx_yawn(); sfx_firework()
     sfx_reward_jingle(); sfx_g3_song()
-    animal_cat(); animal_dog(); animal_duck(); animal_sheep()
     print("sfx done")

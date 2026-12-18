@@ -189,10 +189,10 @@ common/voice/voice_mode_three.wav,audio,1.2s 44100Hz 16bit 1ch,99 KB
 common/voice/voice_mode_turn.wav,audio,1.2s 44100Hz 16bit 1ch,101 KB
 common/voice/voice_mode_wait.wav,audio,0.8s 44100Hz 16bit 1ch,66 KB
 config/g1.json,config,-,2 KB
-config/g2.json,config,-,2 KB
-config/g3.json,config,-,1 KB
+config/g2.json,config,-,4 KB
+config/g3.json,config,-,2 KB
 config/g4.json,config,-,2 KB
-config/g5.json,config,-,2 KB
+config/g5.json,config,-,4 KB
 g1/bg/g1_bg_home.jpg,image,1920x1200,161 KB
 g1/givers/g1_giver_baba_normal@2x.png,image,720x720,38 KB
 g1/givers/g1_giver_mama_normal@2x.png,image,720x720,44 KB
@@ -227,18 +227,18 @@ g4/foods/g4_food_strawberry_cut@2x.png,image,720x720,266 KB
 g4/foods/g4_food_strawberry_normal@2x.png,image,720x720,254 KB
 g4/tools/g4_tool_pot@2x.png,image,960x840,26 KB
 g4/tools/g4_tool_stove@2x.png,image,960x840,26 KB
-g5/animals/g5_animal_cat_call@2x.png,image,800x800,377 KB
+g5/animals/g5_animal_cat_call@2x.png,image,800x800,383 KB
 g5/animals/g5_animal_cat_normal@2x.png,image,800x800,386 KB
-g5/animals/g5_animal_dog_call@2x.png,image,800x800,317 KB
+g5/animals/g5_animal_dog_call@2x.png,image,800x800,320 KB
 g5/animals/g5_animal_dog_normal@2x.png,image,800x800,323 KB
-g5/animals/g5_animal_duck_call@2x.png,image,800x800,286 KB
+g5/animals/g5_animal_duck_call@2x.png,image,800x800,285 KB
 g5/animals/g5_animal_duck_normal@2x.png,image,800x800,290 KB
-g5/animals/g5_animal_sheep_call@2x.png,image,800x800,289 KB
+g5/animals/g5_animal_sheep_call@2x.png,image,800x800,290 KB
 g5/animals/g5_animal_sheep_normal@2x.png,image,800x800,293 KB
-g5/animals/sounds/sfx_animal_cat.wav,audio,0.8s 44100Hz 16bit 1ch,65 KB
-g5/animals/sounds/sfx_animal_dog.wav,audio,0.4s 44100Hz 16bit 1ch,33 KB
-g5/animals/sounds/sfx_animal_duck.wav,audio,0.5s 44100Hz 16bit 1ch,41 KB
-g5/animals/sounds/sfx_animal_sheep.wav,audio,0.8s 44100Hz 16bit 1ch,73 KB
+g5/animals/sounds/sfx_animal_cat.wav,audio,0.5s 44100Hz 16bit 1ch,41 KB
+g5/animals/sounds/sfx_animal_dog.wav,audio,0.5s 44100Hz 16bit 1ch,40 KB
+g5/animals/sounds/sfx_animal_duck.wav,audio,0.9s 44100Hz 16bit 1ch,78 KB
+g5/animals/sounds/sfx_animal_sheep.wav,audio,0.8s 44100Hz 16bit 1ch,70 KB
 g5/animals/sounds/sfx_bubble_note_01.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
 g5/animals/sounds/sfx_bubble_note_02.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
 g5/animals/sounds/sfx_bubble_note_03.wav,audio,0.5s 44100Hz 16bit 1ch,47 KB
