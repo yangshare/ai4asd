@@ -169,6 +169,7 @@ class _G5ScreenState extends State<G5Screen> {
     final currentId = demo
         ? c.demoAnimalId
         : (c.currentAnimal?.id ?? c.demoAnimalId);
+    final activeId = c.currentAnimal?.id;
     final useDemoAnimal = demo && c.demoAnimalId != null;
     return [
       for (var i = 0; i < animals.length; i++)
@@ -196,8 +197,9 @@ class _G5ScreenState extends State<G5Screen> {
                     : 1.0),
             state: c.state,
             onTap: demo ||
-                    c.state != G5State.a1 ||
-                    c.completedAnimalIds.contains(animals[i].id)
+                    c.completedAnimalIds.contains(animals[i].id) ||
+                    !(c.state == G5State.a1 ||
+                        (c.state == G5State.a3 && activeId == animals[i].id))
                 ? null
                 : () => c.tapAnimal(animals[i].id),
           ),

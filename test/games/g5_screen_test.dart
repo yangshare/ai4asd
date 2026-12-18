@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:ai4asd/features/games/core/assets/game_asset_image.dart';
 import 'package:ai4asd/features/games/core/config/g5_config.dart';
 import 'package:ai4asd/features/games/core/games_providers.dart';
 import 'package:ai4asd/features/games/core/lifecycle/game_lifecycle.dart';
@@ -205,6 +206,113 @@ void main() {
     await tester.pump();
     expect(controller.state, G5State.idle);
     expect(env.todayEvents, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('g5 屏幕 A 模式：A3 点当前动物触发重听，点其它动物无效', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final config = await env.loadConfig('g5') as G5Config;
+    final controller = G5Controller(
+      config: config,
+      mode: config.modeById('animals'),
+      scheduler: env.scheduler,
+      audio: env.audio,
+      dataStore: env.dataStore,
+      settings: env.settings,
+      random: Random(3),
+      onRoundFinished: () {},
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(env.resolver),
+      ],
+      child: MaterialApp(
+        home: GameStage(
+          child: G5Screen(controller: controller, phase: GamePhase.trial),
+        ),
+      ),
+    ));
+    controller.startTrial();
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('g5-animal-cat')));
+    await flush();
+    env.scheduler.advance(const Duration(milliseconds: 500));
+    env.audio.completeNextVoice();
+    await flush();
+    await tester.pump();
+    expect(controller.state, G5State.a3);
+    final cat = controller.currentAnimal!;
+    final callsBefore = env.audio.voiceLog.length;
+
+    await tester.tap(find.byKey(const ValueKey('g5-animal-dog')));
+    await tester.pump();
+    expect(controller.isReplayingCall, isFalse);
+    expect(env.audio.voiceLog.length, callsBefore);
+
+    await tester.tap(find.byKey(const ValueKey('g5-animal-cat')));
+    await tester.pump();
+    expect(controller.isReplayingCall, isTrue);
+    expect(env.audio.voiceLog.length, callsBefore + 1);
+    expect(env.audio.voiceLog.last, cat.callSound);
+    env.scheduler.advance(const Duration(milliseconds: 250));
+    await tester.pump();
+    expect(controller.showCallFrame, isTrue);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is GameAssetImage && w.assetRef == cat.callFrame,
+      ),
+      findsOneWidget,
+    );
+    env.scheduler.advance(const Duration(milliseconds: 500));
+    env.audio.completeNextVoice();
+    await flush();
+    await tester.pump();
+    expect(controller.isReplayingCall, isFalse);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is GameAssetImage && w.assetRef == cat.callFrame,
+      ),
+      findsNothing,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('g5 屏幕 A 模式：A2 期间点动物不触发重听', (tester) async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final config = await env.loadConfig('g5') as G5Config;
+    final controller = G5Controller(
+      config: config,
+      mode: config.modeById('animals'),
+      scheduler: env.scheduler,
+      audio: env.audio,
+      dataStore: env.dataStore,
+      settings: env.settings,
+      random: Random(3),
+      onRoundFinished: () {},
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        gameAssetResolverProvider.overrideWithValue(env.resolver),
+      ],
+      child: MaterialApp(
+        home: GameStage(
+          child: G5Screen(controller: controller, phase: GamePhase.trial),
+        ),
+      ),
+    ));
+    controller.startTrial();
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('g5-animal-cat')));
+    await tester.pump();
+    expect(controller.state, G5State.a2);
+    await tester.tap(find.byKey(const ValueKey('g5-animal-cat')));
+    await tester.pump();
+    expect(controller.isReplayingCall, isFalse);
+    expect(env.audio.voiceLog.length, 1);
     await tester.pumpWidget(const SizedBox());
   });
 }
