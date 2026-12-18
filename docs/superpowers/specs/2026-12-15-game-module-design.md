@@ -471,7 +471,7 @@ lib/features/games/
 |---|---|---|
 | A1 待点 | 显示全部启用动物卡（本轮尚未完成的）；已完成的动物卡置灰/移除且不可再点；可选顺序任意 | 点中某只动物 → A2 |
 | A2 叫声 | 播该动物 `callSound`（走语音通道）；动物贴图 `photo` 与 `callFrame` 每 250ms 交替形成二帧动画 + 放大弹跳；输入锁定（除右上家长锁）；trial 计时起点为点中动物时刻 | 叫声播完（缺失时 1.2 秒兜底）→ A3 |
-| A3 等待 | 动物恢复 `photo` 并轻微歪头（旋转 ±5° 动画）；前 `level.wait` 秒静默等待；超过 `wait` 秒仍未确认时右下角「答对了」按钮做轻微呼吸提示（无声、无压力表现）；总窗口从 A3 开始计 `timeoutSeconds`（10 秒） | 家长点「答对了」→ A4；满 `timeoutSeconds` → A3 超时兜底 |
+| A3 等待 | 动物恢复 `photo` 并轻微歪头（旋转 ±5° 动画）；前 `level.wait` 秒静默等待；超过 `wait` 秒仍未确认时右下角「答对了」按钮做轻微呼吸提示（无声、无压力表现）；总窗口从 A3 开始计 `timeoutSeconds`（10 秒）；再点当前动物可重听叫声（重播 `callSound` + 250ms 帧交替，重置 `wait` 呼吸提示与 `timeoutSeconds` 超时计时；不记事件、不改 `duration_ms`；关闭动物叫声或 `callSound` 为空时不重听） | 家长点「答对了」→ A4；满 `timeoutSeconds` → A3 超时兜底 |
 | A4 奖励 | 播 `praiseSfx`（`sfx_correct.wav`）+ `voice_g5_yes_01.wav`；动物再播一次 `callSound` + call/normal 帧交替 + 旋转/弹跳跳舞 + 音符粒子（约 2 秒）；输入锁定 | 约 2 秒后：记录事件（`independent`, `vocal=true`, `prompt=0`）→ 标记该动物完成 → 若还有未完成启用动物 → A1；否则 → GameCore Reward → Bye |
 | A3 超时 | 灰灰 `encourage` 动画 + 轻音 `sfx_ding`（无语音、无惩罚表现），约 1 秒 | 记录事件（`incorrect`, `vocal=false`, `prompt=0`）→ 标记该动物完成 → 若还有未完成 → A1；否则 → GameCore Reward → Bye |
 
@@ -510,14 +510,14 @@ lib/features/games/
 - `g2_prompt_builder_test.dart` + `g2_controller_test.dart`：五类关卡指令生成只选可用键、干扰项排除同 label、选项随机不重复；点选/拖拽判定（外扩 15%/20%、未入区回弹不算错、放错进 S3b）；重听不改 prompt；连错 2 次进入微光；L4 顺序校验；L5 类别任一目标物品正确；事件 result/prompt。
 - `g3_controller_test.dart`：10 个泡泡一轮、轮流顺序与 2/3 头像切换、T3 无效戳无事件无计数、泡泡稳定后可输入、命中半径 ×1.15、等待轮短歌锁输入、T4 结束、暂停/恢复保持状态；事件 10 条。
 - `g4_controller_test.dart`：五步顺序锁定；L1 全单击；L2 滑动切线 80% 带内+80% 行程判定（边界用例：79% 失败、80% 成功）；拖锅吸附外扩 20%；吹气长按进度与松手回落不清零；喂食头部区域命中；L3 步骤 1 目标/错点提示与 result/prompt；L4 流程图半撤除与 step1Cue 关闭；事件 5 条。
-- `g5_controller_test.dart`：A 模式点动物→叫声→等待→家长确认/超时两条路径、动物完成去重、全部完成进 Reward、`enabled=false` 不显示、事件字段；B 模式按 `gapPerLine` 逐句暂停点、`charTimingsMs` 边界驱动暂停/继续、确认与 10 秒超时重放后继续、`hint` 显示、事件字段；`charTimingsMs` 长度校验。
+- `g5_controller_test.dart`：A 模式点动物→叫声→等待→家长确认/超时两条路径、动物完成去重、全部完成进 Reward、`enabled=false` 不显示、事件字段；A3 点当前动物重听（帧动画/重置计时/连续点 token 守卫/重听期间确认与超时/关闭叫声或空 `callSound` 不重听）；B 模式按 `gapPerLine` 逐句暂停点、`charTimingsMs` 边界驱动暂停/继续、确认与 10 秒超时重放后继续、`hint` 显示、事件字段；`charTimingsMs` 长度校验。
 - `games_assets_test.dart`：遍历五份配置里引用的全部图片/音频/灰灰序列帧路径均存在于 `assets/games/`；`g5.json` 每句 `charTimingsMs` 长度 = 字数+1、严格单调递增、首值为 0、末值为正；`gapPositions` 数值合法（均 ≥1 且 < 对应字数）。
 
 ### 7.2 Widget 测试（`test/games/`）
 
 - `games_home_test.dart`：今日计划页 AppBar 游戏图标存在并跳转 `/games`；Home 五个入口按固定坐标/Key 渲染，点击进入对应游戏；未知 gameId 回 Home；返回键在 `/games` 与游戏页被拦截。
 - `parent_lock_sheet_test.dart`：Home 右上角热区长按 3 秒出最小面板（仅两按钮）；关闭恢复；退出调用导航到 `/` 并停音频。
-- `g1_screen_test.dart` … `g5_screen_test.dart`：用 fake 音频/调度器渲染每个游戏，跑通每关至少一轮主要路径（点击/拖拽/滑动/长按手势模拟），断言关键控件 Key 与状态文本/占位图片；缺图时显示占位且不抛异常。
+- `g1_screen_test.dart` … `g5_screen_test.dart`：用 fake 音频/调度器渲染每个游戏，跑通每关至少一轮主要路径（点击/拖拽/滑动/长按手势模拟），断言关键控件 Key 与状态文本/占位图片；缺图时显示占位且不抛异常；g5 另测 A3 点当前动物触发重听、点其它动物与 A2 期间不触发。
 - `games_error_handling_test.dart`：素材缺失（配置引用不存在路径）显示占位并写日志；音频缺失流程仍可完成；配置损坏进入游戏不白屏。
 
 ### 7.3 回归与质量门禁
