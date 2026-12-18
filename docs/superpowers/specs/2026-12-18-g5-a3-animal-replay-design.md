@@ -26,15 +26,16 @@
 5. **计时重置**：每次重听把 A3 的 `mode.wait` 呼吸提示计时与 `timeoutSeconds` 超时计时都从此刻重新开始，并清掉已出现的呼吸提示（`showPraiseHint = false`）。即重听后至少再过 `wait` 秒才提示「答对了」、再过 `timeoutSeconds` 秒才超时。
 6. **关闭叫声 / 无资源**：`animalSoundsEnabled == false` 或 `callSound` 为空串时，点动物不触发重听，也不重置计时（保持现状）。
 7. **重听期间离开 A3**：
-   - 家长点「答对了」→ 按现有 A4 流程走（`praiseSfx` + `yesVoice` + 队列中的 `callSound`），清理重听状态与帧动画。
+   - 家长点「答对了」→ 按现有 A4 流程走：立即打断在途重听叫声，`yesVoice` 以 `interrupt: true` 紧跟 `praiseSfx` 播出，`callSound` 排队在 `yesVoice` 之后；清理重听状态与帧动画。
    - 超时（兜底计时路径）→ 按现有 A3 超时流程走，清理重听状态与帧动画。
 
 ## 3. 实现落点
 
 - `lib/features/games/g5/g5_controller.dart`
-  - 新增 `bool get isReplayingCall`（内部 `_replayingCall`）、`_replayToken`、`_replayFallbackTimer`。
-  - `tapAnimal(id)`：`a1` 走原逻辑；`a3 && id == currentAnimal?.id` 走 `_replayCall()`；其余忽略。
-  - `_replayCall()`：检查开关与 `callSound` → token++、`_replayingCall = true`、`_callFrameIndex = 0` → 调 `_scheduleA3Timers(generation)` 重置计时 → 启动帧 ticker → 播 `callSound`；完成回调（token 未变且仍在 a3，立即完成视为资源缺失走兜底）与 1.2 秒兜底计时都收尾到 `_endReplay()`。
+  - 新增 `bool get isReplayingCall`（内部 `_replayingCall`）、`_replayToken`；统一兜底计时 `_callFallbackTimer` 与 `_playAnimalCall`（A2 与重听共用 1.2 秒兜底 + 播放 + 资源缺失判断）。
+  - `tapAnimal(id)`：`a1` 走原逻辑；其余状态若点的是 `currentAnimal` 则交给 `_replayCall()`（内部自检 `_state == a3`）；其余忽略。
+  - `_replayCall()`：检查开关与 `callSound` → token++、`_replayingCall = true`、`_callFrameIndex = 0` → 调 `_scheduleA3Timers(generation)` 重置计时 → 启动帧 ticker → 调 `_playAnimalCall` 播 `callSound`；完成回调（token 未变且仍在 a3）与 1.2 秒兜底计时都收尾到 `_endReplay()`。
+  - `_cancelReplay()` 统一清理重听状态/代际/兜底计时（`_enterA3`、`_confirmA`、`_onA3Timeout`、`_completeAnimal`、`_startAMode`、`_endReplay` 复用）；`_confirmA` 的 `yesVoice` 带 `interrupt: true` 打断在途重听。
   - `_enterA3` 抽出 `_scheduleA3Timers(generation)` 供进入 A3 与重听复用；`_startFrameTicker` 放行 `a3 && _replayingCall`；`showCallFrame` 增加 `a3 && _replayingCall`。
   - `_confirmA` / `_onA3Timeout` / `_completeAnimal` / `_startAMode` / `dispose`：清理 `_replayingCall`、`_replayFallbackTimer` 与帧 ticker。
 - `lib/features/games/g5/g5_screen.dart`
@@ -50,6 +51,6 @@
   - A3 点其它动物无效、A2 点动物无效、已完成动物无效。
   - 连续点同一动物：打断上一遍并重新计时。
   - `animalSoundsEnabled=false` 或 `callSound` 为空：点动物无效、不重置计时。
-  - 重听期间点「答对了」：正常进 A4 并记 1 条事件；重听兜底期间超时：正常走 `a3Timeout`。
+  - 重听期间点「答对了」：立即打断重听、`yesVoice` 带 `interrupt: true` 先于复播叫声，正常进 A4 并记 1 条事件；重听兜底期间超时：正常走 `a3Timeout`。
 - `test/games/g5_screen_test.dart`
   - A3 点当前动物触发重听（`voiceLog` 增一条、call 帧切换），A3 点其它动物不触发，A2 期间点动物不触发。

@@ -200,6 +200,7 @@ class FakeGameAudio implements GameAudio {
   /// 用于区分上一段语音与当前语音的时长。
   final Map<String, Duration?> voiceDurations = {};
   final List<String> voiceLog = [];
+  final List<({String ref, bool queue, bool interrupt})> voiceCalls = [];
   final List<String> sfxLog = [];
   final List<String> rewardLog = [];
   final List<String> segmentLog = [];
@@ -220,6 +221,7 @@ class FakeGameAudio implements GameAudio {
     void Function(Duration? duration)? onStarted,
   }) {
     voiceLog.add(ref);
+    voiceCalls.add((ref: ref, queue: queue, interrupt: interrupt));
     lastVoiceRef = ref;
     final duration = voiceDurations.containsKey(ref)
         ? voiceDurations[ref]

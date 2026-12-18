@@ -654,4 +654,43 @@ void main() {
     expect(c2.isReplayingCall, isFalse);
     expect(env2.audio.voiceLog, isEmpty);
   });
+
+  test('重听叫声在途时点答对了：立即打断重听并先播 yesVoice，再排队复播叫声', () async {
+    final env = GameTestEnv();
+    addTearDown(env.dispose);
+    final c = await _make(env, modeId: 'animals');
+    addTearDown(c.dispose);
+    c.startTrial();
+    c.tapAnimal('cat');
+    final callSound = c.currentAnimal!.callSound;
+    env.scheduler.advance(const Duration(milliseconds: 500));
+    env.audio.completeNextVoice();
+    await flush();
+    expect(c.state, G5State.a3);
+
+    env.scheduler.advance(const Duration(seconds: 4)); // t=4500
+    c.tapAnimal('cat'); // 重听，叫声在途
+    expect(c.isReplayingCall, isTrue);
+    env.scheduler.advance(const Duration(milliseconds: 100)); // t=4600
+    c.confirmYes();
+    expect(c.state, G5State.a4);
+
+    final yesCall = env.audio.voiceCalls.lastWhere(
+      (v) => v.ref == 'voice_g5_yes_01.wav',
+    );
+    expect(yesCall.queue, isTrue);
+    expect(yesCall.interrupt, isTrue);
+    final callCalls =
+        env.audio.voiceCalls.where((v) => v.ref == callSound).toList();
+    expect(callCalls.length, 3); // A2 + 重听 + A4 复播
+    expect(callCalls.last.queue, isTrue);
+    expect(callCalls.last.interrupt, isFalse);
+    final yesIndex = env.audio.voiceLog.lastIndexOf('voice_g5_yes_01.wav');
+    final a4CallIndex = env.audio.voiceLog.lastIndexOf(callSound);
+    expect(yesIndex, lessThan(a4CallIndex));
+
+    env.scheduler.advance(const Duration(seconds: 2));
+    await flush();
+    expect(env.todayEvents.single.durationMs, 4600);
+  });
 }

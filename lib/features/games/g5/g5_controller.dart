@@ -56,7 +56,6 @@ class G5Controller extends ChangeNotifier {
   int _callFrameIndex = 0;
   bool _replayingCall = false;
   int _replayToken = 0;
-  GameTimer? _replayFallbackTimer;
   bool _showPraiseHint = false;
   int _a4DurationMs = 0;
   G5Song? _song;
@@ -74,7 +73,7 @@ class G5Controller extends ChangeNotifier {
   GameTimer? _timeoutTimer;
   GameTimer? _frameTicker;
   GameTimer? _highlightTimer;
-  GameTimer? _a2FallbackTimer;
+  GameTimer? _callFallbackTimer;
   final List<GameTimer> _demoTimers = [];
   final Map<G5SongLine, List<int>> _timingsCache =
       Map<G5SongLine, List<int>>.identity();
@@ -156,10 +155,7 @@ class G5Controller extends ChangeNotifier {
     _aTrialNumber = 0;
     _currentAnimal = null;
     _showPraiseHint = false;
-    _replayingCall = false;
-    _replayToken++;
-    _replayFallbackTimer?.cancel();
-    _replayFallbackTimer = null;
+    _cancelReplay();
     if (_activeAnimals.isEmpty) {
       _log('g5 无可用动物');
       _state = G5State.done;
@@ -173,13 +169,13 @@ class G5Controller extends ChangeNotifier {
 
   void tapAnimal(String id) {
     if (!isAMode) return;
-    if (_state == G5State.a3) {
+    if (_state != G5State.a1) {
+      // 仅 A3 点当前动物可重听；其余状态由 _replayCall 自行忽略。
       if (_currentAnimal?.id == id) {
         _replayCall();
       }
       return;
     }
-    if (_state != G5State.a1) return;
     G5Animal? animal;
     for (final item in _activeAnimals) {
       if (item.id == id && !_completedAnimalIds.contains(id)) {
@@ -216,17 +212,30 @@ class G5Controller extends ChangeNotifier {
   }
 
   void _playCallSound(G5Animal animal, int generation) {
-    void done() {
-      if (_disposed || generation != _generation || _state != G5State.a2) {
-        return;
-      }
-      _enterA3(generation);
-    }
+    _playAnimalCall(
+      animal,
+      generation: generation,
+      isCurrent: () => _state == G5State.a2,
+      onDone: () => _enterA3(generation),
+    );
+  }
 
-    _a2FallbackTimer?.cancel();
-    _a2FallbackTimer = scheduler.schedule(
+  /// 播放 [animal] 的叫声（走语音通道并立即打断当前语音）。
+  /// 1.2 秒内未完成或 `playVoice` 立即完成（<50ms，视为资源缺失）时
+  /// 按兜底计时调用 [onDone]；关闭动物叫声或空 `callSound` 时只保留兜底计时。
+  void _playAnimalCall(
+    G5Animal animal, {
+    required int generation,
+    required bool Function() isCurrent,
+    required VoidCallback onDone,
+  }) {
+    _callFallbackTimer?.cancel();
+    _callFallbackTimer = scheduler.schedule(
       const Duration(milliseconds: 1200),
-      done,
+      () {
+        if (_disposed || generation != _generation || !isCurrent()) return;
+        onDone();
+      },
     );
     if (!settings.animalSoundsEnabled || animal.callSound.isEmpty) {
       return;
@@ -234,9 +243,7 @@ class G5Controller extends ChangeNotifier {
     final started = scheduler.now();
     unawaited(
       audio.playVoice(animal.callSound, queue: false, interrupt: true).then((_) {
-        if (_disposed ||
-            generation != _generation ||
-            _state != G5State.a2) {
+        if (_disposed || generation != _generation || !isCurrent()) {
           return;
         }
         final elapsed = scheduler.now().difference(started);
@@ -244,16 +251,15 @@ class G5Controller extends ChangeNotifier {
           // 立即完成视为资源缺失：保持兜底计时到固定时长。
           return;
         }
-        done();
+        onDone();
       }),
     );
   }
 
   void _enterA3(int generation) {
     if (_disposed || generation != _generation) return;
-    _a2FallbackTimer?.cancel();
+    _cancelReplay();
     _state = G5State.a3;
-    _replayingCall = false;
     _scheduleA3Timers(generation);
     notifyListeners();
   }
@@ -280,7 +286,7 @@ class G5Controller extends ChangeNotifier {
 
   void _replayCall() {
     final animal = _currentAnimal;
-    if (animal == null) return;
+    if (_state != G5State.a3 || animal == null) return;
     if (!settings.animalSoundsEnabled || animal.callSound.isEmpty) return;
     _replayToken++;
     final token = _replayToken;
@@ -290,33 +296,24 @@ class G5Controller extends ChangeNotifier {
     _scheduleA3Timers(generation);
     notifyListeners();
     _startFrameTicker(generation);
-    _replayFallbackTimer?.cancel();
-    _replayFallbackTimer =
-        scheduler.schedule(const Duration(milliseconds: 1200), () {
-      if (_disposed || token != _replayToken) return;
-      _endReplay();
-    });
-    final started = scheduler.now();
-    unawaited(
-      audio.playVoice(animal.callSound, queue: false, interrupt: true).then((_) {
-        if (_disposed || token != _replayToken || _state != G5State.a3) {
-          return;
-        }
-        final elapsed = scheduler.now().difference(started);
-        if (elapsed < const Duration(milliseconds: 50)) {
-          // 立即完成视为资源缺失：保持兜底计时到固定时长。
-          return;
-        }
-        _endReplay();
-      }),
+    _playAnimalCall(
+      animal,
+      generation: generation,
+      isCurrent: () => _state == G5State.a3 && token == _replayToken,
+      onDone: _endReplay,
     );
   }
 
-  void _endReplay() {
-    _replayFallbackTimer?.cancel();
-    _replayFallbackTimer = null;
-    if (!_replayingCall) return;
+  void _cancelReplay() {
     _replayingCall = false;
+    _replayToken++;
+    _callFallbackTimer?.cancel();
+    _callFallbackTimer = null;
+  }
+
+  void _endReplay() {
+    if (!_replayingCall) return;
+    _cancelReplay();
     _callFrameIndex = 0;
     _frameTicker?.cancel();
     if (_state == G5State.a3) notifyListeners();
@@ -327,10 +324,7 @@ class G5Controller extends ChangeNotifier {
     final generation = _generation;
     _timer?.cancel();
     _timeoutTimer?.cancel();
-    _replayingCall = false;
-    _replayToken++;
-    _replayFallbackTimer?.cancel();
-    _replayFallbackTimer = null;
+    _cancelReplay();
     _frameTicker?.cancel();
     final animal = _currentAnimal;
     if (animal == null || _a2StartAt == null) return;
@@ -370,10 +364,7 @@ class G5Controller extends ChangeNotifier {
     final generation = _generation;
     _timer?.cancel();
     _timeoutTimer?.cancel();
-    _replayingCall = false;
-    _replayToken++;
-    _replayFallbackTimer?.cancel();
-    _replayFallbackTimer = null;
+    _cancelReplay();
     final animal = _currentAnimal;
     if (animal == null || _a2StartAt == null) return;
     final now = scheduler.now();
@@ -383,7 +374,9 @@ class G5Controller extends ChangeNotifier {
     _a4DurationMs = duration < 0 ? 0 : duration;
     notifyListeners();
     unawaited(audio.playSfx(config.praiseSfx));
-    unawaited(audio.playVoice(config.yesVoice, queue: true));
+    // interrupt: 若重听叫声在途则立即打断，yesVoice 紧跟音效播出，
+    // 避免排队在 1.2 秒兜底叫声之后。
+    unawaited(audio.playVoice(config.yesVoice, queue: true, interrupt: true));
     if (settings.animalSoundsEnabled && animal.callSound.isNotEmpty) {
       unawaited(audio.playVoice(animal.callSound, queue: true));
     }
@@ -428,10 +421,7 @@ class G5Controller extends ChangeNotifier {
 
   void _completeAnimal(G5Animal animal) {
     _frameTicker?.cancel();
-    _replayingCall = false;
-    _replayToken++;
-    _replayFallbackTimer?.cancel();
-    _replayFallbackTimer = null;
+    _cancelReplay();
     _completedAnimalIds.add(animal.id);
     _currentAnimal = null;
     _showPraiseHint = false;
@@ -803,8 +793,7 @@ class G5Controller extends ChangeNotifier {
     _timeoutTimer?.cancel();
     _frameTicker?.cancel();
     _highlightTimer?.cancel();
-    _a2FallbackTimer?.cancel();
-    _replayFallbackTimer?.cancel();
+    _callFallbackTimer?.cancel();
     for (final timer in _demoTimers) {
       timer.cancel();
     }
