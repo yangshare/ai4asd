@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'models/practice_course.dart';
+import 'models/training_round.dart';
 import 'models/word.dart';
 
 /// 课程目录仓库：assets/content/courses/{index,1,2,3,words}.json。
@@ -47,7 +48,28 @@ class AssetCourseCatalogRepository implements CourseCatalogRepository {
       final word = Word.fromJson(raw, categoryId: 'courses');
       if (word.wordId.isNotEmpty) words[word.wordId] = word;
     }
-    return CourseCatalog(coursesByDomain: coursesByDomain, words: words);
+    final logicRounds = <String, List<TrainingRound>>{};
+    try {
+      final logicRaw =
+          await rootBundle.loadString('assets/content/courses/logic.json');
+      final decodedLogic = jsonDecode(logicRaw) as Map<String, dynamic>;
+      for (final entry in (decodedLogic['courses'] as List<dynamic>? ?? const [])) {
+        if (entry is! Map<String, dynamic>) continue;
+        final courseId = entry['courseId']?.toString() ?? '';
+        if (courseId.isEmpty) continue;
+        logicRounds[courseId] = [
+          for (final round in (entry['rounds'] as List<dynamic>? ?? const []))
+            if (round is Map<String, dynamic>) TrainingRound.fromJson(round),
+        ];
+      }
+    } catch (_) {
+      // logic.json 尚未生成（或读取失败）：逻辑题池为空，不影响词汇课程。
+    }
+    return CourseCatalog(
+      coursesByDomain: coursesByDomain,
+      words: words,
+      logicRounds: logicRounds,
+    );
   }
 }
 
