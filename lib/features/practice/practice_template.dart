@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// 补练题型（规格 §4.3）：id 对应模板注册表键，标题/说明/图标用于题型弹层。
+/// 练习练法枚举：id 对应模板注册表键，title 用于会话顶栏。
 enum PracticeTemplate {
   sayWord(
     id: 'sayWord',
@@ -45,12 +45,4 @@ enum PracticeTemplate {
   /// 会话顶栏是否显示「2张 / 3张 / 4张」候选卡数切换。
   bool get supportsCardCount =>
       this == PracticeTemplate.tapSelect || this == PracticeTemplate.listenTap;
-
-  /// 按模板键解析；非法值返回 null（调用方回退 `/practice`）。
-  static PracticeTemplate? tryParse(String? key) {
-    for (final template in values) {
-      if (template.id == key) return template;
-    }
-    return null;
-  }
 }
