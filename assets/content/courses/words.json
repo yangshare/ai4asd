@@ -460,7 +460,10 @@
       "wordId": "shape_xingxing",
       "name": "星形",
       "image": "assets/content/cards/shape_xingxing.png",
-      "audio": "assets/audio/words/shape_xingxing.mp3"
+      "audio": "assets/audio/words/shape_xingxing.mp3",
+      "confusables": [
+        "shape_xinxing"
+      ]
     },
     {
       "wordId": "shape_changfangxing",
@@ -478,7 +481,10 @@
       "wordId": "shape_xinxing",
       "name": "心形",
       "image": "assets/content/cards/shape_xinxing.png",
-      "audio": "assets/audio/words/shape_xinxing.mp3"
+      "audio": "assets/audio/words/shape_xinxing.mp3",
+      "confusables": [
+        "shape_xingxing"
+      ]
     },
     {
       "wordId": "shape_lingxing",

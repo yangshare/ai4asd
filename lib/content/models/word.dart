@@ -5,6 +5,7 @@ class Word {
     required this.name,
     required this.categoryId,
     this.aliases = const [],
+    this.confusables = const [],
     this.image,
     this.audio,
     this.tier = 2,
@@ -17,6 +18,9 @@ class Word {
 
   /// 孩子的说法（如「饼饼」），二期 ASR 匹配用。
   final List<String> aliases;
+
+  /// 同音 / 近音易混词 wordId（如 心形 / 星形）：同一题候选卡中不与本词同时出现。
+  final List<String> confusables;
 
   /// 图卡资源（assets 路径或 cards/ 相对路径，缺省走占位图）。
   final String? image;
@@ -41,6 +45,10 @@ class Word {
       aliases: (json['aliases'] as List<dynamic>? ?? const [])
           .map((e) => e.toString())
           .toList(),
+      confusables: (json['confusables'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString().trim())
+          .where((e) => e.isNotEmpty)
+          .toList(),
       image: _str(json['image']),
       audio: _str(json['audio']),
       tier: (json['tier'] as num?)?.toInt() ?? 2,
@@ -59,6 +67,7 @@ class Word {
         name: name,
         categoryId: categoryId,
         aliases: aliases,
+        confusables: confusables,
         image: image,
         audio: audio,
         tier: tier,

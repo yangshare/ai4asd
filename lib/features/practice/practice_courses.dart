@@ -21,6 +21,7 @@ WordCategory resolvePracticeCourse({
       name: source.name,
       categoryId: course.courseId,
       aliases: source.aliases,
+      confusables: source.confusables,
       image: source.image,
       audio: source.audio,
       tier: source.tier,

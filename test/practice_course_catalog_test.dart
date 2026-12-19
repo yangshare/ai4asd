@@ -1,8 +1,14 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/content/course_catalog_repository.dart';
+import 'package:ai4asd/content/models/training_mode.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
+import 'package:ai4asd/features/practice/practice_courses.dart';
+import 'package:ai4asd/features/practice/practice_rounds.dart';
+import 'package:ai4asd/features/practice/practice_template.dart';
 
 const Map<int, List<String>> _expectedCourseIds = {
   1: [
@@ -84,6 +90,58 @@ void main() {
             expect(data.lengthInBytes, greaterThan(0), reason: path);
           }
         }
+      }
+    }
+  });
+
+  test('形状课程真实数据：心形 / 星形（近音）不同时出现在选择候选卡', () async {
+    final catalog = await const AssetCourseCatalogRepository().load();
+    final bank = await const AssetWordBankRepository().load();
+    final course = catalog.findCourse(1, '10115')!;
+    final shape = resolvePracticeCourse(
+      course: course,
+      catalog: catalog,
+      bank: bank,
+      disabledIds: const {},
+    );
+    final usable = practiceUsableWords(shape);
+    final heart = usable.singleWhere((w) => w.name == '心形');
+    final star = usable.singleWhere((w) => w.name == '星形');
+    expect(heart.confusables, contains(star.wordId));
+    expect(star.confusables, contains(heart.wordId));
+
+    final pool = buildPracticeRounds(
+      category: shape,
+      template: PracticeTemplate.tapSelect,
+      selectedWordIds: usable.map((w) => w.wordId).toList(),
+      mode: TrainingMode.general,
+      rng: Random(7),
+    );
+    expect(pool.roundPool.length, practiceMaxRounds);
+    for (final round in pool.roundPool) {
+      final labels = round.questionCards.map((c) => c.label).toList();
+      final excluded = round.contentKey == heart.wordId
+          ? star.name
+          : round.contentKey == star.wordId
+              ? heart.name
+              : null;
+      if (excluded != null) {
+        expect(labels, isNot(contains(excluded)), reason: '$labels');
+      }
+    }
+
+    for (final pair in [(heart, star), (star, heart)]) {
+      final teach = buildPracticeRounds(
+        category: shape,
+        template: PracticeTemplate.tapSelect,
+        selectedWordIds: [pair.$1.wordId],
+        mode: TrainingMode.teachEasy,
+        rng: Random(7),
+      );
+      for (final round in teach.roundPool) {
+        final labels = round.questionCards.map((c) => c.label).toList();
+        expect(labels, contains(pair.$1.name));
+        expect(labels, isNot(contains(pair.$2.name)));
       }
     }
   });

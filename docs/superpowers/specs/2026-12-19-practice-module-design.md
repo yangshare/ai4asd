@@ -206,6 +206,7 @@ CourseRoundSet buildPracticeRounds({
 - 每题回合体与现行相同：
   - sayWord：单卡正确卡 + `wordAudio` in extra + 问句音 `AudioAssets.questionWhatIsThis` + questionString「这是什么？」；
   - listenTap / tapSelect：`questionCards` = 该类别**全部启用词**（干扰项来自全类别，不受所选词限制），正确卡唯一，题干音 = 词音；tapSelect questionString「哪个是 X？」，listenTap 空串。
+  - 易混词过滤：词条 `confusables`（同音 / 近音，如 心形 ↔ 星形）在 tapSelect / listenTap 候选中双向互斥——目标词与其易混词不同时出现在 `questionCards`；其他目标词出题时两者仍可同作干扰项。sayWord 单卡、dragDrop 图图配对不受影响。
 - 候选卡数不在生成阶段裁剪：交给 `SessionAssembler.applyCardCount`（`cardCount`），与会话内 `setCardCount` 重采样一致。
 
 ### 6.2 拖一拖

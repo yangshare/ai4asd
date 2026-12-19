@@ -99,6 +99,7 @@
 ```
 
 - 新图卡仍放 `assets/content/cards/<wordId>.png`（pubspec 已声明该目录），新词音放 `assets/audio/words/<wordId>.mp3`（已声明）；pubspec 新增 `assets/content/courses/`。
+- 可选 `confusables: [wordId]`：同音 / 近音易混词，由 `tools/course_catalog_data.py` 的 `CONFUSABLE_PAIRS` 双向生成（如 `shape_xinxing` 心形 ↔ `shape_xingxing` 星形）；练习 tapSelect / listenTap 候选中与目标词互斥。
 - 课程专属新词 `tier` 默认 2、`aliases` 为空、不参与词库管理 / 今日计划。
 
 ### 4.2 模型与仓库

@@ -144,6 +144,71 @@ void main() {
     });
   }
 
+  test('易混词：同一题候选卡不与目标词同时出现（tapSelect / listenTap，单边声明双向生效）', () {
+    WordCategory confusableCategory() => WordCategory(
+          categoryId: 'shape',
+          name: '形状',
+          words: [
+            Word(
+              wordId: 'shape_0',
+              name: '词0',
+              categoryId: 'shape',
+              image: 'assets/content/cards/shape_0.png',
+              audio: 'assets/audio/words/shape_0.mp3',
+              confusables: const ['shape_1'],
+            ),
+            for (var i = 1; i < 5; i++)
+              Word(
+                wordId: 'shape_$i',
+                name: '词$i',
+                categoryId: 'shape',
+                image: 'assets/content/cards/shape_$i.png',
+                audio: 'assets/audio/words/shape_$i.mp3',
+              ),
+          ],
+        );
+
+    for (final template in [
+      PracticeTemplate.tapSelect,
+      PracticeTemplate.listenTap,
+    ]) {
+      final pool = buildPracticeRounds(
+        category: confusableCategory(),
+        template: template,
+        selectedWordIds: [for (var i = 0; i < 5; i++) 'shape_$i'],
+        mode: TrainingMode.general,
+        rng: Random(7),
+      );
+
+      expect(pool.roundPool.length, practiceMaxRounds);
+      expect(
+        pool.roundPool.map((r) => r.contentKey).toSet(),
+        {'shape_0', 'shape_1', 'shape_2', 'shape_3', 'shape_4'},
+      );
+      for (final round in pool.roundPool) {
+        final labels = round.questionCards.map((c) => c.label).toList();
+        if (round.contentKey == 'shape_0') {
+          expect(
+            labels,
+            isNot(contains('词1')),
+            reason: '${template.id} 目标词 词0 时不得出现易混词 词1：$labels',
+          );
+          expect(round.questionCards.length, 4);
+        } else if (round.contentKey == 'shape_1') {
+          expect(
+            labels,
+            isNot(contains('词0')),
+            reason: '${template.id} 目标词 词1 时不得出现易混词 词0：$labels',
+          );
+          expect(round.questionCards.length, 4);
+        } else {
+          expect(labels, containsAll(['词0', '词1']));
+          expect(round.questionCards.length, 5);
+        }
+      }
+    }
+  });
+
   test('sayWord：单卡、问句音与 extra 保留', () {
     final pool = buildPracticeRounds(
       category: categoryOf(4),

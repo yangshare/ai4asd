@@ -13,7 +13,13 @@ import json
 import sys
 from pathlib import Path
 
-from course_catalog_data import CARD_SETS, COURSES, EXISTING, NEW_WORDS
+from course_catalog_data import (
+    CARD_SETS,
+    CONFUSABLE_PAIRS,
+    COURSES,
+    EXISTING,
+    NEW_WORDS,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 WORDS_DIR = ROOT / "assets" / "content" / "words"
@@ -64,6 +70,20 @@ def main():
         f"新词数量应为 {EXPECTED_NEW_WORDS}，实际 {len(new_id_to_name)}",
         errors,
     )
+
+    # 易混词对：双方都必须是课程专属新词（现有词库词需手改词库 JSON）
+    confusables = {}
+    for first, second in CONFUSABLE_PAIRS:
+        for word_id in (first, second):
+            check(
+                word_id in new_id_to_name,
+                f"CONFUSABLE_PAIRS 引用未知非课程新词：{word_id}",
+                errors,
+            )
+        check(first != second, f"CONFUSABLE_PAIRS 不能自配对：{first}", errors)
+        if first in new_id_to_name and second in new_id_to_name and first != second:
+            confusables.setdefault(first, []).append(second)
+            confusables.setdefault(second, []).append(first)
 
     # 卡片集引用有效
     all_word_ids = existing_ids | set(new_id_to_name)
@@ -121,6 +141,11 @@ def main():
                 "name": name,
                 "image": f"assets/content/cards/{word_id}.png",
                 "audio": f"assets/audio/words/{word_id}.mp3",
+                **(
+                    {"confusables": confusables[word_id]}
+                    if word_id in confusables
+                    else {}
+                ),
             }
             for word_id, name in new_id_to_name.items()
         ]

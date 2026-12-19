@@ -89,6 +89,42 @@ void main() {
     ]);
   });
 
+  test('resolvePracticeCourse：保留词条 confusables（易混词）', () {
+    final catalog = CourseCatalog(
+      coursesByDomain: const {
+        1: [
+          PracticeCourse(
+            courseId: '10101',
+            domainId: 1,
+            name: '蔬菜',
+            icon: 'assets/content/cards/10101_new.png',
+            wordIds: ['10101_new', 'food_0'],
+          ),
+        ],
+      },
+      words: {
+        '10101_new': const Word(
+          wordId: '10101_new',
+          name: '新词',
+          categoryId: 'courses',
+          image: 'assets/content/cards/10101_new.png',
+          audio: 'assets/audio/words/10101_new.mp3',
+          confusables: ['food_0'],
+        ),
+      },
+    );
+
+    final category = resolvePracticeCourse(
+      course: catalog.findCourse(1, '10101')!,
+      catalog: catalog,
+      bank: _bank(),
+      disabledIds: const {},
+    );
+
+    expect(category.words.first.confusables, ['food_0']);
+    expect(category.words[1].confusables, isEmpty);
+  });
+
   test('resolvePracticeTopic：领域 1/2 走课程，领域 6 走词库类别', () {
     final bank = _bank();
     final catalog = _catalog();

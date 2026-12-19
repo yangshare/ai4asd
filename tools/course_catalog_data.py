@@ -246,6 +246,13 @@ NEW_WORDS = {
 }
 
 
+# 同音 / 近音易混词对：同一道选择题的候选卡中不与目标词同时出现。
+# 由 gen_course_catalog.py 双向写入课程新词的 confusables 字段。
+CONFUSABLE_PAIRS = [
+    ("shape_xinxing", "shape_xingxing"),  # 心形 xīn xíng / 星形 xīng xíng
+]
+
+
 def _ids(set_key):
     return [word_id for word_id, _name in NEW_WORDS[set_key]]
 

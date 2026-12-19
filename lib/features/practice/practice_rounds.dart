@@ -71,6 +71,7 @@ CourseRoundSet buildPracticeRounds({
   } else {
     sequence = List<Word>.filled(practiceMaxRounds, words.single);
   }
+  final confusable = _confusableIds(usable);
   return CourseRoundSet(
     courseId: courseId,
     categoryId: category.categoryId,
@@ -78,9 +79,22 @@ CourseRoundSet buildPracticeRounds({
       for (final word in sequence)
         template == PracticeTemplate.sayWord
             ? _sayWordRound(word)
-            : _choiceRound(template, word, usable),
+            : _choiceRound(template, word, usable, confusable),
     ],
   );
+}
+
+/// 易混词双向映射：任一方声明 `confusables`，双方在选择候选卡中互斥。
+Map<String, Set<String>> _confusableIds(List<Word> words) {
+  final map = <String, Set<String>>{};
+  for (final word in words) {
+    for (final other in word.confusables) {
+      if (other.isEmpty || other == word.wordId) continue;
+      map.putIfAbsent(word.wordId, () => <String>{}).add(other);
+      map.putIfAbsent(other, () => <String>{}).add(word.wordId);
+    }
+  }
+  return map;
 }
 
 TrainingRound _sayWordRound(Word word) => TrainingRound.fromJson({
@@ -97,24 +111,33 @@ TrainingRound _sayWordRound(Word word) => TrainingRound.fromJson({
       'wordAudio': word.audio,
     });
 
-TrainingRound _choiceRound(PracticeTemplate template, Word word, List<Word> usable) =>
-    TrainingRound.fromJson({
-      'templateKey': template.id,
-      'contentKey': word.wordId,
-      'questionString':
-          template == PracticeTemplate.tapSelect ? '哪个是${word.name}？' : '',
-      'questionAudio': word.audio,
-      'questionCards': [
-        for (final candidate in usable)
+TrainingRound _choiceRound(
+  PracticeTemplate template,
+  Word word,
+  List<Word> usable,
+  Map<String, Set<String>> confusable,
+) {
+  final excluded = confusable[word.wordId] ?? const <String>{};
+  return TrainingRound.fromJson({
+    'templateKey': template.id,
+    'contentKey': word.wordId,
+    'questionString':
+        template == PracticeTemplate.tapSelect ? '哪个是${word.name}？' : '',
+    'questionAudio': word.audio,
+    'questionCards': [
+      for (final candidate in usable)
+        if (candidate.wordId == word.wordId ||
+            !excluded.contains(candidate.wordId))
           {
             'label': candidate.name,
             'url': candidate.image,
             'isCorrect': candidate.wordId == word.wordId,
           },
-      ],
-      'answerString': word.name,
-      'answerType': 'stringEqual',
-    });
+    ],
+    'answerString': word.name,
+    'answerType': 'stringEqual',
+  });
+}
 
 List<TrainingRound> _dragDropRounds(List<Word> words, math.Random random) {
   final groups = <List<Word>>[];
