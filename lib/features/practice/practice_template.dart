@@ -1,8 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// 会话页「换个题型」pop 回选择页时携带的结果值：选择页据此重开该类别题型弹层。
-const String practiceChangeTemplateResult = 'changeTemplate';
-
 /// 补练题型（规格 §4.3）：id 对应模板注册表键，标题/说明/图标用于题型弹层。
 enum PracticeTemplate {
   sayWord(

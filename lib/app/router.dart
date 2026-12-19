@@ -9,8 +9,6 @@ import '../features/games/home/game_mode_select_screen.dart';
 import '../features/games/home/games_home_screen.dart';
 import '../features/instruction/instruction_screen.dart';
 import '../features/mand/mand_screen.dart';
-import '../features/practice/practice_screen.dart';
-import '../features/practice/practice_session_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/progress/progress_screen.dart';
 import '../features/say/say_screen.dart';
@@ -21,8 +19,6 @@ import '../features/today/today_screen.dart';
 /// 路由表（对应原版 SceneMgr/SceneConfig 注册表）。
 ///
 /// /                 今日计划（新首页）
-/// /practice         补练：类别选择（原课程墙位置）
-/// /practice/:categoryId/:templateKey  补练会话
 /// /today/say        认一认
 /// /today/mand       要哪个
 /// /today/instruction  听指令
@@ -47,20 +43,6 @@ final appRouter = GoRouter(
       builder: (ctx, state) => GameShellScreen(
         gameId: state.pathParameters['gameId'] ?? '',
         modeId: state.pathParameters['modeId'] ?? '',
-      ),
-    ),
-    // 补练（原课程墙位置）：8 类词库 × 4 种题型（规格 §4）。
-    GoRoute(
-      path: '/practice',
-      builder: (ctx, state) => PracticeScreen(
-        initialCategoryId: state.uri.queryParameters['category'],
-      ),
-    ),
-    GoRoute(
-      path: '/practice/:categoryId/:templateKey',
-      builder: (ctx, state) => PracticeSessionScreen(
-        categoryId: state.pathParameters['categoryId'] ?? '',
-        templateKey: state.pathParameters['templateKey'] ?? '',
       ),
     ),
     GoRoute(

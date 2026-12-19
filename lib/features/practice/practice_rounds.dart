@@ -1,13 +1,17 @@
 import 'dart:math' as math;
 
 import '../../content/models/course_round_set.dart';
+import '../../content/models/training_mode.dart';
 import '../../content/models/training_round.dart';
 import '../../content/models/word.dart';
 import '../../core/audio/audio_assets.dart';
 import 'practice_template.dart';
 
-/// 补练回合共用的内容键（SessionAssembler 教学模式按它筛选）。
-const String practiceContentKey = 'practice';
+/// 泛化 / 教学的会话题数（认一认 / 听一听 / 找一找）。
+const int practiceMaxRounds = 10;
+
+/// 拖一拖每回合卡数（固定 3 词一组，余 1 并入上一组）。
+const int practiceDragGroupSize = 3;
 
 /// 拖拽回合题干（图图配对，不要求识字）。
 const String practiceDragQuestion = '把图片拖到一样的位置';
@@ -16,125 +20,126 @@ const String practiceDragQuestion = '把图片拖到一样的位置';
 List<Word> practiceUsableWords(WordCategory category) =>
     category.words.where((w) => !w.disabled).toList();
 
-/// 候选卡数：min(3, 可用词数)。
-int practiceCardCount(WordCategory category) =>
-    math.min(3, practiceUsableWords(category).length);
-
-/// 词库 + 类别 + 题型 → 回合池（规格 §5）。
+/// 词库 + 类别 + 所选词 + 模式 → 回合池（规格 §6）。
 ///
-/// - 只使用启用词；词序用 [rng] 洗牌（默认 `Random()`，测试可传固定种子）；
-/// - 所有回合 `contentKey = 'practice'`；
-/// - 可用词 < 2（或 cardCount < 1）返回空池（调用方已禁用入口，仍做防御）；
-/// - 候选卡采样与展示顺序洗牌交给 SessionAssembler；[cardCount] 由调用方
-///   按 [practiceCardCount] 计算并同时传给 `TrainingConfig`。
+/// - 回合 `contentKey = word.wordId`（教学 / 泛化过滤键）；
+/// - 认一认 / 听一听 / 找一找：泛化 = 所选词洗牌循环取满 10 题，教学 = 所选词 × 10；
+/// - 拖一拖：3 词一组（余 1 并入上一组），contentKey = 组首词 wordId；
+/// - 防御不满足（空选择 / 泛化 <2 / 教学 ≠1 / 非拖拽 cardCount < 2）返回空池。
 CourseRoundSet buildPracticeRounds({
   required WordCategory category,
   required PracticeTemplate template,
-  required int cardCount,
+  required List<String> selectedWordIds,
+  required TrainingMode mode,
+  int cardCount = 3,
   math.Random? rng,
 }) {
   final random = rng ?? math.Random();
-  final words = practiceUsableWords(category)..shuffle(random);
+  final usable = practiceUsableWords(category);
+  final selectedSet = selectedWordIds.toSet();
+  final words = [for (final w in usable) if (selectedSet.contains(w.wordId)) w];
   final courseId = 'practice-${category.categoryId}-${template.id}';
-  if (words.length < PracticeTemplate.minWords || cardCount < 1) {
+  CourseRoundSet empty() => CourseRoundSet(
+        courseId: courseId,
+        categoryId: category.categoryId,
+        roundPool: const [],
+      );
+
+  if (words.isEmpty) return empty();
+  if (mode == TrainingMode.general) {
+    if (words.length < 2) return empty();
+  } else if (words.length != 1) {
+    return empty();
+  }
+  if (template != PracticeTemplate.dragDrop && cardCount < 2) return empty();
+
+  if (template == PracticeTemplate.dragDrop) {
+    final ordered = mode == TrainingMode.general ? ([...words]..shuffle(random)) : words;
     return CourseRoundSet(
       courseId: courseId,
       categoryId: category.categoryId,
-      roundPool: const [],
+      roundPool: _dragDropRounds(ordered, random),
     );
   }
 
-  final rounds = switch (template) {
-    PracticeTemplate.sayWord => _sayWordRounds(words),
-    PracticeTemplate.listenTap || PracticeTemplate.tapSelect =>
-      _choiceRounds(template, words),
-    PracticeTemplate.dragDrop => _dragDropRounds(words, random),
-  };
+  final List<Word> sequence;
+  if (mode == TrainingMode.general) {
+    final shuffled = [...words]..shuffle(random);
+    sequence = [
+      for (var i = 0; i < practiceMaxRounds; i++) shuffled[i % shuffled.length],
+    ];
+  } else {
+    sequence = List<Word>.filled(practiceMaxRounds, words.single);
+  }
   return CourseRoundSet(
     courseId: courseId,
     categoryId: category.categoryId,
-    roundPool: rounds,
+    roundPool: [
+      for (final word in sequence)
+        template == PracticeTemplate.sayWord
+            ? _sayWordRound(word)
+            : _choiceRound(template, word, usable),
+    ],
   );
 }
 
-/// 认一认：每词一回合，单张正确卡；词音放 extra 供「给提示」播放。
-List<TrainingRound> _sayWordRounds(List<Word> words) => [
-      for (final word in words)
-        TrainingRound.fromJson({
-          'templateKey': PracticeTemplate.sayWord.id,
-          'contentKey': practiceContentKey,
-          'questionString': '这是什么？',
-          // 题干音是通用问句；词音只在「给提示」时播（避免变成提示）。
-          'questionAudio': AudioAssets.questionWhatIsThis,
-          'questionCards': [
-            {
-              'label': word.name,
-              'url': word.image,
-              'isCorrect': true,
-            },
-          ],
-          'answerString': word.name,
-          'answerType': 'stringEqual',
-          'wordId': word.wordId,
-          'wordAudio': word.audio,
-        }),
-    ];
+TrainingRound _sayWordRound(Word word) => TrainingRound.fromJson({
+      'templateKey': PracticeTemplate.sayWord.id,
+      'contentKey': word.wordId,
+      'questionString': '这是什么？',
+      'questionAudio': AudioAssets.questionWhatIsThis,
+      'questionCards': [
+        {'label': word.name, 'url': word.image, 'isCorrect': true},
+      ],
+      'answerString': word.name,
+      'answerType': 'stringEqual',
+      'wordId': word.wordId,
+      'wordAudio': word.audio,
+    });
 
-/// 听一听 / 找一找：每词一回合，候选 = 全部启用词，正确卡唯一。
-List<TrainingRound> _choiceRounds(
-  PracticeTemplate template,
-  List<Word> words,
-) =>
-    [
-      for (final word in words)
-        TrainingRound.fromJson({
-          'templateKey': template.id,
-          'contentKey': practiceContentKey,
-          'questionString': template == PracticeTemplate.tapSelect
-              ? '哪个是${word.name}？'
-              : '',
-          // 题干音 = 该词词音（引擎进入回合时播放）。
-          'questionAudio': word.audio,
-          'questionCards': [
-            for (final candidate in words)
-              {
-                'label': candidate.name,
-                'url': candidate.image,
-                'isCorrect': candidate.wordId == word.wordId,
-              },
-          ],
-          'answerString': word.name,
-          'answerType': 'stringEqual',
-        }),
-    ];
+TrainingRound _choiceRound(PracticeTemplate template, Word word, List<Word> usable) =>
+    TrainingRound.fromJson({
+      'templateKey': template.id,
+      'contentKey': word.wordId,
+      'questionString':
+          template == PracticeTemplate.tapSelect ? '哪个是${word.name}？' : '',
+      'questionAudio': word.audio,
+      'questionCards': [
+        for (final candidate in usable)
+          {
+            'label': candidate.name,
+            'url': candidate.image,
+            'isCorrect': candidate.wordId == word.wordId,
+          },
+      ],
+      'answerString': word.name,
+      'answerType': 'stringEqual',
+    });
 
-/// 拖一拖：按 3 词分组，余数 1 并入上一组（组大小 2～4），图图配对。
 List<TrainingRound> _dragDropRounds(List<Word> words, math.Random random) {
   final groups = <List<Word>>[];
-  for (var i = 0; i < words.length; i += 3) {
-    groups.add(words.sublist(i, math.min(i + 3, words.length)));
+  for (var i = 0; i < words.length; i += practiceDragGroupSize) {
+    groups.add(words.sublist(i, math.min(i + practiceDragGroupSize, words.length)));
   }
   if (groups.length >= 2 && groups.last.length == 1) {
     final last = groups.removeLast();
     groups.last.addAll(last);
   }
-  final rounds = <TrainingRound>[];
-  for (final group in groups) {
-    final dragCards = [...group]..shuffle(random);
-    rounds.add(TrainingRound.fromJson({
-      'templateKey': PracticeTemplate.dragDrop.id,
-      'contentKey': practiceContentKey,
-      'questionString': practiceDragQuestion,
-      'questionCards': [
-        for (final word in dragCards)
-          {'label': word.name, 'url': word.image, 'isCorrect': true},
-      ],
-      'destCards': [
-        for (final word in group)
-          {'label': word.name, 'url': word.image, 'isCorrect': true},
-      ],
-      'answerType': 'region',
-    }));
-  }
-  return rounds;
+  return [
+    for (final group in groups)
+      TrainingRound.fromJson({
+        'templateKey': PracticeTemplate.dragDrop.id,
+        'contentKey': group.first.wordId,
+        'questionString': practiceDragQuestion,
+        'questionCards': [
+          for (final word in ([...group]..shuffle(random)))
+            {'label': word.name, 'url': word.image, 'isCorrect': true},
+        ],
+        'destCards': [
+          for (final word in group)
+            {'label': word.name, 'url': word.image, 'isCorrect': true},
+        ],
+        'answerType': 'region',
+      }),
+  ];
 }

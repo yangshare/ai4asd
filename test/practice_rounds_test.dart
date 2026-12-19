@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/content/models/answer_type.dart';
+import 'package:ai4asd/content/models/training_mode.dart';
 import 'package:ai4asd/content/models/word.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';
 import 'package:ai4asd/features/practice/practice_rounds.dart';
@@ -24,66 +25,186 @@ WordCategory categoryOf(int n) => WordCategory(
       ],
     );
 
+List<String> allIds(int n) => [for (var i = 0; i < n; i++) 'food_$i'];
+
 void main() {
-  test('sayWord：每词 1 回合、单卡、问句音与 extra 正确', () {
+  test('泛化 tapSelect：10 回合、contentKey=wordId、候选为全部启用词', () {
     final category = categoryOf(4);
     final pool = buildPracticeRounds(
       category: category,
-      template: PracticeTemplate.sayWord,
-      cardCount: 3,
+      template: PracticeTemplate.tapSelect,
+      selectedWordIds: allIds(4),
+      mode: TrainingMode.general,
       rng: Random(7),
     );
 
-    expect(pool.courseId, 'practice-food-sayWord');
-    expect(pool.categoryId, 'food');
-    expect(pool.roundPool.length, 4);
+    expect(pool.roundPool.length, practiceMaxRounds);
+    expect(
+      pool.roundPool.map((r) => r.contentKey).toSet(),
+      {'food_0', 'food_1', 'food_2', 'food_3'},
+    );
     for (final round in pool.roundPool) {
       final word =
-          category.words.firstWhere((w) => w.name == round.answerString);
-      expect(round.templateKey, 'sayWord');
-      expect(round.contentKey, practiceContentKey);
-      expect(round.questionString, '这是什么？');
-      expect(round.questionAudios, [AudioAssets.questionWhatIsThis]);
-      expect(round.questionCards.length, 1);
-      expect(round.questionCards.single.isCorrect, isTrue);
-      expect(round.questionCards.single.url, word.image);
-      expect(round.extra['wordId'], word.wordId);
-      expect(round.extra['wordAudio'], word.audio);
+          category.words.firstWhere((w) => w.wordId == round.contentKey);
+      expect(round.questionCards.length, 4);
+      expect(round.questionCards.where((c) => c.isCorrect).length, 1);
+      final correct = round.questionCards.singleWhere((c) => c.isCorrect);
+      expect(correct.label, word.name);
+      expect(round.questionAudios, [word.audio]);
+      expect(round.questionString, '哪个是${word.name}？');
     }
   });
 
-  for (final template in [
-    PracticeTemplate.listenTap,
-    PracticeTemplate.tapSelect,
-  ]) {
-    test('${template.id}：N 回合、候选为全部启用词、题干音为词音', () {
+  test('泛化 listenTap：questionString 为空、题干音为词音', () {
+    final category = categoryOf(4);
+    final pool = buildPracticeRounds(
+      category: category,
+      template: PracticeTemplate.listenTap,
+      selectedWordIds: allIds(4),
+      mode: TrainingMode.general,
+      rng: Random(7),
+    );
+
+    expect(pool.roundPool.length, practiceMaxRounds);
+    expect(
+      pool.roundPool.map((r) => r.contentKey).toSet(),
+      {'food_0', 'food_1', 'food_2', 'food_3'},
+    );
+    for (final round in pool.roundPool) {
+      final word =
+          category.words.firstWhere((w) => w.wordId == round.contentKey);
+      expect(round.questionString, '');
+      expect(round.questionAudios, [word.audio]);
+      expect(round.questionCards.length, 4);
+      expect(round.questionCards.where((c) => c.isCorrect).length, 1);
+    }
+  });
+
+  test('泛化所选 2 词：10 回合都在 2 词之间', () {
+    final category = categoryOf(4);
+    final pool = buildPracticeRounds(
+      category: category,
+      template: PracticeTemplate.tapSelect,
+      selectedWordIds: ['food_0', 'food_2'],
+      mode: TrainingMode.general,
+      rng: Random(7),
+    );
+
+    expect(pool.roundPool.length, practiceMaxRounds);
+    expect(
+      pool.roundPool.map((r) => r.contentKey).toSet(),
+      {'food_0', 'food_2'},
+    );
+    for (final round in pool.roundPool) {
+      expect(round.questionCards.length, 4);
+    }
+  });
+
+  test('泛化所选 ≥10 词：取洗牌后 10 个不同词', () {
+    final pool = buildPracticeRounds(
+      category: categoryOf(12),
+      template: PracticeTemplate.sayWord,
+      selectedWordIds: allIds(12),
+      mode: TrainingMode.general,
+      rng: Random(7),
+    );
+
+    expect(pool.roundPool.length, practiceMaxRounds);
+    expect(pool.roundPool.map((r) => r.contentKey).toSet().length, 10);
+  });
+
+  for (final mode in [TrainingMode.teachEasy, TrainingMode.teachHard]) {
+    test('教学(${mode.name})：所选词 × 10 回合、固定顺序、干扰项来自全类别', () {
       final category = categoryOf(4);
       final pool = buildPracticeRounds(
         category: category,
-        template: template,
-        cardCount: 3,
-        rng: Random(3),
+        template: PracticeTemplate.tapSelect,
+        selectedWordIds: ['food_2'],
+        mode: mode,
+        rng: Random(7),
       );
 
-      expect(pool.roundPool.length, 4);
+      expect(pool.roundPool.length, practiceMaxRounds);
+      final firstLabels =
+          pool.roundPool.first.questionCards.map((c) => c.label).toList();
       for (final round in pool.roundPool) {
-        final word =
-            category.words.firstWhere((w) => w.name == round.answerString);
+        expect(round.contentKey, 'food_2');
+        expect(round.answerString, '词2');
         expect(round.questionCards.length, 4);
-        expect(round.questionCards.where((c) => c.isCorrect).length, 1);
-        expect(round.questionCards.every((c) => c.url != null), isTrue);
-        expect(round.questionAudios, [word.audio]);
         expect(
-          round.questionString,
-          template == PracticeTemplate.tapSelect
-              ? '哪个是${word.name}？'
-              : '',
+          round.questionCards.map((c) => c.label).toList(),
+          firstLabels,
+          reason: '教学候选卡顺序固定',
+        );
+        expect(
+          round.questionCards.singleWhere((c) => c.isCorrect).label,
+          '词2',
         );
       }
     });
   }
 
-  test('dragDrop：3 词分组，余 1 并入上一组（2/3/8/9/10）', () {
+  test('sayWord：单卡、问句音与 extra 保留', () {
+    final pool = buildPracticeRounds(
+      category: categoryOf(4),
+      template: PracticeTemplate.sayWord,
+      selectedWordIds: ['food_0'],
+      mode: TrainingMode.teachEasy,
+      rng: Random(7),
+    );
+
+    expect(pool.roundPool.length, practiceMaxRounds);
+    for (final round in pool.roundPool) {
+      expect(round.templateKey, 'sayWord');
+      expect(round.contentKey, 'food_0');
+      expect(round.questionString, '这是什么？');
+      expect(round.questionAudios, [AudioAssets.questionWhatIsThis]);
+      expect(round.questionCards.length, 1);
+      expect(round.questionCards.single.isCorrect, isTrue);
+      expect(
+        round.questionCards.single.url,
+        'assets/content/cards/food_0.png',
+      );
+      expect(round.extra['wordId'], 'food_0');
+      expect(round.extra['wordAudio'], 'assets/audio/words/food_0.mp3');
+    }
+  });
+
+  test('停用词过滤：不进候选卡也不出题', () {
+    final category = WordCategory(
+      categoryId: 'food',
+      name: '食物',
+      words: [
+        for (var i = 0; i < 4; i++)
+          Word(
+            wordId: 'food_$i',
+            name: '词$i',
+            categoryId: 'food',
+            image: 'assets/content/cards/food_$i.png',
+            audio: 'assets/audio/words/food_$i.mp3',
+            disabled: i == 0,
+          ),
+      ],
+    );
+    final pool = buildPracticeRounds(
+      category: category,
+      template: PracticeTemplate.tapSelect,
+      selectedWordIds: ['food_0', 'food_1', 'food_2'],
+      mode: TrainingMode.general,
+      rng: Random(7),
+    );
+
+    expect(
+      pool.roundPool.map((r) => r.contentKey).toSet(),
+      {'food_1', 'food_2'},
+    );
+    for (final round in pool.roundPool) {
+      expect(round.questionCards.length, 3);
+      expect(round.questionCards.any((c) => c.label == '词0'), isFalse);
+    }
+  });
+
+  test('dragDrop：N=2/3/8/9/10 分组 2 / 3 / [3,3,2] / [3,3,3] / [3,3,4]', () {
     final expected = <int, List<int>>{
       2: [2],
       3: [3],
@@ -92,33 +213,52 @@ void main() {
       10: [3, 3, 4],
     };
     for (final entry in expected.entries) {
+      final n = entry.key;
+      final category = categoryOf(n);
       final pool = buildPracticeRounds(
-        category: categoryOf(entry.key),
+        category: category,
         template: PracticeTemplate.dragDrop,
-        cardCount: 3,
-        rng: Random(entry.key),
+        selectedWordIds: allIds(n),
+        mode: TrainingMode.general,
+        rng: Random(n),
       );
       expect(
         pool.roundPool.map((r) => r.questionCards.length).toList(),
         entry.value,
-        reason: 'N=${entry.key}',
+        reason: 'N=$n',
       );
       for (final round in pool.roundPool) {
         expect(round.answerType, AnswerType.region);
-        expect(round.contentKey, practiceContentKey);
         expect(round.destCards.length, round.questionCards.length);
+        final questionLabels =
+            round.questionCards.map((c) => c.label).toList();
+        final destLabels = round.destCards.map((c) => c.label).toList();
+        expect(questionLabels.toSet().length, questionLabels.length);
+        expect(destLabels.toSet().length, destLabels.length);
+        expect(questionLabels.toSet(), destLabels.toSet());
+        expect(round.questionCards.every((c) => c.isCorrect), isTrue);
+        expect(round.questionCards.every((c) => c.url != null), isTrue);
         expect(round.destCards.every((c) => c.isCorrect), isTrue);
         expect(round.destCards.every((c) => c.url != null), isTrue);
-        expect(round.questionCards.every((c) => c.isCorrect), isTrue);
+        final groupWordIds = {
+          for (final label in destLabels)
+            category.words.firstWhere((w) => w.name == label).wordId,
+        };
+        expect(
+          groupWordIds.contains(round.contentKey),
+          isTrue,
+          reason: 'N=$n contentKey 应属于该组词',
+        );
       }
     }
   });
 
-  test('dragDrop：拖卡顺序独立洗牌，与目标卡顺序不同', () {
+  test('dragDrop：拖卡顺序与目标卡顺序独立', () {
     final pool = buildPracticeRounds(
       category: categoryOf(9),
       template: PracticeTemplate.dragDrop,
-      cardCount: 3,
+      selectedWordIds: allIds(9),
+      mode: TrainingMode.general,
       rng: Random(1),
     );
     expect(pool.roundPool.length, 3);
@@ -135,98 +275,85 @@ void main() {
     expect(anyDiffers, isTrue, reason: '至少一回合拖卡顺序与目标卡顺序不同');
   });
 
-  test('停用词过滤：回合数与候选卡同步减少', () {
-    final category = WordCategory(
-      categoryId: 'food',
-      name: '食物',
-      words: [
-        for (var i = 0; i < 4; i++)
-          Word(
-            wordId: 'food_$i',
-            name: '词$i',
-            categoryId: 'food',
-            disabled: i < 2,
-          ),
-      ],
-    );
+  test('dragDrop 教学：单字 1 回合 1 对', () {
     final pool = buildPracticeRounds(
+      category: categoryOf(4),
+      template: PracticeTemplate.dragDrop,
+      selectedWordIds: ['food_1'],
+      mode: TrainingMode.teachEasy,
+      rng: Random(7),
+    );
+
+    expect(pool.roundPool.length, 1);
+    final round = pool.roundPool.single;
+    expect(round.contentKey, 'food_1');
+    expect(round.questionCards.length, 1);
+    expect(round.destCards.length, 1);
+    expect(round.questionCards.single.label, '词1');
+    expect(round.destCards.single.label, '词1');
+  });
+
+  test('防御：空选择 / 泛化 1 词 / 教学 2 词 / cardCount<2 → 空池；拖拽不校验 cardCount', () {
+    final category = categoryOf(4);
+
+    final emptySelection = buildPracticeRounds(
       category: category,
       template: PracticeTemplate.tapSelect,
-      cardCount: 2,
-      rng: Random(1),
+      selectedWordIds: const [],
+      mode: TrainingMode.general,
+      rng: Random(7),
     );
+    expect(emptySelection.roundPool, isEmpty);
 
-    expect(pool.roundPool.length, 2);
-    for (final round in pool.roundPool) {
-      expect(round.questionCards.length, 2);
-      expect(round.questionCards.any((c) => c.label == '词0'), isFalse);
-    }
-  });
+    final generalOne = buildPracticeRounds(
+      category: category,
+      template: PracticeTemplate.tapSelect,
+      selectedWordIds: ['food_0'],
+      mode: TrainingMode.general,
+      rng: Random(7),
+    );
+    expect(generalOne.roundPool, isEmpty);
 
-  test('可用词 < 2：返回空池', () {
-    final pool = buildPracticeRounds(
-      category: categoryOf(1),
-      template: PracticeTemplate.sayWord,
+    final teachTwo = buildPracticeRounds(
+      category: category,
+      template: PracticeTemplate.tapSelect,
+      selectedWordIds: ['food_0', 'food_1'],
+      mode: TrainingMode.teachEasy,
+      rng: Random(7),
+    );
+    expect(teachTwo.roundPool, isEmpty);
+
+    final smallCardCount = buildPracticeRounds(
+      category: category,
+      template: PracticeTemplate.tapSelect,
+      selectedWordIds: ['food_0', 'food_1'],
+      mode: TrainingMode.general,
       cardCount: 1,
+      rng: Random(7),
     );
-    expect(pool.roundPool, isEmpty);
+    expect(smallCardCount.roundPool, isEmpty);
+
+    final dragIgnoresCardCount = buildPracticeRounds(
+      category: category,
+      template: PracticeTemplate.dragDrop,
+      selectedWordIds: ['food_0', 'food_1'],
+      mode: TrainingMode.general,
+      cardCount: 1,
+      rng: Random(7),
+    );
+    expect(dragIgnoresCardCount.roundPool, isNotEmpty);
   });
 
-  test('固定种子：两次调用结果一致；不同种子结果不同', () {
-    List<String?> order(int seed) => buildPracticeRounds(
+  test('固定种子：两次调用结果一致', () {
+    List<String> order(int seed) => buildPracticeRounds(
           category: categoryOf(10),
           template: PracticeTemplate.tapSelect,
-          cardCount: 3,
+          selectedWordIds: allIds(10),
+          mode: TrainingMode.general,
           rng: Random(seed),
-        ).roundPool.map((r) => r.answerString).toList();
+        ).roundPool.map((r) => r.contentKey).toList();
 
     expect(order(42), order(42));
     expect(order(43), isNot(equals(order(42))));
-  });
-
-  test('practiceCardCount = min(3, N)', () {
-    expect(practiceCardCount(categoryOf(2)), 2);
-    expect(practiceCardCount(categoryOf(3)), 3);
-    expect(practiceCardCount(categoryOf(10)), 3);
-  });
-
-  test('4 种题型：每回合候选卡与目标卡 label 唯一', () {
-    final category = categoryOf(10);
-    for (final template in [
-      PracticeTemplate.sayWord,
-      PracticeTemplate.listenTap,
-      PracticeTemplate.tapSelect,
-      PracticeTemplate.dragDrop,
-    ]) {
-      final pool = buildPracticeRounds(
-        category: category,
-        template: template,
-        cardCount: practiceCardCount(category),
-        rng: Random(7),
-      );
-
-      expect(pool.roundPool, isNotEmpty, reason: '${template.id} 未生成回合');
-      for (final round in pool.roundPool) {
-        final questionLabels = round.questionCards.map((c) => c.label).toList();
-        expect(
-          questionLabels.toSet().length,
-          questionLabels.length,
-          reason: '${template.id} 候选卡 label 重复：$questionLabels',
-        );
-        if (template == PracticeTemplate.dragDrop) {
-          final destLabels = round.destCards.map((c) => c.label).toList();
-          expect(
-            destLabels.toSet().length,
-            destLabels.length,
-            reason: '${template.id} 目标卡 label 重复：$destLabels',
-          );
-          expect(
-            questionLabels.toSet(),
-            destLabels.toSet(),
-            reason: '${template.id} 候选卡与目标卡集合不一致',
-          );
-        }
-      }
-    }
   });
 }
