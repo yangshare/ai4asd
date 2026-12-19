@@ -474,6 +474,24 @@ void main() {
   testWidgets('选内容页改选后开始 → 回合只含所选词', (tester) async {
     final container = await _pumpSession(tester, location: '/practice/1/food');
 
+    Set<String> contentKeys() => container
+        .read(roundEngineProvider)
+        .session!
+        .rounds
+        .map((r) => r.contentKey)
+        .toSet();
+
+    // 首次按默认全选（4 词泛化）开始。
+    await tester.tap(find.byKey(const ValueKey('select-start')));
+    await tester.pumpAndSettle();
+    expect(find.text('第 1/10 题'), findsOneWidget);
+    expect(contentKeys(), {'food_0', 'food_1', 'food_2', 'food_3'});
+
+    // 齿轮回选词页（同一引擎 exitSession 后再开始），改选只留 food_0 / food_1。
+    await tester.tap(find.byKey(const ValueKey('practice-reselect')));
+    await tester.pumpAndSettle();
+    expect(find.text('请选择训练内容'), findsOneWidget);
+
     await tester.tap(find.byKey(const ValueKey('select-word-food_2')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('select-word-food_3')));
@@ -481,13 +499,26 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('select-start')));
     await tester.pumpAndSettle();
 
-    final contentKeys = container
-        .read(roundEngineProvider)
-        .session!
-        .rounds
-        .map((r) => r.contentKey)
-        .toSet();
-    expect(contentKeys, {'food_0', 'food_1'});
+    expect(find.text('第 1/10 题'), findsOneWidget);
+    expect(contentKeys(), {'food_0', 'food_1'});
+
+    // 再次回选词页切教学模式(初) → 新会话用教学展示与单字回合。
+    await tester.tap(find.byKey(const ValueKey('practice-reselect')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('select-mode-teachEasy')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('select-start')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('teach-card')), findsOneWidget);
+    expect(find.text('教学：哪个是饼干？'), findsOneWidget);
+    expect(find.text('第 1/10 题'), findsOneWidget);
+    final rounds = container.read(roundEngineProvider).session!.rounds;
+    expect(rounds.length, 10);
+    expect(rounds.every((r) => r.contentKey == 'food_0'), isTrue);
+
+    await tester.pump(PracticeScaffold.teachCardDuration);
+    expect(find.byKey(const ValueKey('answer-card-饼干')), findsOneWidget);
   });
 
   testWidgets('教学模式开始 → 示范卡 + 10 题同一词', (tester) async {
