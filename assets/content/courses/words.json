@@ -1,0 +1,1636 @@
+{
+  "words": [
+    {
+      "wordId": "veg_baicai",
+      "name": "白菜",
+      "image": "assets/content/cards/veg_baicai.png",
+      "audio": "assets/audio/words/veg_baicai.mp3"
+    },
+    {
+      "wordId": "veg_huanggua",
+      "name": "黄瓜",
+      "image": "assets/content/cards/veg_huanggua.png",
+      "audio": "assets/audio/words/veg_huanggua.mp3"
+    },
+    {
+      "wordId": "veg_nangua",
+      "name": "南瓜",
+      "image": "assets/content/cards/veg_nangua.png",
+      "audio": "assets/audio/words/veg_nangua.mp3"
+    },
+    {
+      "wordId": "veg_lajiao",
+      "name": "辣椒",
+      "image": "assets/content/cards/veg_lajiao.png",
+      "audio": "assets/audio/words/veg_lajiao.mp3"
+    },
+    {
+      "wordId": "veg_tudou",
+      "name": "土豆",
+      "image": "assets/content/cards/veg_tudou.png",
+      "audio": "assets/audio/words/veg_tudou.mp3"
+    },
+    {
+      "wordId": "veg_maodou",
+      "name": "毛豆",
+      "image": "assets/content/cards/veg_maodou.png",
+      "audio": "assets/audio/words/veg_maodou.mp3"
+    },
+    {
+      "wordId": "veg_shengjiang",
+      "name": "生姜",
+      "image": "assets/content/cards/veg_shengjiang.png",
+      "audio": "assets/audio/words/veg_shengjiang.mp3"
+    },
+    {
+      "wordId": "veg_kugua",
+      "name": "苦瓜",
+      "image": "assets/content/cards/veg_kugua.png",
+      "audio": "assets/audio/words/veg_kugua.mp3"
+    },
+    {
+      "wordId": "veg_bailuobo",
+      "name": "白萝卜",
+      "image": "assets/content/cards/veg_bailuobo.png",
+      "audio": "assets/audio/words/veg_bailuobo.mp3"
+    },
+    {
+      "wordId": "veg_huluobo",
+      "name": "胡萝卜",
+      "image": "assets/content/cards/veg_huluobo.png",
+      "audio": "assets/audio/words/veg_huluobo.mp3"
+    },
+    {
+      "wordId": "veg_xilanhua",
+      "name": "西兰花",
+      "image": "assets/content/cards/veg_xilanhua.png",
+      "audio": "assets/audio/words/veg_xilanhua.mp3"
+    },
+    {
+      "wordId": "veg_xihongshi",
+      "name": "西红柿",
+      "image": "assets/content/cards/veg_xihongshi.png",
+      "audio": "assets/audio/words/veg_xihongshi.mp3"
+    },
+    {
+      "wordId": "veg_qiezi",
+      "name": "茄子",
+      "image": "assets/content/cards/veg_qiezi.png",
+      "audio": "assets/audio/words/veg_qiezi.mp3"
+    },
+    {
+      "wordId": "veg_yumi",
+      "name": "玉米",
+      "image": "assets/content/cards/veg_yumi.png",
+      "audio": "assets/audio/words/veg_yumi.mp3"
+    },
+    {
+      "wordId": "veg_dasuan",
+      "name": "大蒜",
+      "image": "assets/content/cards/veg_dasuan.png",
+      "audio": "assets/audio/words/veg_dasuan.mp3"
+    },
+    {
+      "wordId": "veg_shanghaiqing",
+      "name": "上海青",
+      "image": "assets/content/cards/veg_shanghaiqing.png",
+      "audio": "assets/audio/words/veg_shanghaiqing.mp3"
+    },
+    {
+      "wordId": "veg_juancai",
+      "name": "卷心菜",
+      "image": "assets/content/cards/veg_juancai.png",
+      "audio": "assets/audio/words/veg_juancai.mp3"
+    },
+    {
+      "wordId": "veg_sigua",
+      "name": "丝瓜",
+      "image": "assets/content/cards/veg_sigua.png",
+      "audio": "assets/audio/words/veg_sigua.mp3"
+    },
+    {
+      "wordId": "veg_yangcong",
+      "name": "洋葱",
+      "image": "assets/content/cards/veg_yangcong.png",
+      "audio": "assets/audio/words/veg_yangcong.mp3"
+    },
+    {
+      "wordId": "veg_mogu",
+      "name": "蘑菇",
+      "image": "assets/content/cards/veg_mogu.png",
+      "audio": "assets/audio/words/veg_mogu.mp3"
+    },
+    {
+      "wordId": "veg_xihulu",
+      "name": "西葫芦",
+      "image": "assets/content/cards/veg_xihulu.png",
+      "audio": "assets/audio/words/veg_xihulu.mp3"
+    },
+    {
+      "wordId": "veg_ziganlan",
+      "name": "紫甘蓝",
+      "image": "assets/content/cards/veg_ziganlan.png",
+      "audio": "assets/audio/words/veg_ziganlan.mp3"
+    },
+    {
+      "wordId": "veg_bocai",
+      "name": "菠菜",
+      "image": "assets/content/cards/veg_bocai.png",
+      "audio": "assets/audio/words/veg_bocai.mp3"
+    },
+    {
+      "wordId": "veg_lianou",
+      "name": "莲藕",
+      "image": "assets/content/cards/veg_lianou.png",
+      "audio": "assets/audio/words/veg_lianou.mp3"
+    },
+    {
+      "wordId": "veg_wandou",
+      "name": "豌豆",
+      "image": "assets/content/cards/veg_wandou.png",
+      "audio": "assets/audio/words/veg_wandou.mp3"
+    },
+    {
+      "wordId": "veg_huacai",
+      "name": "花菜",
+      "image": "assets/content/cards/veg_huacai.png",
+      "audio": "assets/audio/words/veg_huacai.mp3"
+    },
+    {
+      "wordId": "veg_dacong",
+      "name": "大葱",
+      "image": "assets/content/cards/veg_dacong.png",
+      "audio": "assets/audio/words/veg_dacong.mp3"
+    },
+    {
+      "wordId": "veg_qincai",
+      "name": "芹菜",
+      "image": "assets/content/cards/veg_qincai.png",
+      "audio": "assets/audio/words/veg_qincai.mp3"
+    },
+    {
+      "wordId": "veg_changdoujiao",
+      "name": "长豆角",
+      "image": "assets/content/cards/veg_changdoujiao.png",
+      "audio": "assets/audio/words/veg_changdoujiao.mp3"
+    },
+    {
+      "wordId": "veg_sijidou",
+      "name": "四季豆",
+      "image": "assets/content/cards/veg_sijidou.png",
+      "audio": "assets/audio/words/veg_sijidou.mp3"
+    },
+    {
+      "wordId": "veg_zhusun",
+      "name": "竹笋",
+      "image": "assets/content/cards/veg_zhusun.png",
+      "audio": "assets/audio/words/veg_zhusun.mp3"
+    },
+    {
+      "wordId": "veg_hongshu",
+      "name": "红薯",
+      "image": "assets/content/cards/veg_hongshu.png",
+      "audio": "assets/audio/words/veg_hongshu.mp3"
+    },
+    {
+      "wordId": "veg_donggua",
+      "name": "冬瓜",
+      "image": "assets/content/cards/veg_donggua.png",
+      "audio": "assets/audio/words/veg_donggua.mp3"
+    },
+    {
+      "wordId": "veg_shanyao",
+      "name": "山药",
+      "image": "assets/content/cards/veg_shanyao.png",
+      "audio": "assets/audio/words/veg_shanyao.mp3"
+    },
+    {
+      "wordId": "fruit_ningmeng",
+      "name": "柠檬",
+      "image": "assets/content/cards/fruit_ningmeng.png",
+      "audio": "assets/audio/words/fruit_ningmeng.mp3"
+    },
+    {
+      "wordId": "animal_changjinglu",
+      "name": "长颈鹿",
+      "image": "assets/content/cards/animal_changjinglu.png",
+      "audio": "assets/audio/words/animal_changjinglu.mp3"
+    },
+    {
+      "wordId": "animal_daxiang",
+      "name": "大象",
+      "image": "assets/content/cards/animal_daxiang.png",
+      "audio": "assets/audio/words/animal_daxiang.mp3"
+    },
+    {
+      "wordId": "animal_houzi",
+      "name": "猴子",
+      "image": "assets/content/cards/animal_houzi.png",
+      "audio": "assets/audio/words/animal_houzi.mp3"
+    },
+    {
+      "wordId": "animal_shizi",
+      "name": "狮子",
+      "image": "assets/content/cards/animal_shizi.png",
+      "audio": "assets/audio/words/animal_shizi.mp3"
+    },
+    {
+      "wordId": "animal_xiongmao",
+      "name": "熊猫",
+      "image": "assets/content/cards/animal_xiongmao.png",
+      "audio": "assets/audio/words/animal_xiongmao.mp3"
+    },
+    {
+      "wordId": "person_baba",
+      "name": "爸爸",
+      "image": "assets/content/cards/person_baba.png",
+      "audio": "assets/audio/words/person_baba.mp3"
+    },
+    {
+      "wordId": "person_mom",
+      "name": "妈妈",
+      "image": "assets/content/cards/person_mom.png",
+      "audio": "assets/audio/words/person_mom.mp3"
+    },
+    {
+      "wordId": "person_yeye",
+      "name": "爷爷",
+      "image": "assets/content/cards/person_yeye.png",
+      "audio": "assets/audio/words/person_yeye.mp3"
+    },
+    {
+      "wordId": "person_nainai",
+      "name": "奶奶",
+      "image": "assets/content/cards/person_nainai.png",
+      "audio": "assets/audio/words/person_nainai.mp3"
+    },
+    {
+      "wordId": "person_gege",
+      "name": "哥哥",
+      "image": "assets/content/cards/person_gege.png",
+      "audio": "assets/audio/words/person_gege.mp3"
+    },
+    {
+      "wordId": "person_jiejie",
+      "name": "姐姐",
+      "image": "assets/content/cards/person_jiejie.png",
+      "audio": "assets/audio/words/person_jiejie.mp3"
+    },
+    {
+      "wordId": "person_didi",
+      "name": "弟弟",
+      "image": "assets/content/cards/person_didi.png",
+      "audio": "assets/audio/words/person_didi.mp3"
+    },
+    {
+      "wordId": "person_meimei",
+      "name": "妹妹",
+      "image": "assets/content/cards/person_meimei.png",
+      "audio": "assets/audio/words/person_meimei.mp3"
+    },
+    {
+      "wordId": "person_baobao",
+      "name": "宝宝",
+      "image": "assets/content/cards/person_baobao.png",
+      "audio": "assets/audio/words/person_baobao.mp3"
+    },
+    {
+      "wordId": "drink_niunai",
+      "name": "牛奶",
+      "image": "assets/content/cards/drink_niunai.png",
+      "audio": "assets/audio/words/drink_niunai.mp3"
+    },
+    {
+      "wordId": "drink_guozhi",
+      "name": "果汁",
+      "image": "assets/content/cards/drink_guozhi.png",
+      "audio": "assets/audio/words/drink_guozhi.mp3"
+    },
+    {
+      "wordId": "drink_shui",
+      "name": "水",
+      "image": "assets/content/cards/drink_shui.png",
+      "audio": "assets/audio/words/drink_shui.mp3"
+    },
+    {
+      "wordId": "drink_cha",
+      "name": "茶",
+      "image": "assets/content/cards/drink_cha.png",
+      "audio": "assets/audio/words/drink_cha.mp3"
+    },
+    {
+      "wordId": "drink_kafei",
+      "name": "咖啡",
+      "image": "assets/content/cards/drink_kafei.png",
+      "audio": "assets/audio/words/drink_kafei.mp3"
+    },
+    {
+      "wordId": "drink_qishui",
+      "name": "汽水",
+      "image": "assets/content/cards/drink_qishui.png",
+      "audio": "assets/audio/words/drink_qishui.mp3"
+    },
+    {
+      "wordId": "drink_kele",
+      "name": "可乐",
+      "image": "assets/content/cards/drink_kele.png",
+      "audio": "assets/audio/words/drink_kele.mp3"
+    },
+    {
+      "wordId": "toy_jimu",
+      "name": "积木",
+      "image": "assets/content/cards/toy_jimu.png",
+      "audio": "assets/audio/words/toy_jimu.mp3"
+    },
+    {
+      "wordId": "toy_wawa",
+      "name": "娃娃",
+      "image": "assets/content/cards/toy_wawa.png",
+      "audio": "assets/audio/words/toy_wawa.mp3"
+    },
+    {
+      "wordId": "toy_jiqiren",
+      "name": "机器人",
+      "image": "assets/content/cards/toy_jiqiren.png",
+      "audio": "assets/audio/words/toy_jiqiren.mp3"
+    },
+    {
+      "wordId": "toy_pintu",
+      "name": "拼图",
+      "image": "assets/content/cards/toy_pintu.png",
+      "audio": "assets/audio/words/toy_pintu.mp3"
+    },
+    {
+      "wordId": "toy_xiaoxiong",
+      "name": "小熊",
+      "image": "assets/content/cards/toy_xiaoxiong.png",
+      "audio": "assets/audio/words/toy_xiaoxiong.mp3"
+    },
+    {
+      "wordId": "toy_fengzheng",
+      "name": "风筝",
+      "image": "assets/content/cards/toy_fengzheng.png",
+      "audio": "assets/audio/words/toy_fengzheng.mp3"
+    },
+    {
+      "wordId": "toy_qiqiu",
+      "name": "气球",
+      "image": "assets/content/cards/toy_qiqiu.png",
+      "audio": "assets/audio/words/toy_qiqiu.mp3"
+    },
+    {
+      "wordId": "toy_tuoluo",
+      "name": "陀螺",
+      "image": "assets/content/cards/toy_tuoluo.png",
+      "audio": "assets/audio/words/toy_tuoluo.mp3"
+    },
+    {
+      "wordId": "color_hongse",
+      "name": "红色",
+      "image": "assets/content/cards/color_hongse.png",
+      "audio": "assets/audio/words/color_hongse.mp3"
+    },
+    {
+      "wordId": "color_huangse",
+      "name": "黄色",
+      "image": "assets/content/cards/color_huangse.png",
+      "audio": "assets/audio/words/color_huangse.mp3"
+    },
+    {
+      "wordId": "color_lanse",
+      "name": "蓝色",
+      "image": "assets/content/cards/color_lanse.png",
+      "audio": "assets/audio/words/color_lanse.mp3"
+    },
+    {
+      "wordId": "color_lvse",
+      "name": "绿色",
+      "image": "assets/content/cards/color_lvse.png",
+      "audio": "assets/audio/words/color_lvse.mp3"
+    },
+    {
+      "wordId": "color_chengse",
+      "name": "橙色",
+      "image": "assets/content/cards/color_chengse.png",
+      "audio": "assets/audio/words/color_chengse.mp3"
+    },
+    {
+      "wordId": "color_zise",
+      "name": "紫色",
+      "image": "assets/content/cards/color_zise.png",
+      "audio": "assets/audio/words/color_zise.mp3"
+    },
+    {
+      "wordId": "color_heise",
+      "name": "黑色",
+      "image": "assets/content/cards/color_heise.png",
+      "audio": "assets/audio/words/color_heise.mp3"
+    },
+    {
+      "wordId": "color_baise",
+      "name": "白色",
+      "image": "assets/content/cards/color_baise.png",
+      "audio": "assets/audio/words/color_baise.mp3"
+    },
+    {
+      "wordId": "color_fense",
+      "name": "粉色",
+      "image": "assets/content/cards/color_fense.png",
+      "audio": "assets/audio/words/color_fense.mp3"
+    },
+    {
+      "wordId": "shape_yuanxing",
+      "name": "圆形",
+      "image": "assets/content/cards/shape_yuanxing.png",
+      "audio": "assets/audio/words/shape_yuanxing.mp3"
+    },
+    {
+      "wordId": "shape_zhengfangxing",
+      "name": "正方形",
+      "image": "assets/content/cards/shape_zhengfangxing.png",
+      "audio": "assets/audio/words/shape_zhengfangxing.mp3"
+    },
+    {
+      "wordId": "shape_sanjiaoxing",
+      "name": "三角形",
+      "image": "assets/content/cards/shape_sanjiaoxing.png",
+      "audio": "assets/audio/words/shape_sanjiaoxing.mp3"
+    },
+    {
+      "wordId": "shape_xingxing",
+      "name": "星形",
+      "image": "assets/content/cards/shape_xingxing.png",
+      "audio": "assets/audio/words/shape_xingxing.mp3"
+    },
+    {
+      "wordId": "shape_changfangxing",
+      "name": "长方形",
+      "image": "assets/content/cards/shape_changfangxing.png",
+      "audio": "assets/audio/words/shape_changfangxing.mp3"
+    },
+    {
+      "wordId": "shape_tuoyuanxing",
+      "name": "椭圆形",
+      "image": "assets/content/cards/shape_tuoyuanxing.png",
+      "audio": "assets/audio/words/shape_tuoyuanxing.mp3"
+    },
+    {
+      "wordId": "shape_xinxing",
+      "name": "心形",
+      "image": "assets/content/cards/shape_xinxing.png",
+      "audio": "assets/audio/words/shape_xinxing.mp3"
+    },
+    {
+      "wordId": "shape_lingxing",
+      "name": "菱形",
+      "image": "assets/content/cards/shape_lingxing.png",
+      "audio": "assets/audio/words/shape_lingxing.mp3"
+    },
+    {
+      "wordId": "furniture_shafa",
+      "name": "沙发",
+      "image": "assets/content/cards/furniture_shafa.png",
+      "audio": "assets/audio/words/furniture_shafa.mp3"
+    },
+    {
+      "wordId": "furniture_chuang",
+      "name": "床",
+      "image": "assets/content/cards/furniture_chuang.png",
+      "audio": "assets/audio/words/furniture_chuang.mp3"
+    },
+    {
+      "wordId": "furniture_zhuozi",
+      "name": "桌子",
+      "image": "assets/content/cards/furniture_zhuozi.png",
+      "audio": "assets/audio/words/furniture_zhuozi.mp3"
+    },
+    {
+      "wordId": "furniture_yizi",
+      "name": "椅子",
+      "image": "assets/content/cards/furniture_yizi.png",
+      "audio": "assets/audio/words/furniture_yizi.mp3"
+    },
+    {
+      "wordId": "furniture_yigui",
+      "name": "衣柜",
+      "image": "assets/content/cards/furniture_yigui.png",
+      "audio": "assets/audio/words/furniture_yigui.mp3"
+    },
+    {
+      "wordId": "furniture_shujia",
+      "name": "书架",
+      "image": "assets/content/cards/furniture_shujia.png",
+      "audio": "assets/audio/words/furniture_shujia.mp3"
+    },
+    {
+      "wordId": "furniture_taideng",
+      "name": "台灯",
+      "image": "assets/content/cards/furniture_taideng.png",
+      "audio": "assets/audio/words/furniture_taideng.mp3"
+    },
+    {
+      "wordId": "furniture_jingzi",
+      "name": "镜子",
+      "image": "assets/content/cards/furniture_jingzi.png",
+      "audio": "assets/audio/words/furniture_jingzi.mp3"
+    },
+    {
+      "wordId": "playground_huati",
+      "name": "滑梯",
+      "image": "assets/content/cards/playground_huati.png",
+      "audio": "assets/audio/words/playground_huati.mp3"
+    },
+    {
+      "wordId": "playground_qiuqian",
+      "name": "秋千",
+      "image": "assets/content/cards/playground_qiuqian.png",
+      "audio": "assets/audio/words/playground_qiuqian.mp3"
+    },
+    {
+      "wordId": "playground_qiaoqiaoban",
+      "name": "跷跷板",
+      "image": "assets/content/cards/playground_qiaoqiaoban.png",
+      "audio": "assets/audio/words/playground_qiaoqiaoban.mp3"
+    },
+    {
+      "wordId": "playground_muma",
+      "name": "旋转木马",
+      "image": "assets/content/cards/playground_muma.png",
+      "audio": "assets/audio/words/playground_muma.mp3"
+    },
+    {
+      "wordId": "playground_motianlun",
+      "name": "摩天轮",
+      "image": "assets/content/cards/playground_motianlun.png",
+      "audio": "assets/audio/words/playground_motianlun.mp3"
+    },
+    {
+      "wordId": "playground_bengchuang",
+      "name": "蹦床",
+      "image": "assets/content/cards/playground_bengchuang.png",
+      "audio": "assets/audio/words/playground_bengchuang.mp3"
+    },
+    {
+      "wordId": "playground_shakeng",
+      "name": "沙坑",
+      "image": "assets/content/cards/playground_shakeng.png",
+      "audio": "assets/audio/words/playground_shakeng.mp3"
+    },
+    {
+      "wordId": "playground_yaoyaoma",
+      "name": "摇摇马",
+      "image": "assets/content/cards/playground_yaoyaoma.png",
+      "audio": "assets/audio/words/playground_yaoyaoma.mp3"
+    },
+    {
+      "wordId": "appliance_dianshi",
+      "name": "电视",
+      "image": "assets/content/cards/appliance_dianshi.png",
+      "audio": "assets/audio/words/appliance_dianshi.mp3"
+    },
+    {
+      "wordId": "appliance_bingxiang",
+      "name": "冰箱",
+      "image": "assets/content/cards/appliance_bingxiang.png",
+      "audio": "assets/audio/words/appliance_bingxiang.mp3"
+    },
+    {
+      "wordId": "appliance_xiyiji",
+      "name": "洗衣机",
+      "image": "assets/content/cards/appliance_xiyiji.png",
+      "audio": "assets/audio/words/appliance_xiyiji.mp3"
+    },
+    {
+      "wordId": "appliance_kongtiao",
+      "name": "空调",
+      "image": "assets/content/cards/appliance_kongtiao.png",
+      "audio": "assets/audio/words/appliance_kongtiao.mp3"
+    },
+    {
+      "wordId": "appliance_dianfengshan",
+      "name": "电风扇",
+      "image": "assets/content/cards/appliance_dianfengshan.png",
+      "audio": "assets/audio/words/appliance_dianfengshan.mp3"
+    },
+    {
+      "wordId": "appliance_weibolu",
+      "name": "微波炉",
+      "image": "assets/content/cards/appliance_weibolu.png",
+      "audio": "assets/audio/words/appliance_weibolu.mp3"
+    },
+    {
+      "wordId": "appliance_diannao",
+      "name": "电脑",
+      "image": "assets/content/cards/appliance_diannao.png",
+      "audio": "assets/audio/words/appliance_diannao.mp3"
+    },
+    {
+      "wordId": "appliance_xiangji",
+      "name": "相机",
+      "image": "assets/content/cards/appliance_xiangji.png",
+      "audio": "assets/audio/words/appliance_xiangji.mp3"
+    },
+    {
+      "wordId": "place_shangdian",
+      "name": "商店",
+      "image": "assets/content/cards/place_shangdian.png",
+      "audio": "assets/audio/words/place_shangdian.mp3"
+    },
+    {
+      "wordId": "place_chaoshi",
+      "name": "超市",
+      "image": "assets/content/cards/place_chaoshi.png",
+      "audio": "assets/audio/words/place_chaoshi.mp3"
+    },
+    {
+      "wordId": "place_yiyuan",
+      "name": "医院",
+      "image": "assets/content/cards/place_yiyuan.png",
+      "audio": "assets/audio/words/place_yiyuan.mp3"
+    },
+    {
+      "wordId": "place_xuexiao",
+      "name": "学校",
+      "image": "assets/content/cards/place_xuexiao.png",
+      "audio": "assets/audio/words/place_xuexiao.mp3"
+    },
+    {
+      "wordId": "place_gongyuan",
+      "name": "公园",
+      "image": "assets/content/cards/place_gongyuan.png",
+      "audio": "assets/audio/words/place_gongyuan.mp3"
+    },
+    {
+      "wordId": "place_yinhang",
+      "name": "银行",
+      "image": "assets/content/cards/place_yinhang.png",
+      "audio": "assets/audio/words/place_yinhang.mp3"
+    },
+    {
+      "wordId": "place_canting",
+      "name": "餐厅",
+      "image": "assets/content/cards/place_canting.png",
+      "audio": "assets/audio/words/place_canting.mp3"
+    },
+    {
+      "wordId": "place_tushuguan",
+      "name": "图书馆",
+      "image": "assets/content/cards/place_tushuguan.png",
+      "audio": "assets/audio/words/place_tushuguan.mp3"
+    },
+    {
+      "wordId": "habit_shuaya",
+      "name": "刷牙",
+      "image": "assets/content/cards/habit_shuaya.png",
+      "audio": "assets/audio/words/habit_shuaya.mp3"
+    },
+    {
+      "wordId": "habit_xilian",
+      "name": "洗脸",
+      "image": "assets/content/cards/habit_xilian.png",
+      "audio": "assets/audio/words/habit_xilian.mp3"
+    },
+    {
+      "wordId": "habit_xizao",
+      "name": "洗澡",
+      "image": "assets/content/cards/habit_xizao.png",
+      "audio": "assets/audio/words/habit_xizao.mp3"
+    },
+    {
+      "wordId": "habit_shutou",
+      "name": "梳头",
+      "image": "assets/content/cards/habit_shutou.png",
+      "audio": "assets/audio/words/habit_shutou.mp3"
+    },
+    {
+      "wordId": "habit_chuanyi",
+      "name": "穿衣",
+      "image": "assets/content/cards/habit_chuanyi.png",
+      "audio": "assets/audio/words/habit_chuanyi.mp3"
+    },
+    {
+      "wordId": "habit_chifan",
+      "name": "吃饭",
+      "image": "assets/content/cards/habit_chifan.png",
+      "audio": "assets/audio/words/habit_chifan.mp3"
+    },
+    {
+      "wordId": "habit_shuijiao",
+      "name": "睡觉",
+      "image": "assets/content/cards/habit_shuijiao.png",
+      "audio": "assets/audio/words/habit_shuijiao.mp3"
+    },
+    {
+      "wordId": "habit_shangcesuo",
+      "name": "上厕所",
+      "image": "assets/content/cards/habit_shangcesuo.png",
+      "audio": "assets/audio/words/habit_shangcesuo.mp3"
+    },
+    {
+      "wordId": "weather_qingtian",
+      "name": "晴天",
+      "image": "assets/content/cards/weather_qingtian.png",
+      "audio": "assets/audio/words/weather_qingtian.mp3"
+    },
+    {
+      "wordId": "weather_duoyun",
+      "name": "多云",
+      "image": "assets/content/cards/weather_duoyun.png",
+      "audio": "assets/audio/words/weather_duoyun.mp3"
+    },
+    {
+      "wordId": "weather_xiayu",
+      "name": "下雨",
+      "image": "assets/content/cards/weather_xiayu.png",
+      "audio": "assets/audio/words/weather_xiayu.mp3"
+    },
+    {
+      "wordId": "weather_xiaxue",
+      "name": "下雪",
+      "image": "assets/content/cards/weather_xiaxue.png",
+      "audio": "assets/audio/words/weather_xiaxue.mp3"
+    },
+    {
+      "wordId": "weather_guafeng",
+      "name": "刮风",
+      "image": "assets/content/cards/weather_guafeng.png",
+      "audio": "assets/audio/words/weather_guafeng.mp3"
+    },
+    {
+      "wordId": "weather_dalei",
+      "name": "打雷",
+      "image": "assets/content/cards/weather_dalei.png",
+      "audio": "assets/audio/words/weather_dalei.mp3"
+    },
+    {
+      "wordId": "weather_caihong",
+      "name": "彩虹",
+      "image": "assets/content/cards/weather_caihong.png",
+      "audio": "assets/audio/words/weather_caihong.mp3"
+    },
+    {
+      "wordId": "weather_yintian",
+      "name": "阴天",
+      "image": "assets/content/cards/weather_yintian.png",
+      "audio": "assets/audio/words/weather_yintian.mp3"
+    },
+    {
+      "wordId": "plant_shu",
+      "name": "树",
+      "image": "assets/content/cards/plant_shu.png",
+      "audio": "assets/audio/words/plant_shu.mp3"
+    },
+    {
+      "wordId": "plant_hua",
+      "name": "花",
+      "image": "assets/content/cards/plant_hua.png",
+      "audio": "assets/audio/words/plant_hua.mp3"
+    },
+    {
+      "wordId": "plant_cao",
+      "name": "草",
+      "image": "assets/content/cards/plant_cao.png",
+      "audio": "assets/audio/words/plant_cao.mp3"
+    },
+    {
+      "wordId": "plant_yezi",
+      "name": "叶子",
+      "image": "assets/content/cards/plant_yezi.png",
+      "audio": "assets/audio/words/plant_yezi.mp3"
+    },
+    {
+      "wordId": "plant_xianrenzhang",
+      "name": "仙人掌",
+      "image": "assets/content/cards/plant_xianrenzhang.png",
+      "audio": "assets/audio/words/plant_xianrenzhang.mp3"
+    },
+    {
+      "wordId": "plant_zhuzi",
+      "name": "竹子",
+      "image": "assets/content/cards/plant_zhuzi.png",
+      "audio": "assets/audio/words/plant_zhuzi.mp3"
+    },
+    {
+      "wordId": "plant_xiangrikui",
+      "name": "向日葵",
+      "image": "assets/content/cards/plant_xiangrikui.png",
+      "audio": "assets/audio/words/plant_xiangrikui.mp3"
+    },
+    {
+      "wordId": "plant_meigui",
+      "name": "玫瑰",
+      "image": "assets/content/cards/plant_meigui.png",
+      "audio": "assets/audio/words/plant_meigui.mp3"
+    },
+    {
+      "wordId": "stationery_qianbi",
+      "name": "铅笔",
+      "image": "assets/content/cards/stationery_qianbi.png",
+      "audio": "assets/audio/words/stationery_qianbi.mp3"
+    },
+    {
+      "wordId": "stationery_gangbi",
+      "name": "钢笔",
+      "image": "assets/content/cards/stationery_gangbi.png",
+      "audio": "assets/audio/words/stationery_gangbi.mp3"
+    },
+    {
+      "wordId": "stationery_xiangpi",
+      "name": "橡皮",
+      "image": "assets/content/cards/stationery_xiangpi.png",
+      "audio": "assets/audio/words/stationery_xiangpi.mp3"
+    },
+    {
+      "wordId": "stationery_chizi",
+      "name": "尺子",
+      "image": "assets/content/cards/stationery_chizi.png",
+      "audio": "assets/audio/words/stationery_chizi.mp3"
+    },
+    {
+      "wordId": "stationery_shubao",
+      "name": "书包",
+      "image": "assets/content/cards/stationery_shubao.png",
+      "audio": "assets/audio/words/stationery_shubao.mp3"
+    },
+    {
+      "wordId": "stationery_benzi",
+      "name": "本子",
+      "image": "assets/content/cards/stationery_benzi.png",
+      "audio": "assets/audio/words/stationery_benzi.mp3"
+    },
+    {
+      "wordId": "stationery_jiandao",
+      "name": "剪刀",
+      "image": "assets/content/cards/stationery_jiandao.png",
+      "audio": "assets/audio/words/stationery_jiandao.mp3"
+    },
+    {
+      "wordId": "stationery_caibi",
+      "name": "彩笔",
+      "image": "assets/content/cards/stationery_caibi.png",
+      "audio": "assets/audio/words/stationery_caibi.mp3"
+    },
+    {
+      "wordId": "number_1",
+      "name": "一",
+      "image": "assets/content/cards/number_1.png",
+      "audio": "assets/audio/words/number_1.mp3"
+    },
+    {
+      "wordId": "number_2",
+      "name": "二",
+      "image": "assets/content/cards/number_2.png",
+      "audio": "assets/audio/words/number_2.mp3"
+    },
+    {
+      "wordId": "number_3",
+      "name": "三",
+      "image": "assets/content/cards/number_3.png",
+      "audio": "assets/audio/words/number_3.mp3"
+    },
+    {
+      "wordId": "number_4",
+      "name": "四",
+      "image": "assets/content/cards/number_4.png",
+      "audio": "assets/audio/words/number_4.mp3"
+    },
+    {
+      "wordId": "number_5",
+      "name": "五",
+      "image": "assets/content/cards/number_5.png",
+      "audio": "assets/audio/words/number_5.mp3"
+    },
+    {
+      "wordId": "number_6",
+      "name": "六",
+      "image": "assets/content/cards/number_6.png",
+      "audio": "assets/audio/words/number_6.mp3"
+    },
+    {
+      "wordId": "number_7",
+      "name": "七",
+      "image": "assets/content/cards/number_7.png",
+      "audio": "assets/audio/words/number_7.mp3"
+    },
+    {
+      "wordId": "number_8",
+      "name": "八",
+      "image": "assets/content/cards/number_8.png",
+      "audio": "assets/audio/words/number_8.mp3"
+    },
+    {
+      "wordId": "number_9",
+      "name": "九",
+      "image": "assets/content/cards/number_9.png",
+      "audio": "assets/audio/words/number_9.mp3"
+    },
+    {
+      "wordId": "number_10",
+      "name": "十",
+      "image": "assets/content/cards/number_10.png",
+      "audio": "assets/audio/words/number_10.mp3"
+    },
+    {
+      "wordId": "emotion_kaixin",
+      "name": "开心",
+      "image": "assets/content/cards/emotion_kaixin.png",
+      "audio": "assets/audio/words/emotion_kaixin.mp3"
+    },
+    {
+      "wordId": "emotion_shangxin",
+      "name": "伤心",
+      "image": "assets/content/cards/emotion_shangxin.png",
+      "audio": "assets/audio/words/emotion_shangxin.mp3"
+    },
+    {
+      "wordId": "emotion_shengqi",
+      "name": "生气",
+      "image": "assets/content/cards/emotion_shengqi.png",
+      "audio": "assets/audio/words/emotion_shengqi.mp3"
+    },
+    {
+      "wordId": "emotion_haipa",
+      "name": "害怕",
+      "image": "assets/content/cards/emotion_haipa.png",
+      "audio": "assets/audio/words/emotion_haipa.mp3"
+    },
+    {
+      "wordId": "emotion_jingya",
+      "name": "惊讶",
+      "image": "assets/content/cards/emotion_jingya.png",
+      "audio": "assets/audio/words/emotion_jingya.mp3"
+    },
+    {
+      "wordId": "emotion_lei",
+      "name": "累",
+      "image": "assets/content/cards/emotion_lei.png",
+      "audio": "assets/audio/words/emotion_lei.mp3"
+    },
+    {
+      "wordId": "emotion_haixiu",
+      "name": "害羞",
+      "image": "assets/content/cards/emotion_haixiu.png",
+      "audio": "assets/audio/words/emotion_haixiu.mp3"
+    },
+    {
+      "wordId": "emotion_pingjing",
+      "name": "平静",
+      "image": "assets/content/cards/emotion_pingjing.png",
+      "audio": "assets/audio/words/emotion_pingjing.mp3"
+    },
+    {
+      "wordId": "season_chuntian",
+      "name": "春天",
+      "image": "assets/content/cards/season_chuntian.png",
+      "audio": "assets/audio/words/season_chuntian.mp3"
+    },
+    {
+      "wordId": "season_xiatian",
+      "name": "夏天",
+      "image": "assets/content/cards/season_xiatian.png",
+      "audio": "assets/audio/words/season_xiatian.mp3"
+    },
+    {
+      "wordId": "season_qiutian",
+      "name": "秋天",
+      "image": "assets/content/cards/season_qiutian.png",
+      "audio": "assets/audio/words/season_qiutian.mp3"
+    },
+    {
+      "wordId": "season_dongtian",
+      "name": "冬天",
+      "image": "assets/content/cards/season_dongtian.png",
+      "audio": "assets/audio/words/season_dongtian.mp3"
+    },
+    {
+      "wordId": "time_zaoshang",
+      "name": "早上",
+      "image": "assets/content/cards/time_zaoshang.png",
+      "audio": "assets/audio/words/time_zaoshang.mp3"
+    },
+    {
+      "wordId": "time_zhongwu",
+      "name": "中午",
+      "image": "assets/content/cards/time_zhongwu.png",
+      "audio": "assets/audio/words/time_zhongwu.mp3"
+    },
+    {
+      "wordId": "time_xiawu",
+      "name": "下午",
+      "image": "assets/content/cards/time_xiawu.png",
+      "audio": "assets/audio/words/time_xiawu.mp3"
+    },
+    {
+      "wordId": "time_wanshang",
+      "name": "晚上",
+      "image": "assets/content/cards/time_wanshang.png",
+      "audio": "assets/audio/words/time_wanshang.mp3"
+    },
+    {
+      "wordId": "time_jintian",
+      "name": "今天",
+      "image": "assets/content/cards/time_jintian.png",
+      "audio": "assets/audio/words/time_jintian.mp3"
+    },
+    {
+      "wordId": "time_mingtian",
+      "name": "明天",
+      "image": "assets/content/cards/time_mingtian.png",
+      "audio": "assets/audio/words/time_mingtian.mp3"
+    },
+    {
+      "wordId": "time_zuotian",
+      "name": "昨天",
+      "image": "assets/content/cards/time_zuotian.png",
+      "audio": "assets/audio/words/time_zuotian.mp3"
+    },
+    {
+      "wordId": "time_shizhong",
+      "name": "时钟",
+      "image": "assets/content/cards/time_shizhong.png",
+      "audio": "assets/audio/words/time_shizhong.mp3"
+    },
+    {
+      "wordId": "instrument_gu",
+      "name": "鼓",
+      "image": "assets/content/cards/instrument_gu.png",
+      "audio": "assets/audio/words/instrument_gu.mp3"
+    },
+    {
+      "wordId": "instrument_gangqin",
+      "name": "钢琴",
+      "image": "assets/content/cards/instrument_gangqin.png",
+      "audio": "assets/audio/words/instrument_gangqin.mp3"
+    },
+    {
+      "wordId": "instrument_jita",
+      "name": "吉他",
+      "image": "assets/content/cards/instrument_jita.png",
+      "audio": "assets/audio/words/instrument_jita.mp3"
+    },
+    {
+      "wordId": "instrument_xiaotiqin",
+      "name": "小提琴",
+      "image": "assets/content/cards/instrument_xiaotiqin.png",
+      "audio": "assets/audio/words/instrument_xiaotiqin.mp3"
+    },
+    {
+      "wordId": "instrument_laba",
+      "name": "喇叭",
+      "image": "assets/content/cards/instrument_laba.png",
+      "audio": "assets/audio/words/instrument_laba.mp3"
+    },
+    {
+      "wordId": "instrument_dizi",
+      "name": "笛子",
+      "image": "assets/content/cards/instrument_dizi.png",
+      "audio": "assets/audio/words/instrument_dizi.mp3"
+    },
+    {
+      "wordId": "instrument_lingdang",
+      "name": "铃铛",
+      "image": "assets/content/cards/instrument_lingdang.png",
+      "audio": "assets/audio/words/instrument_lingdang.mp3"
+    },
+    {
+      "wordId": "instrument_muqin",
+      "name": "木琴",
+      "image": "assets/content/cards/instrument_muqin.png",
+      "audio": "assets/audio/words/instrument_muqin.mp3"
+    },
+    {
+      "wordId": "festive_jiaozi",
+      "name": "饺子",
+      "image": "assets/content/cards/festive_jiaozi.png",
+      "audio": "assets/audio/words/festive_jiaozi.mp3"
+    },
+    {
+      "wordId": "festive_mantou",
+      "name": "馒头",
+      "image": "assets/content/cards/festive_mantou.png",
+      "audio": "assets/audio/words/festive_mantou.mp3"
+    },
+    {
+      "wordId": "festive_zongzi",
+      "name": "粽子",
+      "image": "assets/content/cards/festive_zongzi.png",
+      "audio": "assets/audio/words/festive_zongzi.mp3"
+    },
+    {
+      "wordId": "festive_tangyuan",
+      "name": "汤圆",
+      "image": "assets/content/cards/festive_tangyuan.png",
+      "audio": "assets/audio/words/festive_tangyuan.mp3"
+    },
+    {
+      "wordId": "festive_yuebing",
+      "name": "月饼",
+      "image": "assets/content/cards/festive_yuebing.png",
+      "audio": "assets/audio/words/festive_yuebing.mp3"
+    },
+    {
+      "wordId": "festive_niangao",
+      "name": "年糕",
+      "image": "assets/content/cards/festive_niangao.png",
+      "audio": "assets/audio/words/festive_niangao.mp3"
+    },
+    {
+      "wordId": "festive_chunjuan",
+      "name": "春卷",
+      "image": "assets/content/cards/festive_chunjuan.png",
+      "audio": "assets/audio/words/festive_chunjuan.mp3"
+    },
+    {
+      "wordId": "money_qian",
+      "name": "钱",
+      "image": "assets/content/cards/money_qian.png",
+      "audio": "assets/audio/words/money_qian.mp3"
+    },
+    {
+      "wordId": "money_qianbao",
+      "name": "钱包",
+      "image": "assets/content/cards/money_qianbao.png",
+      "audio": "assets/audio/words/money_qianbao.mp3"
+    },
+    {
+      "wordId": "money_yingbi",
+      "name": "硬币",
+      "image": "assets/content/cards/money_yingbi.png",
+      "audio": "assets/audio/words/money_yingbi.mp3"
+    },
+    {
+      "wordId": "money_zhibi",
+      "name": "纸币",
+      "image": "assets/content/cards/money_zhibi.png",
+      "audio": "assets/audio/words/money_zhibi.mp3"
+    },
+    {
+      "wordId": "money_yinhangka",
+      "name": "银行卡",
+      "image": "assets/content/cards/money_yinhangka.png",
+      "audio": "assets/audio/words/money_yinhangka.mp3"
+    },
+    {
+      "wordId": "money_gouwudai",
+      "name": "购物袋",
+      "image": "assets/content/cards/money_gouwudai.png",
+      "audio": "assets/audio/words/money_gouwudai.mp3"
+    },
+    {
+      "wordId": "money_shouji",
+      "name": "手机",
+      "image": "assets/content/cards/money_shouji.png",
+      "audio": "assets/audio/words/money_shouji.mp3"
+    },
+    {
+      "wordId": "money_cunqianguan",
+      "name": "存钱罐",
+      "image": "assets/content/cards/money_cunqianguan.png",
+      "audio": "assets/audio/words/money_cunqianguan.mp3"
+    },
+    {
+      "wordId": "nature_mutou",
+      "name": "木头",
+      "image": "assets/content/cards/nature_mutou.png",
+      "audio": "assets/audio/words/nature_mutou.mp3"
+    },
+    {
+      "wordId": "nature_shitou",
+      "name": "石头",
+      "image": "assets/content/cards/nature_shitou.png",
+      "audio": "assets/audio/words/nature_shitou.mp3"
+    },
+    {
+      "wordId": "nature_shuzhi",
+      "name": "树枝",
+      "image": "assets/content/cards/nature_shuzhi.png",
+      "audio": "assets/audio/words/nature_shuzhi.mp3"
+    },
+    {
+      "wordId": "nature_shazi",
+      "name": "沙子",
+      "image": "assets/content/cards/nature_shazi.png",
+      "audio": "assets/audio/words/nature_shazi.mp3"
+    },
+    {
+      "wordId": "nature_nitu",
+      "name": "泥土",
+      "image": "assets/content/cards/nature_nitu.png",
+      "audio": "assets/audio/words/nature_nitu.mp3"
+    },
+    {
+      "wordId": "nature_beike",
+      "name": "贝壳",
+      "image": "assets/content/cards/nature_beike.png",
+      "audio": "assets/audio/words/nature_beike.mp3"
+    },
+    {
+      "wordId": "nature_songguo",
+      "name": "松果",
+      "image": "assets/content/cards/nature_songguo.png",
+      "audio": "assets/audio/words/nature_songguo.mp3"
+    },
+    {
+      "wordId": "build_fangzi",
+      "name": "房子",
+      "image": "assets/content/cards/build_fangzi.png",
+      "audio": "assets/audio/words/build_fangzi.mp3"
+    },
+    {
+      "wordId": "build_chengbao",
+      "name": "城堡",
+      "image": "assets/content/cards/build_chengbao.png",
+      "audio": "assets/audio/words/build_chengbao.mp3"
+    },
+    {
+      "wordId": "build_qiao",
+      "name": "桥",
+      "image": "assets/content/cards/build_qiao.png",
+      "audio": "assets/audio/words/build_qiao.mp3"
+    },
+    {
+      "wordId": "build_ta",
+      "name": "塔",
+      "image": "assets/content/cards/build_ta.png",
+      "audio": "assets/audio/words/build_ta.mp3"
+    },
+    {
+      "wordId": "build_zhangpeng",
+      "name": "帐篷",
+      "image": "assets/content/cards/build_zhangpeng.png",
+      "audio": "assets/audio/words/build_zhangpeng.mp3"
+    },
+    {
+      "wordId": "build_shandong",
+      "name": "山洞",
+      "image": "assets/content/cards/build_shandong.png",
+      "audio": "assets/audio/words/build_shandong.mp3"
+    },
+    {
+      "wordId": "build_qiang",
+      "name": "墙",
+      "image": "assets/content/cards/build_qiang.png",
+      "audio": "assets/audio/words/build_qiang.mp3"
+    },
+    {
+      "wordId": "safety_honglvdeng",
+      "name": "红绿灯",
+      "image": "assets/content/cards/safety_honglvdeng.png",
+      "audio": "assets/audio/words/safety_honglvdeng.mp3"
+    },
+    {
+      "wordId": "safety_banmaxian",
+      "name": "斑马线",
+      "image": "assets/content/cards/safety_banmaxian.png",
+      "audio": "assets/audio/words/safety_banmaxian.mp3"
+    },
+    {
+      "wordId": "safety_jinzhixiyan",
+      "name": "禁止吸烟",
+      "image": "assets/content/cards/safety_jinzhixiyan.png",
+      "audio": "assets/audio/words/safety_jinzhixiyan.mp3"
+    },
+    {
+      "wordId": "safety_anquanchukou",
+      "name": "安全出口",
+      "image": "assets/content/cards/safety_anquanchukou.png",
+      "audio": "assets/audio/words/safety_anquanchukou.mp3"
+    },
+    {
+      "wordId": "safety_xiaoxindihua",
+      "name": "小心地滑",
+      "image": "assets/content/cards/safety_xiaoxindihua.png",
+      "audio": "assets/audio/words/safety_xiaoxindihua.mp3"
+    },
+    {
+      "wordId": "safety_dangxinchudian",
+      "name": "当心触电",
+      "image": "assets/content/cards/safety_dangxinchudian.png",
+      "audio": "assets/audio/words/safety_dangxinchudian.mp3"
+    },
+    {
+      "wordId": "safety_jinzhichumo",
+      "name": "禁止触摸",
+      "image": "assets/content/cards/safety_jinzhichumo.png",
+      "audio": "assets/audio/words/safety_jinzhichumo.mp3"
+    },
+    {
+      "wordId": "safety_jinggao",
+      "name": "警告标志",
+      "image": "assets/content/cards/safety_jinggao.png",
+      "audio": "assets/audio/words/safety_jinggao.mp3"
+    },
+    {
+      "wordId": "direction_zuo",
+      "name": "左",
+      "image": "assets/content/cards/direction_zuo.png",
+      "audio": "assets/audio/words/direction_zuo.mp3"
+    },
+    {
+      "wordId": "direction_you",
+      "name": "右",
+      "image": "assets/content/cards/direction_you.png",
+      "audio": "assets/audio/words/direction_you.mp3"
+    },
+    {
+      "wordId": "direction_shang",
+      "name": "上",
+      "image": "assets/content/cards/direction_shang.png",
+      "audio": "assets/audio/words/direction_shang.mp3"
+    },
+    {
+      "wordId": "direction_xia",
+      "name": "下",
+      "image": "assets/content/cards/direction_xia.png",
+      "audio": "assets/audio/words/direction_xia.mp3"
+    },
+    {
+      "wordId": "direction_qian",
+      "name": "前",
+      "image": "assets/content/cards/direction_qian.png",
+      "audio": "assets/audio/words/direction_qian.mp3"
+    },
+    {
+      "wordId": "direction_hou",
+      "name": "后",
+      "image": "assets/content/cards/direction_hou.png",
+      "audio": "assets/audio/words/direction_hou.mp3"
+    },
+    {
+      "wordId": "direction_zhizou",
+      "name": "直走",
+      "image": "assets/content/cards/direction_zhizou.png",
+      "audio": "assets/audio/words/direction_zhizou.mp3"
+    },
+    {
+      "wordId": "direction_zhuanwan",
+      "name": "转弯",
+      "image": "assets/content/cards/direction_zhuanwan.png",
+      "audio": "assets/audio/words/direction_zhuanwan.mp3"
+    },
+    {
+      "wordId": "job_yisheng",
+      "name": "医生",
+      "image": "assets/content/cards/job_yisheng.png",
+      "audio": "assets/audio/words/job_yisheng.mp3"
+    },
+    {
+      "wordId": "job_hushi",
+      "name": "护士",
+      "image": "assets/content/cards/job_hushi.png",
+      "audio": "assets/audio/words/job_hushi.mp3"
+    },
+    {
+      "wordId": "job_jingcha",
+      "name": "警察",
+      "image": "assets/content/cards/job_jingcha.png",
+      "audio": "assets/audio/words/job_jingcha.mp3"
+    },
+    {
+      "wordId": "job_xiaofangyuan",
+      "name": "消防员",
+      "image": "assets/content/cards/job_xiaofangyuan.png",
+      "audio": "assets/audio/words/job_xiaofangyuan.mp3"
+    },
+    {
+      "wordId": "job_laoshi",
+      "name": "老师",
+      "image": "assets/content/cards/job_laoshi.png",
+      "audio": "assets/audio/words/job_laoshi.mp3"
+    },
+    {
+      "wordId": "job_chushi",
+      "name": "厨师",
+      "image": "assets/content/cards/job_chushi.png",
+      "audio": "assets/audio/words/job_chushi.mp3"
+    },
+    {
+      "wordId": "job_siji",
+      "name": "司机",
+      "image": "assets/content/cards/job_siji.png",
+      "audio": "assets/audio/words/job_siji.mp3"
+    },
+    {
+      "wordId": "job_nongmin",
+      "name": "农民",
+      "image": "assets/content/cards/job_nongmin.png",
+      "audio": "assets/audio/words/job_nongmin.mp3"
+    },
+    {
+      "wordId": "space_shangmian",
+      "name": "上面",
+      "image": "assets/content/cards/space_shangmian.png",
+      "audio": "assets/audio/words/space_shangmian.mp3"
+    },
+    {
+      "wordId": "space_xiamian",
+      "name": "下面",
+      "image": "assets/content/cards/space_xiamian.png",
+      "audio": "assets/audio/words/space_xiamian.mp3"
+    },
+    {
+      "wordId": "space_limian",
+      "name": "里面",
+      "image": "assets/content/cards/space_limian.png",
+      "audio": "assets/audio/words/space_limian.mp3"
+    },
+    {
+      "wordId": "space_waimian",
+      "name": "外面",
+      "image": "assets/content/cards/space_waimian.png",
+      "audio": "assets/audio/words/space_waimian.mp3"
+    },
+    {
+      "wordId": "space_qianmian",
+      "name": "前面",
+      "image": "assets/content/cards/space_qianmian.png",
+      "audio": "assets/audio/words/space_qianmian.mp3"
+    },
+    {
+      "wordId": "space_houmian",
+      "name": "后面",
+      "image": "assets/content/cards/space_houmian.png",
+      "audio": "assets/audio/words/space_houmian.mp3"
+    },
+    {
+      "wordId": "space_pangbian",
+      "name": "旁边",
+      "image": "assets/content/cards/space_pangbian.png",
+      "audio": "assets/audio/words/space_pangbian.mp3"
+    },
+    {
+      "wordId": "space_zhongjian",
+      "name": "中间",
+      "image": "assets/content/cards/space_zhongjian.png",
+      "audio": "assets/audio/words/space_zhongjian.mp3"
+    },
+    {
+      "wordId": "letter_a",
+      "name": "A",
+      "image": "assets/content/cards/letter_a.png",
+      "audio": "assets/audio/words/letter_a.mp3"
+    },
+    {
+      "wordId": "letter_b",
+      "name": "B",
+      "image": "assets/content/cards/letter_b.png",
+      "audio": "assets/audio/words/letter_b.mp3"
+    },
+    {
+      "wordId": "letter_c",
+      "name": "C",
+      "image": "assets/content/cards/letter_c.png",
+      "audio": "assets/audio/words/letter_c.mp3"
+    },
+    {
+      "wordId": "letter_d",
+      "name": "D",
+      "image": "assets/content/cards/letter_d.png",
+      "audio": "assets/audio/words/letter_d.mp3"
+    },
+    {
+      "wordId": "letter_e",
+      "name": "E",
+      "image": "assets/content/cards/letter_e.png",
+      "audio": "assets/audio/words/letter_e.mp3"
+    },
+    {
+      "wordId": "letter_f",
+      "name": "F",
+      "image": "assets/content/cards/letter_f.png",
+      "audio": "assets/audio/words/letter_f.mp3"
+    },
+    {
+      "wordId": "letter_g",
+      "name": "G",
+      "image": "assets/content/cards/letter_g.png",
+      "audio": "assets/audio/words/letter_g.mp3"
+    },
+    {
+      "wordId": "letter_h",
+      "name": "H",
+      "image": "assets/content/cards/letter_h.png",
+      "audio": "assets/audio/words/letter_h.mp3"
+    },
+    {
+      "wordId": "scenery_shan",
+      "name": "山",
+      "image": "assets/content/cards/scenery_shan.png",
+      "audio": "assets/audio/words/scenery_shan.mp3"
+    },
+    {
+      "wordId": "scenery_he",
+      "name": "河",
+      "image": "assets/content/cards/scenery_he.png",
+      "audio": "assets/audio/words/scenery_he.mp3"
+    },
+    {
+      "wordId": "scenery_hai",
+      "name": "海",
+      "image": "assets/content/cards/scenery_hai.png",
+      "audio": "assets/audio/words/scenery_hai.mp3"
+    },
+    {
+      "wordId": "scenery_hu",
+      "name": "湖",
+      "image": "assets/content/cards/scenery_hu.png",
+      "audio": "assets/audio/words/scenery_hu.mp3"
+    },
+    {
+      "wordId": "scenery_senlin",
+      "name": "森林",
+      "image": "assets/content/cards/scenery_senlin.png",
+      "audio": "assets/audio/words/scenery_senlin.mp3"
+    },
+    {
+      "wordId": "scenery_pubu",
+      "name": "瀑布",
+      "image": "assets/content/cards/scenery_pubu.png",
+      "audio": "assets/audio/words/scenery_pubu.mp3"
+    },
+    {
+      "wordId": "scenery_shatan",
+      "name": "沙滩",
+      "image": "assets/content/cards/scenery_shatan.png",
+      "audio": "assets/audio/words/scenery_shatan.mp3"
+    },
+    {
+      "wordId": "scenery_tiankong",
+      "name": "天空",
+      "image": "assets/content/cards/scenery_tiankong.png",
+      "audio": "assets/audio/words/scenery_tiankong.mp3"
+    },
+    {
+      "wordId": "tool_shoudiantong",
+      "name": "手电筒",
+      "image": "assets/content/cards/tool_shoudiantong.png",
+      "audio": "assets/audio/words/tool_shoudiantong.mp3"
+    },
+    {
+      "wordId": "tool_yaoshi",
+      "name": "钥匙",
+      "image": "assets/content/cards/tool_yaoshi.png",
+      "audio": "assets/audio/words/tool_yaoshi.mp3"
+    },
+    {
+      "wordId": "tool_suo",
+      "name": "锁",
+      "image": "assets/content/cards/tool_suo.png",
+      "audio": "assets/audio/words/tool_suo.mp3"
+    },
+    {
+      "wordId": "tool_yusan",
+      "name": "雨伞",
+      "image": "assets/content/cards/tool_yusan.png",
+      "audio": "assets/audio/words/tool_yusan.mp3"
+    },
+    {
+      "wordId": "tool_dianchi",
+      "name": "电池",
+      "image": "assets/content/cards/tool_dianchi.png",
+      "audio": "assets/audio/words/tool_dianchi.mp3"
+    },
+    {
+      "wordId": "tool_chuizi",
+      "name": "锤子",
+      "image": "assets/content/cards/tool_chuizi.png",
+      "audio": "assets/audio/words/tool_chuizi.mp3"
+    },
+    {
+      "wordId": "festival_denglong",
+      "name": "灯笼",
+      "image": "assets/content/cards/festival_denglong.png",
+      "audio": "assets/audio/words/festival_denglong.mp3"
+    },
+    {
+      "wordId": "festival_yanhua",
+      "name": "烟花",
+      "image": "assets/content/cards/festival_yanhua.png",
+      "audio": "assets/audio/words/festival_yanhua.mp3"
+    },
+    {
+      "wordId": "festival_bianpao",
+      "name": "鞭炮",
+      "image": "assets/content/cards/festival_bianpao.png",
+      "audio": "assets/audio/words/festival_bianpao.mp3"
+    },
+    {
+      "wordId": "festival_chunlian",
+      "name": "春联",
+      "image": "assets/content/cards/festival_chunlian.png",
+      "audio": "assets/audio/words/festival_chunlian.mp3"
+    },
+    {
+      "wordId": "festival_hongbao",
+      "name": "红包",
+      "image": "assets/content/cards/festival_hongbao.png",
+      "audio": "assets/audio/words/festival_hongbao.mp3"
+    },
+    {
+      "wordId": "festival_fuzi",
+      "name": "福字",
+      "image": "assets/content/cards/festival_fuzi.png",
+      "audio": "assets/audio/words/festival_fuzi.mp3"
+    }
+  ]
+}

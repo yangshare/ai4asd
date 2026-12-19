@@ -68,6 +68,7 @@ flutter:
   assets:
     - assets/content/words/
     - assets/content/cards/
+    - assets/content/courses/
     - assets/audio/
     - assets/audio/words/
     - assets/audio/instructions/

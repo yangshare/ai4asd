@@ -1,0 +1,511 @@
+{
+  "domainId": 2,
+  "courses": [
+    {
+      "courseId": "20101",
+      "name": "冬季衣物",
+      "icon": "assets/content/cards/cloth_shoutao.png",
+      "wordIds": [
+        "cloth_kuzi",
+        "cloth_maozi",
+        "cloth_shoutao",
+        "cloth_waitao",
+        "cloth_wazi",
+        "cloth_weijin",
+        "cloth_xie",
+        "cloth_yifu"
+      ]
+    },
+    {
+      "courseId": "20102",
+      "name": "衣物",
+      "icon": "assets/content/cards/cloth_wazi.png",
+      "wordIds": [
+        "cloth_kuzi",
+        "cloth_maozi",
+        "cloth_shoutao",
+        "cloth_waitao",
+        "cloth_wazi",
+        "cloth_weijin",
+        "cloth_xie",
+        "cloth_yifu"
+      ]
+    },
+    {
+      "courseId": "20103",
+      "name": "动物配对",
+      "icon": "assets/content/cards/animal_gou.png",
+      "wordIds": [
+        "animal_gou",
+        "animal_mao",
+        "animal_niao",
+        "animal_niu",
+        "animal_tuzi",
+        "animal_yazi",
+        "animal_yu",
+        "animal_zhu",
+        "animal_changjinglu",
+        "animal_daxiang",
+        "animal_houzi",
+        "animal_shizi",
+        "animal_xiongmao"
+      ]
+    },
+    {
+      "courseId": "20104",
+      "name": "食物分类",
+      "icon": "assets/content/cards/food_mifan.png",
+      "wordIds": [
+        "food_binggan",
+        "food_suannai",
+        "food_miantiao",
+        "food_mifan",
+        "food_jidan",
+        "food_mianbao",
+        "food_baozi",
+        "food_tang",
+        "food_tangguo",
+        "food_xiangchang"
+      ]
+    },
+    {
+      "courseId": "20201",
+      "name": "情绪表达",
+      "icon": "assets/content/cards/emotion_shengqi.png",
+      "wordIds": [
+        "emotion_kaixin",
+        "emotion_shangxin",
+        "emotion_shengqi",
+        "emotion_haipa",
+        "emotion_jingya",
+        "emotion_lei",
+        "emotion_haixiu",
+        "emotion_pingjing"
+      ]
+    },
+    {
+      "courseId": "20301",
+      "name": "植物观察",
+      "icon": "assets/content/cards/plant_shu.png",
+      "wordIds": [
+        "plant_shu",
+        "plant_hua",
+        "plant_cao",
+        "plant_yezi",
+        "plant_xianrenzhang",
+        "plant_zhuzi",
+        "plant_xiangrikui",
+        "plant_meigui"
+      ]
+    },
+    {
+      "courseId": "20401",
+      "name": "树木",
+      "icon": "assets/content/cards/plant_zhuzi.png",
+      "wordIds": [
+        "plant_shu",
+        "plant_hua",
+        "plant_cao",
+        "plant_yezi",
+        "plant_xianrenzhang",
+        "plant_zhuzi",
+        "plant_xiangrikui",
+        "plant_meigui"
+      ]
+    },
+    {
+      "courseId": "20501",
+      "name": "玩具",
+      "icon": "assets/content/cards/toy_fengzheng.png",
+      "wordIds": [
+        "toy_jimu",
+        "toy_wawa",
+        "toy_jiqiren",
+        "toy_pintu",
+        "toy_xiaoxiong",
+        "toy_fengzheng",
+        "toy_qiqiu",
+        "toy_tuoluo"
+      ]
+    },
+    {
+      "courseId": "20601",
+      "name": "天气",
+      "icon": "assets/content/cards/weather_xiayu.png",
+      "wordIds": [
+        "weather_qingtian",
+        "weather_duoyun",
+        "weather_xiayu",
+        "weather_xiaxue",
+        "weather_guafeng",
+        "weather_dalei",
+        "weather_caihong",
+        "weather_yintian"
+      ]
+    },
+    {
+      "courseId": "20602",
+      "name": "动物",
+      "icon": "assets/content/cards/animal_xiongmao.png",
+      "wordIds": [
+        "animal_gou",
+        "animal_mao",
+        "animal_niao",
+        "animal_niu",
+        "animal_tuzi",
+        "animal_yazi",
+        "animal_yu",
+        "animal_zhu",
+        "animal_changjinglu",
+        "animal_daxiang",
+        "animal_houzi",
+        "animal_shizi",
+        "animal_xiongmao"
+      ]
+    },
+    {
+      "courseId": "20603",
+      "name": "宠物",
+      "icon": "assets/content/cards/animal_gou.png",
+      "wordIds": [
+        "animal_gou",
+        "animal_mao",
+        "animal_niao",
+        "animal_niu",
+        "animal_tuzi",
+        "animal_yazi",
+        "animal_yu",
+        "animal_zhu",
+        "animal_changjinglu",
+        "animal_daxiang",
+        "animal_houzi",
+        "animal_shizi",
+        "animal_xiongmao"
+      ]
+    },
+    {
+      "courseId": "20604",
+      "name": "传统美食",
+      "icon": "assets/content/cards/festive_jiaozi.png",
+      "wordIds": [
+        "festive_jiaozi",
+        "festive_mantou",
+        "festive_zongzi",
+        "festive_tangyuan",
+        "festive_yuebing",
+        "festive_niangao",
+        "festive_chunjuan",
+        "food_baozi"
+      ]
+    },
+    {
+      "courseId": "20605",
+      "name": "日常用品",
+      "icon": "assets/content/cards/daily_beizi.png",
+      "wordIds": [
+        "daily_beizi",
+        "daily_shaozi",
+        "daily_wan",
+        "daily_maojin",
+        "daily_yashua",
+        "daily_shuzi",
+        "daily_xiangzao",
+        "daily_zhijin",
+        "daily_qiu"
+      ]
+    },
+    {
+      "courseId": "20606",
+      "name": "水果",
+      "icon": "assets/content/cards/fruit_xiangjiao.png",
+      "wordIds": [
+        "fruit_caomei",
+        "fruit_juzi",
+        "fruit_li",
+        "fruit_pingguo",
+        "fruit_putao",
+        "fruit_tao",
+        "fruit_xiangjiao",
+        "fruit_xigua",
+        "fruit_ningmeng"
+      ]
+    },
+    {
+      "courseId": "20607",
+      "name": "职业",
+      "icon": "assets/content/cards/job_xiaofangyuan.png",
+      "wordIds": [
+        "job_yisheng",
+        "job_hushi",
+        "job_jingcha",
+        "job_xiaofangyuan",
+        "job_laoshi",
+        "job_chushi",
+        "job_siji",
+        "job_nongmin"
+      ]
+    },
+    {
+      "courseId": "20701",
+      "name": "颜色",
+      "icon": "assets/content/cards/color_lanse.png",
+      "wordIds": [
+        "color_hongse",
+        "color_huangse",
+        "color_lanse",
+        "color_lvse",
+        "color_chengse",
+        "color_zise",
+        "color_heise",
+        "color_baise",
+        "color_fense"
+      ]
+    },
+    {
+      "courseId": "20702",
+      "name": "蔬菜",
+      "icon": "assets/content/cards/veg_baicai.png",
+      "wordIds": [
+        "veg_baicai",
+        "veg_huanggua",
+        "veg_nangua",
+        "veg_lajiao",
+        "veg_tudou",
+        "veg_maodou",
+        "veg_shengjiang",
+        "veg_kugua",
+        "veg_bailuobo",
+        "veg_huluobo",
+        "veg_xilanhua",
+        "veg_xihongshi",
+        "veg_qiezi",
+        "veg_yumi",
+        "veg_dasuan",
+        "veg_shanghaiqing",
+        "veg_juancai",
+        "veg_sigua",
+        "veg_yangcong",
+        "veg_mogu",
+        "veg_xihulu",
+        "veg_ziganlan",
+        "veg_bocai",
+        "veg_lianou",
+        "veg_wandou",
+        "veg_huacai",
+        "veg_dacong",
+        "veg_qincai",
+        "veg_changdoujiao",
+        "veg_sijidou",
+        "veg_zhusun",
+        "veg_hongshu",
+        "veg_donggua",
+        "veg_shanyao"
+      ]
+    },
+    {
+      "courseId": "20801",
+      "name": "小动物",
+      "icon": "assets/content/cards/animal_tuzi.png",
+      "wordIds": [
+        "animal_gou",
+        "animal_mao",
+        "animal_niao",
+        "animal_niu",
+        "animal_tuzi",
+        "animal_yazi",
+        "animal_yu",
+        "animal_zhu",
+        "animal_changjinglu",
+        "animal_daxiang",
+        "animal_houzi",
+        "animal_shizi",
+        "animal_xiongmao"
+      ]
+    },
+    {
+      "courseId": "20901",
+      "name": "空间方位",
+      "icon": "assets/content/cards/space_shangmian.png",
+      "wordIds": [
+        "space_shangmian",
+        "space_xiamian",
+        "space_limian",
+        "space_waimian",
+        "space_qianmian",
+        "space_houmian",
+        "space_pangbian",
+        "space_zhongjian"
+      ]
+    },
+    {
+      "courseId": "21001",
+      "name": "食物推理(初阶)",
+      "icon": "assets/content/cards/food_jidan.png",
+      "wordIds": [
+        "food_binggan",
+        "food_suannai",
+        "food_miantiao",
+        "food_mifan",
+        "food_jidan",
+        "food_mianbao",
+        "food_baozi",
+        "food_tang",
+        "food_tangguo",
+        "food_xiangchang"
+      ]
+    },
+    {
+      "courseId": "21002",
+      "name": "分类推理(中阶)",
+      "icon": "assets/content/cards/daily_qiu.png",
+      "wordIds": [
+        "daily_beizi",
+        "daily_shaozi",
+        "daily_wan",
+        "daily_maojin",
+        "daily_yashua",
+        "daily_shuzi",
+        "daily_xiangzao",
+        "daily_zhijin",
+        "daily_qiu"
+      ]
+    },
+    {
+      "courseId": "21003",
+      "name": "顺序推理(高阶)",
+      "icon": "assets/content/cards/time_zaoshang.png",
+      "wordIds": [
+        "time_zaoshang",
+        "time_zhongwu",
+        "time_xiawu",
+        "time_wanshang",
+        "time_jintian",
+        "time_mingtian",
+        "time_zuotian",
+        "time_shizhong"
+      ]
+    },
+    {
+      "courseId": "21004",
+      "name": "图形推理(初阶)",
+      "icon": "assets/content/cards/shape_sanjiaoxing.png",
+      "wordIds": [
+        "shape_yuanxing",
+        "shape_zhengfangxing",
+        "shape_sanjiaoxing",
+        "shape_xingxing",
+        "shape_changfangxing",
+        "shape_tuoyuanxing",
+        "shape_xinxing",
+        "shape_lingxing"
+      ]
+    },
+    {
+      "courseId": "21005",
+      "name": "图形推理(中阶)",
+      "icon": "assets/content/cards/shape_yuanxing.png",
+      "wordIds": [
+        "shape_yuanxing",
+        "shape_zhengfangxing",
+        "shape_sanjiaoxing",
+        "shape_xingxing",
+        "shape_changfangxing",
+        "shape_tuoyuanxing",
+        "shape_xinxing",
+        "shape_lingxing"
+      ]
+    },
+    {
+      "courseId": "21006",
+      "name": "职业推理(高阶)",
+      "icon": "assets/content/cards/job_jingcha.png",
+      "wordIds": [
+        "job_yisheng",
+        "job_hushi",
+        "job_jingcha",
+        "job_xiaofangyuan",
+        "job_laoshi",
+        "job_chushi",
+        "job_siji",
+        "job_nongmin"
+      ]
+    },
+    {
+      "courseId": "21007",
+      "name": "数据观察(初阶)",
+      "icon": "assets/content/cards/number_1.png",
+      "wordIds": [
+        "number_1",
+        "number_2",
+        "number_3",
+        "number_4",
+        "number_5",
+        "number_6",
+        "number_7",
+        "number_8",
+        "number_9",
+        "number_10"
+      ]
+    },
+    {
+      "courseId": "21008",
+      "name": "绘画推理(中阶)",
+      "icon": "assets/content/cards/stationery_qianbi.png",
+      "wordIds": [
+        "stationery_qianbi",
+        "stationery_gangbi",
+        "stationery_xiangpi",
+        "stationery_chizi",
+        "stationery_shubao",
+        "stationery_benzi",
+        "stationery_jiandao",
+        "stationery_caibi"
+      ]
+    },
+    {
+      "courseId": "21009",
+      "name": "生活推理(高阶)",
+      "icon": "assets/content/cards/build_fangzi.png",
+      "wordIds": [
+        "build_fangzi",
+        "build_chengbao",
+        "build_qiao",
+        "build_ta",
+        "build_zhangpeng",
+        "build_shandong",
+        "build_qiang",
+        "toy_jimu"
+      ]
+    },
+    {
+      "courseId": "21101",
+      "name": "安全规则",
+      "icon": "assets/content/cards/safety_jinggao.png",
+      "wordIds": [
+        "safety_honglvdeng",
+        "safety_banmaxian",
+        "safety_jinzhixiyan",
+        "safety_anquanchukou",
+        "safety_xiaoxindihua",
+        "safety_dangxinchudian",
+        "safety_jinzhichumo",
+        "safety_jinggao"
+      ]
+    },
+    {
+      "courseId": "21201",
+      "name": "分类配对",
+      "icon": "assets/content/cards/fruit_pingguo.png",
+      "wordIds": [
+        "fruit_pingguo",
+        "fruit_xiangjiao",
+        "veg_huluobo",
+        "veg_xihongshi",
+        "animal_gou",
+        "animal_mao",
+        "vehicle_qiche",
+        "vehicle_gongjiao"
+      ]
+    }
+  ]
+}
