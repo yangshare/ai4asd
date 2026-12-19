@@ -16,24 +16,32 @@ import '../../widgets/verdict_badge.dart';
 /// - E 提示后说对 → 先「给提示」高亮 + 示范音，再记 E
 /// - F 没说 → 记 F 并跳过该词（引擎直接下一题）
 class SayWordTemplate extends RoundTemplate {
-  const SayWordTemplate({this.onHint});
+  const SayWordTemplate({this.onHint, this.showQuestion = true});
 
   /// 「给提示」附加动作（示范音播放等）；引擎侧高亮由 requestHint 负责。
   final VoidCallback? onHint;
+
+  /// 是否显示题干（如「这是什么？」）；独立练习中可关闭。
+  final bool showQuestion;
 
   @override
   String get id => 'sayWord';
 
   @override
   Widget build(BuildContext context, RoundTemplateArgs args) =>
-      _SayWordView(args: args, onHint: onHint);
+      _SayWordView(args: args, onHint: onHint, showQuestion: showQuestion);
 }
 
 class _SayWordView extends StatefulWidget {
-  const _SayWordView({required this.args, this.onHint});
+  const _SayWordView({
+    required this.args,
+    this.onHint,
+    this.showQuestion = true,
+  });
 
   final RoundTemplateArgs args;
   final VoidCallback? onHint;
+  final bool showQuestion;
 
   @override
   State<_SayWordView> createState() => _SayWordViewState();
@@ -78,10 +86,11 @@ class _SayWordViewState extends State<_SayWordView> {
     return Column(
       children: [
         const SizedBox(height: 8),
-        Text(
-          round.questionString,
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-        ),
+        if (widget.showQuestion)
+          Text(
+            round.questionString,
+            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+          ),
         Expanded(
           child: Center(
             child: LayoutBuilder(

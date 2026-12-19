@@ -32,8 +32,9 @@ Future<void> _pump(
   WidgetTester tester,
   _FakeEngine engine, {
   VoidCallback? onHint,
+  bool showQuestion = true,
 }) async {
-  final template = SayWordTemplate(onHint: onHint);
+  final template = SayWordTemplate(onHint: onHint, showQuestion: showQuestion);
   await tester.pumpWidget(MaterialApp(
     home: Scaffold(
       body: Builder(
@@ -91,5 +92,13 @@ void main() {
     await tester.tap(find.text('说对了'));
     await tester.pump();
     expect(engine.submitted.length, 1);
+  });
+
+  testWidgets('showQuestion: false 隐藏题干，判定条仍在', (tester) async {
+    final engine = _FakeEngine();
+    await _pump(tester, engine, showQuestion: false);
+
+    expect(find.text('这是什么？'), findsNothing);
+    expect(find.text('说对了'), findsOneWidget);
   });
 }

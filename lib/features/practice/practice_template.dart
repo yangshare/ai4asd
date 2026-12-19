@@ -45,6 +45,10 @@ enum PracticeTemplate {
   /// 进入题型所需的最少可用词数（拖拽成组、点选需要干扰项）。
   static const int minWords = 2;
 
+  /// 会话顶栏是否显示「2张 / 3张 / 4张」候选卡数切换。
+  bool get supportsCardCount =>
+      this == PracticeTemplate.tapSelect || this == PracticeTemplate.listenTap;
+
   /// 按模板键解析；非法值返回 null（调用方回退 `/practice`）。
   static PracticeTemplate? tryParse(String? key) {
     for (final template in values) {
