@@ -1,3 +1,5 @@
+import 'package:ai4asd/content/course_catalog_repository.dart';
+import 'package:ai4asd/content/models/practice_course.dart';
 import 'package:ai4asd/content/models/word.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/eval/eval_models.dart';
@@ -177,4 +179,61 @@ class FixedWordBankRepository implements WordBankRepository {
 
   @override
   Future<WordBank> load() async => bank;
+}
+
+/// 测试课程目录：领域 1 两门、领域 2/3 各一门；词引用 testWordBank。
+CourseCatalog testCourseCatalog() => const CourseCatalog(
+      coursesByDomain: {
+        1: [
+          PracticeCourse(
+            courseId: '10101',
+            domainId: 1,
+            name: '蔬菜',
+            icon: 'assets/content/cards/food_0.png',
+            wordIds: ['food_0', 'food_1', 'food_2', 'food_3'],
+          ),
+          PracticeCourse(
+            courseId: '10102',
+            domainId: 1,
+            name: '水果',
+            icon: 'assets/content/cards/fruit_0.png',
+            wordIds: ['fruit_0', 'fruit_1', 'fruit_2', 'fruit_3'],
+          ),
+        ],
+        2: [
+          PracticeCourse(
+            courseId: '20101',
+            domainId: 2,
+            name: '衣物',
+            icon: 'assets/content/cards/cloth_0.png',
+            wordIds: ['food_0', 'food_1', 'food_2', 'food_3', 'food_4', 'food_5'],
+          ),
+        ],
+        3: [
+          PracticeCourse(
+            courseId: '30101',
+            domainId: 3,
+            name: '食物',
+            icon: 'assets/content/cards/food_0.png',
+            wordIds: ['food_0', 'food_1', 'food_2', 'food_3', 'food_4', 'food_5'],
+          ),
+        ],
+      },
+      words: {},
+    );
+
+class FakeCourseCatalogRepository implements CourseCatalogRepository {
+  const FakeCourseCatalogRepository();
+
+  @override
+  Future<CourseCatalog> load() async => testCourseCatalog();
+}
+
+class FixedCourseCatalogRepository implements CourseCatalogRepository {
+  const FixedCourseCatalogRepository(this.catalog);
+
+  final CourseCatalog catalog;
+
+  @override
+  Future<CourseCatalog> load() async => catalog;
 }

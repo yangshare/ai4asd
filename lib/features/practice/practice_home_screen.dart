@@ -4,18 +4,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../content/course_catalog_repository.dart';
+import '../../content/models/practice_course.dart';
 import '../../content/models/word.dart';
 import '../../content/word_bank_repository.dart';
 import '../../core/storage/prefs_service.dart';
 import '../../core/storage/storage_keys.dart';
 import '../../core/ui/app_toast.dart';
 import '../../core/ui/placeholder_image.dart';
+import 'practice_courses.dart';
 import 'practice_domain.dart';
 import 'practice_rounds.dart';
 import 'practice_template.dart';
 
-/// 练习首页（规格 §5.2）：7 个领域底部页签 + 左侧竖排领域标 +
-/// 右侧类别卡网格 / 空领域占位。
+/// 练习首页（规格 2026-12-19-practice-courses-design §5.2）：7 个领域底部页签 +
+/// 左侧竖排领域标 + 右侧内容区。
+///
+/// 领域 1/2/3 展示课程目录网格（36/30/35 门）；领域 6 展示 8 类词库类别卡；
+/// 领域 4/5/7 空态。
 class PracticeHomeScreen extends ConsumerStatefulWidget {
   const PracticeHomeScreen({super.key, this.initialDomainId});
 
@@ -62,10 +68,24 @@ class _PracticeHomeScreenState extends ConsumerState<PracticeHomeScreen> {
     context.push('/practice/$_domainId/${category.categoryId}');
   }
 
+  void _onCourseTap(PracticeCourse course, WordCategory resolved) {
+    final usable = practiceUsableWords(resolved).length;
+    if (usable < PracticeTemplate.minWords) {
+      AppToast.show(
+        context,
+        '可用词不足（至少 ${PracticeTemplate.minWords} 个）',
+      );
+      return;
+    }
+    context.push('/practice/$_domainId/${course.courseId}');
+  }
+
   @override
   Widget build(BuildContext context) {
     final domain = PracticeDomain.fromId(_domainId);
-    final async = ref.watch(wordBankProvider);
+    final bankAsync = ref.watch(wordBankProvider);
+    final catalogAsync =
+        domain.usesCourses ? ref.watch(courseCatalogProvider) : null;
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: _back),
@@ -73,50 +93,79 @@ class _PracticeHomeScreenState extends ConsumerState<PracticeHomeScreen> {
       ),
       body: Column(
         children: [
-          Expanded(
-            child: async.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('词库加载失败：$e', textAlign: TextAlign.center),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: () => ref.invalidate(wordBankProvider),
-                      child: const Text('重试'),
-                    ),
-                  ],
-                ),
-              ),
-              data: (rawBank) {
-                final bank = applyDisabled(rawBank, _disabledIds());
-                return _DomainBody(
-                  domain: domain,
-                  bank: bank,
-                  onCategoryTap: _onCategoryTap,
-                );
-              },
-            ),
-          ),
+          Expanded(child: _buildBody(domain, bankAsync, catalogAsync)),
           _DomainTabs(selectedId: _domainId, onSelect: _selectDomain),
         ],
       ),
     );
   }
+
+  Widget _buildBody(
+    PracticeDomain domain,
+    AsyncValue<WordBank> bankAsync,
+    AsyncValue<CourseCatalog>? catalogAsync,
+  ) {
+    if (bankAsync.isLoading || (catalogAsync?.isLoading ?? false)) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final error = bankAsync.error ?? catalogAsync?.error;
+    if (error != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('加载失败：$error', textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () {
+                ref.invalidate(wordBankProvider);
+                ref.invalidate(courseCatalogProvider);
+              },
+              child: const Text('重试'),
+            ),
+          ],
+        ),
+      );
+    }
+    final rawBank = bankAsync.requireValue;
+    final catalog = catalogAsync?.value;
+    final disabledIds = _disabledIds();
+    final bank = applyDisabled(rawBank, disabledIds);
+    return _DomainBody(
+      domain: domain,
+      bank: bank,
+      rawBank: rawBank,
+      catalog: catalog,
+      disabledIds: disabledIds,
+      onCategoryTap: _onCategoryTap,
+      onCourseTap: _onCourseTap,
+    );
+  }
 }
 
-/// 领域内容区：左侧竖排领域标 + 右侧类别网格或空态。
+/// 领域内容区：左侧竖排领域标 + 右侧课程网格 / 类别网格或空态。
 class _DomainBody extends StatelessWidget {
   const _DomainBody({
     required this.domain,
     required this.bank,
+    required this.rawBank,
+    required this.catalog,
+    required this.disabledIds,
     required this.onCategoryTap,
+    required this.onCourseTap,
   });
 
   final PracticeDomain domain;
+
+  /// 已应用停用覆盖的词库（领域 6 类别网格用）。
   final WordBank bank;
+
+  /// 原始词库（课程解析时自行应用停用覆盖）。
+  final WordBank rawBank;
+  final CourseCatalog? catalog;
+  final Set<String> disabledIds;
   final void Function(WordCategory category) onCategoryTap;
+  final void Function(PracticeCourse course, WordCategory resolved) onCourseTap;
 
   @override
   Widget build(BuildContext context) {
@@ -127,14 +176,24 @@ class _DomainBody extends StatelessWidget {
         children: [
           _DomainMarker(domain: domain),
           const SizedBox(width: 8),
-          Expanded(
-            child: domain.hasContent
-                ? _CategoryGrid(bank: bank, onCategoryTap: onCategoryTap)
-                : _EmptyDomain(domain: domain),
-          ),
+          Expanded(child: _buildContent()),
         ],
       ),
     );
+  }
+
+  Widget _buildContent() {
+    if (!domain.hasContent) return _EmptyDomain(domain: domain);
+    if (domain.usesCourses && catalog != null) {
+      return _CourseGrid(
+        courses: catalog!.ofDomain(domain.id),
+        catalog: catalog!,
+        bank: rawBank,
+        disabledIds: disabledIds,
+        onCourseTap: onCourseTap,
+      );
+    }
+    return _CategoryGrid(bank: bank, onCategoryTap: onCategoryTap);
   }
 }
 
@@ -199,6 +258,134 @@ class _DomainMarker extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 课程网格（领域 1/2/3）：宽屏 5 列、中等 3 列、窄屏 2 列，始终纵向滚动。
+class _CourseGrid extends StatelessWidget {
+  const _CourseGrid({
+    required this.courses,
+    required this.catalog,
+    required this.bank,
+    required this.disabledIds,
+    required this.onCourseTap,
+  });
+
+  final List<PracticeCourse> courses;
+  final CourseCatalog catalog;
+  final WordBank bank;
+  final Set<String> disabledIds;
+  final void Function(PracticeCourse course, WordCategory resolved)
+      onCourseTap;
+
+  static const double _spacing = 12;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final columns = width >= 700 ? 5 : (width >= 440 ? 3 : 2);
+        final cellW = (width - _spacing * (columns - 1)) / columns;
+        final coverSize = (cellW * 0.5).clamp(44.0, 100.0);
+        return GridView.builder(
+          padding: const EdgeInsets.only(bottom: 8),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisSpacing: _spacing,
+            crossAxisSpacing: _spacing,
+            mainAxisExtent: cellW,
+          ),
+          itemCount: courses.length,
+          itemBuilder: (context, index) {
+            final course = courses[index];
+            final resolved = resolvePracticeCourse(
+              course: course,
+              catalog: catalog,
+              bank: bank,
+              disabledIds: disabledIds,
+            );
+            return _CourseCard(
+              course: course,
+              usableCount: practiceUsableWords(resolved).length,
+              coverSize: coverSize,
+              onTap: () => onCourseTap(course, resolved),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _CourseCard extends StatelessWidget {
+  const _CourseCard({
+    required this.course,
+    required this.usableCount,
+    required this.coverSize,
+    required this.onTap,
+  });
+
+  final PracticeCourse course;
+  final int usableCount;
+  final double coverSize;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = usableCount >= PracticeTemplate.minWords;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: enabled ? const Color(0xFFFFFDF9) : const Color(0xFFEEEEEE),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: course.icon.isEmpty
+                      ? Icon(
+                          Icons.image,
+                          size: coverSize,
+                          color: const Color(0xFFBDBDBD),
+                        )
+                      : CardImage(
+                          url: course.icon,
+                          label: course.name,
+                          size: coverSize,
+                        ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                course.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: enabled ? null : const Color(0xFF9E9E9E),
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                '$usableCount 个词',
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Color(0xFF8D6E63),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

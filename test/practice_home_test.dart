@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ai4asd/app/router.dart';
+import 'package:ai4asd/content/course_catalog_repository.dart';
+import 'package:ai4asd/content/models/practice_course.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';
 import 'package:ai4asd/core/audio/silent_audio_service.dart';
@@ -15,18 +17,28 @@ import 'package:ai4asd/core/ui/placeholder_image.dart';
 
 import 'support/test_data.dart';
 
+class _ThrowingCourseCatalogRepository implements CourseCatalogRepository {
+  const _ThrowingCourseCatalogRepository();
+
+  @override
+  Future<CourseCatalog> load() async => throw StateError('catalog boom');
+}
+
 /// 练习首页测试容器：不依赖今日计划 / 记录仓库。
 Future<ProviderContainer> _pumpHome(
   WidgetTester tester, {
   String location = '/practice',
   Map<String, Object> prefsValues = const {},
   WordBankRepository repository = const FakeWordBankRepository(),
+  CourseCatalogRepository catalogRepository =
+      const FakeCourseCatalogRepository(),
 }) async {
   SharedPreferences.setMockInitialValues(prefsValues);
   final prefs = PrefsService(await SharedPreferences.getInstance());
   final container = ProviderContainer(overrides: [
     sharedPrefsProvider.overrideWithValue(prefs),
     wordBankRepositoryProvider.overrideWithValue(repository),
+    courseCatalogRepositoryProvider.overrideWithValue(catalogRepository),
     audioServiceProvider.overrideWithValue(SilentAudioService()),
   ]);
   addTearDown(container.dispose);
@@ -50,6 +62,9 @@ Future<ProviderContainer> _pumpFromToday(WidgetTester tester) async {
     wordBankRepositoryProvider.overrideWithValue(
       const FakeWordBankRepository(),
     ),
+    courseCatalogRepositoryProvider.overrideWithValue(
+      const FakeCourseCatalogRepository(),
+    ),
     audioServiceProvider.overrideWithValue(SilentAudioService()),
     recordStoreProvider.overrideWithValue(InMemoryRecordStore()),
     evalStoreProvider.overrideWithValue(InMemoryEvalStore()),
@@ -66,14 +81,44 @@ Future<ProviderContainer> _pumpFromToday(WidgetTester tester) async {
   return container;
 }
 
-/// 宽屏 4 列 × 2 行：8 个类别卡片全部在视口内（GridView.builder 懒构建）。
+CourseCatalog _manyCourseCatalog() => CourseCatalog(
+      coursesByDomain: {
+        1: [
+          for (var i = 1; i <= 12; i++)
+            PracticeCourse(
+              courseId: '101${i.toString().padLeft(2, '0')}',
+              domainId: 1,
+              name: '课程$i',
+              icon: 'assets/content/cards/food_0.png',
+              wordIds: const ['food_0', 'food_1'],
+            ),
+        ],
+      },
+      words: const {},
+    );
+
+CourseCatalog _longNameCatalog() => const CourseCatalog(
+      coursesByDomain: {
+        1: [
+          PracticeCourse(
+            courseId: '21001',
+            domainId: 1,
+            name: '食物推理(初阶)',
+            icon: 'assets/content/cards/food_0.png',
+            wordIds: ['food_0', 'food_1', 'food_2', 'food_3'],
+          ),
+        ],
+      },
+      words: {},
+    );
+
 void _wideViewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(1280, 800);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 }
 
-/// 横屏平板 845×480：4 列 × 2 行铺满一屏，不滚动。
+/// 横屏平板 845×480：课程网格 5 列可滚动。
 void _landscapeTabletViewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(845, 480);
   tester.view.devicePixelRatio = 1.0;
@@ -101,13 +146,68 @@ Material _tabMaterial(WidgetTester tester, int id) => tester.widget<Material>(
     );
 
 void main() {
-  testWidgets('默认 1 认知训练：7 个页签 + 8 类类别卡', (tester) async {
+  testWidgets('默认 1 认知训练：7 个页签 + fake 课程卡', (tester) async {
     _wideViewport(tester);
     await _pumpHome(tester);
 
     for (var id = 1; id <= 7; id++) {
       expect(find.byKey(ValueKey('practice-domain-tab-$id')), findsOneWidget);
     }
+    expect(find.text('蔬菜'), findsOneWidget);
+    expect(find.text('水果'), findsOneWidget);
+    expect(find.text('4 个词'), findsNWidgets(2));
+    expect(find.text('日常用品'), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is CardImage && w.url == 'assets/content/cards/food_0.png',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is CardImage && w.url == 'assets/content/cards/fruit_0.png',
+      ),
+      findsOneWidget,
+    );
+
+    expect(_numberText('1'), findsOneWidget);
+    for (final ch in ['认', '知', '训', '练']) {
+      expect(_nameText(ch), findsOneWidget, reason: ch);
+    }
+  });
+
+  testWidgets('点页签切换领域：1/2/3 课程网格，6 仍是 8 类类别，4 空态', (tester) async {
+    _wideViewport(tester);
+    await _pumpHome(tester);
+
+    expect(_tabMaterial(tester, 1).color, const Color(0xFFFFE7B8));
+    expect(_tabMaterial(tester, 2).color, Colors.transparent);
+
+    await tester.tap(find.byKey(const ValueKey('practice-domain-tab-2')));
+    await tester.pump();
+    expect(_numberText('2'), findsOneWidget);
+    expect(_nameText('逻'), findsOneWidget);
+    expect(find.text('衣物'), findsOneWidget);
+    expect(find.text('蔬菜'), findsNothing);
+    expect(_tabMaterial(tester, 2).color, const Color(0xFFFFE7B8));
+    expect(_tabMaterial(tester, 1).color, Colors.transparent);
+
+    await tester.tap(find.byKey(const ValueKey('practice-domain-tab-3')));
+    await tester.pump();
+    expect(find.text('食物'), findsOneWidget);
+    expect(find.text('日常用品'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('practice-domain-tab-4')));
+    await tester.pump();
+    expect(_numberText('4'), findsOneWidget);
+    expect(find.text('内容准备中'), findsOneWidget);
+    expect(find.text('这一类的词卡和词音还在准备中'), findsOneWidget);
+    expect(find.text('食物'), findsNothing);
+    expect(_tabMaterial(tester, 4).color, const Color(0xFFFFE7B8));
+
+    await tester.tap(find.byKey(const ValueKey('practice-domain-tab-6')));
+    await tester.pump();
+    expect(find.text('内容准备中'), findsNothing);
     for (final name in [
       '食物',
       '水果',
@@ -120,49 +220,11 @@ void main() {
     ]) {
       expect(find.text(name), findsOneWidget, reason: name);
     }
-    expect(find.text('4 个词'), findsNWidgets(2));
-    expect(find.text('2 个词'), findsNWidgets(6));
-
-    expect(_numberText('1'), findsOneWidget);
-    for (final ch in ['认', '知', '训', '练']) {
-      expect(_nameText(ch), findsOneWidget, reason: ch);
-    }
-  });
-
-  testWidgets('点页签切换领域：竖排名/编号与内容变化', (tester) async {
-    _wideViewport(tester);
-    await _pumpHome(tester);
-
-    // 默认选中 1：页签自身 Material 高亮色 0xFFFFE7B8，未选为透明。
-    expect(_tabMaterial(tester, 1).color, const Color(0xFFFFE7B8));
-    expect(_tabMaterial(tester, 2).color, Colors.transparent);
-
-    await tester.tap(find.byKey(const ValueKey('practice-domain-tab-2')));
-    await tester.pump();
-    expect(_numberText('2'), findsOneWidget);
-    expect(_nameText('逻'), findsOneWidget);
-    expect(find.text('食物'), findsOneWidget);
-    expect(_tabMaterial(tester, 2).color, const Color(0xFFFFE7B8));
-    expect(_tabMaterial(tester, 1).color, Colors.transparent);
-
-    await tester.tap(find.byKey(const ValueKey('practice-domain-tab-4')));
-    await tester.pump();
-    expect(_numberText('4'), findsOneWidget);
-    expect(find.text('内容准备中'), findsOneWidget);
-    expect(find.text('这一类的词卡和词音还在准备中'), findsOneWidget);
-    expect(find.text('食物'), findsNothing);
-    expect(_tabMaterial(tester, 4).color, const Color(0xFFFFE7B8));
-    expect(_tabMaterial(tester, 2).color, Colors.transparent);
-
-    await tester.tap(find.byKey(const ValueKey('practice-domain-tab-6')));
-    await tester.pump();
-    expect(find.text('内容准备中'), findsNothing);
-    expect(find.text('食物'), findsOneWidget);
     expect(_tabMaterial(tester, 6).color, const Color(0xFFFFE7B8));
     expect(_tabMaterial(tester, 4).color, Colors.transparent);
   });
 
-  testWidgets('?domain=6 初始选中听觉训练', (tester) async {
+  testWidgets('?domain=6 初始选中听觉训练：仍是 8 类类别卡', (tester) async {
     _wideViewport(tester);
     await _pumpHome(tester, location: '/practice?domain=6');
 
@@ -170,61 +232,51 @@ void main() {
     for (final ch in ['听', '觉', '训', '练']) {
       expect(_nameText(ch), findsOneWidget, reason: ch);
     }
-    expect(find.text('食物'), findsOneWidget);
+    expect(find.text('日常用品'), findsOneWidget);
+    expect(find.text('4 个词'), findsNWidgets(2));
+    expect(find.text('2 个词'), findsNWidgets(6));
   });
 
-  testWidgets('非法 domain（非数字）回退认知训练', (tester) async {
+  testWidgets('非法 domain（非数字 / 越界）回退认知训练', (tester) async {
     _wideViewport(tester);
     await _pumpHome(tester, location: '/practice?domain=abc');
-
     expect(_numberText('1'), findsOneWidget);
-  });
+    expect(find.text('蔬菜'), findsOneWidget);
 
-  testWidgets('非法 domain（越界）回退认知训练', (tester) async {
-    _wideViewport(tester);
     await _pumpHome(tester, location: '/practice?domain=99');
-
     expect(_numberText('1'), findsOneWidget);
+    expect(find.text('蔬菜'), findsOneWidget);
   });
 
-  testWidgets('封面取首个启用词图片', (tester) async {
-    _wideViewport(tester);
-    await _pumpHome(tester);
-
-    expect(
-      find.byWidgetPredicate((w) =>
-          w is CardImage && w.url == 'assets/content/cards/food_0.png'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('首个词停用后封面顺延到下一个启用词', (tester) async {
+  testWidgets('课程图标取课程 icon 字段，不随词停用变化', (tester) async {
     _wideViewport(tester);
     await _pumpHome(tester, prefsValues: {
       'words.disabled': ['food_0'],
     });
 
+    expect(find.text('3 个词'), findsOneWidget);
     expect(
-      find.byWidgetPredicate((w) =>
-          w is CardImage && w.url == 'assets/content/cards/food_1.png'),
+      find.byWidgetPredicate(
+        (w) => w is CardImage && w.url == 'assets/content/cards/food_0.png',
+      ),
       findsOneWidget,
     );
-    expect(
-      find.byWidgetPredicate((w) =>
-          w is CardImage && w.url == 'assets/content/cards/food_0.png'),
-      findsNothing,
-    );
-    expect(find.text('3 个词'), findsOneWidget);
   });
 
-  testWidgets('全部词停用：0 个词 + 图标占位', (tester) async {
+  testWidgets('全部词停用：0 个词 + 课程图标仍在', (tester) async {
     _wideViewport(tester);
     await _pumpHome(tester, prefsValues: {
       'words.disabled': ['food_0', 'food_1', 'food_2', 'food_3'],
     });
 
     expect(find.text('0 个词'), findsOneWidget);
-    expect(find.byIcon(Icons.image), findsOneWidget);
+    expect(find.byIcon(Icons.image), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is CardImage && w.url == 'assets/content/cards/food_0.png',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('可用词 < 2：点击 toast 提示且不跳转', (tester) async {
@@ -233,70 +285,90 @@ void main() {
       'words.disabled': ['food_1', 'food_2', 'food_3'],
     });
 
-    await tester.tap(find.text('食物'));
+    await tester.tap(find.text('蔬菜'));
     await tester.pump();
 
     expect(find.text('可用词不足（至少 2 个）'), findsOneWidget);
     expect(find.text('请选择训练内容'), findsNothing);
-    // 等 toast 自动消失，避免测试结束时还有挂起的计时器。
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('845×480 横屏：4 列 × 2 行铺满不滚动', (tester) async {
-    _landscapeTabletViewport(tester);
+  testWidgets('点课程进入选内容页路由', (tester) async {
+    _wideViewport(tester);
     await _pumpHome(tester);
 
+    await tester.tap(find.text('蔬菜'));
+    await tester.pumpAndSettle();
+    expect(find.text('请选择训练内容'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pumpHome(tester, location: '/practice?domain=2');
+    await tester.tap(find.text('衣物'));
+    await tester.pumpAndSettle();
+    expect(find.text('请选择训练内容'), findsOneWidget);
+  });
+
+  testWidgets('845×480 横屏：课程网格 5 列可滚动、无溢出', (tester) async {
+    _landscapeTabletViewport(tester);
+    await _pumpHome(
+      tester,
+      catalogRepository: FixedCourseCatalogRepository(_manyCourseCatalog()),
+    );
+
     expect(tester.takeException(), isNull);
-    final cardFinder = find.byType(Card);
-    expect(cardFinder, findsNWidgets(8));
+    final grid = tester.widget<GridView>(find.byType(GridView));
+    final delegate =
+        grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+    expect(delegate.crossAxisCount, 5);
+    expect(grid.physics, isNot(isA<NeverScrollableScrollPhysics>()));
+    expect(grid.padding, const EdgeInsets.only(bottom: 8));
 
-    // 每张卡片的整卡底边都不超过 480（而不是仅文字底边）。
-    for (var i = 0; i < 8; i++) {
-      final rect = tester.getRect(cardFinder.at(i));
-      expect(rect.bottom, lessThanOrEqualTo(480), reason: 'card $i');
-      expect(rect.top, greaterThanOrEqualTo(0), reason: 'card $i');
-      expect(rect.left, greaterThanOrEqualTo(0), reason: 'card $i');
-      expect(rect.right, lessThanOrEqualTo(845), reason: 'card $i');
-    }
-
-    // 4 列 × 2 行：前 4 类同一行，后 4 类在同一行的更下方。
-    final firstRowTop = tester.getTopLeft(find.text('食物')).dy;
-    for (final name in ['水果', '日常用品', '动物']) {
+    final firstRowTop = tester.getTopLeft(find.text('课程1')).dy;
+    for (final name in ['课程2', '课程3', '课程4', '课程5']) {
       expect(
         tester.getTopLeft(find.text(name)).dy,
         closeTo(firstRowTop, 0.5),
         reason: name,
       );
     }
-    final secondRowTop = tester.getTopLeft(find.text('身体部位')).dy;
-    expect(secondRowTop, greaterThan(firstRowTop));
-    for (final name in ['衣物', '交通工具', '动作词']) {
-      expect(
-        tester.getTopLeft(find.text(name)).dy,
-        closeTo(secondRowTop, 0.5),
-        reason: name,
-      );
-    }
+    expect(tester.getTopLeft(find.text('课程6')).dy, greaterThan(firstRowTop));
 
-    final grid = tester.widget<GridView>(find.byType(GridView));
-    expect(grid.physics, isA<NeverScrollableScrollPhysics>());
-    expect(grid.padding, const EdgeInsets.only(bottom: 4));
+    // 首屏可见前两行卡片都在视口内。
+    for (final name in ['课程1', '课程5', '课程6', '课程10']) {
+      final rect = tester.getRect(find.ancestor(
+        of: find.text(name),
+        matching: find.byType(Card),
+      ));
+      expect(rect.left, greaterThanOrEqualTo(0), reason: name);
+      expect(rect.right, lessThanOrEqualTo(845), reason: name);
+      expect(rect.top, greaterThanOrEqualTo(0), reason: name);
+      expect(rect.bottom, lessThanOrEqualTo(480), reason: name);
+    }
   });
 
-  testWidgets('窄屏 320×640 + 字体 1.5：不溢出', (tester) async {
+  testWidgets('窄屏 320×640 + 字体 1.5：长课程名不溢出', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1.0;
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await _pumpHome(tester);
+    await _pumpHome(
+      tester,
+      catalogRepository: FixedCourseCatalogRepository(_longNameCatalog()),
+    );
 
     expect(tester.takeException(), isNull);
     for (var id = 1; id <= 7; id++) {
       expect(find.byKey(ValueKey('practice-domain-tab-$id')), findsOneWidget);
     }
-    expect(find.text('食物'), findsOneWidget);
+    expect(find.text('食物推理(初阶)'), findsOneWidget);
+    final grid = tester.widget<GridView>(find.byType(GridView));
+    expect(
+      (grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
+          .crossAxisCount,
+      2,
+    );
   });
 
   testWidgets('700×420 + 字体 1.5：不溢出', (tester) async {
@@ -312,7 +384,7 @@ void main() {
     expect(find.byKey(const ValueKey('practice-domain-tab-1')), findsOneWidget);
   });
 
-  testWidgets('窄屏 360×640：可滚动不溢出', (tester) async {
+  testWidgets('窄屏 360×640：课程网格可滚动不溢出', (tester) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -320,17 +392,17 @@ void main() {
     await _pumpHome(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('食物'), findsOneWidget);
+    expect(find.text('蔬菜'), findsOneWidget);
     final grid = tester.widget<GridView>(find.byType(GridView));
     expect(grid.physics, isNot(isA<NeverScrollableScrollPhysics>()));
   });
 
-  testWidgets('卡片视觉规格：暖白、圆角 18、无外边距、大封面', (tester) async {
+  testWidgets('课程卡视觉规格：暖白、圆角 18、无外边距、名称/词数样式', (tester) async {
     _landscapeTabletViewport(tester);
     await _pumpHome(tester);
 
     final cards = tester.widgetList<Card>(find.byType(Card)).toList();
-    expect(cards, hasLength(8));
+    expect(cards, hasLength(2));
     expect(cards.every((c) => c.margin == EdgeInsets.zero), isTrue);
     expect(
       cards.every((c) => c.color == const Color(0xFFFFFDF9)),
@@ -339,16 +411,32 @@ void main() {
     final shape = cards.first.shape as RoundedRectangleBorder;
     expect(shape.borderRadius, BorderRadius.circular(18));
 
-    final nameText = tester.widget<Text>(find.text('食物'));
-    expect(nameText.style?.fontSize, 19);
+    final nameText = tester.widget<Text>(find.text('蔬菜'));
+    expect(nameText.style?.fontSize, 14);
     expect(nameText.style?.fontWeight, FontWeight.bold);
 
     final countText = tester.widget<Text>(find.text('4 个词').first);
-    expect(countText.style?.fontSize, 13);
+    expect(countText.style?.fontSize, 11);
     expect(countText.style?.color, const Color(0xFF8D6E63));
 
     final cover = tester.widgetList<CardImage>(find.byType(CardImage)).first;
-    expect(cover.size, inInclusiveRange(90, 105));
+    expect(cover.size, inInclusiveRange(44, 100));
+  });
+
+  testWidgets('课程目录加载失败：错误文案 + 重试；领域 6 不受影响', (tester) async {
+    _wideViewport(tester);
+    await _pumpHome(
+      tester,
+      catalogRepository: const _ThrowingCourseCatalogRepository(),
+    );
+
+    expect(find.textContaining('加载失败'), findsOneWidget);
+    expect(find.text('重试'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('practice-domain-tab-6')));
+    await tester.pump();
+    expect(find.textContaining('加载失败'), findsNothing);
+    expect(find.text('日常用品'), findsOneWidget);
   });
 
   testWidgets('今日页 tooltip「练习」进入练习首页', (tester) async {
@@ -361,5 +449,6 @@ void main() {
       find.byKey(const ValueKey('practice-domain-tab-1')),
       findsOneWidget,
     );
+    expect(find.text('蔬菜'), findsOneWidget);
   });
 }
