@@ -10,6 +10,7 @@ import '../features/games/home/games_home_screen.dart';
 import '../features/instruction/instruction_screen.dart';
 import '../features/mand/mand_screen.dart';
 import '../features/practice/practice_home_screen.dart';
+import '../features/practice/practice_select_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/progress/progress_screen.dart';
 import '../features/say/say_screen.dart';
@@ -28,6 +29,7 @@ import '../features/today/today_screen.dart';
 /// /eval             认知评估
 /// /progress         进步（概览 + 词表）
 /// /practice         练习首页（?domain=1..7）
+/// /practice/:domainId/:categoryId  选训练内容
 final appRouter = GoRouter(
   initialLocation: '/',
   routes: [
@@ -77,6 +79,13 @@ final appRouter = GoRouter(
       path: '/practice',
       builder: (ctx, state) => PracticeHomeScreen(
         initialDomainId: int.tryParse(state.uri.queryParameters['domain'] ?? ''),
+      ),
+    ),
+    GoRoute(
+      path: '/practice/:domainId/:categoryId',
+      builder: (ctx, state) => PracticeSelectScreen(
+        domainId: int.tryParse(state.pathParameters['domainId'] ?? '') ?? 0,
+        categoryId: state.pathParameters['categoryId'] ?? '',
       ),
     ),
   ],
