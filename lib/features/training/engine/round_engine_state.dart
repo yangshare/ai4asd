@@ -16,6 +16,7 @@ class RoundEngineState {
     this.hintVisible = false,
     this.lastVerdict,
     this.totalMistakes = 0,
+    this.cardCount = 3,
   });
 
   final RoundPhase phase;
@@ -37,6 +38,9 @@ class RoundEngineState {
   /// 累计错误数（本地统计，无上报——原版无成绩上报端点）。
   final int totalMistakes;
 
+  /// 当前候选卡档位（2/3/4）。
+  final int cardCount;
+
   TrainingRound? get currentRound {
     final s = session;
     if (s == null || roundIndex >= s.rounds.length) return null;
@@ -56,6 +60,7 @@ class RoundEngineState {
     VerdictKind? lastVerdict,
     bool clearVerdict = false,
     int? totalMistakes,
+    int? cardCount,
   }) {
     return RoundEngineState(
       phase: phase ?? this.phase,
@@ -66,6 +71,7 @@ class RoundEngineState {
       hintVisible: hintVisible ?? this.hintVisible,
       lastVerdict: clearVerdict ? null : (lastVerdict ?? this.lastVerdict),
       totalMistakes: totalMistakes ?? this.totalMistakes,
+      cardCount: cardCount ?? this.cardCount,
     );
   }
 }

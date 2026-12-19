@@ -3,7 +3,9 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../content/models/answer_type.dart';
 import '../../../content/models/course_round_set.dart';
+import '../../../content/models/training_round.dart';
 import '../../../core/audio/audio_assets.dart';
 import '../../../core/audio/audio_service.dart';
 import '../../settings/settings_controller.dart';
@@ -84,6 +86,39 @@ class RoundEngine extends Notifier<RoundEngineState>
     _beginSession();
   }
 
+  /// 会话内切换候选卡数（2/3/4 张）：当前题不变，从下一题起重采样。
+  ///
+  /// 后续回合按 templateKey + contentKey 在回合池里找源回合（同键回合的
+  /// questionCards 语义等价，取第一个即可）；区域判定（拖拽）回合不动。
+  void setCardCount(int cardCount) {
+    if (_disposed) return;
+    final pool = _pool;
+    final config = _config;
+    final session = state.session;
+    if (pool == null || config == null || session == null) return;
+    if (state.cardCount == cardCount) return;
+    _config = config.copyWith(cardCount: cardCount);
+    final rounds = [...session.rounds];
+    for (var i = state.roundIndex + 1; i < rounds.length; i++) {
+      final round = rounds[i];
+      if (round.answerType == AnswerType.region) continue;
+      TrainingRound? source;
+      for (final candidate in pool.roundPool) {
+        if (candidate.templateKey == round.templateKey &&
+            candidate.contentKey == round.contentKey) {
+          source = candidate;
+          break;
+        }
+      }
+      if (source == null) continue;
+      rounds[i] = SessionAssembler.applyCardCount(source, cardCount, _rng);
+    }
+    state = state.copyWith(
+      cardCount: cardCount,
+      session: session.copyWith(rounds: rounds),
+    );
+  }
+
   void _beginSession() {
     final pool = _pool;
     final config = _config;
@@ -98,6 +133,7 @@ class RoundEngine extends Notifier<RoundEngineState>
         answerLocked: false,
         hintVisible: false,
         totalMistakes: 0,
+        cardCount: config.cardCount,
         clearVerdict: true,
       );
       _enterRound(0);

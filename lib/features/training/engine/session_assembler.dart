@@ -25,6 +25,14 @@ class TrainingConfig {
 
   /// 候选卡数档位（原版 cardCount：2/3/4 张）。
   final int cardCount;
+
+  TrainingConfig copyWith({int? cardCount}) => TrainingConfig(
+        courseId: courseId,
+        categoryId: categoryId,
+        mode: mode,
+        selectedContents: selectedContents,
+        cardCount: cardCount ?? this.cardCount,
+      );
 }
 
 /// 会话组装器：回合池 + 配置 → TrainingSession。
@@ -52,7 +60,7 @@ class SessionAssembler {
       categoryId: config.categoryId,
       mode: config.mode,
       rounds: rounds
-          .map((r) => _applyCardCount(r, config.cardCount, random))
+          .map((r) => applyCardCount(r, config.cardCount, random))
           .toList(),
     );
   }
@@ -90,7 +98,7 @@ class SessionAssembler {
 
   /// 按 cardCount 采样候选卡：保留正确卡 + 随机抽干扰卡，再打乱展示顺序。
   /// 区域判定（拖拽）回合不做候选裁剪（全组配齐语义）。
-  static TrainingRound _applyCardCount(
+  static TrainingRound applyCardCount(
       TrainingRound round, int cardCount, math.Random random) {
     if (round.answerType == AnswerType.region) return round;
     final cards = round.questionCards;

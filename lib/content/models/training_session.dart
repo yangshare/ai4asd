@@ -22,4 +22,11 @@ class TrainingSession {
   int get maxRoundCount => rounds.length;
 
   bool get isEmpty => rounds.isEmpty;
+
+  TrainingSession copyWith({List<TrainingRound>? rounds}) => TrainingSession(
+        courseId: courseId,
+        categoryId: categoryId,
+        mode: mode,
+        rounds: rounds ?? this.rounds,
+      );
 }

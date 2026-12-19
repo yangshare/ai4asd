@@ -271,4 +271,116 @@ void main() {
       }
     });
   });
+
+  group('RoundEngine.setCardCount', () {
+    CourseRoundSet poolWith({required bool includeRegion}) => CourseRoundSet(
+          courseId: 'p',
+          categoryId: 'p',
+          roundPool: [
+            TrainingRound.fromJson(const {
+              'templateKey': 'tapSelect',
+              'contentKey': 'a',
+              'questionString': '哪个是 a？',
+              'questionCards': [
+                {'label': 'a', 'isCorrect': true},
+                {'label': 'b'},
+                {'label': 'c'},
+                {'label': 'd'},
+              ],
+              'answerString': 'a',
+            }),
+            if (includeRegion)
+              TrainingRound.fromJson(const {
+                'templateKey': 'dragDrop',
+                'contentKey': 'a',
+                'questionString': '拖一拖',
+                'questionCards': [
+                  {'label': 'a', 'isCorrect': true},
+                  {'label': 'b', 'isCorrect': true},
+                ],
+                'destCards': [
+                  {'label': 'a', 'isCorrect': true},
+                  {'label': 'b', 'isCorrect': true},
+                ],
+                'answerType': 'region',
+              }),
+            TrainingRound.fromJson(const {
+              'templateKey': 'tapSelect',
+              'contentKey': 'a',
+              'questionString': '哪个是 a？',
+              'questionCards': [
+                {'label': 'a', 'isCorrect': true},
+                {'label': 'b'},
+                {'label': 'c'},
+                {'label': 'd'},
+              ],
+              'answerString': 'a',
+            }),
+          ],
+        );
+
+    test('setCardCount：更新 cardCount，只重采样后续回合，当前题不变', () async {
+      final container = await makeContainer();
+      addTearDown(container.dispose);
+      final engine = container.read(roundEngineProvider.notifier);
+      engine.start(
+        pool: poolWith(includeRegion: false),
+        config: const TrainingConfig(
+          courseId: 'p',
+          categoryId: 'p',
+          mode: TrainingMode.teachEasy,
+          selectedContents: ['a'],
+          cardCount: 3,
+        ),
+        settingSaved: true,
+        lightFeedback: true,
+        toast: (_) {},
+      );
+
+      final before = container.read(roundEngineProvider);
+      expect(before.cardCount, 3);
+      expect(before.currentRound!.questionCards.length, 3);
+      expect(before.session!.rounds[1].questionCards.length, 3);
+      final current = before.currentRound;
+
+      engine.setCardCount(2);
+
+      final after = container.read(roundEngineProvider);
+      expect(after.cardCount, 2);
+      expect(after.roundIndex, 0);
+      expect(identical(after.currentRound, current), isTrue);
+      expect(after.currentRound!.questionCards.length, 3);
+      for (final round in after.session!.rounds.skip(1)) {
+        expect(round.questionCards.length, 2);
+        expect(round.questionCards.where((c) => c.isCorrect).length, 1);
+      }
+    });
+
+    test('setCardCount：区域判定（拖拽）回合保持原样', () async {
+      final container = await makeContainer();
+      addTearDown(container.dispose);
+      final engine = container.read(roundEngineProvider.notifier);
+      engine.start(
+        pool: poolWith(includeRegion: true),
+        config: const TrainingConfig(
+          courseId: 'p',
+          categoryId: 'p',
+          mode: TrainingMode.teachEasy,
+          selectedContents: ['a'],
+          cardCount: 3,
+        ),
+        settingSaved: true,
+        lightFeedback: true,
+        toast: (_) {},
+      );
+
+      engine.setCardCount(4);
+
+      final state = container.read(roundEngineProvider);
+      expect(state.cardCount, 4);
+      expect(state.session!.rounds[1].questionCards.length, 2);
+      expect(state.session!.rounds[1].destCards.length, 2);
+      expect(state.session!.rounds[2].questionCards.length, 4);
+    });
+  });
 }
