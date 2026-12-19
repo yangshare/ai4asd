@@ -475,7 +475,7 @@ class _EvalScreenState extends ConsumerState<EvalScreen> {
     }
     if (saved && mounted) {
       // 评估历史已变：今日页复评提示与进步页数据都要按新历史重算。
-      // 因此从补练/今日页进入并保存后，回到今日页的复评横幅也会清除。
+      // 因此从练习/今日页进入并保存后，回到今日页的复评横幅也会清除。
       // 只在成功分支触发：失败时保持原样，允许重试；卸载后不碰 ref。
       ref.invalidate(todayHintsProvider);
       ref.invalidate(progressProvider);

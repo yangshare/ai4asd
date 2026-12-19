@@ -49,7 +49,7 @@ lib/
   content/      词库模型（宽松 fromJson）/ WordBankRepository（assets/content/words/）
   features/
     today/      今日计划：认一认 / 要哪个 / 听指令
-    practice/   补练：8 类词库 × 4 种题型（认一认/听一听/找一找/拖一拖）
+    practice/   练习：7 个领域页签（4 个有内容）× 4 种练法（找一找/拖一拖/认一认/听一听）
     training/   训练引擎：RoundEngine 状态机 + 题型模板注册表
                 ├─ templates/  sayWord / listenTap / tapSelect / dragDrop / sequenceTap
                 └─ engine/     回合状态机/判定/防抖/出题策略
@@ -64,11 +64,11 @@ lib/
 
 - 词库在 `assets/content/words/*.json`（8 类 67 词），`index.json` 的 `categoryIds` 决定类别顺序。
 - 新增词：在对应类别 JSON 加词条（`wordId` / `name` / `image` / `audio` / `tier`），图卡放 `assets/content/cards/`，词音放 `assets/audio/words/`（命名见 `core/audio/audio_assets.dart`）。
-- 每日三项与补练共用同一词库；停用词在 设置 → 词库管理 调整，补练页按停用后的可用词数实时启用/禁用入口。
+- 每日三项与练习共用同一词库；停用词在 设置 → 词库管理 调整，练习页按停用后的可用词数实时启用/禁用入口。
 
 ### 2. 新题型模板
 
-实现 `RoundTemplate`（`lib/features/training/engine/round_callbacks.dart`），在 `template_registry.dart` 注册即可；补练入口只需在 `features/practice/practice_template.dart` 增加枚举项并在 `practice_rounds.dart` 生成对应回合。
+实现 `RoundTemplate`（`lib/features/training/engine/round_callbacks.dart`），在 `template_registry.dart` 注册即可；练习入口只需在 `features/practice/practice_template.dart` 增加枚举项并在 `practice_rounds.dart` 生成对应回合；领域→练法的映射在 `features/practice/practice_domain.dart`。
 
 ### 3. 音频素材
 
