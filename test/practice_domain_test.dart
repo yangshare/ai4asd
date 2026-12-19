@@ -34,4 +34,14 @@ void main() {
     expect(PracticeTemplate.sayWord.supportsCardCount, isFalse);
     expect(PracticeTemplate.dragDrop.supportsCardCount, isFalse);
   });
+
+  test('usesCourses：仅领域 1/2/3 走课程目录', () {
+    expect(PracticeDomain.cognitive.usesCourses, isTrue);
+    expect(PracticeDomain.logic.usesCourses, isTrue);
+    expect(PracticeDomain.expressive.usesCourses, isTrue);
+    expect(PracticeDomain.social.usesCourses, isFalse);
+    expect(PracticeDomain.math.usesCourses, isFalse);
+    expect(PracticeDomain.auditory.usesCourses, isFalse);
+    expect(PracticeDomain.fineMotor.usesCourses, isFalse);
+  });
 }

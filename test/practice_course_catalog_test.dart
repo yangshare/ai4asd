@@ -1,0 +1,96 @@
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:ai4asd/content/course_catalog_repository.dart';
+import 'package:ai4asd/content/word_bank_repository.dart';
+
+const Map<int, List<String>> _expectedCourseIds = {
+  1: [
+    '10101', '10102', '10103', '10104', '10105', '10106', '10107', '10108',
+    '10109', '10110', '10111', '10112', '10113', '10114', '10115', '10116',
+    '10117', '10118', '10119', '10120', '10121', '10122', '10123', '10124',
+    '10125', '10126', '10127', '10128', '10129', '10130', '10131', '10132',
+    '10133', '10134', '10135', '10136',
+  ],
+  2: [
+    '20101', '20102', '20103', '20104', '20201', '20301', '20401', '20501',
+    '20601', '20602', '20603', '20604', '20605', '20606', '20607', '20701',
+    '20702', '20801', '20901', '21001', '21002', '21003', '21004', '21005',
+    '21006', '21007', '21008', '21009', '21101', '21201',
+  ],
+  3: [
+    '30101', '30102', '30103', '30104', '30105', '30106', '30107', '30108',
+    '30109', '30110', '30111', '30112', '30113', '30114', '30115', '30116',
+    '30117', '30118', '30119', '30120', '30121', '30122', '30123', '30124',
+    '30125', '30126', '30127', '30128', '30129', '30130', '30131', '30132',
+    '30133', '30134', '30135',
+  ],
+};
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('课程数量与 courseId 顺序严格对齐竞品清单（36 / 30 / 35）', () async {
+    final catalog = await const AssetCourseCatalogRepository().load();
+    expect(catalog.ofDomain(1).length, 36);
+    expect(catalog.ofDomain(2).length, 30);
+    expect(catalog.ofDomain(3).length, 35);
+    for (final entry in _expectedCourseIds.entries) {
+      expect(
+        catalog.ofDomain(entry.key).map((c) => c.courseId).toList(),
+        entry.value,
+        reason: '领域 ${entry.key}',
+      );
+    }
+    expect(catalog.ofDomain(6), isEmpty);
+  });
+
+  test('每门课程名称非空唯一、词数 ≥2 且图标可加载', () async {
+    final catalog = await const AssetCourseCatalogRepository().load();
+    for (final domainId in [1, 2, 3]) {
+      final names = <String>{};
+      for (final course in catalog.ofDomain(domainId)) {
+        expect(course.domainId, domainId, reason: course.courseId);
+        expect(course.name, isNotEmpty, reason: course.courseId);
+        expect(names.add(course.name), isTrue, reason: '${course.courseId} ${course.name}');
+        expect(course.wordIds.length, greaterThanOrEqualTo(2), reason: course.courseId);
+        expect(
+          course.wordIds.toSet().length,
+          course.wordIds.length,
+          reason: '${course.courseId} 重复 wordId',
+        );
+        expect(course.icon, isNotEmpty, reason: course.courseId);
+        final icon = await rootBundle.load(course.icon);
+        expect(icon.lengthInBytes, greaterThan(0), reason: course.icon);
+      }
+    }
+  });
+
+  test('每门课程的全部词可解析，图卡与词音可加载', () async {
+    final catalog = await const AssetCourseCatalogRepository().load();
+    final bank = await const AssetWordBankRepository().load();
+    final checkedAssets = <String>{};
+    for (final domainId in [1, 2, 3]) {
+      for (final course in catalog.ofDomain(domainId)) {
+        for (final wordId in course.wordIds) {
+          final word = bank.byId(wordId) ?? catalog.wordById(wordId);
+          expect(word, isNotNull, reason: '${course.courseId} 未知词 $wordId');
+          expect(word!.name, isNotEmpty, reason: wordId);
+          expect(word.image, isNotNull, reason: wordId);
+          expect(word.audio, isNotNull, reason: wordId);
+          for (final path in [word.image!, word.audio!]) {
+            if (!checkedAssets.add(path)) continue;
+            final data = await rootBundle.load(path);
+            expect(data.lengthInBytes, greaterThan(0), reason: path);
+          }
+        }
+      }
+    }
+  });
+
+  test('现有 8 类 67 词词库仍可加载', () async {
+    final bank = await const AssetWordBankRepository().load();
+    expect(bank.categories.length, 8);
+    expect(bank.words.length, 67);
+  });
+}

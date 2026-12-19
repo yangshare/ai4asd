@@ -24,6 +24,10 @@ enum PracticeDomain {
   /// 该领域是否有可练内容。
   bool get hasContent => template != null;
 
+  /// 练习首页是否走课程目录网格（领域 1/2/3）；其余可用领域走 8 类词库类别卡。
+  bool get usesCourses =>
+      this == cognitive || this == logic || this == expressive;
+
   /// 按编号查找；非法编号返回 null。
   static PracticeDomain? byId(int id) {
     for (final domain in values) {
