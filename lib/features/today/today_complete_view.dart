@@ -39,7 +39,7 @@ class TodayCompleteView extends StatelessWidget {
             children: [
               OutlinedButton(
                 onPressed: () => context.push('/practice'),
-                child: const Text('去补练看看'),
+                child: const Text('去练习看看'),
               ),
               OutlinedButton(
                 onPressed: () => context.push('/progress'),

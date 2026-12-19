@@ -9,6 +9,7 @@ import '../features/games/home/game_mode_select_screen.dart';
 import '../features/games/home/games_home_screen.dart';
 import '../features/instruction/instruction_screen.dart';
 import '../features/mand/mand_screen.dart';
+import '../features/practice/practice_home_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/progress/progress_screen.dart';
 import '../features/say/say_screen.dart';
@@ -26,6 +27,7 @@ import '../features/today/today_screen.dart';
 /// /profile          家长中心（门禁后）
 /// /eval             认知评估
 /// /progress         进步（概览 + 词表）
+/// /practice         练习首页（?domain=1..7）
 final appRouter = GoRouter(
   initialLocation: '/',
   routes: [
@@ -69,6 +71,13 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/progress',
       builder: (ctx, state) => const ProgressScreen(),
+    ),
+    // 练习：7 个领域页签首页 → 选内容 → 会话（规格 2026-12-19）。
+    GoRoute(
+      path: '/practice',
+      builder: (ctx, state) => PracticeHomeScreen(
+        initialDomainId: int.tryParse(state.uri.queryParameters['domain'] ?? ''),
+      ),
     ),
   ],
 );
