@@ -70,6 +70,7 @@ class TrainingRound {
     this.questionString = '',
     this.questionAudios = const [],
     this.questionCards = const [],
+    this.promptCards = const [],
     this.destCards = const [],
     this.answerString,
     this.answerType = AnswerType.stringEqual,
@@ -99,6 +100,9 @@ class TrainingRound {
 
   /// 候选卡/拖拽卡池（questionCardInfo(s) / dragCard(s)）。
   final List<CardInfo> questionCards;
+
+  /// 提示卡（promptCards / promptCard，单对象或列表）。
+  final List<CardInfo> promptCards;
 
   /// 目标区卡（destCard(s)/destCardInfos，拖拽配对类专用）。
   final List<CardInfo> destCards;
@@ -171,6 +175,11 @@ class TrainingRound {
       questionCards = [CardInfo.fromJson(answerCardRaw)];
     }
 
+    final promptRaw = rest.remove('promptCards') ?? rest.remove('promptCard');
+    final promptCards = promptRaw is Map<String, dynamic>
+        ? [CardInfo.fromJson(promptRaw)]
+        : cards(promptRaw);
+
     final maskRaw = rest.remove('questionMaskInfos') ??
         rest.remove('questionMaskInfo');
     final maskList = maskRaw is List
@@ -188,6 +197,7 @@ class TrainingRound {
       questionAudios: _audioList(rest.remove('questionAudios') ??
           rest.remove('questionAudio')),
       questionCards: questionCards,
+      promptCards: promptCards,
       destCards: cards(rest.remove('destCards') ??
           rest.remove('destCardInfos') ??
           rest.remove('destCardInfo')),
@@ -222,6 +232,7 @@ class TrainingRound {
         questionString: questionString,
         questionAudios: questionAudios,
         questionCards: questionCards ?? this.questionCards,
+        promptCards: promptCards,
         destCards: destCards,
         answerString: answerString,
         answerType: answerType,

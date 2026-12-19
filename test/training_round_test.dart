@@ -57,5 +57,28 @@ void main() {
       final r = TrainingRound.fromJson(const {'answerType': 'mystery'});
       expect(r.answerType.toString(), 'AnswerType.stringEqual');
     });
+
+    test('promptCards / promptCard 解析与 copyWith 保留', () {
+      final r = TrainingRound.fromJson(const {
+        'promptCards': [
+          {'label': '手套', 'url': 'assets/content/cards/cloth_shoutao.png'},
+          {'label': '帽子', 'url': 'assets/content/cards/cloth_maozi.png'},
+        ],
+        'questionCards': [
+          {'label': '手套', 'isCorrect': true},
+        ],
+      });
+      expect(r.promptCards.map((c) => c.label).toList(), ['手套', '帽子']);
+      expect(r.promptCards.first.url, 'assets/content/cards/cloth_shoutao.png');
+
+      final single = TrainingRound.fromJson(const {
+        'promptCard': {'label': '猫'},
+      });
+      expect(single.promptCards.single.label, '猫');
+
+      final copied = r.copyWith(questionCards: const []);
+      expect(copied.promptCards, same(r.promptCards));
+      expect(TrainingRound.fromJson(const {}).promptCards, isEmpty);
+    });
   });
 }
