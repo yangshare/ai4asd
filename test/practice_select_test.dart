@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ai4asd/app/router.dart';
+import 'package:ai4asd/content/course_catalog_repository.dart';
+import 'package:ai4asd/content/models/practice_course.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';
 import 'package:ai4asd/core/audio/silent_audio_service.dart';
@@ -14,9 +16,11 @@ import 'support/test_data.dart';
 /// 选内容页测试容器：不依赖今日计划 / 记录仓库。
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
-  String location = '/practice/1/food',
+  String location = '/practice/1/10101',
   Map<String, Object> prefsValues = const {},
   WordBankRepository repository = const FakeWordBankRepository(),
+  CourseCatalogRepository catalogRepository =
+      const FakeCourseCatalogRepository(),
 }) async {
   SharedPreferences.setMockInitialValues(prefsValues);
   final prefs = PrefsService(await SharedPreferences.getInstance());
@@ -24,6 +28,7 @@ Future<ProviderContainer> _pump(
     overrides: [
       sharedPrefsProvider.overrideWithValue(prefs),
       wordBankRepositoryProvider.overrideWithValue(repository),
+      courseCatalogRepositoryProvider.overrideWithValue(catalogRepository),
       audioServiceProvider.overrideWithValue(SilentAudioService()),
     ],
   );
@@ -160,14 +165,14 @@ void main() {
     expect(find.byKey(const ValueKey('practice-domain-tab-1')), findsOneWidget);
   });
 
-  testWidgets('异常：类别不存在或可用词 <2', (tester) async {
-    await _pump(tester, location: '/practice/1/unknown');
+  testWidgets('异常：课程不存在或可用词 <2', (tester) async {
+    await _pump(tester, location: '/practice/1/19999');
     expect(find.text('这个类别暂时没有足够的词'), findsOneWidget);
     expect(find.text('返回'), findsOneWidget);
 
     await _pump(
       tester,
-      location: '/practice/1/food',
+      location: '/practice/1/10101',
       prefsValues: {
         'words.disabled': ['food_1', 'food_2', 'food_3'],
       },
@@ -176,15 +181,39 @@ void main() {
     expect(find.text('返回'), findsOneWidget);
   });
 
-  testWidgets('从首页点类别进入选内容页', (tester) async {
+  testWidgets('异常：课程词条仅 1 个可解析 → 词不足', (tester) async {
+    const catalog = CourseCatalog(
+      coursesByDomain: {
+        1: [
+          PracticeCourse(
+            courseId: '10101',
+            domainId: 1,
+            name: '蔬菜',
+            icon: '',
+            wordIds: ['food_0', 'missing_id'],
+          ),
+        ],
+      },
+      words: {},
+    );
+    await _pump(
+      tester,
+      catalogRepository: const FixedCourseCatalogRepository(catalog),
+    );
+    expect(find.text('这个类别暂时没有足够的词'), findsOneWidget);
+    expect(find.text('返回'), findsOneWidget);
+  });
+
+  testWidgets('从首页点课程进入选内容页', (tester) async {
     await _pump(tester, location: '/practice');
-    await tester.tap(find.text('食物'));
+    await tester.tap(find.text('蔬菜'));
     await tester.pumpAndSettle();
     expect(find.text('请选择训练内容'), findsOneWidget);
     expect(_chip('food_0'), findsOneWidget);
 
+    await tester.pumpWidget(const SizedBox.shrink());
     await _pump(tester, location: '/practice?domain=2');
-    await tester.tap(find.text('食物'));
+    await tester.tap(find.text('衣物'));
     await tester.pumpAndSettle();
     expect(find.text('请选择训练内容'), findsOneWidget);
     expect(_chip('food_0'), findsOneWidget);

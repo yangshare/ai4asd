@@ -2,12 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../content/course_catalog_repository.dart';
+import '../../content/models/practice_course.dart';
 import '../../content/models/training_mode.dart';
 import '../../content/models/word.dart';
 import '../../content/word_bank_repository.dart';
 import '../../core/storage/prefs_service.dart';
 import '../../core/storage/storage_keys.dart';
 import '../../core/ui/app_toast.dart';
+import 'practice_courses.dart';
 import 'practice_domain.dart';
 import 'practice_rounds.dart';
 import 'practice_template.dart';
@@ -139,62 +142,73 @@ class _PracticeSelectScreenState extends ConsumerState<PracticeSelectScreen> {
       return const SizedBox.shrink();
     }
 
-    final async = ref.watch(wordBankProvider);
+    final bankAsync = ref.watch(wordBankProvider);
+    final catalogAsync =
+        domain.usesCourses ? ref.watch(courseCatalogProvider) : null;
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: _back),
         title: const Text('请选择训练内容'),
       ),
-      body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('词库加载失败：$e', textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: () => ref.invalidate(wordBankProvider),
-                child: const Text('重试'),
-              ),
-            ],
-          ),
-        ),
-        data: (rawBank) {
-          final bank = applyDisabled(rawBank, _disabledIds());
-          final category = _findCategory(bank, widget.categoryId);
-          final usable = category == null
-              ? const <Word>[]
-              : practiceUsableWords(category);
-          if (category == null || usable.length < PracticeTemplate.minWords) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('这个类别暂时没有足够的词'),
-                  const SizedBox(height: 12),
-                  OutlinedButton(onPressed: _back, child: const Text('返回')),
-                ],
-              ),
-            );
-          }
-          if (!_initialized) {
-            _initialized = true;
-            _selected = {for (final w in usable) w.wordId};
-          }
-          final usableIds = {for (final w in usable) w.wordId};
-          _selected.removeWhere((id) => !usableIds.contains(id));
-          return _buildContent(usable);
-        },
-      ),
+      body: _buildBody(domain, bankAsync, catalogAsync),
     );
   }
 
-  static WordCategory? _findCategory(WordBank bank, String categoryId) {
-    for (final category in bank.categories) {
-      if (category.categoryId == categoryId) return category;
+  Widget _buildBody(
+    PracticeDomain domain,
+    AsyncValue<WordBank> bankAsync,
+    AsyncValue<CourseCatalog>? catalogAsync,
+  ) {
+    if (bankAsync.isLoading || (catalogAsync?.isLoading ?? false)) {
+      return const Center(child: CircularProgressIndicator());
     }
-    return null;
+    final error = bankAsync.error ?? catalogAsync?.error;
+    if (error != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('加载失败：$error', textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () {
+                ref.invalidate(wordBankProvider);
+                ref.invalidate(courseCatalogProvider);
+              },
+              child: const Text('重试'),
+            ),
+          ],
+        ),
+      );
+    }
+    final category = resolvePracticeTopic(
+      domain: domain,
+      topicId: widget.categoryId,
+      bank: bankAsync.requireValue,
+      catalog: catalogAsync?.value,
+      disabledIds: _disabledIds(),
+    );
+    final usable =
+        category == null ? const <Word>[] : practiceUsableWords(category);
+    if (category == null || usable.length < PracticeTemplate.minWords) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('这个类别暂时没有足够的词'),
+            const SizedBox(height: 12),
+            OutlinedButton(onPressed: _back, child: const Text('返回')),
+          ],
+        ),
+      );
+    }
+    if (!_initialized) {
+      _initialized = true;
+      _selected = {for (final w in usable) w.wordId};
+    }
+    final usableIds = {for (final w in usable) w.wordId};
+    _selected.removeWhere((id) => !usableIds.contains(id));
+    return _buildContent(usable);
   }
 
   Widget _buildContent(List<Word> usable) {

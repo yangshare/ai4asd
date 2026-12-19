@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ai4asd/app/router.dart';
+import 'package:ai4asd/content/course_catalog_repository.dart';
 import 'package:ai4asd/content/models/card_info.dart';
+import 'package:ai4asd/content/models/practice_course.dart';
 import 'package:ai4asd/content/models/training_mode.dart';
 import 'package:ai4asd/content/models/word.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
@@ -41,6 +43,8 @@ Future<ProviderContainer> _pumpSession(
   Map<String, Object> prefsValues = const {},
   AudioService? audio,
   WordBank? bank,
+  CourseCatalogRepository catalogRepository =
+      const FakeCourseCatalogRepository(),
 }) async {
   SharedPreferences.setMockInitialValues(prefsValues);
   final prefs = PrefsService(await SharedPreferences.getInstance());
@@ -51,6 +55,7 @@ Future<ProviderContainer> _pumpSession(
           ? const FakeWordBankRepository()
           : FixedWordBankRepository(bank),
     ),
+    courseCatalogRepositoryProvider.overrideWithValue(catalogRepository),
     audioServiceProvider.overrideWithValue(audio ?? SilentAudioService()),
   ]);
   addTearDown(container.dispose);
@@ -65,17 +70,26 @@ Future<ProviderContainer> _pumpSession(
   return container;
 }
 
-/// 构造 [PracticeStartConfig] 的小助手：默认认知训练 / 食物类 / 泛化 4 词 / 3 张。
+/// 测试夹具的领域主题：1/2/3 走 fake 课程，6 仍走词库类别 food。
+String _topic(int domainId) => switch (domainId) {
+      1 => '10101',
+      2 => '20101',
+      3 => '30101',
+      6 => 'food',
+      _ => 'food',
+    };
+
+/// 构造 [PracticeStartConfig] 的小助手：默认认知训练课程 10101 / 泛化 4 词 / 3 张。
 PracticeStartConfig _start({
   int domainId = 1,
-  String categoryId = 'food',
+  String? categoryId,
   List<String> wordIds = _allFoodIds,
   TrainingMode mode = TrainingMode.general,
   int cardCount = 3,
 }) =>
     PracticeStartConfig(
       domainId: domainId,
-      categoryId: categoryId,
+      categoryId: categoryId ?? _topic(domainId),
       wordIds: wordIds,
       mode: mode,
       cardCount: cardCount,
@@ -89,6 +103,9 @@ Future<ProviderContainer> _pumpFromToday(WidgetTester tester) async {
     sharedPrefsProvider.overrideWithValue(prefs),
     wordBankRepositoryProvider.overrideWithValue(
       const FakeWordBankRepository(),
+    ),
+    courseCatalogRepositoryProvider.overrideWithValue(
+      const FakeCourseCatalogRepository(),
     ),
     audioServiceProvider.overrideWithValue(SilentAudioService()),
     recordStoreProvider.overrideWithValue(InMemoryRecordStore()),
@@ -178,11 +195,11 @@ void main() {
   testWidgets('泛化 tapSelect：顶栏 + 10 题', (tester) async {
     final container = await _pumpSession(
       tester,
-      location: '/practice/1/food/session',
+      location: '/practice/1/10101/session',
       start: _start(),
     );
 
-    expect(find.text('食物 · 找一找'), findsOneWidget);
+    expect(find.text('蔬菜 · 找一找'), findsOneWidget);
     expect(find.textContaining('泛化：'), findsOneWidget);
     expect(find.text('第 1/10 题'), findsOneWidget);
     expect(
@@ -195,7 +212,7 @@ void main() {
   testWidgets('泛化 sayWord：顶栏「泛化：这是什么？」且模板不重复题干', (tester) async {
     await _pumpSession(
       tester,
-      location: '/practice/3/food/session',
+      location: '/practice/3/30101/session',
       start: _start(domainId: 3),
     );
 
@@ -207,7 +224,7 @@ void main() {
   testWidgets('教学(初) 示范卡：先卡后题，1500ms', (tester) async {
     await _pumpSession(
       tester,
-      location: '/practice/1/food/session',
+      location: '/practice/1/10101/session',
       start: _start(wordIds: const ['food_0'], mode: TrainingMode.teachEasy),
     );
 
@@ -225,7 +242,7 @@ void main() {
   testWidgets('教学(初) 示范卡期间点击不提交答案', (tester) async {
     final container = await _pumpSession(
       tester,
-      location: '/practice/1/food/session',
+      location: '/practice/1/10101/session',
       start: _start(wordIds: const ['food_0'], mode: TrainingMode.teachEasy),
     );
 
@@ -247,7 +264,7 @@ void main() {
   testWidgets('教学(高) 直接出题', (tester) async {
     await _pumpSession(
       tester,
-      location: '/practice/1/food/session',
+      location: '/practice/1/10101/session',
       start: _start(wordIds: const ['food_0'], mode: TrainingMode.teachHard),
     );
 
@@ -259,7 +276,7 @@ void main() {
   testWidgets('卡片数切换：2张 当前题不动、下一题起 2 张', (tester) async {
     final container = await _pumpSession(
       tester,
-      location: '/practice/1/food/session',
+      location: '/practice/1/10101/session',
       start: _start(),
     );
 
@@ -293,7 +310,7 @@ void main() {
   testWidgets('认一认不显示卡片数切换', (tester) async {
     await _pumpSession(
       tester,
-      location: '/practice/3/food/session',
+      location: '/practice/3/30101/session',
       start: _start(domainId: 3),
     );
 
@@ -303,7 +320,7 @@ void main() {
   testWidgets('sayWord 完成 10 回合 → 结算三按钮', (tester) async {
     await _pumpSession(
       tester,
-      location: '/practice/3/food/session',
+      location: '/practice/3/30101/session',
       start: _start(domainId: 3),
     );
 
@@ -320,7 +337,7 @@ void main() {
   testWidgets('tapSelect / listenTap 完成 10 回合 → 结算', (tester) async {
     final tapContainer = await _pumpSession(
       tester,
-      location: '/practice/1/food/session',
+      location: '/practice/1/10101/session',
       start: _start(),
     );
     await _finishChoiceRounds(tester, tapContainer, 10);
@@ -342,7 +359,7 @@ void main() {
   testWidgets('dragDrop：6 词 2 组跨回合不丢拖卡', (tester) async {
     final container = await _pumpSession(
       tester,
-      location: '/practice/2/food/session',
+      location: '/practice/2/20101/session',
       start: _start(domainId: 2, wordIds: _sixFoodIds),
       bank: _sixWordFoodBank(),
     );
@@ -364,7 +381,7 @@ void main() {
   testWidgets('dragDrop 教学：单字 1 回合 1 对', (tester) async {
     await _pumpSession(
       tester,
-      location: '/practice/2/food/session',
+      location: '/practice/2/20101/session',
       start: _start(
         domainId: 2,
         wordIds: const ['food_1'],
@@ -380,7 +397,7 @@ void main() {
   testWidgets('再练一次：从头开始、沿用当前卡片数、错误清零', (tester) async {
     final container = await _pumpSession(
       tester,
-      location: '/practice/1/food/session',
+      location: '/practice/1/10101/session',
       start: _start(),
     );
 
@@ -403,7 +420,7 @@ void main() {
   testWidgets('换内容 → 选词页；返回练习 → 首页', (tester) async {
     await _pumpSession(
       tester,
-      location: '/practice/3/food/session',
+      location: '/practice/3/30101/session',
       start: _start(domainId: 3),
     );
     await _finishSayWord(tester);
@@ -415,7 +432,7 @@ void main() {
 
     await _pumpSession(
       tester,
-      location: '/practice/3/food/session',
+      location: '/practice/3/30101/session',
       start: _start(domainId: 3),
     );
     await _finishSayWord(tester);
@@ -433,7 +450,7 @@ void main() {
     final audio = FakeAudio();
     await _pumpSession(
       tester,
-      location: '/practice/1/food/session',
+      location: '/practice/1/10101/session',
       start: _start(),
       audio: audio,
     );
@@ -449,7 +466,7 @@ void main() {
   });
 
   testWidgets('齿轮 → 回选词页（状态保留）', (tester) async {
-    await _pumpSession(tester, location: '/practice/1/food');
+    await _pumpSession(tester, location: '/practice/1/10101');
 
     await tester.tap(find.byKey(const ValueKey('select-word-food_2')));
     await tester.pump();
@@ -472,7 +489,7 @@ void main() {
   });
 
   testWidgets('选内容页改选后开始 → 回合只含所选词', (tester) async {
-    final container = await _pumpSession(tester, location: '/practice/1/food');
+    final container = await _pumpSession(tester, location: '/practice/1/10101');
 
     Set<String> contentKeys() => container
         .read(roundEngineProvider)
@@ -522,7 +539,7 @@ void main() {
   });
 
   testWidgets('教学模式开始 → 示范卡 + 10 题同一词', (tester) async {
-    final container = await _pumpSession(tester, location: '/practice/1/food');
+    final container = await _pumpSession(tester, location: '/practice/1/10101');
 
     await tester.tap(find.byKey(const ValueKey('select-mode-teachEasy')));
     await tester.pump();
@@ -544,7 +561,7 @@ void main() {
     // 泛化只选 1 个词：不合法，回退选词页。
     await _pumpSession(
       tester,
-      location: '/practice/1/food/session',
+      location: '/practice/1/10101/session',
       start: _start(wordIds: const ['food_0']),
     );
     expect(find.text('请选择训练内容'), findsOneWidget);
@@ -552,7 +569,7 @@ void main() {
     // 所选词被停用后类别可用词不足 2：提示词不足。
     await _pumpSession(
       tester,
-      location: '/practice/1/food/session',
+      location: '/practice/1/10101/session',
       start: _start(wordIds: const ['food_0', 'food_1']),
       prefsValues: const {
         'words.disabled': ['food_1', 'food_2', 'food_3'],
@@ -561,7 +578,7 @@ void main() {
     expect(find.text('这个类别暂时没有足够的词'), findsOneWidget);
 
     // 缺 extra：回退选词页。
-    await _pumpSession(tester, location: '/practice/1/food/session');
+    await _pumpSession(tester, location: '/practice/1/10101/session');
     expect(find.text('请选择训练内容'), findsOneWidget);
 
     // 非法领域：回退首页（默认 tab 1）。
@@ -576,13 +593,13 @@ void main() {
     );
   });
 
-  testWidgets('从今日页进入：tooltip 练习 → 首页 → 食物 → 开始 → 完成 10 题', (tester) async {
+  testWidgets('从今日页进入：tooltip 练习 → 首页 → 蔬菜 → 开始 → 完成 10 题', (tester) async {
     final container = await _pumpFromToday(tester);
 
     await tester.tap(find.byTooltip('练习'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('食物'));
+    await tester.tap(find.text('蔬菜'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('select-start')));
@@ -594,5 +611,73 @@ void main() {
 
     expect(find.text('练完啦！'), findsOneWidget);
     expect(find.text('本次 10 题'), findsOneWidget);
+  });
+
+  testWidgets('领域 3 课程 sayWord：顶栏显示课程名与练法', (tester) async {
+    await _pumpSession(
+      tester,
+      location: '/practice/3/30101/session',
+      start: _start(domainId: 3),
+    );
+
+    expect(find.text('食物 · 认一认'), findsOneWidget);
+    expect(find.text('说对了'), findsOneWidget);
+  });
+
+  testWidgets('领域 2 课程 dragDrop：顶栏显示课程名与练法', (tester) async {
+    await _pumpSession(
+      tester,
+      location: '/practice/2/20101/session',
+      start: _start(domainId: 2, wordIds: const ['food_0', 'food_1']),
+    );
+
+    expect(find.text('衣物 · 拖一拖'), findsOneWidget);
+    expect(find.byType(DragTarget<CardInfo>), findsNWidgets(2));
+  });
+
+  testWidgets('缺 extra 回退到课程选内容页', (tester) async {
+    await _pumpSession(tester, location: '/practice/1/10101/session');
+
+    expect(find.text('请选择训练内容'), findsOneWidget);
+    expect(find.byKey(const ValueKey('select-word-food_0')), findsOneWidget);
+  });
+
+  testWidgets('4 词课程切 4 张：下一题 4 张互不重复且正确卡唯一', (tester) async {
+    final container = await _pumpSession(
+      tester,
+      location: '/practice/1/10101/session',
+      start: _start(),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('card-count-4')));
+    await tester.pump();
+
+    final next = container.read(roundEngineProvider).session!.rounds[1];
+    expect(next.questionCards.length, 4);
+    expect(next.questionCards.map((c) => c.label).toSet().length, 4);
+    expect(next.questionCards.where((c) => c.isCorrect).length, 1);
+  });
+
+  testWidgets('课程词条含未知 id 且仅 1 个可解析：词不足', (tester) async {
+    const catalog = CourseCatalog(
+      coursesByDomain: {
+        1: [
+          PracticeCourse(
+            courseId: '10101',
+            domainId: 1,
+            name: '蔬菜',
+            icon: '',
+            wordIds: ['food_0', 'missing_id'],
+          ),
+        ],
+      },
+      words: {},
+    );
+    await _pumpSession(
+      tester,
+      location: '/practice/1/10101',
+      catalogRepository: const FixedCourseCatalogRepository(catalog),
+    );
+    expect(find.text('这个类别暂时没有足够的词'), findsOneWidget);
   });
 }

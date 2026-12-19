@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../content/course_catalog_repository.dart';
+import '../../content/models/practice_course.dart';
 import '../../content/models/training_mode.dart';
 import '../../content/models/word.dart';
 import '../../content/word_bank_repository.dart';
@@ -9,6 +11,7 @@ import '../../core/storage/prefs_service.dart';
 import '../../core/storage/storage_keys.dart';
 import '../training/engine/round_engine.dart';
 import '../training/engine/session_assembler.dart';
+import 'practice_courses.dart';
 import 'practice_domain.dart';
 import 'practice_rounds.dart';
 import 'practice_scaffold.dart';
@@ -71,13 +74,6 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
       .getStringList(StorageKeys.wordsDisabled)
       .toSet();
 
-  static WordCategory? _findCategory(WordBank bank, String categoryId) {
-    for (final category in bank.categories) {
-      if (category.categoryId == categoryId) return category;
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final domain = PracticeDomain.byId(widget.domainId);
@@ -91,7 +87,9 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
       return const SizedBox.shrink();
     }
 
-    final async = ref.watch(wordBankProvider);
+    final bankAsync = ref.watch(wordBankProvider);
+    final catalogAsync =
+        domain.usesCourses ? ref.watch(courseCatalogProvider) : null;
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: _exitToHome),
@@ -105,59 +103,73 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
           ),
         ],
       ),
-      body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => _MessageView(
-          message: '词库加载失败：$e',
-          onBack: _exitToHome,
-        ),
-        data: (rawBank) {
-          final bank = applyDisabled(rawBank, _disabledIds());
-          final category = _findCategory(bank, widget.categoryId);
-          if (category == null ||
-              practiceUsableWords(category).length <
-                  PracticeTemplate.minWords) {
-            return _MessageView(
-              message: '这个类别暂时没有足够的词',
-              onBack: _exitToHome,
-            );
-          }
-          final usableIds = {
-            for (final w in practiceUsableWords(category)) w.wordId,
-          };
-          final selectedIds = [
-            for (final id in start.wordIds)
-              if (usableIds.contains(id)) id,
-          ];
-          final valid = start.domainId == widget.domainId &&
-              start.categoryId == widget.categoryId &&
-              (start.mode == TrainingMode.general
-                  ? selectedIds.length >= 2
-                  : selectedIds.length == 1);
-          if (!valid) {
-            _deferGo('/practice/${domain.id}/${category.categoryId}');
-            return const SizedBox.shrink();
-          }
-          if (!_started) {
-            if (!_startScheduled) {
-              _startScheduled = true;
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) _startSession(category, domain, start);
-              });
-            }
-            return const Center(child: CircularProgressIndicator());
-          }
-          return PracticeScaffold(
-            domain: domain,
-            categoryName: category.name,
-            template: domain.template!,
-            onRestart: () => _startSession(category, domain, start),
-            onBackToSelect: _backToSelect,
-            onBackToHome: _exitToHome,
-            onCardCountChanged: _changeCardCount,
-          );
-        },
-      ),
+      body: _buildBody(domain, start, bankAsync, catalogAsync),
+    );
+  }
+
+  Widget _buildBody(
+    PracticeDomain domain,
+    PracticeStartConfig start,
+    AsyncValue<WordBank> bankAsync,
+    AsyncValue<CourseCatalog>? catalogAsync,
+  ) {
+    if (bankAsync.isLoading || (catalogAsync?.isLoading ?? false)) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final error = bankAsync.error ?? catalogAsync?.error;
+    if (error != null) {
+      return _MessageView(
+        message: '加载失败：$error',
+        onBack: _exitToHome,
+      );
+    }
+    final category = resolvePracticeTopic(
+      domain: domain,
+      topicId: widget.categoryId,
+      bank: bankAsync.requireValue,
+      catalog: catalogAsync?.value,
+      disabledIds: _disabledIds(),
+    );
+    if (category == null ||
+        practiceUsableWords(category).length < PracticeTemplate.minWords) {
+      return _MessageView(
+        message: '这个类别暂时没有足够的词',
+        onBack: _exitToHome,
+      );
+    }
+    final usableIds = {
+      for (final w in practiceUsableWords(category)) w.wordId,
+    };
+    final selectedIds = [
+      for (final id in start.wordIds)
+        if (usableIds.contains(id)) id,
+    ];
+    final valid = start.domainId == widget.domainId &&
+        start.categoryId == widget.categoryId &&
+        (start.mode == TrainingMode.general
+            ? selectedIds.length >= 2
+            : selectedIds.length == 1);
+    if (!valid) {
+      _deferGo('/practice/${domain.id}/${category.categoryId}');
+      return const SizedBox.shrink();
+    }
+    if (!_started) {
+      if (!_startScheduled) {
+        _startScheduled = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _startSession(category, domain, start);
+        });
+      }
+      return const Center(child: CircularProgressIndicator());
+    }
+    return PracticeScaffold(
+      domain: domain,
+      categoryName: category.name,
+      template: domain.template!,
+      onRestart: () => _startSession(category, domain, start),
+      onBackToSelect: _backToSelect,
+      onBackToHome: _exitToHome,
+      onCardCountChanged: _changeCardCount,
     );
   }
 

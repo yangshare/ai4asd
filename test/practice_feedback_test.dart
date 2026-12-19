@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ai4asd/app/router.dart';
+import 'package:ai4asd/content/course_catalog_repository.dart';
 import 'package:ai4asd/content/models/training_mode.dart';
 import 'package:ai4asd/content/models/training_round.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
@@ -26,6 +27,14 @@ import 'package:ai4asd/features/training/widgets/verdict_badge.dart';
 
 import 'support/test_data.dart';
 
+String _topicFor(int domainId) => switch (domainId) {
+      1 => '10101',
+      2 => '20101',
+      3 => '30101',
+      6 => 'food',
+      _ => 'food',
+    };
+
 /// 按模板映射领域并带配置进入会话页，词库用固定 4 词食物类。
 Future<ProviderContainer> _pumpPracticeSession(
   WidgetTester tester,
@@ -38,20 +47,24 @@ Future<ProviderContainer> _pumpPracticeSession(
     'listenTap': 6,
   };
   final domainId = domainByTemplate[templateKey]!;
+  final topic = _topicFor(domainId);
   SharedPreferences.setMockInitialValues({});
   final prefs = PrefsService(await SharedPreferences.getInstance());
   final container = ProviderContainer(overrides: [
     sharedPrefsProvider.overrideWithValue(prefs),
     wordBankRepositoryProvider.overrideWithValue(const FakeWordBankRepository()),
+    courseCatalogRepositoryProvider.overrideWithValue(
+      const FakeCourseCatalogRepository(),
+    ),
     audioServiceProvider.overrideWithValue(SilentAudioService()),
   ]);
   addTearDown(container.dispose);
 
   appRouter.go(
-    '/practice/$domainId/food/session',
+    '/practice/$domainId/$topic/session',
     extra: PracticeStartConfig(
       domainId: domainId,
-      categoryId: 'food',
+      categoryId: topic,
       wordIds: const ['food_0', 'food_1', 'food_2', 'food_3'],
       mode: TrainingMode.general,
       cardCount: 3,
