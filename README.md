@@ -2,7 +2,7 @@
 
 试图用 AI 的方式为自闭症治疗撕开一道口子。
 
-自闭症儿童训练 App（Flutter）——定位为「每日训练助手」：每天告诉家长练什么、让孩子在真实生活里开口、自动记录并展示进步。内容以本地词库（8 类 67 词）为唯一入口，全功能离线可用。
+自闭症儿童训练 App（Flutter）——定位为「每日训练助手」：每天告诉家长练什么、让孩子在真实生活里开口、自动记录并展示进步。内容以本地词库（8 类 67 词，服务每日三项与听觉训练）+ 练习课程目录（认知训练 36 / 逻辑思维 30 / 表达性语言 35 门课程，272 个课程专属词条）为入口，全功能离线可用。
 
 ## 环境要求
 
@@ -31,7 +31,7 @@ $env:ANDROID_HOME = 'E:\android-sdk'
 
 ```powershell
 flutter analyze          # 静态检查（当前 0 issue）
-flutter test             # 单元/Widget 测试（判定/防抖/状态机/出题策略/补练/页面流程）
+flutter test             # 单元/Widget 测试（判定/防抖/状态机/出题策略/练习/页面流程）
 flutter run              # 真机运行（USB 调试）
 mumu.bat                 # 一键连接 MuMu 模拟器并启动热重载会话
 flutter build apk --debug
@@ -47,9 +47,11 @@ lib/
   app/          路由(go_router) / 主题
   core/         storage(键域) / audio(音频实现) / ui(通用组件)
   content/      词库模型（宽松 fromJson）/ WordBankRepository（assets/content/words/）
+                课程目录模型 PracticeCourse/CourseCatalog / CourseCatalogRepository（assets/content/courses/）
   features/
     today/      今日计划：认一认 / 要哪个 / 听指令
-    practice/   练习：7 个领域页签（4 个有内容）× 4 种练法（找一找/拖一拖/认一认/听一听）
+    practice/   练习：7 个领域页签；领域 1/2/3 = 36/30/35 门课程网格（找一找/拖一拖/认一认），
+                领域 6 = 8 类词库类别卡（听一听），4/5/7 空态
     training/   训练引擎：RoundEngine 状态机 + 题型模板注册表
                 ├─ templates/  sayWord / listenTap / tapSelect / dragDrop / sequenceTap
                 └─ engine/     回合状态机/判定/防抖/出题策略
@@ -60,22 +62,35 @@ lib/
 
 ## 业务内容接入（内容来了怎么插）
 
-### 1. 词库（唯一内容源）
+### 1. 词库（每日三项 + 领域 6 听觉训练）
 
 - 词库在 `assets/content/words/*.json`（8 类 67 词），`index.json` 的 `categoryIds` 决定类别顺序。
 - 新增词：在对应类别 JSON 加词条（`wordId` / `name` / `image` / `audio` / `tier`），图卡放 `assets/content/cards/`，词音放 `assets/audio/words/`（命名见 `core/audio/audio_assets.dart`）。
-- 每日三项与练习共用同一词库；停用词在 设置 → 词库管理 调整，练习页按停用后的可用词数实时启用/禁用入口。
+- 每日三项与领域 6 共用同一词库；停用词在 设置 → 词库管理 调整，练习页按停用后的可用词数实时启用/禁用入口（课程里复用到的现有词同样受停用影响）。
 
-### 2. 新题型模板
+### 2. 练习课程目录（领域 1/2/3）
+
+- 课程目录在 `assets/content/courses/`：`index.json`（领域列表）、`1.json`/`2.json`/`3.json`（36/30/35 门课程，字段 `courseId`/`name`/`icon`/`wordIds`）、`words.json`（272 个课程专属新词条）。
+- 唯一数据源是 `tools/course_catalog_data.py`（101 门课程表 + 卡片集 + 新词表）；修改后依次运行：
+  ```powershell
+  python tools/gen_course_catalog.py      # 重新生成 assets/content/courses/*.json
+  python tools/fetch_course_cards.py      # 抓取/兜底课程图卡（幂等，--only/--force）
+  python tools/gen_course_audio.py        # 生成课程词音（幂等，--only/--force）
+  ```
+- 课程专属新词只服务练习，不写入 `assets/content/words/`，不进入今日计划 / 进步页词表 / 词库管理；课程图标取本课程某张卡片图（ARASAAC 免费图卡、emoji 渲染或项目自绘）。
+- 课程解析：`lib/features/practice/practice_courses.dart` 的 `resolvePracticeCourse` / `resolvePracticeTopic` 把课程适配成 `WordCategory`，复用现有回合生成与引擎。
+
+### 3. 新题型模板
 
 实现 `RoundTemplate`（`lib/features/training/engine/round_callbacks.dart`），在 `template_registry.dart` 注册即可；练习入口只需在 `features/practice/practice_template.dart` 增加枚举项并在 `practice_rounds.dart` 生成对应回合；领域→练法的映射在 `features/practice/practice_domain.dart`。
 
-### 3. 音频素材
+### 4. 音频素材
 
 放入 `assets/audio/`（命名见 `core/audio/audio_assets.dart`）；`main.dart` 已注入 `AudioplayersService`（资源缺失时静默降级，单测使用 `SilentAudioService`）。题面图片放 `assets/content/cards/`，回合数据 `url` 字段填相对路径即可。
 
 ## 素材来源与口径（重要）
 
 - 词库图卡与词音由 `tools/fetch_word_cards.dart` / `tools/gen_tts_audio.py` 生成，全部本地打包、离线可用。
+- 课程图卡与词音由 `tools/fetch_course_cards.py` / `tools/gen_course_audio.py` 生成：约 230 张取自 ARASAAC（CC BY-NC-SA 4.0），其余为系统 emoji 渲染或项目自绘；署名见 `assets/content/cards/ATTRIBUTION.md`。
 - 缺图走占位卡面（`core/ui/placeholder_image.dart`），缺音静默降级，不阻塞训练。
-- 旧版 160 课课程墙、课程目录与远端内容仓库已移除；内容演进以词库为唯一入口。
+- 旧版 160 课课程墙与远端内容仓库已移除；练习三领域现由课程目录网格驱动（竞品课程 ID/数量对齐，图标与卡片为自有/开源素材）。
