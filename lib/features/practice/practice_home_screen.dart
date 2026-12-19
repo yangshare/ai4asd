@@ -392,13 +392,15 @@ class _DomainTabs extends StatelessWidget {
         children: [
           for (final domain in PracticeDomain.values)
             Expanded(
-              child: InkWell(
-                key: ValueKey('practice-domain-tab-${domain.id}'),
-                onTap: () => onSelect(domain.id),
-                child: Ink(
-                  color: domain.id == selectedId
-                      ? const Color(0xFFFFE7B8)
-                      : Colors.transparent,
+              // Material 在各页签自身层：选中底色与水波画在页签层，
+              // 不被外层 Container 的不透明底色盖住。
+              child: Material(
+                color: domain.id == selectedId
+                    ? const Color(0xFFFFE7B8)
+                    : Colors.transparent,
+                child: InkWell(
+                  key: ValueKey('practice-domain-tab-${domain.id}'),
+                  onTap: () => onSelect(domain.id),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

@@ -90,6 +90,16 @@ Finder _nameText(String text) => find.descendant(
       matching: find.text(text),
     );
 
+/// 页签自身的 Material（最近祖先）：选中底色画在这一层。
+Material _tabMaterial(WidgetTester tester, int id) => tester.widget<Material>(
+      find
+          .ancestor(
+            of: find.byKey(ValueKey('practice-domain-tab-$id')),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+
 void main() {
   testWidgets('默认 1 认知训练：7 个页签 + 8 类类别卡', (tester) async {
     _wideViewport(tester);
@@ -123,11 +133,17 @@ void main() {
     _wideViewport(tester);
     await _pumpHome(tester);
 
+    // 默认选中 1：页签自身 Material 高亮色 0xFFFFE7B8，未选为透明。
+    expect(_tabMaterial(tester, 1).color, const Color(0xFFFFE7B8));
+    expect(_tabMaterial(tester, 2).color, Colors.transparent);
+
     await tester.tap(find.byKey(const ValueKey('practice-domain-tab-2')));
     await tester.pump();
     expect(_numberText('2'), findsOneWidget);
     expect(_nameText('逻'), findsOneWidget);
     expect(find.text('食物'), findsOneWidget);
+    expect(_tabMaterial(tester, 2).color, const Color(0xFFFFE7B8));
+    expect(_tabMaterial(tester, 1).color, Colors.transparent);
 
     await tester.tap(find.byKey(const ValueKey('practice-domain-tab-4')));
     await tester.pump();
@@ -135,11 +151,15 @@ void main() {
     expect(find.text('内容准备中'), findsOneWidget);
     expect(find.text('这一类的词卡和词音还在准备中'), findsOneWidget);
     expect(find.text('食物'), findsNothing);
+    expect(_tabMaterial(tester, 4).color, const Color(0xFFFFE7B8));
+    expect(_tabMaterial(tester, 2).color, Colors.transparent);
 
     await tester.tap(find.byKey(const ValueKey('practice-domain-tab-6')));
     await tester.pump();
     expect(find.text('内容准备中'), findsNothing);
     expect(find.text('食物'), findsOneWidget);
+    expect(_tabMaterial(tester, 6).color, const Color(0xFFFFE7B8));
+    expect(_tabMaterial(tester, 4).color, Colors.transparent);
   });
 
   testWidgets('?domain=6 初始选中听觉训练', (tester) async {
