@@ -412,6 +412,29 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
       }
     });
+    testWidgets('矮视口下提示卡与选项卡之间仍留固定间隙（不贴边）', (tester) async {
+      // 复现 1282×761 窗口（逻辑约 970×576，扣掉顶栏后模板区约 970×408）：
+      // 两区各占满 180 高时提示卡底边与选项卡顶边零距离贴在一起。
+      _useViewSize(tester, const Size(970, 408));
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicMatchTemplate(),
+        RoundTemplateArgs(round: _matchRound(), engine: engine, toast: (_) {}),
+      );
+      expect(tester.takeException(), isNull);
+      final promptRect =
+          tester.getRect(find.byKey(const ValueKey('logic-prompt-card')));
+      for (final label in ['手套', '帽子', '袜子']) {
+        final r = tester.getRect(find.byKey(ValueKey('logic-option-$label')));
+        expect(
+          r.top - promptRect.bottom,
+          greaterThanOrEqualTo(24 - 0.01),
+          reason: '提示卡与选项卡之间应至少留 24 逻辑像素间隙',
+        );
+      }
+    });
+
     testWidgets('拖拽提示卡 feedback 包 Material：文字不落入默认红色双下划线样式', (tester) async {
       final engine = _FakeEngine();
       await _pumpTemplate(

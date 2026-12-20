@@ -32,6 +32,10 @@ const double _promptCardSize = 200;
 const double _optionCardWidth = 174;
 const double _optionCardHeight = 180;
 
+/// 提示卡区与选项卡区之间的固定间隙：两区均为 Expanded，矮视口下各自
+/// 被卡片占满，若不预留间隙会零距离贴在一起（约 970×576 逻辑视口即如此）。
+const double _sectionGap = 24;
+
 class _LogicMatchView extends StatefulWidget {
   const _LogicMatchView({required this.args});
 
@@ -134,6 +138,8 @@ class _LogicMatchViewState extends State<_LogicMatchView>
                     },
                   ),
           ),
+          // 预留固定间隙，保证矮视口下提示卡与选项卡不贴边。
+          const SizedBox(height: _sectionGap),
           // 选项卡（点选 / 拖放落点）。卡片之间留出一张卡宽的空隙，
           // 避免把卡丢在两卡中间靠正确项一侧也能命中；FittedBox 让 2/3/4 张
           // 单行整体缩放适配。
