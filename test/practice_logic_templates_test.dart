@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ai4asd/content/course_catalog_repository.dart';
 import 'package:ai4asd/content/models/card_info.dart';
 import 'package:ai4asd/content/models/training_round.dart';
 import 'package:ai4asd/core/ui/placeholder_image.dart';
 import 'package:ai4asd/features/training/engine/answer_payload.dart';
 import 'package:ai4asd/features/training/engine/judging.dart';
 import 'package:ai4asd/features/training/engine/round_callbacks.dart';
+import 'package:ai4asd/features/training/engine/template_registry.dart';
 import 'package:ai4asd/features/training/templates/logic_classify/logic_classify_template.dart';
 import 'package:ai4asd/features/training/templates/logic_choice/logic_choice_template.dart';
 import 'package:ai4asd/features/training/templates/logic_match/logic_match_template.dart';
@@ -388,6 +390,34 @@ void main() {
         }
         await tester.pumpWidget(const SizedBox.shrink());
       }
+    });
+    testWidgets('拖拽提示卡 feedback 包 Material：文字不落入默认红色双下划线样式', (tester) async {
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicMatchTemplate(),
+        RoundTemplateArgs(round: _matchRound(), engine: engine, toast: (_) {}),
+      );
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(const ValueKey('logic-prompt-card'))),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await gesture.moveBy(const Offset(40, 40));
+      await tester.pump();
+
+      final feedbackTextWithoutMaterial = find.byElementPredicate((element) {
+        final widget = element.widget;
+        if (widget is! Text || widget.data != '手套') return false;
+        return element.findAncestorWidgetOfExactType<Material>() == null;
+      });
+      expect(
+        feedbackTextWithoutMaterial,
+        findsNothing,
+        reason: 'Draggable feedback 的文案需有 Material 祖先，避免默认红色双下划线',
+      );
+
+      await gesture.up();
+      await tester.pump();
     });
   });
 
@@ -1375,6 +1405,126 @@ void main() {
         }
         expect(find.byKey(const ValueKey('logic-memory-remaining-苹果')),
             findsNothing);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+  });
+
+  group('真实逻辑数据回归', () {
+    testWidgets('20108 找规律：全部 10 回合可渲染（重复 label 不抛 Duplicate keys）', (tester) async {
+      final catalog = (await tester.runAsync(
+        () => const AssetCourseCatalogRepository().load(),
+      ))!;
+      final rounds = catalog.logicRoundsOf('20108');
+      expect(rounds, hasLength(10));
+      for (final round in rounds) {
+        final engine = _FakeEngine();
+        await _pumpTemplate(
+          tester,
+          const LogicChoiceTemplate(),
+          RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+        );
+        expect(tester.takeException(), isNull,
+            reason: '${round.contentKey} 不应有重复 key 或渲染异常');
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+
+    testWidgets('20116 找不同：全部 10 回合可渲染，重复 label 选项 key 唯一且 ✗ 只锚定被点卡',
+        (tester) async {
+      final catalog = (await tester.runAsync(
+        () => const AssetCourseCatalogRepository().load(),
+      ))!;
+      final rounds = catalog.logicRoundsOf('20116');
+      expect(rounds, hasLength(10));
+      for (final round in rounds) {
+        await _pumpTemplate(
+          tester,
+          const LogicChoiceTemplate(),
+          RoundTemplateArgs(round: round, engine: _FakeEngine(), toast: (_) {}),
+        );
+        expect(tester.takeException(), isNull,
+            reason: '${round.contentKey} 不应有重复 key 或渲染异常');
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+
+      final round = rounds.firstWhere((r) => r.contentKey == '20116-01');
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicChoiceTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+      // 20116-01 questionCards：0 大象(正确，唯一 label) / 1,2,3 红色（重复 label）。
+      expect(find.byKey(const ValueKey('logic-option-大象')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-option-1-红色')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-option-2-红色')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-option-3-红色')), findsOneWidget);
+      expect(find.byType(VerdictBadge), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('logic-option-2-红色')));
+      expect(engine.answers, hasLength(1));
+      final tap = engine.answers.single as TapAnswer;
+      expect(tap.card.label, '红色');
+      expect(tap.card.isCorrect, isFalse);
+
+      await _pumpTemplate(
+        tester,
+        const LogicChoiceTemplate(),
+        RoundTemplateArgs(
+          round: round,
+          engine: engine,
+          toast: (_) {},
+          verdict: VerdictKind.incorrect,
+        ),
+      );
+      expect(find.byType(VerdictBadge), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('logic-option-2-红色')),
+          matching: find.byType(VerdictBadge),
+        ),
+        findsOneWidget,
+      );
+      for (final key in [
+        'logic-option-大象',
+        'logic-option-1-红色',
+        'logic-option-3-红色',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey(key)),
+            matching: find.byType(VerdictBadge),
+          ),
+          findsNothing,
+          reason: '$key 不叠加 ✗',
+        );
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('其余 28 门逻辑课首题均可渲染且无异常', (tester) async {
+      final catalog = (await tester.runAsync(
+        () => const AssetCourseCatalogRepository().load(),
+      ))!;
+      final registry = RoundTemplateRegistry.withDefaults();
+      final courses = catalog
+          .ofDomain(2)
+          .where((c) => c.courseId != '20108' && c.courseId != '20116')
+          .toList();
+      expect(courses, hasLength(28));
+      for (final course in courses) {
+        final rounds = catalog.logicRoundsOf(course.courseId);
+        expect(rounds, isNotEmpty, reason: course.courseId);
+        final round = rounds.first;
+        final template = registry.byKey(round.templateKey)!;
+        await _pumpTemplate(
+          tester,
+          template,
+          RoundTemplateArgs(round: round, engine: _FakeEngine(), toast: (_) {}),
+        );
+        expect(tester.takeException(), isNull,
+            reason: '${course.courseId} ${round.contentKey} 不应有渲染异常');
         await tester.pumpWidget(const SizedBox.shrink());
       }
     });

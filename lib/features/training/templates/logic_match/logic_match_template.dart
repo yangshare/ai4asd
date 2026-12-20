@@ -101,7 +101,10 @@ class _LogicMatchViewState extends State<_LogicMatchView>
                       child: Draggable<CardInfo>(
                         key: const ValueKey('logic-prompt-card'),
                         data: prompt,
-                        feedback: _PromptCard(card: prompt, elevated: true),
+                        feedback: Material(
+                          color: Colors.transparent,
+                          child: _PromptCard(card: prompt, elevated: true),
+                        ),
                         childWhenDragging: Opacity(
                           opacity: 0.35,
                           child: _PromptCard(card: prompt),

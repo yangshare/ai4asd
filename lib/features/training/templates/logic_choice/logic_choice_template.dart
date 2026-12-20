@@ -111,8 +111,8 @@ class _LogicChoiceViewState extends State<_LogicChoiceView>
                   runSpacing: 16,
                   alignment: WrapAlignment.center,
                   children: [
-                    for (final card in round.questionCards)
-                      _buildOption(card, verdict),
+                    for (var i = 0; i < round.questionCards.length; i++)
+                      _buildOption(round.questionCards, i, verdict),
                   ],
                 ),
               ),
@@ -121,6 +121,14 @@ class _LogicChoiceViewState extends State<_LogicChoiceView>
         ],
       ),
     );
+  }
+
+  /// 同层卡片的 key 后缀：label 唯一时保持 `logic-option-<label>` 旧语义，
+  /// 重复 label（如 20108 找规律提示卡 / 20116 找不同三张同图）加下标保证唯一。
+  String _cardKeySuffix(List<CardInfo> cards, int index) {
+    final label = cards[index].label;
+    final duplicated = cards.where((c) => c.label == label).length > 1;
+    return duplicated ? '$index-$label' : label;
   }
 
   Widget _buildPrompt(TrainingRound round) {
@@ -141,11 +149,11 @@ class _LogicChoiceViewState extends State<_LogicChoiceView>
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        for (final card in cards)
+        for (var i = 0; i < cards.length; i++)
           CardImage(
-            key: ValueKey('logic-prompt-${card.label}'),
-            url: card.url,
-            label: card.label,
+            key: ValueKey('logic-prompt-${_cardKeySuffix(cards, i)}'),
+            url: cards[i].url,
+            label: cards[i].label,
             size: 120,
           ),
         if (style == 'pattern') const _PatternPlaceholder(),
@@ -153,18 +161,20 @@ class _LogicChoiceViewState extends State<_LogicChoiceView>
     );
   }
 
-  Widget _buildOption(CardInfo card, VerdictKind? verdict) {
+  Widget _buildOption(List<CardInfo> cards, int index, VerdictKind? verdict) {
+    final card = cards[index];
+    final keySuffix = _cardKeySuffix(cards, index);
     final highlighted = widget.args.hintVisible && card.isCorrect;
-    final badge =
-        verdict != null && card.label == _picked?.label ? verdict : null;
+    // 以实例身份锚定被点卡：重复 label 时不会同时叠到多张卡上。
+    final badge = verdict != null && identical(card, _picked) ? verdict : null;
     return GestureDetector(
-      key: ValueKey('logic-option-${card.label}'),
+      key: ValueKey('logic-option-$keySuffix'),
       onTap: () => _pick(card),
       child: Stack(
         children: [
           _OptionCard(
             key: highlighted
-                ? ValueKey('logic-option-hint-${card.label}')
+                ? ValueKey('logic-option-hint-$keySuffix')
                 : null,
             card: card,
             highlighted: highlighted,
