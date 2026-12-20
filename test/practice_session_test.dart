@@ -8,6 +8,7 @@ import 'package:ai4asd/content/course_catalog_repository.dart';
 import 'package:ai4asd/content/models/card_info.dart';
 import 'package:ai4asd/content/models/practice_course.dart';
 import 'package:ai4asd/content/models/training_mode.dart';
+import 'package:ai4asd/content/models/training_round.dart';
 import 'package:ai4asd/content/models/word.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';
@@ -656,6 +657,58 @@ void main() {
     expect(next.questionCards.length, 4);
     expect(next.questionCards.map((c) => c.label).toSet().length, 4);
     expect(next.questionCards.where((c) => c.isCorrect).length, 1);
+  });
+
+  testWidgets('领域 2 逻辑课程：无 extra 直达会话、无模式前缀、结算无换内容', (tester) async {
+    final catalog = CourseCatalog(
+      coursesByDomain: const {
+        2: [
+          PracticeCourse(
+            courseId: '20117',
+            domainId: 2,
+            name: '找不一类',
+            icon: 'assets/content/cards/fruit_0.png',
+            wordIds: [],
+            template: 'logicChoice',
+          ),
+        ],
+      },
+      words: const {},
+      logicRounds: {
+        '20117': [
+          for (var i = 1; i <= 2; i++)
+            TrainingRound.fromJson({
+              'templateKey': 'logicChoice',
+              'contentKey': '20117-0$i',
+              'questionString': '哪个不是水果？',
+              'questionAudio': 'assets/audio/courses/logic_x.mp3',
+              'questionCards': [
+                {'label': '苹果', 'url': 'a.png', 'isCorrect': true},
+                {'label': '汽车', 'url': 'b.png'},
+                {'label': '香蕉', 'url': 'c.png'},
+              ],
+            }),
+        ],
+      },
+    );
+    final container = await _pumpSession(
+      tester,
+      location: '/practice/2/20117/session',
+      catalogRepository: FixedCourseCatalogRepository(catalog),
+    );
+
+    expect(find.text('找不一类 · 选一选'), findsOneWidget);
+    expect(find.text('哪个不是水果？'), findsOneWidget);
+    expect(find.textContaining('泛化：'), findsNothing);
+    expect(find.text('第 1/2 题'), findsOneWidget);
+    expect(find.byKey(const ValueKey('card-count-2')), findsNothing);
+
+    await _finishChoiceRounds(tester, container, 2);
+
+    expect(find.text('练完啦！'), findsOneWidget);
+    expect(find.text('再练一次'), findsOneWidget);
+    expect(find.text('换内容'), findsNothing);
+    expect(find.text('返回练习'), findsOneWidget);
   });
 
   testWidgets('课程词条含未知 id 且仅 1 个可解析：词不足', (tester) async {

@@ -14,6 +14,7 @@ import '../training/engine/round_engine_state.dart';
 import '../training/engine/template_registry.dart';
 import '../training/templates/say_word/say_word_template.dart';
 import 'practice_domain.dart';
+import 'practice_method.dart';
 import 'practice_template.dart';
 
 /// 练习专用训练壳（规格 §5.4 / §7）：顶栏（领域/题干/进度/卡片数切换）+
@@ -26,20 +27,24 @@ class PracticeScaffold extends ConsumerStatefulWidget {
     super.key,
     required this.domain,
     required this.categoryName,
-    required this.template,
+    required this.method,
     required this.onRestart,
     required this.onBackToSelect,
     required this.onBackToHome,
     required this.onCardCountChanged,
+    this.showChangeContent = true,
   });
 
   final PracticeDomain domain;
   final String categoryName;
-  final PracticeTemplate template;
+  final PracticeMethod method;
   final VoidCallback onRestart;
   final VoidCallback onBackToSelect;
   final VoidCallback onBackToHome;
   final ValueChanged<int> onCardCountChanged;
+
+  /// 结算页是否显示「换内容」按钮（逻辑课无选内容页，传 false）。
+  final bool showChangeContent;
 
   /// 教学(初) 示范卡停留时长。
   static const Duration teachCardDuration = Duration(milliseconds: 1500);
@@ -53,7 +58,7 @@ class _PracticeScaffoldState extends ConsumerState<PracticeScaffold> {
   Widget build(BuildContext context) {
     final engine = ref.watch(roundEngineProvider.notifier);
     final state = ref.watch(roundEngineProvider);
-    final template = widget.template;
+    final method = widget.method;
 
     switch (state.phase) {
       case RoundPhase.sessionLoading:
@@ -91,14 +96,13 @@ class _PracticeScaffoldState extends ConsumerState<PracticeScaffold> {
                     .byKey(round.templateKey)
                     ?.build(context, args) ??
                 const Center(child: Text('未知题型'));
-        final teachActive = state.session?.mode == TrainingMode.teachEasy &&
-            (template == PracticeTemplate.tapSelect ||
-                template == PracticeTemplate.listenTap);
+        final teachActive =
+            state.session?.mode == TrainingMode.teachEasy && method.teachCard;
         return Column(
           children: [
             _TopBar(
               categoryName: widget.categoryName,
-              template: template,
+              method: method,
               state: state,
               round: round,
               onCardCountChanged: widget.onCardCountChanged,
@@ -120,6 +124,7 @@ class _PracticeScaffoldState extends ConsumerState<PracticeScaffold> {
           onRestart: widget.onRestart,
           onBackToSelect: widget.onBackToSelect,
           onBackToHome: widget.onBackToHome,
+          showChangeContent: widget.showChangeContent,
         );
     }
   }
@@ -147,14 +152,14 @@ class _PracticeScaffoldState extends ConsumerState<PracticeScaffold> {
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.categoryName,
-    required this.template,
+    required this.method,
     required this.state,
     required this.round,
     required this.onCardCountChanged,
   });
 
   final String categoryName;
-  final PracticeTemplate template;
+  final PracticeMethod method;
   final RoundEngineState state;
   final TrainingRound round;
   final ValueChanged<int> onCardCountChanged;
@@ -167,13 +172,11 @@ class _TopBar extends StatelessWidget {
       TrainingMode.teachEasy || TrainingMode.teachHard => '教学',
       null => '',
     };
-    final question = switch (template) {
-      PracticeTemplate.tapSelect || PracticeTemplate.dragDrop =>
-        round.questionString,
-      PracticeTemplate.listenTap => '听一听，点一点',
-      PracticeTemplate.sayWord => round.questionString,
-    };
-    final center = question.isEmpty ? '' : '$modeLabel：$question';
+    final question =
+        method.listenPrompt ? '听一听，点一点' : round.questionString;
+    final center = question.isEmpty
+        ? ''
+        : (method.modePrefix ? '$modeLabel：$question' : question);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       color: const Color(0xFFF6E7C8),
@@ -181,7 +184,7 @@ class _TopBar extends StatelessWidget {
         children: [
           Flexible(
             child: Text(
-              '$categoryName · ${template.title}',
+              '$categoryName · ${method.title}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 16, color: Color(0xFF8D6E63)),
@@ -213,7 +216,7 @@ class _TopBar extends StatelessWidget {
                   color: Color(0xFF8D6E63),
                 ),
               ),
-              if (template.supportsCardCount) ...[
+              if (method.supportsCardCount) ...[
                 const SizedBox(width: 8),
                 _CardCountSelector(
                   current: state.cardCount,
@@ -363,6 +366,7 @@ class _PracticeFinished extends StatelessWidget {
     required this.onRestart,
     required this.onBackToSelect,
     required this.onBackToHome,
+    required this.showChangeContent,
   });
 
   final int totalRounds;
@@ -370,6 +374,7 @@ class _PracticeFinished extends StatelessWidget {
   final VoidCallback onRestart;
   final VoidCallback onBackToSelect;
   final VoidCallback onBackToHome;
+  final bool showChangeContent;
 
   @override
   Widget build(BuildContext context) {
@@ -400,10 +405,11 @@ class _PracticeFinished extends StatelessWidget {
                 onPressed: onRestart,
                 child: const Text('再练一次', style: TextStyle(fontSize: 18)),
               ),
-              OutlinedButton(
-                onPressed: onBackToSelect,
-                child: const Text('换内容'),
-              ),
+              if (showChangeContent)
+                OutlinedButton(
+                  onPressed: onBackToSelect,
+                  child: const Text('换内容'),
+                ),
               OutlinedButton(
                 onPressed: onBackToHome,
                 child: const Text('返回练习'),

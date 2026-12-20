@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../content/course_catalog_repository.dart';
 import '../../content/models/practice_course.dart';
 import '../../content/models/training_mode.dart';
+import '../../content/models/training_round.dart';
 import '../../content/models/word.dart';
 import '../../content/word_bank_repository.dart';
 import '../../core/storage/prefs_service.dart';
@@ -13,6 +14,9 @@ import '../training/engine/round_engine.dart';
 import '../training/engine/session_assembler.dart';
 import 'practice_courses.dart';
 import 'practice_domain.dart';
+import 'practice_logic_rounds.dart';
+import 'practice_logic_template.dart';
+import 'practice_method.dart';
 import 'practice_rounds.dart';
 import 'practice_scaffold.dart';
 import 'practice_select_screen.dart';
@@ -81,8 +85,8 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
       _deferGo('/practice');
       return const SizedBox.shrink();
     }
-    final start = widget.start;
-    if (start == null) {
+    final isLogic = domain == PracticeDomain.logic;
+    if (!isLogic && widget.start == null) {
       _deferGo('/practice/${widget.domainId}/${widget.categoryId}');
       return const SizedBox.shrink();
     }
@@ -103,13 +107,13 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
           ),
         ],
       ),
-      body: _buildBody(domain, start, bankAsync, catalogAsync),
+      body: _buildBody(domain, widget.start, bankAsync, catalogAsync),
     );
   }
 
   Widget _buildBody(
     PracticeDomain domain,
-    PracticeStartConfig start,
+    PracticeStartConfig? start,
     AsyncValue<WordBank> bankAsync,
     AsyncValue<CourseCatalog>? catalogAsync,
   ) {
@@ -122,6 +126,42 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
         message: '加载失败：$error',
         onBack: _exitToHome,
       );
+    }
+    final logicCourse = domain == PracticeDomain.logic
+        ? catalogAsync?.value?.findCourse(2, widget.categoryId)
+        : null;
+    if (logicCourse != null && logicCourse.template.isNotEmpty) {
+      final catalog = catalogAsync!.requireValue;
+      final logicTemplate = LogicTemplate.byId(logicCourse.template);
+      final rounds = catalog.logicRoundsOf(logicCourse.courseId);
+      if (logicTemplate == null || rounds.isEmpty) {
+        return _MessageView(message: '内容准备中', onBack: _exitToHome);
+      }
+      if (!_started) {
+        if (!_startScheduled) {
+          _startScheduled = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _startLogicSession(logicCourse, rounds);
+          });
+        }
+        return const Center(child: CircularProgressIndicator());
+      }
+      return PracticeScaffold(
+        domain: domain,
+        categoryName: logicCourse.name,
+        method: PracticeMethod.fromLogic(logicTemplate),
+        showChangeContent: false,
+        onRestart: () => _startLogicSession(logicCourse, rounds),
+        onBackToSelect: _exitToHome,
+        onBackToHome: _exitToHome,
+        onCardCountChanged: _changeCardCount,
+      );
+    }
+    final startConfig = start;
+    if (startConfig == null) {
+      // 逻辑域但课程不是逻辑课（旧数据 / 缺 template）且无 start：沿用旧回退。
+      _deferGo('/practice/${widget.domainId}/${widget.categoryId}');
+      return const SizedBox.shrink();
     }
     final category = resolvePracticeTopic(
       domain: domain,
@@ -141,12 +181,12 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
       for (final w in practiceUsableWords(category)) w.wordId,
     };
     final selectedIds = [
-      for (final id in start.wordIds)
+      for (final id in startConfig.wordIds)
         if (usableIds.contains(id)) id,
     ];
-    final valid = start.domainId == widget.domainId &&
-        start.categoryId == widget.categoryId &&
-        (start.mode == TrainingMode.general
+    final valid = startConfig.domainId == widget.domainId &&
+        startConfig.categoryId == widget.categoryId &&
+        (startConfig.mode == TrainingMode.general
             ? selectedIds.length >= 2
             : selectedIds.length == 1);
     if (!valid) {
@@ -157,7 +197,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
       if (!_startScheduled) {
         _startScheduled = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _startSession(category, domain, start);
+          if (mounted) _startSession(category, domain, startConfig);
         });
       }
       return const Center(child: CircularProgressIndicator());
@@ -165,12 +205,32 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
     return PracticeScaffold(
       domain: domain,
       categoryName: category.name,
-      template: domain.template!,
-      onRestart: () => _startSession(category, domain, start),
+      method: PracticeMethod.fromTemplate(domain.template!),
+      onRestart: () => _startSession(category, domain, startConfig),
       onBackToSelect: _backToSelect,
       onBackToHome: _exitToHome,
       onCardCountChanged: _changeCardCount,
     );
+  }
+
+  void _startLogicSession(PracticeCourse course, List<TrainingRound> rounds) {
+    if (!mounted) return;
+    final pool = buildLogicRounds(courseId: course.courseId, rounds: rounds);
+    final config = logicTrainingConfig(
+      courseId: course.courseId,
+      rounds: rounds,
+      cardCount: _cardCount,
+    );
+    _startScheduled = false;
+    _started = true;
+    _sessionEngine.start(
+      pool: pool,
+      config: config,
+      settingSaved: true,
+      lightFeedback: true,
+      toast: _toast,
+    );
+    setState(() {});
   }
 
   void _startSession(
