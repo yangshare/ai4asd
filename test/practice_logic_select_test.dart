@@ -119,6 +119,17 @@ Finder _pill(String id) => find.byKey(ValueKey('logic-content-$id'));
 
 Finder _check(String id) => find.byKey(ValueKey('logic-content-check-$id'));
 
+Future<void> _dragPlace(WidgetTester tester, String item, String zone) async {
+  final gesture = await tester.startGesture(
+      tester.getCenter(find.byKey(ValueKey('logic-place-item-$item'))));
+  await tester.pump(const Duration(milliseconds: 100));
+  await gesture.moveTo(
+      tester.getCenter(find.byKey(ValueKey('logic-place-zone-$zone'))));
+  await tester.pump();
+  await gesture.up();
+  await tester.pump();
+}
+
 void main() {
   testWidgets('进入选择页：标题 + 胶囊 + 默认无选中', (tester) async {
     await _pump(
@@ -405,6 +416,50 @@ void main() {
       engine.session!.rounds.map((r) => r.contentKey).toSet(),
       {for (var i = 1; i <= 10; i++) '20119-${i.toString().padLeft(2, '0')}'},
     );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('真实目录：选左右 → 拖错停留计错，拖对进入第 2/10 题', (tester) async {
+    final catalog = (await tester.runAsync(
+      () => const AssetCourseCatalogRepository().load(),
+    ))!;
+    final container = await _pump(
+      tester,
+      location: '/practice/2/20119/session?content=20119-c2',
+      catalogRepository: FixedCourseCatalogRepository(catalog),
+    );
+    expect(find.text('方位 · 放一放'), findsOneWidget);
+    expect(find.text('第 1/10 题'), findsOneWidget);
+
+    final firstRound = container.read(roundEngineProvider).currentRound!;
+    final item = firstRound.questionCards.single.label;
+    final correct = firstRound.answerString!;
+    final wrong = firstRound.destCards
+        .map((d) => d.label)
+        .firstWhere((l) => l != correct);
+    expect(find.text(firstRound.questionString), findsOneWidget);
+    expect(find.byKey(ValueKey('logic-place-item-$item')), findsOneWidget);
+
+    // 拖错：停留第 1 题并计 1 次错误。
+    await _dragPlace(tester, item, wrong);
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.text('第 1/10 题'), findsOneWidget);
+    expect(container.read(roundEngineProvider).totalMistakes, 1);
+
+    // 答错反馈 700ms + 2 秒防抖窗口（AnswerGuard 用真实时钟，pump 只推进
+    // 假计时器；这里用 runAsync 真等 2.1 秒才越过防抖窗口）。
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 2100)),
+    );
+
+    // 拖对：900ms 后进入第 2/10 题（新回合题干与题号更新）。
+    await _dragPlace(tester, item, correct);
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(find.text('第 2/10 题'), findsOneWidget);
+    final secondRound = container.read(roundEngineProvider).currentRound!;
+    expect(secondRound.contentKey, isNot(firstRound.contentKey));
+    expect(find.text(secondRound.questionString), findsOneWidget);
+    expect(find.text(firstRound.questionString), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

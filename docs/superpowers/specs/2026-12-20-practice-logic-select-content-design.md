@@ -3,6 +3,7 @@
 - 日期：2026-12-20
 - 状态：已评审（用户确认按竞品结构对齐）
 - 取代：`docs/superpowers/specs/2026-12-19-practice-logic-courses-design.md` 中「领域 2 不做『选训练内容』页」「领域 2 课程卡点击直接进会话」「20108 仅 3 种规律 / 20119 8 个场景与题目」的口径；其余（题型模板、判定、无记录约定）沿用；引擎仅新增 `TrainingConfig.allowSingleContent` 以支持单题子内容。
+- 部分被取代（2026-12-20）：`docs/superpowers/specs/2026-12-20-practice-logic-fangwei-place-design.md` 将 20119 方位从 logicChoice 4 组 × 2 题改为 logicPlace 拖拽落点 4 组 × 10 题；选择页/子内容流程与其余课程口径沿用本规格。
 - 竞品依据：模拟器 `127.0.0.1:7555` 里 `com.aidekids.mm` 当前版本逻辑思维 30 门课程逐门实测（2026-12-20），关键截图存于 `build/recon/`（不入库）。
 
 ## 1. 背景与目标

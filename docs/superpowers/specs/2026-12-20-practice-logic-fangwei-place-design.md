@@ -203,7 +203,7 @@
 
 ## 8. 模型与页面集成
 
-- `lib/features/practice/practice_logic_template.dart`：枚举加 `place('logicPlace', '放一放', '把物品拖到对应的位置', Icons.pan_tool_alt)`。`supportsCardCount` 仍仅 `match`。
+- `lib/features/practice/practice_logic_template.dart`：枚举加 `place('logicPlace', '放一放', '把物品拖到指定的位置', Icons.pan_tool_alt)`。`supportsCardCount` 仍仅 `match`。
 - `lib/features/training/engine/template_registry.dart`：`withDefaults()` 注册 `LogicPlaceTemplate()`。
 - `PracticeMethod.fromLogic` 沿用（`title=放一放`、`supportsCardCount=false`、`modePrefix=false`、`teachCard=false`、`listenPrompt=false`）。
 - 选择页 / 会话 / 路由 / 首页 / 引擎 / judging 代码不改；`PracticeSessionScreen` 走现有逻辑分支：`20119` 有 `contents` → 选页 → 会话 `?content=<cid>` 过滤 10 题。
@@ -246,15 +246,16 @@
    - `领域 2 逻辑题池格式` 新增 `logicPlace` 分支：1 参照物 + 1 物品 + 2 落点区（含 zone），`answerString` 在落点 label 中，图卡/语音可加载。
    - 20119 专项：`contents` 4 项依次前后/左右/上下/里外，各 10 个 `roundKey`（01–10 / 11–20 / 21–30 / 31–40）；40 题全为 `logicPlace`；逐组断言 layout、参照物 label、物品顺序、方位交替、题干 `把<物品>放到<参照物><方位>`、`answerString`；每组两方位各 5 题；40 条题干互不相同；40 条 `questionAudio` 文件存在。
 5. **选择页/会话**（`test/practice_logic_select_test.dart`）：
-   - 真实目录测试更新：选 `前后` 开始 → 顶栏 `方位 · 放一放`、题干 `把小狗放到房子前面`、`第 1/10 题`；会话回合集合 = `20119-01..10`。
-   - 新增/扩展端到端（真实目录）：选 `左右` → 会话 `?content=20119-c2` → 拖「球」到「左边」正确 → 900ms 后进入 `第 2/10 题`（题干 `把小猫放到桌子右边`）、物品重置回起点；拖错落点 → 留在第 1 题并计 1 次错误。
+   - 真实目录测试更新：选 `前后` 开始 → 顶栏 `方位 · 放一放`、`第 1/10 题`，题干按 `roundEngineProvider.currentRound` 的当前回合动态断言（属于前后组）；会话回合集合 = `20119-01..10`。
+   - 新增/扩展端到端（真实目录）：选 `左右` → 会话 `?content=20119-c2` → 按 `roundEngineProvider.currentRound` 动态取物品/正确落点/错误落点与题干 → 拖错落点 → 留在第 1 题并计 1 次错误；拖正确落点 → 900ms 后进入 `第 2/10 题`（新回合题干与题号更新）。
+   - 洗牌口径：general 模式沿用现有 `SessionAssembler._generalRounds` 洗牌（不改 lib），会话首题在所选子内容 10 题内随机；验收/测试按 `roundEngineProvider.currentRound` 的题干与落点动态断言（不再写死首题 `把小狗放到房子前面` / `把球放到桌子左边` / 下一题 `把小猫放到桌子右边`），题号仍为 `第 1/10 题` → `第 2/10 题`。
    - 既有 fake 选择页测试不受影响（fake 仍用 logicChoice 回合仅测选页机制）。
 6. **工具与回归**：`python tools/gen_logic_courses.py` 幂等 0 错；`python tools/gen_logic_images.py` 产出 `fangwei_bowl_front.png` 且幂等；`python tools/gen_logic_audio.py` 补齐 40 条；`flutter analyze` 0 issue；`flutter test --concurrency=1` 全绿；`flutter build apk --debug` 成功。
 
 ## 11. 验收标准
 
-1. 练习首页领域 2 点 `方位` → 选择页 4 个胶囊（前后/左右/上下/里外）不变；选 `左右` 点开始 → 顶栏 `方位 · 放一放`、题干 `把球放到桌子左边`、右上 `第 1/10 题`，自动播题干语音。
-2. 画面：桌子居中、球在右侧；左右两侧各一个虚线落点区（左边/右边）；把球拖到「左边」→ 落点高亮、松手吸附到桌子左边、打 ✓、900ms 后下一题 `把小猫放到桌子右边`（第 2/10 题）；拖到「右边」→ 打 ✗、球回原位、仍停在第 1 题可重试；错 2 次或 8 秒 → 正确落点闪烁提示。
+1. 练习首页领域 2 点 `方位` → 选择页 4 个胶囊（前后/左右/上下/里外）不变；选 `左右` 点开始 → 顶栏 `方位 · 放一放`、右上 `第 1/10 题`，自动播题干语音；题干在左右组 10 题内随机（general 模式沿用现有 `SessionAssembler._generalRounds` 洗牌，不改 lib），按 `roundEngineProvider.currentRound` 的题干与落点动态断言。
+2. 画面：参照物（如桌子）居中、当前物品在右侧托盘；左右两侧各一个虚线落点区（左边/右边）；按当前回合把物品拖到正确落点 → 落点高亮、松手吸附到该落点、打 ✓、900ms 后进入 `第 2/10 题`（新回合题干与题号更新）；拖到错误落点 → 打 ✗、物品回原位、仍停在第 1 题可重试；错 2 次或 8 秒 → 正确落点闪烁提示。
 3. 四个子内容都能跑：前后（房子挡住后面的小狗、前面小狗挡住房子）、左右（桌子两侧）、上下（桌子上面/下面）、里外（苹果在碗里被碗前沿遮住 / 碗外落点）；每组 10 题；结算页「再练一次 / 换内容 / 返回练习」照旧；齿轮回选页保留选中。
 4. 40 题题干互不相同、语音均可播；`logic.json` 与工具校验通过；`flutter analyze` clean、`flutter test --concurrency=1` 全绿、debug APK 可构建。
 5. 其余 29 门逻辑课与领域 1/3/6 行为不变；练习不写训练记录。

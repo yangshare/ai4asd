@@ -49,7 +49,7 @@
   - 回合同构（来自 spec §4.1）：`promptCards=[参照物]`、`questionCards=[物品]`、`destCards=[{label, zone}×2]`、`answerString=正确落点 label`、`extra['layout'] ∈ {table_lr, table_ud, bowl_io, house_fb}`。
   - 模板碰撞判定：`onAccept` 时 `setState(_pickedZone = zoneCard); engine.submitAnswer(TapAnswer(zoneCard))`；`verdict == correct && _pickedZone != null` → 物品渲染在落点姿态、该落点区叠 `VerdictBadge(correct)`；`verdict == incorrect` → 物品留起点、`_pickedZone` 落点区叠 `VerdictBadge(incorrect)`；解锁（verdict 非空→null）或新 round 对象 → `_pickedZone = null`。
 
-- [ ] **Step 1: 写失败的模板 widget 测试 `test/logic_place_template_test.dart`**
+- [x] **Step 1: 写失败的模板 widget 测试 `test/logic_place_template_test.dart`**
 
   文件骨架（与 `test/practice_logic_templates_test.dart` 同风格：`_FakeEngine`/`_RejectOnceEngine` 实现 `RoundEngineApi`、`_pumpTemplate`、`_useViewSize`、`_pumpTemplateWithTopBar`（顶部 `SizedBox(height: 58)`））：
 
@@ -106,13 +106,13 @@ Future<void> _dragItemToZone(WidgetTester tester, String item, String zone) asyn
   9. `'拖拽 feedback 与静态物品同屏尺寸（不放大）'`：845×480 用 `_pumpTemplateWithTopBar` + `_placeRound()`；先记 `itemSize = tester.getSize(find.byKey(ValueKey('logic-place-item-球')))`，断言 `itemSize.width < 110`（已缩放）；`startGesture` 物品中心 → pump 100ms → `moveBy(Offset(40,40))` → pump；找 `find.byWidgetPredicate((w) => w is Material && w.color == Colors.transparent)`，断言其 rect 宽高 `closeTo(itemSize.width/height, 0.01)`；`gesture.up()` 清理。
   10. `'注册表按 logicPlace 取到 LogicPlaceTemplate'`：`RoundTemplateRegistry.withDefaults().byKey('logicPlace')` `isA<LogicPlaceTemplate>()`。
 
-- [ ] **Step 2: 更新 `test/practice_logic_template_test.dart` 并跑测试确认失败**
+- [x] **Step 2: 更新 `test/practice_logic_template_test.dart` 并跑测试确认失败**
 
   测试名改 `'6 个逻辑题型：id / 练法名'`：id 列表追加 `'logicPlace'`，title 列表追加 `'放一放'`；`supportsCardCount` 循环加 `LogicTemplate.place`。断言 `LogicTemplate.byId('logicPlace') == LogicTemplate.place`。
   Run: `flutter test test/logic_place_template_test.dart test/practice_logic_template_test.dart`
   Expected: 编译失败（`LogicPlaceTemplate`/`LogicTemplate.place` 未定义）。
 
-- [ ] **Step 3: 实现枚举、模板与注册**
+- [x] **Step 3: 实现枚举、模板与注册**
 
   1. `practice_logic_template.dart` 枚举末尾追加：
      `place('logicPlace', '放一放', '把物品拖到指定的位置', Icons.pan_tool_alt);`
@@ -148,13 +148,13 @@ Future<void> _dragItemToZone(WidgetTester tester, String item, String zone) asyn
   5. 运行 `python tools/gen_logic_images.py`，确认打印已生成 `assets/content/cards/fangwei_bowl_front.png`（其余文件跳过）；用 `python -c "from PIL import Image; im=Image.open('assets/content/cards/fangwei_bowl_front.png'); print(im.size, im.mode, im.getchannel('A').getbbox())"` 检查输出 `(500, 500) RGBA (23, 193, 477, 408)`（原图坐标前沿 bbox，等价于原型 454×316 裁剪坐标 (0,101,454,316) + 偏移 (23,92)）。
   6. `assets/content/cards/ATTRIBUTION.md` 末尾追加一条：`fangwei_bowl_front.png` 碗前沿遮挡层（由既有 ARASAAC 碗图卡 `daily_wan.png` 经 PIL 裁出前沿部分，项目自生成）。
 
-- [ ] **Step 4: 运行测试确认全过**
+- [x] **Step 4: 运行测试确认全过**
 
   Run: `flutter test test/logic_place_template_test.dart test/practice_logic_template_test.dart`
   Expected: 全部 PASS。
   若 `house_fb` back 落点被参照物挡住导致拖放失败，确认落点区层在 Stack 最后（最上层）且参照物包 `IgnorePointer`。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
   ```powershell
   git add lib/features/practice/practice_logic_template.dart lib/features/training/engine/template_registry.dart lib/features/training/templates/logic_place/logic_place_template.dart tools/gen_logic_images.py assets/content/cards/fangwei_bowl_front.png assets/content/cards/ATTRIBUTION.md test/logic_place_template_test.dart test/practice_logic_template_test.dart docs/superpowers/specs/2026-12-20-practice-logic-fangwei-place-design.md docs/superpowers/plans/2026-12-20-practice-logic-fangwei-place.md
@@ -178,7 +178,7 @@ Future<void> _dragItemToZone(WidgetTester tester, String item, String zone) asyn
 - Consumes: Task 1 `LogicPlaceTemplate`、`LogicTemplate.place`、`LogicTemplate.byId('logicPlace')`。
 - Produces: `logic.json` 中 `20119` 40 回合 `logicPlace`（字段见 spec §4.1），`contents` c1–c4 各 10 个 roundKey；`PLACE_RELATIONS`、`PLACE_SPEECH_NAMES`（`{"狗": "小狗", "猫": "小猫"}`）、`place_speech_name(label)` 与 `_place_group(layout, reference, items)`；`gen_logic_courses.py` 校验 `logicPlace` 回合（题干口语名用 `place_speech_name`，物品卡 label 仍为词表「狗/猫」）。
 
-- [ ] **Step 1: 写/改真实数据测试（预期先失败）**
+- [x] **Step 1: 写/改真实数据测试（预期先失败）**
 
   1. `test/practice_course_catalog_test.dart`：
      - import `package:ai4asd/content/models/answer_type.dart`；
@@ -221,12 +221,12 @@ Future<void> _dragItemToZone(WidgetTester tester, String item, String zone) asyn
   2. `test/practice_logic_select_test.dart` 的 `'真实目录：方位选择页 → 选前后 → 会话只出前后组 2 题'` 改名/改为 10 题：选 `前后` 开始后断言 `方位 · 放一放`、`把小狗放到房子前面`、`第 1/10 题`，并断言 `container.read(roundEngineProvider).session!.rounds.map((r) => r.contentKey).toSet() == {for (var i = 1; i <= 10; i++) '20119-${i.toString().padLeft(2, '0')}'}`（`_pump` 返回值接住 container）。
   3. `test/practice_logic_templates_test.dart` 真实数据回归组新增 `'20119 方位：全部 40 回合用 LogicPlaceTemplate 可渲染且注册表命中'`：真实目录 `logicRoundsOf('20119')` 长度 40；`expect(RoundTemplateRegistry.withDefaults().byKey('logicPlace'), isA<LogicPlaceTemplate>())`；逐回合 `_pumpTemplate(..., const LogicPlaceTemplate(), ...)` 无异常，`pumpWidget(SizedBox.shrink())` 收尾。import `logic_place_template.dart`。
 
-- [ ] **Step 2: 跑测试确认失败**
+- [x] **Step 2: 跑测试确认失败**
 
   Run: `flutter test test/practice_course_catalog_test.dart test/practice_logic_select_test.dart test/practice_logic_templates_test.dart`
   Expected: FAIL（20119 仍是旧 8 题 `logicChoice`：题数/模板/文案断言失败）。
 
-- [ ] **Step 3: 改数据工具链并重生成**
+- [x] **Step 3: 改数据工具链并重生成**
 
   1. `tools/course_catalog_data.py`：`LOGIC_TEMPLATE_IDS` 加 `"logicPlace"`；课程表 20119 行改 `("20119", "方位", "logicPlace", "scene_fangwei_1"),`。
   2. `tools/logic_course_data.py`：
@@ -252,12 +252,12 @@ Future<void> _dragItemToZone(WidgetTester tester, String item, String zone) asyn
      Expected：`gen_course_catalog.py` 后只有 `assets/content/courses/2.json` 变化（仅 20119 的 `"template": "logicPlace"`）；`gen_logic_courses.py` 输出「已生成：30 门逻辑课程，308 道题，145 个子内容」且连续两次运行后 `logic.json` 字节一致（`git diff --stat` 不增加）；`gen_logic_audio.py` 生成 40 条新 mp3、失败 0。
   5. 旧「它在哪里？」音频：`python -c "import hashlib;print('logic_'+hashlib.sha1('它在哪里？'.encode('utf-8')).hexdigest()[:10]+'.mp3')"` 得文件名；确认 `logic.json` 不再引用（`Select-String -Path assets/content/courses/logic.json -Pattern '它在哪里'` 无命中）后用 `git rm assets/audio/courses/<该文件名>` 删除孤儿。
 
-- [ ] **Step 4: 跑测试确认通过**
+- [x] **Step 4: 跑测试确认通过**
 
   Run: `flutter test test/practice_course_catalog_test.dart test/practice_logic_select_test.dart test/practice_logic_templates_test.dart test/logic_place_template_test.dart`
   Expected: 全部 PASS。如 20119 选择页真实目录测试里选择页胶囊或会话顶栏断言失败，核对 `LogicSelectScreen` 流程（无需改页面代码，只更新期望文本与题数）。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
   ```powershell
   git add tools/course_catalog_data.py tools/logic_course_data.py tools/gen_logic_courses.py assets/content/courses/2.json assets/content/courses/logic.json assets/audio/courses test/practice_course_catalog_test.dart test/practice_logic_templates_test.dart test/practice_logic_select_test.dart
@@ -277,7 +277,9 @@ Future<void> _dragItemToZone(WidgetTester tester, String item, String zone) asyn
 **Interfaces:**
 - Consumes: Task 1 `LogicPlaceTemplate` + Task 2 真实 20119 数据与 `LogicSelectScreen` → 会话流程（无新接口）。
 
-- [ ] **Step 1: 写失败的端到端用例（`test/practice_logic_select_test.dart`）**
+- [x] **Step 1: 写失败的端到端用例（`test/practice_logic_select_test.dart`）**
+
+  > 注（Ruling）：`SessionAssembler._generalRounds` 在 general 模式下会 `shuffle` 回合（现有 lib 行为，不改 lib），所以首题不固定是 `20119-11`。用例必须从 `roundEngineProvider.currentRound` 动态读当前回合的物品/正确落点/错误落点。
 
   ```dart
   Future<void> _dragPlace(WidgetTester tester, String item, String zone) async {
@@ -291,7 +293,7 @@ Future<void> _dragItemToZone(WidgetTester tester, String item, String zone) asyn
     await tester.pump();
   }
 
-  testWidgets('真实目录：选左右 → 拖错停留计错，拖球到左边进入第 2/10 题', (tester) async {
+  testWidgets('真实目录：选左右 → 拖错停留计错，拖对进入第 2/10 题', (tester) async {
     final catalog = (await tester.runAsync(
       () => const AssetCourseCatalogRepository().load(),
     ))!;
@@ -301,31 +303,42 @@ Future<void> _dragItemToZone(WidgetTester tester, String item, String zone) asyn
       catalogRepository: FixedCourseCatalogRepository(catalog),
     );
     expect(find.text('方位 · 放一放'), findsOneWidget);
-    expect(find.text('把球放到桌子左边'), findsOneWidget);
     expect(find.text('第 1/10 题'), findsOneWidget);
 
-    // 拖错：球 → 右边，停留第 1 题并计 1 次错误。
-    await _dragPlace(tester, '球', '右边');
+    final firstRound = container.read(roundEngineProvider).currentRound!;
+    final item = firstRound.questionCards.single.label;
+    final correct = firstRound.answerString!;
+    final wrong = firstRound.destCards
+        .map((d) => d.label)
+        .firstWhere((l) => l != correct);
+    expect(find.text(firstRound.questionString), findsOneWidget);
+    expect(find.byKey(ValueKey('logic-place-item-$item')), findsOneWidget);
+
+    // 拖错：停留第 1 题并计 1 次错误。
+    await _dragPlace(tester, item, wrong);
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('第 1/10 题'), findsOneWidget);
     expect(container.read(roundEngineProvider).totalMistakes, 1);
 
-    // 拖对：球 → 左边，900ms 后进入第 2/10 题（把小猫放到桌子右边）。
-    await _dragPlace(tester, '球', '左边');
+    // 拖对：900ms 后进入第 2/10 题（新回合题干与题号更新）。
+    await _dragPlace(tester, item, correct);
     await tester.pump(const Duration(milliseconds: 900));
     expect(find.text('第 2/10 题'), findsOneWidget);
-    expect(find.text('把小猫放到桌子右边'), findsOneWidget);
+    final secondRound = container.read(roundEngineProvider).currentRound!;
+    expect(secondRound.contentKey, isNot(firstRound.contentKey));
+    expect(find.text(secondRound.questionString), findsOneWidget);
+    expect(find.text(firstRound.questionString), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
   ```
   （若 `_dragPlace` 期间提示音/计时器导致 `pumpAndSettle` 超时，用固定 `pump` 不用 `pumpAndSettle`。）
 
-- [ ] **Step 2: 运行确认通过（若失败按输出修复测试节奏/时序）**
+- [x] **Step 2: 运行确认通过（若失败按输出修复测试节奏/时序）**
 
   Run: `flutter test test/practice_logic_select_test.dart`
   Expected: PASS（若此前未通过，检查 drop 后 verdict 渲染与 900ms/700ms 推进）。
 
-- [ ] **Step 3: 更新文档**
+- [x] **Step 3: 更新文档**
 
   1. `README.md`：
      - 架构速览领域 2：「（配一配 / 选一选 / 分一分 / 排一排 / 记一记 / 放一放；…）」；模板列表加 `logicPlace`；
@@ -335,8 +348,10 @@ Future<void> _dragItemToZone(WidgetTester tester, String item, String zone) asyn
      - 全局搜索确认无残留「5 个逻辑模板 / 五种逻辑题型 / 276 题」等旧口径。
   2. `docs/superpowers/specs/2026-12-20-practice-logic-select-content-design.md` 顶部列表加：
      `- 部分被取代（2026-12-20）：`docs/superpowers/specs/2026-12-20-practice-logic-fangwei-place-design.md` 将 20119 方位从 logicChoice 4 组 × 2 题改为 logicPlace 拖拽落点 4 组 × 10 题；选择页/子内容流程与其余课程口径沿用本规格。`
+  3. `docs/superpowers/specs/2026-12-20-practice-logic-fangwei-place-design.md` §8 的枚举说明「把物品拖到对应的位置」改为「把物品拖到指定的位置」（与 §2.1 及实现 `practice_logic_template.dart` 一致；Task 1 review 记的 Minor）。
+  4. 同步洗牌口径到本规格 §10.5 / §11.1：general 模式沿用现有 `SessionAssembler._generalRounds` 洗牌（不改 lib），会话首题在所选子内容 10 题内随机；验收/测试按 `roundEngineProvider.currentRound` 的题干与落点动态断言（不再写死首题 `把小狗放到房子前面` / `把球放到桌子左边` / 下一题 `把小猫放到桌子右边`），题号仍为 `第 1/10 题` → `第 2/10 题`。
 
-- [ ] **Step 4: 全量验证**
+- [x] **Step 4: 全量验证**
 
   ```powershell
   python tools/gen_logic_courses.py
@@ -348,11 +363,11 @@ Future<void> _dragItemToZone(WidgetTester tester, String item, String zone) asyn
   ```
   Expected：工具 0 错且 `logic.json` 无 diff（幂等）；`flutter analyze` No issues found；全部测试通过（698 + 新增约 15–20 例）；APK 构建成功输出 `build/app/outputs/flutter-apk/app-debug.apk`。
 
-- [ ] **Step 5: 回填计划复选框并提交**
+- [x] **Step 5: 回填计划复选框并提交**
 
   将本计划所有已完成步骤 `- [ ]` 改 `- [x]`。
   ```powershell
-  git add README.md docs/superpowers/specs/2026-12-20-practice-logic-select-content-design.md docs/superpowers/plans/2026-12-20-practice-logic-fangwei-place.md test/practice_logic_select_test.dart
+  git add README.md docs/superpowers/specs/2026-12-20-practice-logic-select-content-design.md docs/superpowers/specs/2026-12-20-practice-logic-fangwei-place-design.md docs/superpowers/plans/2026-12-20-practice-logic-fangwei-place.md test/practice_logic_select_test.dart
   git commit -m "docs: 同步方位放一放口径并补真实目录拖拽端到端测试"
   ```
   （不 push。）
