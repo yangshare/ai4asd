@@ -127,11 +127,16 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
         onBack: _exitToHome,
       );
     }
-    final logicCourse = domain == PracticeDomain.logic
+    final isLogicDomain = domain == PracticeDomain.logic;
+    final logicCourse = isLogicDomain
         ? catalogAsync?.value?.findCourse(2, widget.categoryId)
         : null;
-    if (logicCourse != null && logicCourse.template.isNotEmpty) {
-      final catalog = catalogAsync!.requireValue;
+    if (isLogicDomain &&
+        (logicCourse == null || logicCourse.template.isNotEmpty)) {
+      final catalog = catalogAsync?.value;
+      if (logicCourse == null || catalog == null) {
+        return _MessageView(message: '内容准备中', onBack: _exitToHome);
+      }
       final logicTemplate = LogicTemplate.byId(logicCourse.template);
       final rounds = catalog.logicRoundsOf(logicCourse.courseId);
       if (logicTemplate == null || rounds.isEmpty) {
@@ -282,7 +287,12 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
   }
 
   /// 齿轮「重选内容」：停引擎；可 pop 则回选词页，深链直达则跳选词页。
+  /// 领域 2（逻辑思维）无选内容页：齿轮与返回一致回练习首页。
   void _backToSelect() {
+    if (PracticeDomain.byId(widget.domainId) == PracticeDomain.logic) {
+      _exitToHome();
+      return;
+    }
     _sessionEngine.exitSession();
     if (context.canPop()) {
       context.pop();

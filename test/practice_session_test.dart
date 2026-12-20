@@ -192,6 +192,52 @@ Finder _checkIn(String wordId) => find.descendant(
       matching: find.byIcon(Icons.check),
     );
 
+/// 逻辑题池：默认 2 道 logicChoice 题（contentKey 唯一）。
+List<TrainingRound> _logicChoiceRounds({
+  String courseId = '20117',
+  int count = 2,
+}) =>
+    [
+      for (var i = 1; i <= count; i++)
+        TrainingRound.fromJson({
+          'templateKey': 'logicChoice',
+          'contentKey': '$courseId-0$i',
+          'questionString': '哪个不是水果？',
+          'questionAudio': 'assets/audio/courses/logic_x.mp3',
+          'questionCards': [
+            {'label': '苹果', 'url': 'a.png', 'isCorrect': true},
+            {'label': '汽车', 'url': 'b.png'},
+            {'label': '香蕉', 'url': 'c.png'},
+          ],
+        }),
+    ];
+
+/// 逻辑课程目录：领域 2 单门课 + 题池（[rounds] 为 null 时题池缺省）。
+CourseCatalog _logicCatalog({
+  String courseId = '20117',
+  String name = '找不一类',
+  String template = 'logicChoice',
+  List<TrainingRound>? rounds,
+}) =>
+    CourseCatalog(
+      coursesByDomain: {
+        2: [
+          PracticeCourse(
+            courseId: courseId,
+            domainId: 2,
+            name: name,
+            icon: 'assets/content/cards/fruit_0.png',
+            wordIds: const [],
+            template: template,
+          ),
+        ],
+      },
+      words: const {},
+      logicRounds: {
+        courseId: ?rounds,
+      },
+    );
+
 void main() {
   testWidgets('泛化 tapSelect：顶栏 + 10 题', (tester) async {
     final container = await _pumpSession(
@@ -660,41 +706,12 @@ void main() {
   });
 
   testWidgets('领域 2 逻辑课程：无 extra 直达会话、无模式前缀、结算无换内容', (tester) async {
-    final catalog = CourseCatalog(
-      coursesByDomain: const {
-        2: [
-          PracticeCourse(
-            courseId: '20117',
-            domainId: 2,
-            name: '找不一类',
-            icon: 'assets/content/cards/fruit_0.png',
-            wordIds: [],
-            template: 'logicChoice',
-          ),
-        ],
-      },
-      words: const {},
-      logicRounds: {
-        '20117': [
-          for (var i = 1; i <= 2; i++)
-            TrainingRound.fromJson({
-              'templateKey': 'logicChoice',
-              'contentKey': '20117-0$i',
-              'questionString': '哪个不是水果？',
-              'questionAudio': 'assets/audio/courses/logic_x.mp3',
-              'questionCards': [
-                {'label': '苹果', 'url': 'a.png', 'isCorrect': true},
-                {'label': '汽车', 'url': 'b.png'},
-                {'label': '香蕉', 'url': 'c.png'},
-              ],
-            }),
-        ],
-      },
-    );
     final container = await _pumpSession(
       tester,
       location: '/practice/2/20117/session',
-      catalogRepository: FixedCourseCatalogRepository(catalog),
+      catalogRepository: FixedCourseCatalogRepository(
+        _logicCatalog(rounds: _logicChoiceRounds()),
+      ),
     );
 
     expect(find.text('找不一类 · 选一选'), findsOneWidget);
@@ -709,6 +726,58 @@ void main() {
     expect(find.text('再练一次'), findsOneWidget);
     expect(find.text('换内容'), findsNothing);
     expect(find.text('返回练习'), findsOneWidget);
+  });
+
+  testWidgets('领域 2 逻辑会话：深链直达时齿轮回练习首页（不落选内容页）', (tester) async {
+    await _pumpSession(
+      tester,
+      location: '/practice/2/20117/session',
+      catalogRepository: FixedCourseCatalogRepository(
+        _logicCatalog(rounds: _logicChoiceRounds()),
+      ),
+    );
+
+    expect(find.text('找不一类 · 选一选'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('practice-reselect')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('practice-domain-tab-2')), findsOneWidget);
+    expect(find.text('找不一类'), findsOneWidget);
+    expect(find.text('请选择训练内容'), findsNothing);
+  });
+
+  testWidgets('领域 2 未知课程深链 → 内容准备中，返回回练习首页', (tester) async {
+    await _pumpSession(tester, location: '/practice/2/29999/session');
+
+    expect(find.text('内容准备中'), findsOneWidget);
+    expect(find.text('返回'), findsOneWidget);
+
+    await tester.tap(find.text('返回'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('practice-domain-tab-2')), findsOneWidget);
+  });
+
+  testWidgets('领域 2 模板非法或题池为空 → 内容准备中', (tester) async {
+    await _pumpSession(
+      tester,
+      location: '/practice/2/20117/session',
+      catalogRepository: FixedCourseCatalogRepository(
+        _logicCatalog(
+          template: 'unknownTemplate',
+          rounds: _logicChoiceRounds(),
+        ),
+      ),
+    );
+    expect(find.text('内容准备中'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pumpSession(
+      tester,
+      location: '/practice/2/20117/session',
+      catalogRepository: FixedCourseCatalogRepository(_logicCatalog()),
+    );
+    expect(find.text('内容准备中'), findsOneWidget);
   });
 
   testWidgets('课程词条含未知 id 且仅 1 个可解析：词不足', (tester) async {
