@@ -74,17 +74,17 @@ lib/
 ### 2. 练习课程目录（领域 1/2/3）
 
 - 课程目录在 `assets/content/courses/`：`index.json`（领域列表）、`1.json`/`2.json`/`3.json`（36/30/33 门课程，字段 `courseId`/`name`/`icon`/`wordIds`；领域 2 课程另有 `template` 且 `wordIds` 为空）、`words.json`（290 个课程专属新词条）、`logic.json`（领域 2 的 30 门课题池，共 276 题，每题为 `TrainingRound` 可解析的 JSON）。
-- 领域 1/3 课程表与新词表唯一数据源是 `tools/course_catalog_data.py`（99 门课程表 + 卡片集 + 新词表）；修改后依次运行：
+- 领域 1/2/3 课程表（含领域 2 课程名称 / 图标 / 题型模板）与新词表唯一数据源是 `tools/course_catalog_data.py`（99 门课程表 + 卡片集 + 新词表）；修改后依次运行：
   ```powershell
   python tools/gen_course_catalog.py      # 重新生成 assets/content/courses/index.json、1/2/3.json、words.json
   python tools/fetch_course_cards.py      # 抓取/兜底课程图卡（幂等，--only/--force）
   python tools/gen_course_audio.py        # 生成课程词音（幂等，--only/--force）
   ```
-- 领域 2 题池唯一数据源是 `tools/logic_course_data.py`（30 门课题型、图标、自动题参数与手工题表）；修改后依次运行：
+- 领域 2 题目内容数据源是 `tools/logic_course_data.py`（14 门自动题参数 + 16 门手工题表；课程模板取自 `2.json`）；修改后依次运行：
   ```powershell
   python tools/gen_logic_courses.py       # 生成 assets/content/courses/logic.json
   python tools/gen_logic_images.py        # 生成剪影图 / 是·否选项图 / 方位合成场景图（幂等，--force）
-  python tools/gen_logic_audio.py         # 生成题干语音并写回 logic.json（幂等，--force）
+  python tools/gen_logic_audio.py         # 按 logic.json 的 questionAudio / questionString 生成题干语音（幂等，--force / --only）
   ```
 - 课程专属新词只服务练习，不写入 `assets/content/words/`，不进入今日计划 / 进步页词表 / 词库管理；课程图标取本课程某张卡片图（ARASAAC 免费图卡、emoji 渲染或项目自绘）。领域 2 点课程卡直达逻辑会话（不经选内容页），领域 1/3 仍走选训练内容页。
 - 课程解析：`lib/features/practice/practice_courses.dart` 的 `resolvePracticeCourse` / `resolvePracticeTopic` 把领域 1/3 课程适配成 `WordCategory`，复用现有回合生成与引擎；领域 2 由 `CourseCatalog.logicRoundsOf` 取题池，`lib/features/practice/practice_logic_rounds.dart` 的 `buildLogicRounds` / `logicTrainingConfig` 组装逻辑会话。
