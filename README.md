@@ -51,7 +51,7 @@ lib/
   features/
     today/      今日计划：认一认 / 要哪个 / 听指令
     practice/   练习：7 个领域页签；领域 1 认知训练 = 36 门课程网格（找一找），
-                领域 2 逻辑思维 = 30 门课程网格（配一配 / 选一选 / 分一分 / 排一排 / 记一记，点卡直达会话），
+                领域 2 逻辑思维 = 30 门课程网格（配一配 / 选一选 / 分一分 / 排一排 / 记一记；16 门先进入「请选择训练内容」单选页，14 门点卡直达会话），
                 领域 3 表达性语言 = 33 门课程网格（认一认），
                 领域 6 听觉训练 = 8 类词库类别卡（听一听）；4/5/7 内容准备中
     training/   训练引擎：RoundEngine 状态机 + 题型模板注册表
@@ -73,7 +73,7 @@ lib/
 
 ### 2. 练习课程目录（领域 1/2/3）
 
-- 课程目录在 `assets/content/courses/`：`index.json`（领域列表）、`1.json`/`2.json`/`3.json`（36/30/33 门课程，字段 `courseId`/`name`/`icon`/`wordIds`；领域 2 课程另有 `template` 且 `wordIds` 为空）、`words.json`（290 个课程专属新词条）、`logic.json`（领域 2 的 30 门课题池，共 276 题，每题为 `TrainingRound` 可解析的 JSON）。
+- 课程目录在 `assets/content/courses/`：`index.json`（领域列表）、`1.json`/`2.json`/`3.json`（36/30/33 门课程，字段 `courseId`/`name`/`icon`/`wordIds`；领域 2 课程另有 `template` 且 `wordIds` 为空）、`words.json`（290 个课程专属新词条）、`logic.json`（领域 2 的 30 门课题池，共 276 题，每题为 `TrainingRound` 可解析的 JSON；16 门课另带 `contents` 子内容列表 `{id,label,roundKeys}`）。
 - 领域 1/2/3 课程表（含领域 2 课程名称 / 图标 / 题型模板）与新词表唯一数据源是 `tools/course_catalog_data.py`（99 门课程表 + 卡片集 + 新词表）；修改后依次运行：
   ```powershell
   python tools/gen_course_catalog.py      # 重新生成 assets/content/courses/index.json、1/2/3.json、words.json
@@ -86,8 +86,8 @@ lib/
   python tools/gen_logic_images.py        # 生成剪影图 / 是·否选项图 / 方位合成场景图（幂等，--force）
   python tools/gen_logic_audio.py         # 按 logic.json 的 questionAudio / questionString 生成题干语音（幂等，--force / --only）
   ```
-- 课程专属新词只服务练习，不写入 `assets/content/words/`，不进入今日计划 / 进步页词表 / 词库管理；课程图标取本课程某张卡片图（ARASAAC 免费图卡、emoji 渲染或项目自绘）。领域 2 点课程卡直达逻辑会话（不经选内容页），领域 1/3 仍走选训练内容页。
-- 课程解析：`lib/features/practice/practice_courses.dart` 的 `resolvePracticeCourse` / `resolvePracticeTopic` 把领域 1/3 课程适配成 `WordCategory`，复用现有回合生成与引擎；领域 2 由 `CourseCatalog.logicRoundsOf` 取题池，`lib/features/practice/practice_logic_rounds.dart` 的 `buildLogicRounds` / `logicTrainingConfig` 组装逻辑会话。
+- 课程专属新词只服务练习，不写入 `assets/content/words/`，不进入今日计划 / 进步页词表 / 词库管理；课程图标取本课程某张卡片图（ARASAAC 免费图卡、emoji 渲染或项目自绘）。领域 2 有子内容的 16 门课先进入单选「请选择训练内容」页（`logic.json` 的 `contents`，选中项经 `?content=<id>` 传给会话），其余 14 门点卡直达逻辑会话；领域 1/3 仍走选训练内容页。
+- 课程解析：`lib/features/practice/practice_courses.dart` 的 `resolvePracticeCourse` / `resolvePracticeTopic` 把领域 1/3 课程适配成 `WordCategory`，复用现有回合生成与引擎；领域 2 由 `CourseCatalog.logicRoundsOf` 取题池、`CourseCatalog.logicContentsOf` 取子内容，`lib/features/practice/practice_logic_rounds.dart` 的 `buildLogicRounds` / `logicTrainingConfig` / `logicRoundsForContent` 组装并过滤逻辑会话。
 
 ### 3. 新题型模板
 
@@ -100,6 +100,6 @@ lib/
 ## 素材来源与口径（重要）
 
 - 词库图卡与词音由 `tools/fetch_word_cards.dart` / `tools/gen_tts_audio.py` 生成，全部本地打包、离线可用。
-- 课程图卡与词音由 `tools/fetch_course_cards.py` / `tools/gen_course_audio.py` 生成：256 张取自 ARASAAC（CC BY-NC-SA 4.0），24 张为系统 emoji 渲染、10 张为项目自绘；领域 2 的剪影图（`sil_*.png` 21 张）、是 / 否选项图（`answer_yes.png`、`answer_no.png`）、方位合成场景图（`scene_fangwei_1..8.png` 8 张）由 `tools/gen_logic_images.py` 基于既有 ARASAAC 图卡自生成，题干语音由 `tools/gen_logic_audio.py` 生成；署名见 `assets/content/cards/ATTRIBUTION.md`。
+- 课程图卡与词音由 `tools/fetch_course_cards.py` / `tools/gen_course_audio.py` 生成：256 张取自 ARASAAC（CC BY-NC-SA 4.0），24 张为系统 emoji 渲染、10 张为项目自绘；领域 2 的剪影图（`sil_*.png` 21 张）、是 / 否选项图（`answer_yes.png`、`answer_no.png`）、方位合成场景图（`scene_fangwei_1..10.png` 10 张，含左右两张）由 `tools/gen_logic_images.py` 基于既有 ARASAAC 图卡自生成，题干语音由 `tools/gen_logic_audio.py` 生成；署名见 `assets/content/cards/ATTRIBUTION.md`。
 - 缺图走占位卡面（`core/ui/placeholder_image.dart`），缺音静默降级，不阻塞训练。
 - 旧版 160 课课程墙与远端内容仓库已移除；练习三领域现由课程目录网格驱动（竞品课程 ID/数量对齐，图标与卡片为自有/开源素材）。
