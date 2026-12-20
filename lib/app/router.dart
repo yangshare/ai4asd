@@ -91,6 +91,7 @@ final appRouter = GoRouter(
         start: state.extra is PracticeStartConfig
             ? state.extra as PracticeStartConfig
             : null,
+        logicContentId: state.uri.queryParameters['content'],
       ),
     ),
     GoRoute(

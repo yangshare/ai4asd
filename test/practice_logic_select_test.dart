@@ -11,6 +11,7 @@ import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';
 import 'package:ai4asd/core/audio/silent_audio_service.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
+import 'package:ai4asd/features/training/engine/round_engine.dart';
 
 import 'support/test_data.dart';
 
@@ -222,5 +223,221 @@ void main() {
     final uri = appRouter.routerDelegate.currentConfiguration.uri;
     expect(uri.path, '/practice');
     expect(uri.queryParameters['domain'], '2');
+  });
+
+  testWidgets('选中前后进入会话：只出该组题（第 1/2 题）', (tester) async {
+    final container = await _pump(
+      tester,
+      location: '/practice/2/20119/session?content=20119-c1',
+      catalogRepository: FixedCourseCatalogRepository(
+        logicCatalogWithContents(),
+      ),
+    );
+
+    expect(find.text('方位 · 选一选'), findsOneWidget);
+    expect(find.text('它在哪里？'), findsOneWidget);
+    expect(find.text('第 1/2 题'), findsOneWidget);
+    final keys = container
+        .read(roundEngineProvider)
+        .session!
+        .rounds
+        .map((r) => r.contentKey)
+        .toSet();
+    expect(keys, {'20119-01', '20119-02'});
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('单题子内容会话正常开始（第 1/1 题）', (tester) async {
+    await _pump(
+      tester,
+      location: '/practice/2/20119/session?content=20119-c5',
+      catalogRepository: FixedCourseCatalogRepository(
+        logicCatalogWithContents(),
+      ),
+    );
+
+    expect(find.text('第 1/1 题'), findsOneWidget);
+    expect(find.text('无法开始练习'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('深链无 content 重定向选择页', (tester) async {
+    await _pump(
+      tester,
+      location: '/practice/2/20119/session',
+      catalogRepository: FixedCourseCatalogRepository(
+        logicCatalogWithContents(),
+      ),
+    );
+
+    expect(find.text('请选择训练内容'), findsOneWidget);
+    expect(
+      appRouter.routerDelegate.currentConfiguration.uri.path,
+      '/practice/2/20119',
+    );
+  });
+
+  testWidgets('未知 content 重定向选择页', (tester) async {
+    await _pump(
+      tester,
+      location: '/practice/2/20119/session?content=nope',
+      catalogRepository: FixedCourseCatalogRepository(
+        logicCatalogWithContents(),
+      ),
+    );
+
+    expect(find.text('请选择训练内容'), findsOneWidget);
+    expect(
+      appRouter.routerDelegate.currentConfiguration.uri.path,
+      '/practice/2/20119',
+    );
+  });
+
+  testWidgets('会话齿轮回选择页并保留选中', (tester) async {
+    await _pump(
+      tester,
+      location: '/practice/2/20119/session?content=20119-c2',
+      catalogRepository: FixedCourseCatalogRepository(
+        logicCatalogWithContents(),
+      ),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('practice-reselect')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('请选择训练内容'), findsOneWidget);
+    expect(_check('20119-c2'), findsOneWidget);
+    expect(_check('20119-c1'), findsNothing);
+    final uri = appRouter.routerDelegate.currentConfiguration.uri;
+    expect(uri.path, '/practice/2/20119');
+    expect(uri.queryParameters['content'], '20119-c2');
+  });
+
+  testWidgets('结算页出现换内容，点击回选择页并保留选中', (tester) async {
+    await _pump(
+      tester,
+      location: '/practice/2/20119/session?content=20119-c1',
+      catalogRepository: FixedCourseCatalogRepository(
+        logicCatalogWithContents(),
+      ),
+    );
+
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const ValueKey('logic-option-苹果')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 900));
+    }
+    expect(find.text('练完啦！'), findsOneWidget);
+    expect(find.text('换内容'), findsOneWidget);
+
+    await tester.tap(find.text('换内容'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('请选择训练内容'), findsOneWidget);
+    expect(_check('20119-c1'), findsOneWidget);
+  });
+
+  testWidgets('再练一次：保持所选子内容的 2 题题池', (tester) async {
+    final container = await _pump(
+      tester,
+      location: '/practice/2/20119/session?content=20119-c1',
+      catalogRepository: FixedCourseCatalogRepository(
+        logicCatalogWithContents(),
+      ),
+    );
+
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byKey(const ValueKey('logic-option-苹果')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 900));
+    }
+    expect(find.text('练完啦！'), findsOneWidget);
+
+    await tester.tap(find.text('再练一次'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('第 1/2 题'), findsOneWidget);
+    final keys = container
+        .read(roundEngineProvider)
+        .session!
+        .rounds
+        .map((r) => r.contentKey)
+        .toSet();
+    expect(keys, {'20119-01', '20119-02'});
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('真实目录：方位选择页 → 选前后 → 会话只出前后组 2 题', (tester) async {
+    final catalog = (await tester.runAsync(
+      () => const AssetCourseCatalogRepository().load(),
+    ))!;
+    expect(
+      catalog.logicContentsOf('20119').map((c) => c.label).toList(),
+      ['前后', '左右', '上下', '里外'],
+    );
+
+    await _pump(
+      tester,
+      location: '/practice/2/20119',
+      catalogRepository: FixedCourseCatalogRepository(catalog),
+    );
+
+    expect(find.text('请选择训练内容'), findsOneWidget);
+    for (final label in ['前后', '左右', '上下', '里外']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+
+    await tester.tap(_pill('20119-c1'));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('logic-start')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('方位 · 选一选'), findsOneWidget);
+    expect(find.text('它在哪里？'), findsOneWidget);
+    expect(find.text('第 1/2 题'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('首页：有子内容的课点卡进选择页', (tester) async {
+    await _pump(
+      tester,
+      location: '/practice?domain=2',
+      catalogRepository: FixedCourseCatalogRepository(
+        logicCatalogWithContents(),
+      ),
+    );
+
+    await tester.tap(find.text('方位'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('请选择训练内容'), findsOneWidget);
+    expect(
+      appRouter
+          .routerDelegate
+          .currentConfiguration
+          .matches
+          .last
+          .matchedLocation,
+      '/practice/2/20119',
+    );
+  });
+
+  testWidgets('首页：无 contents 的直达课仍直达会话', (tester) async {
+    await _pump(
+      tester,
+      location: '/practice?domain=2',
+      catalogRepository: const FakeCourseCatalogRepository(),
+    );
+
+    await tester.tap(find.text('相同配对'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('相同配对 · 配一配'), findsOneWidget);
+    expect(find.text('请选择训练内容'), findsNothing);
+    expect(
+      appRouter.routerDelegate.currentConfiguration.matches.last.matchedLocation,
+      '/practice/2/20101/session',
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

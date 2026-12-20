@@ -31,6 +31,7 @@ class PracticeSessionScreen extends ConsumerStatefulWidget {
     required this.domainId,
     required this.categoryId,
     this.start,
+    this.logicContentId,
   });
 
   final int domainId;
@@ -38,6 +39,9 @@ class PracticeSessionScreen extends ConsumerStatefulWidget {
 
   /// 选内容页产出的开始配置；缺失 / 失效时回退选词页。
   final PracticeStartConfig? start;
+
+  /// 领域 2 逻辑选择页选中的子内容 id（路由 `?content=<id>`）。
+  final String? logicContentId;
 
   @override
   ConsumerState<PracticeSessionScreen> createState() =>
@@ -138,9 +142,25 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
         return _MessageView(message: '内容准备中', onBack: _exitToHome);
       }
       final logicTemplate = LogicTemplate.byId(logicCourse.template);
-      final rounds = catalog.logicRoundsOf(logicCourse.courseId);
-      if (logicTemplate == null || rounds.isEmpty) {
+      final allRounds = catalog.logicRoundsOf(logicCourse.courseId);
+      if (logicTemplate == null || allRounds.isEmpty) {
         return _MessageView(message: '内容准备中', onBack: _exitToHome);
+      }
+      final contents = catalog.logicContentsOf(logicCourse.courseId);
+      final List<TrainingRound> rounds;
+      if (contents.isNotEmpty) {
+        final content = logicContentById(contents, widget.logicContentId);
+        if (content == null) {
+          // 深链未带 / 非法 content：回选择页让用户先选训练内容。
+          _deferGo('/practice/2/${logicCourse.courseId}');
+          return const SizedBox.shrink();
+        }
+        rounds = logicRoundsForContent(allRounds, content);
+        if (rounds.isEmpty) {
+          return _MessageView(message: '内容准备中', onBack: _exitToHome);
+        }
+      } else {
+        rounds = allRounds;
       }
       if (!_started) {
         if (!_startScheduled) {
@@ -155,9 +175,9 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
         domain: domain,
         categoryName: logicCourse.name,
         method: PracticeMethod.fromLogic(logicTemplate),
-        showChangeContent: false,
+        showChangeContent: contents.isNotEmpty,
         onRestart: () => _startLogicSession(logicCourse, rounds),
-        onBackToSelect: _exitToHome,
+        onBackToSelect: _backToSelect,
         onBackToHome: _exitToHome,
         onCardCountChanged: _changeCardCount,
       );
@@ -286,10 +306,21 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
     context.go('/practice?domain=${widget.domainId}');
   }
 
-  /// 齿轮「重选内容」：停引擎；可 pop 则回选词页，深链直达则跳选词页。
-  /// 领域 2（逻辑思维）无选内容页：齿轮与返回一致回练习首页。
+  /// 齿轮「重选内容」：停引擎；词库可 pop 则回选词页，深链直达则跳选词页。
+  /// 领域 2 有子内容的课回逻辑选择页并保留选中项；其余逻辑课回练习首页。
   void _backToSelect() {
     if (PracticeDomain.byId(widget.domainId) == PracticeDomain.logic) {
+      final catalog = ref.read(courseCatalogProvider).value;
+      final contents = catalog?.logicContentsOf(widget.categoryId) ?? const [];
+      final content = logicContentById(contents, widget.logicContentId);
+      if (content != null) {
+        _sessionEngine.exitSession();
+        context.go(
+          '/practice/2/${widget.categoryId}'
+          '?content=${Uri.encodeQueryComponent(content.id)}',
+        );
+        return;
+      }
       _exitToHome();
       return;
     }

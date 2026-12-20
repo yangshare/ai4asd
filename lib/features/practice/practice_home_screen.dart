@@ -80,7 +80,7 @@ class _PracticeHomeScreenState extends ConsumerState<PracticeHomeScreen> {
     context.push('/practice/$_domainId/${course.courseId}');
   }
 
-  /// 领域 2 逻辑课：题池非空直接进逻辑会话；为空提示内容准备中。
+  /// 领域 2 逻辑课：有子内容的课先进入「请选择训练内容」页；无子内容直达会话。
   void _onLogicCourseTap(PracticeCourse course) {
     final catalog = ref.read(courseCatalogProvider).value;
     final count = catalog?.logicRoundsOf(course.courseId).length ?? 0;
@@ -88,7 +88,13 @@ class _PracticeHomeScreenState extends ConsumerState<PracticeHomeScreen> {
       AppToast.show(context, '内容准备中');
       return;
     }
-    context.push('/practice/2/${course.courseId}/session');
+    final hasContents =
+        catalog?.logicContentsOf(course.courseId).isNotEmpty ?? false;
+    context.push(
+      hasContents
+          ? '/practice/2/${course.courseId}'
+          : '/practice/2/${course.courseId}/session',
+    );
   }
 
   @override
