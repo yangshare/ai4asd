@@ -382,5 +382,67 @@ void main() {
       expect(state.session!.rounds[1].destCards.length, 2);
       expect(state.session!.rounds[2].questionCards.length, 4);
     });
+
+    test('setCardCount：不改逻辑题回合，白名单模板正常重采样', () async {
+      final container = await makeContainer();
+      addTearDown(container.dispose);
+      final engine = container.read(roundEngineProvider.notifier);
+      TrainingRound sixCardRound(String templateKey, String contentKey) =>
+          TrainingRound.fromJson({
+            'templateKey': templateKey,
+            'contentKey': contentKey,
+            'questionString': '题',
+            'questionCards': [
+              for (var i = 0; i < 6; i++)
+                {'label': '卡$i', 'isCorrect': i == 0},
+            ],
+            'answerString': '卡0',
+          });
+      engine.start(
+        pool: CourseRoundSet(
+          courseId: 'p',
+          categoryId: 'p',
+          roundPool: [
+            sixCardRound('logicChoice', 'x'),
+            sixCardRound('logicChoice', 'x'),
+            sixCardRound('tapSelect', 'x'),
+          ],
+        ),
+        config: const TrainingConfig(
+          courseId: 'p',
+          categoryId: 'p',
+          mode: TrainingMode.teachEasy,
+          selectedContents: ['x'],
+          cardCount: 3,
+        ),
+        settingSaved: true,
+        lightFeedback: true,
+        toast: (_) {},
+      );
+
+      final before = container.read(roundEngineProvider);
+      expect(before.roundIndex, 0);
+      expect(before.currentRound!.templateKey, 'logicChoice');
+      expect(before.currentRound!.questionCards.length, 6);
+      expect(before.session!.rounds[1].questionCards.length, 6);
+      expect(before.session!.rounds[2].questionCards.length, 3);
+
+      engine.setCardCount(2);
+
+      final after = container.read(roundEngineProvider);
+      expect(after.cardCount, 2);
+      expect(after.roundIndex, 0);
+      // 当前题不变。
+      expect(identical(after.currentRound, before.currentRound), isTrue);
+      expect(after.currentRound!.questionCards.length, 6);
+      // 逻辑题回合跳过裁剪，保持原样。
+      expect(after.session!.rounds[1].questionCards.length, 6);
+      expect(after.session!.rounds[1].templateKey, 'logicChoice');
+      // 白名单模板按新档位重采样。
+      expect(after.session!.rounds[2].questionCards.length, 2);
+      expect(
+          after.session!.rounds[2].questionCards.where((c) => c.isCorrect).length,
+          1);
+    });
   });
 }

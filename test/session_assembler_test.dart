@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/content/models/course_round_set.dart';
@@ -180,6 +182,41 @@ void main() {
         // 区域判定回合：候选卡保持全组（3 张拖卡 + 3 目标槽）。
         expect(r.questionCards.length, 3);
         expect(r.destCards.length, 3);
+      }
+    });
+  });
+
+  group('applyCardCount 模板白名单', () {
+    TrainingRound logicRound(String templateKey) => TrainingRound.fromJson({
+          'templateKey': templateKey,
+          'contentKey': 'r1',
+          'questionCards': [
+            for (var i = 0; i < 6; i++) {'label': '卡$i', 'isCorrect': i == 0},
+          ],
+        });
+
+    test('logicClassify / logicChoice / logicOrder / logicMemory 原样返回', () {
+      for (final key in [
+        'logicClassify',
+        'logicChoice',
+        'logicOrder',
+        'logicMemory'
+      ]) {
+        final r = logicRound(key);
+        final out = SessionAssembler.applyCardCount(r, 2, math.Random(1));
+        expect(out.questionCards.length, 6, reason: key);
+        expect(SessionAssembler.supportsCardCount(r), isFalse, reason: key);
+      }
+    });
+
+    test('logicMatch / tapSelect / listenTap 按 cardCount 裁剪', () {
+      for (final key in ['logicMatch', 'tapSelect', 'listenTap']) {
+        final r = logicRound(key);
+        expect(SessionAssembler.supportsCardCount(r), isTrue, reason: key);
+        final out = SessionAssembler.applyCardCount(r, 2, math.Random(1));
+        expect(out.questionCards.length, 2, reason: key);
+        expect(out.questionCards.where((c) => c.isCorrect).length, 1,
+            reason: key);
       }
     });
   });

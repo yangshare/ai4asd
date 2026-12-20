@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../content/models/answer_type.dart';
 import '../../../content/models/course_round_set.dart';
 import '../../../content/models/training_round.dart';
 import '../../../core/audio/audio_assets.dart';
@@ -89,7 +88,7 @@ class RoundEngine extends Notifier<RoundEngineState>
   /// 会话内切换候选卡数（2/3/4 张）：当前题不变，从下一题起重采样。
   ///
   /// 后续回合按 templateKey + contentKey 在回合池里找源回合（同键回合的
-  /// questionCards 语义等价，取第一个即可）；区域判定（拖拽）回合不动。
+  /// questionCards 语义等价，取第一个即可）；白名单外模板回合不动。
   void setCardCount(int cardCount) {
     if (_disposed) return;
     final pool = _pool;
@@ -101,7 +100,7 @@ class RoundEngine extends Notifier<RoundEngineState>
     final rounds = [...session.rounds];
     for (var i = state.roundIndex + 1; i < rounds.length; i++) {
       final round = rounds[i];
-      if (round.answerType == AnswerType.region) continue;
+      if (!SessionAssembler.supportsCardCount(round)) continue;
       TrainingRound? source;
       for (final candidate in pool.roundPool) {
         if (candidate.templateKey == round.templateKey &&

@@ -31,6 +31,9 @@ AnswerVerdict judgeRound(TrainingRound round, AnswerPayload payload) {
         ? AnswerVerdict.correct
         : AnswerVerdict.skipped;
   }
+  if (payload is VerdictAnswer) {
+    return payload.correct ? AnswerVerdict.correct : AnswerVerdict.incorrect;
+  }
   final correct = switch (round.answerType) {
     AnswerType.stringEqual => _judgeString(round, payload),
     AnswerType.number => _judgeNumber(round, payload),

@@ -46,3 +46,10 @@ class PromptAnswer extends AnswerPayload {
 
   final PromptLevel level;
 }
+
+/// 模板自行判定的整组结果（分一分等）。
+class VerdictAnswer extends AnswerPayload {
+  const VerdictAnswer({required this.correct});
+
+  final bool correct;
+}

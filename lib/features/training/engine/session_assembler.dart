@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import '../../../content/models/course_round_set.dart';
-import '../../../content/models/answer_type.dart';
 import '../../../content/models/training_mode.dart';
 import '../../../content/models/training_round.dart';
 import '../../../content/models/training_session.dart';
@@ -96,11 +95,19 @@ class SessionAssembler {
     return rounds;
   }
 
+  /// 支持会话内 2/3/4 张切换的模板（其余模板的 questionCards 不做裁剪）。
+  static const Set<String> cardCountTemplateKeys = {
+    'tapSelect', 'listenTap', 'logicMatch',
+  };
+
+  static bool supportsCardCount(TrainingRound round) =>
+      cardCountTemplateKeys.contains(round.templateKey);
+
   /// 按 cardCount 采样候选卡：保留正确卡 + 随机抽干扰卡，再打乱展示顺序。
-  /// 区域判定（拖拽）回合不做候选裁剪（全组配齐语义）。
+  /// 白名单外模板（拖拽/逻辑题等）回合不做候选裁剪。
   static TrainingRound applyCardCount(
       TrainingRound round, int cardCount, math.Random random) {
-    if (round.answerType == AnswerType.region) return round;
+    if (!supportsCardCount(round)) return round;
     final cards = round.questionCards;
     if (cards.length <= cardCount) {
       return round.copyWith(

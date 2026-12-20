@@ -168,4 +168,14 @@ void main() {
       );
     });
   });
+
+  group('judgeRound - VerdictAnswer（模板自判）', () {
+    test('correct true → correct，false → incorrect，与 answerType 无关', () {
+      final r = round(answerType: AnswerType.sequence);
+      expect(judgeRound(r, const VerdictAnswer(correct: true)).kind,
+          VerdictKind.correct);
+      expect(judgeRound(r, const VerdictAnswer(correct: false)).kind,
+          VerdictKind.incorrect);
+    });
+  });
 }
