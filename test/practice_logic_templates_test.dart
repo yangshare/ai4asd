@@ -13,6 +13,7 @@ import 'package:ai4asd/features/training/templates/logic_choice/logic_choice_tem
 import 'package:ai4asd/features/training/templates/logic_match/logic_match_template.dart';
 import 'package:ai4asd/features/training/templates/logic_memory/logic_memory_template.dart';
 import 'package:ai4asd/features/training/templates/logic_order/logic_order_template.dart';
+import 'package:ai4asd/features/training/templates/logic_place/logic_place_template.dart';
 import 'package:ai4asd/features/training/widgets/verdict_badge.dart';
 
 class _FakeEngine implements RoundEngineApi {
@@ -1606,6 +1607,29 @@ void main() {
         );
       }
       await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('20119 方位：全部 40 回合用 LogicPlaceTemplate 可渲染且注册表命中', (tester) async {
+      final catalog = (await tester.runAsync(
+        () => const AssetCourseCatalogRepository().load(),
+      ))!;
+      final rounds = catalog.logicRoundsOf('20119');
+      expect(rounds, hasLength(40));
+      expect(
+        RoundTemplateRegistry.withDefaults().byKey('logicPlace'),
+        isA<LogicPlaceTemplate>(),
+      );
+      for (final round in rounds) {
+        final engine = _FakeEngine();
+        await _pumpTemplate(
+          tester,
+          const LogicPlaceTemplate(),
+          RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+        );
+        expect(tester.takeException(), isNull,
+            reason: '${round.contentKey} 不应有渲染异常');
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     });
 
     testWidgets('其余 28 门逻辑课首题均可渲染且无异常', (tester) async {

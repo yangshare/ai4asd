@@ -131,7 +131,7 @@
       "courseId": "20119",
       "name": "方位",
       "icon": "assets/content/cards/scene_fangwei_1.png",
-      "template": "logicChoice",
+      "template": "logicPlace",
       "wordIds": []
     },
     {

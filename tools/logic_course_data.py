@@ -159,6 +159,34 @@ PATTERN_SPECS = {
     "AABBAABB": ("AABBAA", "B"),
 }
 
+# 20119 方位 logicPlace：layout → [(zone 键, 落点 label), ...]（唯一数据源）。
+PLACE_RELATIONS = {
+    "table_lr": [("left", "左边"), ("right", "右边")],
+    "table_ud": [("above", "上面"), ("below", "下面")],
+    "bowl_io": [("inside", "里面"), ("outside", "外面")],
+    "house_fb": [("front", "前面"), ("back", "后面")],
+}
+
+# 词表卡 label → 题干口语名（沿用 20111「小狗住在哪里？」配「狗」卡惯例）。
+PLACE_SPEECH_NAMES = {"狗": "小狗", "猫": "小猫"}
+
+
+def place_speech_name(label):
+    return PLACE_SPEECH_NAMES.get(label, label)
+
+
+def _place_group(layout, reference, items):
+    """一组方位题：物品按 items 循环两轮，方位严格交替（每组 10 题）。"""
+    return [
+        {
+            "layout": layout,
+            "reference": reference,
+            "item": items[r % len(items)],
+            "zone": PLACE_RELATIONS[layout][r % 2][0],
+        }
+        for r in range(len(items) * 2)
+    ]
+
 # 14 门自动生成课（Task 13）；其余 16 门手工课由 Task 14 填入 HAND_COURSES。
 AUTO_COURSES = {
     # 相同配对：词池按 9 个集合轮流取词，选项 4 = 同词卡 + 3 张不同图卡。
@@ -973,99 +1001,30 @@ HAND_COURSES = {
             ],
         },
     ],
-    # 20119 方位（logicChoice，8 题）：prompt = 合成场景图（scene 1..8），题「它在哪里？」
-    # 方位（logicChoice，8 题）：按竞品选择页重组为 前后/左右/上下/里外 4 组 × 2 题。
-    # 左右组用新场景 9（猫在狗左边）/10（猫在狗右边），答案卡用 direction_zuo/direction_you。
-    "20119": [
-        {
-            "question": "它在哪里？",
-            "prompt": [("scene", 5)],
-            "promptStyle": "single",
-            "options": [
-                ("space_houmian", False),
-                ("space_qianmian", True),
-                ("space_shangmian", False),
-                ("space_xiamian", False),
-            ],
-        },
-        {
-            "question": "它在哪里？",
-            "prompt": [("scene", 6)],
-            "promptStyle": "single",
-            "options": [
-                ("space_qianmian", False),
-                ("space_houmian", True),
-                ("space_shangmian", False),
-                ("space_xiamian", False),
-            ],
-        },
-        {
-            "question": "它在哪里？",
-            "prompt": [("scene", 9)],
-            "promptStyle": "single",
-            "options": [
-                ("direction_you", False),
-                ("direction_zuo", True),
-                ("direction_shang", False),
-                ("direction_xia", False),
-            ],
-        },
-        {
-            "question": "它在哪里？",
-            "prompt": [("scene", 10)],
-            "promptStyle": "single",
-            "options": [
-                ("direction_zuo", False),
-                ("direction_you", True),
-                ("direction_shang", False),
-                ("direction_xia", False),
-            ],
-        },
-        {
-            "question": "它在哪里？",
-            "prompt": [("scene", 1)],
-            "promptStyle": "single",
-            "options": [
-                ("space_xiamian", False),
-                ("space_shangmian", True),
-                ("space_limian", False),
-                ("space_waimian", False),
-            ],
-        },
-        {
-            "question": "它在哪里？",
-            "prompt": [("scene", 2)],
-            "promptStyle": "single",
-            "options": [
-                ("space_shangmian", False),
-                ("space_xiamian", True),
-                ("space_limian", False),
-                ("space_waimian", False),
-            ],
-        },
-        {
-            "question": "它在哪里？",
-            "prompt": [("scene", 3)],
-            "promptStyle": "single",
-            "options": [
-                ("space_waimian", False),
-                ("space_limian", True),
-                ("space_shangmian", False),
-                ("space_xiamian", False),
-            ],
-        },
-        {
-            "question": "它在哪里？",
-            "prompt": [("scene", 4)],
-            "promptStyle": "single",
-            "options": [
-                ("space_limian", False),
-                ("space_waimian", True),
-                ("space_shangmian", False),
-                ("space_xiamian", False),
-            ],
-        },
-    ],
+    # 20119 方位（logicPlace，40 题）：前后/左右/上下/里外 4 组各 10 题，
+    # 物品按 5 个循环两轮、方位严格交替（见规格 §5）。
+    "20119": (
+        _place_group(
+            "house_fb",
+            "build_fangzi",
+            ["animal_gou", "animal_mao", "animal_tuzi", "daily_qiu", "vehicle_qiche"],
+        )
+        + _place_group(
+            "table_lr",
+            "furniture_zhuozi",
+            ["daily_qiu", "animal_mao", "animal_gou", "fruit_pingguo", "toy_jimu"],
+        )
+        + _place_group(
+            "table_ud",
+            "furniture_zhuozi",
+            ["animal_mao", "daily_qiu", "fruit_pingguo", "toy_jimu", "stationery_shubao"],
+        )
+        + _place_group(
+            "bowl_io",
+            "daily_wan",
+            ["fruit_pingguo", "fruit_juzi", "fruit_xiangjiao", "fruit_caomei", "toy_jimu"],
+        )
+    ),
     # 20120 哪里错了（logicChoice，8 题）：prompt = 用错的物品卡，正确项依次见 spec §6.1。
     "20120": [
         {
@@ -1712,10 +1671,10 @@ CONTENT_SPECS = {
         ("c7", "围巾", [7]),
     ],
     "20119": [
-        ("c1", "前后", [1, 2]),
-        ("c2", "左右", [3, 4]),
-        ("c3", "上下", [5, 6]),
-        ("c4", "里外", [7, 8]),
+        ("c1", "前后", list(range(1, 11))),
+        ("c2", "左右", list(range(11, 21))),
+        ("c3", "上下", list(range(21, 31))),
+        ("c4", "里外", list(range(31, 41))),
     ],
     "20121": [
         ("c1", "水果、蔬菜、动物", [1]),

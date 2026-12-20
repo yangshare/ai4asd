@@ -23,10 +23,12 @@ from logic_course_data import (
     CONTENT_SPECS,
     HAND_COURSES,
     PATTERN_SPECS,
+    PLACE_RELATIONS,
     QUESTION_LABEL_COURSES,
     SET_LABELS,
     audio_path,
     load_words,
+    place_speech_name,
     scene,
     sil,
     word,
@@ -109,8 +111,33 @@ def _prompt_card(entry):
     raise ValueError(f"未知 prompt 条目：{entry!r}")
 
 
+def convert_place_rounds(info):
+    """把 logicPlace 方位题表转成 round map（参照物/物品/两个落点区）。"""
+    rounds = []
+    for spec in info:
+        reference = word(spec["reference"])
+        item = word(spec["item"])
+        zones = PLACE_RELATIONS[spec["layout"]]
+        answer = dict(zones)[spec["zone"]]
+        spoken = place_speech_name(item["label"])
+        rounds.append(
+            _round(
+                "logicPlace",
+                f"把{spoken}放到{reference['label']}{answer}",
+                prompt_cards=[reference],
+                question_cards=[item],
+                dest_cards=[{"label": label, "zone": key} for key, label in zones],
+                answer_type="stringEqual",
+                extra={"answerString": answer, "layout": spec["layout"]},
+            )
+        )
+    return rounds
+
+
 def convert_hand_rounds(info, template):
     """把 HAND_COURSES 的 wordId 题表转成 round map（CardInfo）。"""
+    if template == "logicPlace":
+        return convert_place_rounds(info)
     rounds = []
     for spec in info:
         options = []
@@ -473,12 +500,20 @@ def validate_course(course_id, template, rounds, errors, *, exact_count):
             errors,
         )
     else:
-        check(
-            6 <= len(rounds) <= ROUNDS_PER_COURSE,
-            f"{course_id} 手工课题数应为 6–{ROUNDS_PER_COURSE}，实际 {len(rounds)}",
-            errors,
-        )
+        if template == "logicPlace":
+            check(
+                len(rounds) == 40,
+                f"{course_id} logicPlace 题数应为 40，实际 {len(rounds)}",
+                errors,
+            )
+        else:
+            check(
+                6 <= len(rounds) <= ROUNDS_PER_COURSE,
+                f"{course_id} 手工课题数应为 6–{ROUNDS_PER_COURSE}，实际 {len(rounds)}",
+                errors,
+            )
     seen_keys = set()
+    seen_questions = set()
     for i, r in enumerate(rounds):
         ck = r.get("contentKey", "")
         check(
@@ -499,6 +534,49 @@ def validate_course(course_id, template, rounds, errors, *, exact_count):
             f"{ck} questionAudio 不符：{r.get('questionAudio')!r} != {expected_audio!r}",
             errors,
         )
+
+        if template == "logicPlace":
+            check(r.get("answerType") == "stringEqual", f"{ck} logicPlace answerType 应为 stringEqual", errors)
+            prompt_cards = r.get("promptCards", [])
+            question_cards = r.get("questionCards", [])
+            dest_cards = r.get("destCards", [])
+            check(len(prompt_cards) == 1, f"{ck} logicPlace 应有 1 张 promptCards，实际 {len(prompt_cards)}", errors)
+            check(len(question_cards) == 1, f"{ck} logicPlace 应有 1 张 questionCards，实际 {len(question_cards)}", errors)
+            check(len(dest_cards) == 2, f"{ck} logicPlace 应有 2 张 destCards，实际 {len(dest_cards)}", errors)
+            dest_labels = [c.get("label") for c in dest_cards]
+            dest_zones = [c.get("zone") for c in dest_cards]
+            check(len(dest_labels) == len(set(dest_labels)), f"{ck} 落点 label 重复：{dest_labels}", errors)
+            check(len(dest_zones) == len(set(dest_zones)), f"{ck} 落点 zone 重复：{dest_zones}", errors)
+            layout = r.get("layout")
+            check(layout in PLACE_RELATIONS, f"{ck} logicPlace 未知 layout：{layout!r}", errors)
+            if layout in PLACE_RELATIONS:
+                zone_labels = dict(PLACE_RELATIONS[layout])
+                check(
+                    set(dest_zones) == set(zone_labels),
+                    f"{ck} 落点 zone 集合应为 {list(zone_labels)}，实际 {dest_zones}",
+                    errors,
+                )
+                for card in dest_cards:
+                    zone = card.get("zone")
+                    check(
+                        zone_labels.get(zone) == card.get("label"),
+                        f"{ck} 落点 {zone!r} 的 label 应为 {zone_labels.get(zone)!r}，实际 {card.get('label')!r}",
+                        errors,
+                    )
+            answer = r.get("answerString")
+            check(answer in dest_labels, f"{ck} answerString {answer!r} 不在落点 label 中", errors)
+            if len(prompt_cards) == 1 and len(question_cards) == 1:
+                ref_label = prompt_cards[0].get("label")
+                item_label = question_cards[0].get("label")
+                expected_question = f"把{place_speech_name(item_label)}放到{ref_label}{answer}"
+                check(
+                    question == expected_question,
+                    f"{ck} questionString 应为 {expected_question!r}，实际 {question!r}",
+                    errors,
+                )
+            check(question not in seen_questions, f"{ck} 题干重复：{question!r}", errors)
+            seen_questions.add(question)
+            continue
 
         if template == "logicOrder":
             check(r.get("answerType") == "sequence", f"{ck} logicOrder answerType 应为 sequence", errors)

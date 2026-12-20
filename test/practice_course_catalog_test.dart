@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai4asd/content/course_catalog_repository.dart';
+import 'package:ai4asd/content/models/answer_type.dart';
 import 'package:ai4asd/content/models/training_mode.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/features/practice/practice_courses.dart';
@@ -97,7 +98,7 @@ void main() {
       '20116': 'logicChoice',
       '20117': 'logicChoice',
       '20118': 'logicMemory',
-      '20119': 'logicChoice',
+      '20119': 'logicPlace',
       '20120': 'logicChoice',
       '20121': 'logicClassify',
       '20122': 'logicClassify',
@@ -292,6 +293,28 @@ void main() {
           case 'logicOrder':
             final expected = (r.extra['answerSequence'] as List).map((e) => e.toString()).toList();
             expect(expected.toSet(), r.questionCards.map((c) => c.label).toSet(), reason: r.contentKey);
+          case 'logicPlace':
+            expect(r.promptCards.length, 1, reason: r.contentKey);
+            expect(r.questionCards.length, 1, reason: r.contentKey);
+            expect(r.destCards.length, 2, reason: r.contentKey);
+            expect(r.answerType, AnswerType.stringEqual, reason: r.contentKey);
+            final zones = r.destCards.map((c) => c.extra['zone']).toList();
+            expect(
+              zones.every((z) => z != null && z.toString().isNotEmpty),
+              isTrue,
+              reason: r.contentKey,
+            );
+            expect(zones.toSet().length, 2, reason: r.contentKey);
+            expect(
+              r.destCards.map((c) => c.label),
+              contains(r.answerString),
+              reason: r.contentKey,
+            );
+            expect(
+              const {'table_lr', 'table_ud', 'bowl_io', 'house_fb'},
+              contains(r.extra['layout']),
+              reason: r.contentKey,
+            );
           default:
             expect(correct.length, 1, reason: r.contentKey);
             expect(r.questionCards.length, inInclusiveRange(2, 4), reason: r.contentKey);
@@ -342,22 +365,37 @@ void main() {
     }
   });
 
-  test('20119 方位四组：前后/左右/上下/里外，答案依次正确', () async {
+  test('20119 方位：前后/左右/上下/里外 四组各 10 题 logicPlace', () async {
     final catalog = await const AssetCourseCatalogRepository().load();
+    final course = catalog.findCourse(2, '20119')!;
+    expect(course.template, 'logicPlace');
     final contents = catalog.logicContentsOf('20119');
     expect(contents.map((c) => c.label).toList(), ['前后', '左右', '上下', '里外']);
-    expect(contents[0].roundKeys, ['20119-01', '20119-02']);
-    expect(contents[1].roundKeys, ['20119-03', '20119-04']);
-    expect(contents[2].roundKeys, ['20119-05', '20119-06']);
-    expect(contents[3].roundKeys, ['20119-07', '20119-08']);
     final rounds = {for (final r in catalog.logicRoundsOf('20119')) r.contentKey: r};
-    expect(rounds['20119-01']!.questionCards.firstWhere((c) => c.isCorrect).label, '前面');
-    expect(rounds['20119-02']!.questionCards.firstWhere((c) => c.isCorrect).label, '后面');
-    expect(rounds['20119-03']!.questionCards.firstWhere((c) => c.isCorrect).label, '左');
-    expect(rounds['20119-04']!.questionCards.firstWhere((c) => c.isCorrect).label, '右');
-    expect(rounds['20119-05']!.questionCards.firstWhere((c) => c.isCorrect).label, '上面');
-    expect(rounds['20119-06']!.questionCards.firstWhere((c) => c.isCorrect).label, '下面');
-    expect(rounds['20119-07']!.questionCards.firstWhere((c) => c.isCorrect).label, '里面');
-    expect(rounds['20119-08']!.questionCards.firstWhere((c) => c.isCorrect).label, '外面');
+    expect(rounds.length, 40);
+    expect(rounds.values.map((r) => r.questionString).toSet().length, 40);
+    final groups = [
+      (id: 0, layout: 'house_fb', ref: '房子', items: [('小狗', '狗'), ('小猫', '猫'), ('兔子', '兔子'), ('球', '球'), ('汽车', '汽车')], answers: ['前面', '后面']),
+      (id: 1, layout: 'table_lr', ref: '桌子', items: [('球', '球'), ('小猫', '猫'), ('小狗', '狗'), ('苹果', '苹果'), ('积木', '积木')], answers: ['左边', '右边']),
+      (id: 2, layout: 'table_ud', ref: '桌子', items: [('小猫', '猫'), ('球', '球'), ('苹果', '苹果'), ('积木', '积木'), ('书包', '书包')], answers: ['上面', '下面']),
+      (id: 3, layout: 'bowl_io', ref: '碗', items: [('苹果', '苹果'), ('橘子', '橘子'), ('香蕉', '香蕉'), ('草莓', '草莓'), ('积木', '积木')], answers: ['里面', '外面']),
+    ];
+    for (final g in groups) {
+      final c = contents[g.id];
+      final expectedKeys = [for (var i = 1; i <= 10; i++) '20119-${(g.id * 10 + i).toString().padLeft(2, '0')}'];
+      expect(c.roundKeys, expectedKeys);
+      for (var r = 0; r < 10; r++) {
+        final round = rounds[expectedKeys[r]]!;
+        final (spoken, cardLabel) = g.items[r % 5];
+        final answer = g.answers[r % 2];
+        expect(round.templateKey, 'logicPlace');
+        expect(round.extra['layout'], g.layout);
+        expect(round.promptCards.single.label, g.ref);
+        expect(round.questionCards.single.label, cardLabel);
+        expect(round.destCards.map((d) => d.label).toList(), g.answers);
+        expect(round.answerString, answer);
+        expect(round.questionString, '把$spoken放到${g.ref}$answer');
+      }
+    }
   });
 }

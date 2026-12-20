@@ -51,6 +51,7 @@ EXISTING = {
 # 领域 2 逻辑思维课程的题型模板 id（对应 Dart 侧 LogicTemplate.id）。
 LOGIC_TEMPLATE_IDS = {
     "logicMatch", "logicChoice", "logicClassify", "logicOrder", "logicMemory",
+    "logicPlace",
 }
 
 # 课程专属新词条：set 键 → [(wordId, 中文名), ...]。
@@ -384,7 +385,7 @@ COURSES = {
         ("20116", "找不同", "logicChoice", "color_hongse"),
         ("20117", "找不一类", "logicChoice", "fruit_xiangjiao"),
         ("20118", "什么不见了", "logicMemory", "animal_tuzi"),
-        ("20119", "方位", "logicChoice", "scene_fangwei_1"),
+        ("20119", "方位", "logicPlace", "scene_fangwei_1"),
         ("20120", "哪里错了", "logicChoice", "daily_shuzi"),
         ("20121", "高阶分类", "logicClassify", "appliance_xiyiji"),
         ("20122", "分类对应(初阶)", "logicClassify", "fruit_juzi"),

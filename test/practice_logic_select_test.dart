@@ -367,7 +367,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('真实目录：方位选择页 → 选前后 → 会话只出前后组 2 题', (tester) async {
+  testWidgets('真实目录：方位选择页 → 选前后 → 会话只出前后组 10 题', (tester) async {
     final catalog = (await tester.runAsync(
       () => const AssetCourseCatalogRepository().load(),
     ))!;
@@ -376,7 +376,7 @@ void main() {
       ['前后', '左右', '上下', '里外'],
     );
 
-    await _pump(
+    final container = await _pump(
       tester,
       location: '/practice/2/20119',
       catalogRepository: FixedCourseCatalogRepository(catalog),
@@ -392,9 +392,19 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('logic-start')));
     await tester.pumpAndSettle();
 
-    expect(find.text('方位 · 选一选'), findsOneWidget);
-    expect(find.text('它在哪里？'), findsOneWidget);
-    expect(find.text('第 1/2 题'), findsOneWidget);
+    // 会话在泛化模式下会打乱回合顺序（SessionAssembler._generalRounds），
+    // 因此首题不固定是 20119-01：按当前回合断言题干，并校验它属于前后组。
+    final engine = container.read(roundEngineProvider);
+    final first = engine.session!.rounds[engine.roundIndex];
+    final frontKeys = catalog.logicContentsOf('20119')[0].roundKeys;
+    expect(frontKeys, contains(first.contentKey));
+    expect(find.text('方位 · 放一放'), findsOneWidget);
+    expect(find.text(first.questionString), findsOneWidget);
+    expect(find.text('第 1/10 题'), findsOneWidget);
+    expect(
+      engine.session!.rounds.map((r) => r.contentKey).toSet(),
+      {for (var i = 1; i <= 10; i++) '20119-${i.toString().padLeft(2, '0')}'},
+    );
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
