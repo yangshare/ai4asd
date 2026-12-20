@@ -14,6 +14,11 @@
 提示词用英文：经 locmodel-image MCP 调用时其 stdin 按系统代码页解码，
 中文提示词会变乱码并导致 sd-server 崩溃（2026-12-20 实测），故统一英文。
 
+风格：2026-12-20 第一版为扁平卡通图标风（STYLE_SUFFIX）；同日用户反馈 19 张
+（蔬菜/节日食物/鞭炮/红包/木头）不够逼真，这 19 张改用写实绘本风提示词重绘
+（realistic natural shape, detailed hand-drawn clip art, soft shading...），
+其余 15 张（人物/天气/场所/季节/灯笼/烟花/河/福字/春联）沿用第一版。
+
 用法（项目根目录）：
     python tools/redraw_course_cards.py                 # raw 缺失的先调引擎生成，再处理并写回
     python tools/redraw_course_cards.py --only veg_baicai --force
@@ -25,7 +30,6 @@ import argparse
 import base64
 import json
 import os
-import sys
 import tempfile
 import time
 import urllib.request
@@ -47,13 +51,18 @@ STYLE_SUFFIX = (
     "pure white background, single subject centered, simple clean composition, "
     "no text, no watermark"
 )
+REAL_SUFFIX = (
+    ", realistic natural shape, detailed hand-drawn clip art, black ink outline, "
+    "soft shading and highlights, pure white background, single subject centered, "
+    "no text, no watermark"
+)
 
 # (wordId, 提示词, 随机种子)。种子来自 2026-12-20 实际出图（同种子+同提示词可复现）。
 # 福字 / 春联 为无字底图提示词，汉字另叠。
 CARDS = [
-    ("veg_baicai", "children's picture card illustration of a napa cabbage (Chinese cabbage), flat vector pictogram style, thick black outline, solid flat colors, pure white background, single object centered, simple clean composition, no text, no watermark", 7883753214293629337),
-    ("veg_maodou", "children's picture card illustration of three green edamame soybean pods, one pod opened showing round green beans" + STYLE_SUFFIX, 126030807912644791),
-    ("veg_donggua", "children's picture card illustration of a whole winter melon, large oval green gourd with pale frosty skin and a short brown stem" + STYLE_SUFFIX, 3409525762479983541),
+    ("veg_baicai", "children's educational flashcard illustration of a whole Chinese napa cabbage, elongated pale green and white leafy head with crinkled green leaves and thick white stalks, realistic natural shape, detailed hand-drawn clip art, black ink outline, soft shading and highlights, subtle leaf veins, pure white background, single subject centered, no text, no watermark", 3192298382173356260),
+    ("veg_maodou", "children's educational flashcard illustration of fresh green edamame soybean pods, fuzzy green pods, one pod split open showing bright green round beans" + REAL_SUFFIX, 2908871800230521813),
+    ("veg_donggua", "children's educational flashcard illustration of a whole winter melon, large oblong dark green gourd with dusty white frosty skin and a short stem" + REAL_SUFFIX, 2986669412216275315),
     ("person_gege", "children's picture card illustration of a smiling boy with short black hair, wearing a blue t-shirt and brown trousers, standing full body facing viewer" + STYLE_SUFFIX, 5770834747340383348),
     ("person_jiejie", "children's picture card illustration of a smiling girl with a long black ponytail, wearing a pink dress, standing full body facing viewer" + STYLE_SUFFIX, 9178839071704689960),
     ("person_didi", "children's picture card illustration of a small smiling little boy with short black hair, wearing a yellow t-shirt and blue shorts, standing full body facing viewer" + STYLE_SUFFIX, 4895836681056223952),
@@ -64,24 +73,24 @@ CARDS = [
     ("season_xiatian", "children's picture card illustration of a bright hot sun with orange and yellow rays shining" + STYLE_SUFFIX, 3599517415748087681),
     ("season_qiutian", "children's picture card illustration of an autumn maple leaf, orange and red leaf with a brown stem" + STYLE_SUFFIX, 5531459971366692909),
     ("season_dongtian", "children's picture card illustration of a snowman with a carrot nose, black hat and red scarf, with a few snowflakes" + STYLE_SUFFIX, 3730882330548394683),
-    ("festive_jiaozi", "children's picture card illustration of a plate of Chinese dumplings (jiaozi) with chopsticks" + STYLE_SUFFIX, 6185808208477894891),
-    ("festive_zongzi", "children's picture card illustration of a zongzi, Chinese sticky rice dumpling wrapped in green bamboo leaves into a pyramid shape tied with string" + STYLE_SUFFIX, 5845739473132651274),
-    ("festive_tangyuan", "children's picture card illustration of a bowl of tangyuan, white round glutinous rice balls in sweet soup with a spoon" + STYLE_SUFFIX, 8564723761881992176),
-    ("festive_yuebing", "children's picture card illustration of a round golden brown Chinese mooncake with an ornate pattern on top" + STYLE_SUFFIX, 1068621441381539006),
-    ("festive_niangao", "children's picture card illustration of a plate of Chinese new year rice cake (niangao), rectangular golden brown slices" + STYLE_SUFFIX, 6495768437268224186),
-    ("festive_chunjuan", "children's picture card illustration of two crispy golden spring rolls on a plate" + STYLE_SUFFIX, 9149107963066798547),
+    ("festive_jiaozi", "children's educational flashcard illustration of a plate of Chinese crescent-shaped dumplings (jiaozi) with pleated curved edges, boiled dumpling wrappers with soft white translucent skin, chopsticks resting on the plate" + REAL_SUFFIX, 614906367403075828),
+    ("festive_zongzi", "children's educational flashcard illustration of zongzi, a pyramid-shaped Chinese sticky rice dumpling wrapped in real green bamboo leaves with leaf veins, tied with white string" + REAL_SUFFIX, 1991013622553472280),
+    ("festive_tangyuan", "children's educational flashcard illustration of a bowl of tangyuan, glossy white round glutinous rice balls floating in sweet clear soup with a porcelain spoon" + REAL_SUFFIX, 2387379111567652439),
+    ("festive_yuebing", "children's educational flashcard illustration of a traditional Cantonese mooncake, round golden brown baked pastry with embossed decorative pattern on top and scalloped edge" + REAL_SUFFIX, 3517798557723924815),
+    ("festive_niangao", "children's educational flashcard illustration of Chinese new year rice cake (niangao), glossy golden brown rectangular slices stacked on a plate" + REAL_SUFFIX, 8359491419329297748),
+    ("festive_chunjuan", "children's educational flashcard illustration of crispy golden fried spring rolls, two crispy rolls on a plate with golden brown wrapper texture" + REAL_SUFFIX, 5037177920680059055),
     ("festival_denglong", "children's picture card illustration of a traditional red Chinese lantern with gold caps and a red tassel hanging below" + STYLE_SUFFIX, 4095666047681103518),
     ("festival_yanhua", "children's picture card illustration of colorful fireworks bursting with bright stars and sparks, flat cartoon pictogram, thick black outline, flat solid colors, pure white background, centered, simple clean composition, no text, no watermark", 2144075771775991178),
-    ("festival_bianpao", "children's picture card illustration of a string of red Chinese firecrackers hanging, with sparks at the bottom" + STYLE_SUFFIX, 6630868171080029985),
-    ("festival_hongbao", "children's picture card illustration of a red envelope (hongbao) with gold decorative pattern and a gold seal" + STYLE_SUFFIX, 7848410119621307054),
-    ("nature_mutou", "children's picture card illustration of a wooden log, brown wood with tree rings on the cut end and bark texture" + STYLE_SUFFIX, 6074316571702946977),
-    ("veg_kugua", "children's picture card illustration of a bitter melon, green bumpy gourd with warty skin" + STYLE_SUFFIX, 7197998397156441926),
-    ("veg_sigua", "children's picture card illustration of a luffa, long light green ridged gourd hanging from a short stem" + STYLE_SUFFIX, 8230799277438924297),
-    ("veg_ziganlan", "children's picture card illustration of a purple cabbage, round purple cabbage head with layered leaves" + STYLE_SUFFIX, 2969790070047500440),
-    ("veg_lianou", "children's picture card illustration of a lotus root, a slice of lotus root with round holes, pale beige" + STYLE_SUFFIX, 8536585336805020222),
-    ("veg_bailuobo", "children's picture card illustration of a white radish (daikon) with green leaves on top" + STYLE_SUFFIX, 6540605908450025491),
-    ("veg_changdoujiao", "children's picture card illustration of a bunch of long green yardlong beans (cowpeas)" + STYLE_SUFFIX, 821951928908210072),
-    ("veg_sijidou", "children's picture card illustration of a handful of green string beans (green beans)" + STYLE_SUFFIX, 5509546411969685032),
+    ("festival_bianpao", "children's educational flashcard illustration of a string of red Chinese firecrackers hanging, small red paper firecracker cylinders with gold bands braided together, sparks at the bottom" + REAL_SUFFIX, 4671990757467604815),
+    ("festival_hongbao", "children's educational flashcard illustration of a red envelope (hongbao) with a flap and gold decorative pattern" + REAL_SUFFIX, 1828838412979575088),
+    ("nature_mutou", "children's educational flashcard illustration of a cut wooden log, brown bark with rough texture and growth rings on the cut end" + REAL_SUFFIX, 2834688290534588354),
+    ("veg_kugua", "children's educational flashcard illustration of a bitter melon, elongated green gourd with bumpy warty ridged skin and a small stem, realistic natural shape, detailed hand-drawn clip art, black ink outline, soft shading and highlights, texture details, pure white background, single subject centered, no text, no watermark", 1721001895077128200),
+    ("veg_sigua", "children's educational flashcard illustration of a luffa, long slender light green ridged gourd with fine longitudinal grooves and a small stem" + REAL_SUFFIX, 3916119964482011379),
+    ("veg_ziganlan", "children's educational flashcard illustration of a purple cabbage, round purple cabbage head with tightly layered leaves and prominent leaf veins, outer green wrapper leaves" + REAL_SUFFIX, 4740098455615119098),
+    ("veg_lianou", "children's educational flashcard illustration of a lotus root, a cross-section slice of lotus root showing the ring of round holes, pale beige with brown skin edge" + REAL_SUFFIX, 914918779966225180),
+    ("veg_bailuobo", "children's educational flashcard illustration of a white radish (daikon), long tapering white root with fresh green leaves on top" + REAL_SUFFIX, 1257889408278492950),
+    ("veg_changdoujiao", "children's educational flashcard illustration of long green yardlong beans (cowpeas), a bunch of long slender green bean pods with small bumps where seeds are" + REAL_SUFFIX, 2457663790936599900),
+    ("veg_sijidou", "children's educational flashcard illustration of green string beans (green beans), a small pile of fresh green bean pods" + REAL_SUFFIX, 9066567560742946805),
     ("scenery_he", "children's picture card illustration of a landscape, a blue river flowing between green grassy banks with small bushes and a light blue sky, flat cartoon pictogram, thick black outline, flat solid colors, white background, simple clean composition, no text, no watermark", 6978904296162834530),
     ("festival_fuzi", "children's picture card illustration of a red diamond shaped Chinese New Year paper decoration with a golden border, empty red center with no text, flat cartoon pictogram, thick black outline, flat solid colors, pure white background, centered, simple clean composition, no text, no watermark", 2250399188812200029),
     ("festival_chunlian", "children's picture card illustration of a pair of blank red Chinese New Year couplet banners with golden borders, vertical red paper strips hanging side by side, empty with no text, flat cartoon pictogram, thick black outline, flat solid colors, pure white background, centered, simple clean composition, no text, no watermark", 8160562682486195534),
