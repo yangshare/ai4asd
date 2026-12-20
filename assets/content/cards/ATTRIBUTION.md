@@ -14,7 +14,7 @@
 练习三领域课程共新增 290 张图卡（`assets/content/courses/words.json` 列出）：
 
 - 其中 256 张按中文 / 英文 / 西语关键词或按 ARASAAC pictogram id 置顶取自 ARASAAC（同一 CC BY-NC-SA 4.0 许可，作者 Sergio Palao，版权 Government of Aragón）；
-- 其余 24 张 ARASAAC 无合适图的词（蔬菜部分、汤圆/粽子/月饼等）由 `tools/fetch_course_cards.py` 使用系统 Segoe UI Emoji 字体渲染，10 张由该脚本用 PIL 自绘（莲藕、苦瓜、丝瓜、紫甘蓝、白萝卜、长豆角、四季豆、河、福字、春联），不含第三方图库素材。
+- 其余 34 张 ARASAAC 无合适图的词中，24 张（蔬菜部分、汤圆/粽子/月饼等）由 `tools/fetch_course_cards.py` 使用系统 Segoe UI Emoji 字体渲染，10 张由该脚本用 PIL 自绘（莲藕、苦瓜、丝瓜、紫甘蓝、白萝卜、长豆角、四季豆、河、福字、春联）；均不含第三方图库素材。
 - 新增的「居家场所 / 所属权 / 来源 / 职业」新词图卡 18 张（`home_*` 6 + `own_*` 5 + `src_*` 6 + `job_jingche` 1）同样走 `tools/fetch_course_cards.py` 的 ARASAAC 搜索 / 置顶管线（其中 4 张按 ARASAAC pictogram id 置顶）。
 - 复用的 `person_mom.png` 为原听指令收件人卡（ARASAAC），课程为其补了词音。
 

@@ -76,6 +76,46 @@ void main() {
     expect(catalog.ofDomain(6), isEmpty);
   });
 
+  test('领域 2 课程 → 模板映射与设计一致（20101..20130）', () async {
+    final catalog = await const AssetCourseCatalogRepository().load();
+    const expected = <String, String>{
+      '20101': 'logicMatch',
+      '20102': 'logicMatch',
+      '20103': 'logicMatch',
+      '20104': 'logicClassify',
+      '20105': 'logicChoice',
+      '20106': 'logicOrder',
+      '20107': 'logicChoice',
+      '20108': 'logicChoice',
+      '20109': 'logicChoice',
+      '20110': 'logicChoice',
+      '20111': 'logicChoice',
+      '20112': 'logicMatch',
+      '20113': 'logicMatch',
+      '20114': 'logicMatch',
+      '20115': 'logicMatch',
+      '20116': 'logicChoice',
+      '20117': 'logicChoice',
+      '20118': 'logicMemory',
+      '20119': 'logicChoice',
+      '20120': 'logicChoice',
+      '20121': 'logicClassify',
+      '20122': 'logicClassify',
+      '20123': 'logicClassify',
+      '20124': 'logicClassify',
+      '20125': 'logicChoice',
+      '20126': 'logicChoice',
+      '20127': 'logicChoice',
+      '20128': 'logicChoice',
+      '20129': 'logicChoice',
+      '20130': 'logicChoice',
+    };
+    expect(
+      {for (final c in catalog.ofDomain(2)) c.courseId: c.template},
+      expected,
+    );
+  });
+
   test('领域 1/3 每门课程名称非空唯一、词数 ≥2 且图标可加载', () async {
     final catalog = await const AssetCourseCatalogRepository().load();
     for (final domainId in [1, 3]) {
