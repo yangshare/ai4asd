@@ -4,7 +4,7 @@
     {
       "courseId": "30101",
       "name": "蔬菜",
-      "icon": "assets/content/cards/veg_nangua.png",
+      "icon": "assets/content/cards/veg_huluobo.png",
       "wordIds": [
         "veg_baicai",
         "veg_huanggua",
@@ -45,7 +45,7 @@
     {
       "courseId": "30102",
       "name": "水果",
-      "icon": "assets/content/cards/fruit_juzi.png",
+      "icon": "assets/content/cards/fruit_ningmeng.png",
       "wordIds": [
         "fruit_caomei",
         "fruit_juzi",
@@ -61,7 +61,7 @@
     {
       "courseId": "30103",
       "name": "动物",
-      "icon": "assets/content/cards/animal_houzi.png",
+      "icon": "assets/content/cards/animal_changjinglu.png",
       "wordIds": [
         "animal_gou",
         "animal_mao",
@@ -81,7 +81,7 @@
     {
       "courseId": "30104",
       "name": "交通工具",
-      "icon": "assets/content/cards/vehicle_gongjiao.png",
+      "icon": "assets/content/cards/vehicle_qiche.png",
       "wordIds": [
         "vehicle_chuan",
         "vehicle_feiji",
@@ -95,8 +95,8 @@
     },
     {
       "courseId": "30105",
-      "name": "日常用品",
-      "icon": "assets/content/cards/daily_xiangzao.png",
+      "name": "生活用品",
+      "icon": "assets/content/cards/daily_beizi.png",
       "wordIds": [
         "daily_beizi",
         "daily_shaozi",
@@ -111,7 +111,7 @@
     },
     {
       "courseId": "30106",
-      "name": "工具",
+      "name": "常见物品",
       "icon": "assets/content/cards/tool_shoudiantong.png",
       "wordIds": [
         "tool_shoudiantong",
@@ -124,8 +124,39 @@
     },
     {
       "courseId": "30107",
+      "name": "身体部位",
+      "icon": "assets/content/cards/body_shou.png",
+      "wordIds": [
+        "body_bizi",
+        "body_duzi",
+        "body_erduo",
+        "body_jiao",
+        "body_shou",
+        "body_toufa",
+        "body_yanjing",
+        "body_zuiba"
+      ]
+    },
+    {
+      "courseId": "30108",
+      "name": "人物",
+      "icon": "assets/content/cards/person_baobao.png",
+      "wordIds": [
+        "person_baba",
+        "person_mom",
+        "person_yeye",
+        "person_nainai",
+        "person_gege",
+        "person_jiejie",
+        "person_didi",
+        "person_meimei",
+        "person_baobao"
+      ]
+    },
+    {
+      "courseId": "30109",
       "name": "动作",
-      "icon": "assets/content/cards/action_bao.png",
+      "icon": "assets/content/cards/action_pao.png",
       "wordIds": [
         "action_chi",
         "action_he",
@@ -135,38 +166,6 @@
         "action_shui",
         "action_xishou",
         "action_bao"
-      ]
-    },
-    {
-      "courseId": "30108",
-      "name": "日常物品",
-      "icon": "assets/content/cards/daily_shaozi.png",
-      "wordIds": [
-        "daily_beizi",
-        "daily_shaozi",
-        "daily_wan",
-        "daily_maojin",
-        "daily_yashua",
-        "daily_shuzi",
-        "daily_xiangzao",
-        "daily_zhijin",
-        "daily_qiu"
-      ]
-    },
-    {
-      "courseId": "30109",
-      "name": "卫生习惯",
-      "icon": "assets/content/cards/action_xishou.png",
-      "wordIds": [
-        "habit_shuaya",
-        "habit_xilian",
-        "habit_xizao",
-        "habit_shutou",
-        "habit_chuanyi",
-        "habit_chifan",
-        "habit_shuijiao",
-        "habit_shangcesuo",
-        "action_xishou"
       ]
     },
     {
@@ -187,7 +186,7 @@
     {
       "courseId": "30111",
       "name": "食物",
-      "icon": "assets/content/cards/food_xiangchang.png",
+      "icon": "assets/content/cards/food_mianbao.png",
       "wordIds": [
         "food_binggan",
         "food_suannai",
@@ -203,7 +202,7 @@
     },
     {
       "courseId": "30112",
-      "name": "饮品",
+      "name": "饮料",
       "icon": "assets/content/cards/drink_guozhi.png",
       "wordIds": [
         "drink_niunai",
@@ -219,7 +218,7 @@
     {
       "courseId": "30113",
       "name": "玩具",
-      "icon": "assets/content/cards/toy_jiqiren.png",
+      "icon": "assets/content/cards/toy_jimu.png",
       "wordIds": [
         "toy_jimu",
         "toy_wawa",
@@ -234,7 +233,7 @@
     {
       "courseId": "30114",
       "name": "颜色",
-      "icon": "assets/content/cards/color_lvse.png",
+      "icon": "assets/content/cards/color_hongse.png",
       "wordIds": [
         "color_hongse",
         "color_huangse",
@@ -250,7 +249,7 @@
     {
       "courseId": "30115",
       "name": "形状",
-      "icon": "assets/content/cards/shape_sanjiaoxing.png",
+      "icon": "assets/content/cards/shape_zhengfangxing.png",
       "wordIds": [
         "shape_yuanxing",
         "shape_zhengfangxing",
@@ -264,43 +263,36 @@
     },
     {
       "courseId": "30116",
-      "name": "认识动物",
-      "icon": "assets/content/cards/animal_daxiang.png",
+      "name": "居家场所",
+      "icon": "assets/content/cards/home_keting.png",
       "wordIds": [
-        "animal_gou",
-        "animal_mao",
-        "animal_niao",
-        "animal_niu",
-        "animal_tuzi",
-        "animal_yazi",
-        "animal_yu",
-        "animal_zhu",
-        "animal_changjinglu",
-        "animal_daxiang",
-        "animal_houzi",
-        "animal_shizi",
-        "animal_xiongmao"
+        "home_keting",
+        "home_woshi",
+        "home_chufang",
+        "home_weishengjian",
+        "home_yangtai",
+        "home_shufang"
       ]
     },
     {
       "courseId": "30117",
-      "name": "游乐场",
-      "icon": "assets/content/cards/playground_motianlun.png",
+      "name": "场所",
+      "icon": "assets/content/cards/place_shangdian.png",
       "wordIds": [
-        "playground_huati",
-        "playground_qiuqian",
-        "playground_qiaoqiaoban",
-        "playground_muma",
-        "playground_motianlun",
-        "playground_bengchuang",
-        "playground_shakeng",
-        "playground_yaoyaoma"
+        "place_shangdian",
+        "place_chaoshi",
+        "place_yiyuan",
+        "place_xuexiao",
+        "place_gongyuan",
+        "place_yinhang",
+        "place_canting",
+        "place_tushuguan"
       ]
     },
     {
       "courseId": "30118",
       "name": "家用电器",
-      "icon": "assets/content/cards/appliance_xiyiji.png",
+      "icon": "assets/content/cards/appliance_xiangji.png",
       "wordIds": [
         "appliance_dianshi",
         "appliance_bingxiang",
@@ -314,36 +306,38 @@
     },
     {
       "courseId": "30119",
-      "name": "节日装饰",
-      "icon": "assets/content/cards/festival_denglong.png",
+      "name": "家具",
+      "icon": "assets/content/cards/furniture_shafa.png",
       "wordIds": [
-        "festival_denglong",
-        "festival_yanhua",
-        "festival_bianpao",
-        "festival_chunlian",
-        "festival_hongbao",
-        "festival_fuzi"
+        "furniture_shafa",
+        "furniture_chuang",
+        "furniture_zhuozi",
+        "furniture_yizi",
+        "furniture_yigui",
+        "furniture_shujia",
+        "furniture_taideng",
+        "furniture_jingzi"
       ]
     },
     {
       "courseId": "30120",
-      "name": "动作词",
-      "icon": "assets/content/cards/action_pao.png",
+      "name": "职业",
+      "icon": "assets/content/cards/job_yisheng.png",
       "wordIds": [
-        "action_chi",
-        "action_he",
-        "action_zou",
-        "action_pao",
-        "action_zuo",
-        "action_shui",
-        "action_xishou",
-        "action_bao"
+        "job_yisheng",
+        "job_hushi",
+        "job_jingcha",
+        "job_xiaofangyuan",
+        "job_laoshi",
+        "job_chushi",
+        "job_siji",
+        "job_nongmin"
       ]
     },
     {
       "courseId": "30121",
       "name": "天气",
-      "icon": "assets/content/cards/weather_qingtian.png",
+      "icon": "assets/content/cards/weather_duoyun.png",
       "wordIds": [
         "weather_qingtian",
         "weather_duoyun",
@@ -357,8 +351,8 @@
     },
     {
       "courseId": "30122",
-      "name": "植物",
-      "icon": "assets/content/cards/plant_zhuzi.png",
+      "name": "自然",
+      "icon": "assets/content/cards/plant_shu.png",
       "wordIds": [
         "plant_shu",
         "plant_hua",
@@ -372,8 +366,8 @@
     },
     {
       "courseId": "30123",
-      "name": "自然风景",
-      "icon": "assets/content/cards/scenery_pubu.png",
+      "name": "自然场所",
+      "icon": "assets/content/cards/scenery_shan.png",
       "wordIds": [
         "scenery_shan",
         "scenery_he",
@@ -387,8 +381,8 @@
     },
     {
       "courseId": "30124",
-      "name": "文具",
-      "icon": "assets/content/cards/stationery_jiandao.png",
+      "name": "教学用具",
+      "icon": "assets/content/cards/stationery_qianbi.png",
       "wordIds": [
         "stationery_qianbi",
         "stationery_gangbi",
@@ -402,21 +396,6 @@
     },
     {
       "courseId": "30125",
-      "name": "字母",
-      "icon": "assets/content/cards/letter_e.png",
-      "wordIds": [
-        "letter_a",
-        "letter_b",
-        "letter_c",
-        "letter_d",
-        "letter_e",
-        "letter_f",
-        "letter_g",
-        "letter_h"
-      ]
-    },
-    {
-      "courseId": "30126",
       "name": "表情与感觉",
       "icon": "assets/content/cards/emotion_kaixin.png",
       "wordIds": [
@@ -431,7 +410,7 @@
       ]
     },
     {
-      "courseId": "30127",
+      "courseId": "30126",
       "name": "季节",
       "icon": "assets/content/cards/season_chuntian.png",
       "wordIds": [
@@ -442,7 +421,7 @@
       ]
     },
     {
-      "courseId": "30128",
+      "courseId": "30127",
       "name": "时间",
       "icon": "assets/content/cards/time_shizhong.png",
       "wordIds": [
@@ -457,9 +436,9 @@
       ]
     },
     {
-      "courseId": "30129",
+      "courseId": "30128",
       "name": "乐器",
-      "icon": "assets/content/cards/instrument_jita.png",
+      "icon": "assets/content/cards/instrument_gu.png",
       "wordIds": [
         "instrument_gu",
         "instrument_gangqin",
@@ -472,9 +451,9 @@
       ]
     },
     {
-      "courseId": "30130",
-      "name": "花朵",
-      "icon": "assets/content/cards/plant_xiangrikui.png",
+      "courseId": "30129",
+      "name": "植物与花朵",
+      "icon": "assets/content/cards/plant_meigui.png",
       "wordIds": [
         "plant_shu",
         "plant_hua",
@@ -487,9 +466,9 @@
       ]
     },
     {
-      "courseId": "30131",
-      "name": "传统美食",
-      "icon": "assets/content/cards/festive_yuebing.png",
+      "courseId": "30130",
+      "name": "节日",
+      "icon": "assets/content/cards/festive_zongzi.png",
       "wordIds": [
         "festive_jiaozi",
         "festive_mantou",
@@ -502,40 +481,24 @@
       ]
     },
     {
+      "courseId": "30131",
+      "name": "质地",
+      "icon": "assets/content/cards/nature_mutou.png",
+      "wordIds": [
+        "nature_mutou",
+        "nature_shitou",
+        "nature_shuzhi",
+        "nature_shazi",
+        "nature_nitu",
+        "nature_beike",
+        "nature_songguo",
+        "plant_yezi"
+      ]
+    },
+    {
       "courseId": "30132",
-      "name": "钱币",
-      "icon": "assets/content/cards/money_qianbao.png",
-      "wordIds": [
-        "money_qian",
-        "money_qianbao",
-        "money_yingbi",
-        "money_zhibi",
-        "money_yinhangka",
-        "money_gouwudai",
-        "money_shouji",
-        "money_cunqianguan"
-      ]
-    },
-    {
-      "courseId": "30133",
-      "name": "清洁用品",
-      "icon": "assets/content/cards/daily_xiangzao.png",
-      "wordIds": [
-        "daily_beizi",
-        "daily_shaozi",
-        "daily_wan",
-        "daily_maojin",
-        "daily_yashua",
-        "daily_shuzi",
-        "daily_xiangzao",
-        "daily_zhijin",
-        "daily_qiu"
-      ]
-    },
-    {
-      "courseId": "30134",
-      "name": "搭建",
-      "icon": "assets/content/cards/toy_jimu.png",
+      "name": "立体形状",
+      "icon": "assets/content/cards/build_fangzi.png",
       "wordIds": [
         "build_fangzi",
         "build_chengbao",
@@ -548,7 +511,7 @@
       ]
     },
     {
-      "courseId": "30135",
+      "courseId": "30133",
       "name": "安全标识",
       "icon": "assets/content/cards/safety_honglvdeng.png",
       "wordIds": [

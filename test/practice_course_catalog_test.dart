@@ -29,18 +29,32 @@ const Map<int, List<String>> _expectedCourseIds = {
     '30109', '30110', '30111', '30112', '30113', '30114', '30115', '30116',
     '30117', '30118', '30119', '30120', '30121', '30122', '30123', '30124',
     '30125', '30126', '30127', '30128', '30129', '30130', '30131', '30132',
-    '30133', '30134', '30135',
+    '30133',
   ],
 };
+
+const _namesDomain1 = [
+  '蔬菜', '水果', '动物', '交通工具', '生活用品', '常见物品', '身体部位', '人物',
+  '动作', '衣物', '食物', '饮料', '玩具', '颜色', '形状', '居家场所', '场所',
+  '家用电器', '家具', '职业', '天气', '自然', '自然场所', '教学用具', '数字',
+  '表情与感觉', '季节', '时间', '乐器', '植物与花朵', '节日', '货币', '质地',
+  '立体形状', '安全标识', '方向',
+];
+const _namesDomain3 = [
+  '蔬菜', '水果', '动物', '交通工具', '生活用品', '常见物品', '身体部位', '人物',
+  '动作', '衣物', '食物', '饮料', '玩具', '颜色', '形状', '居家场所', '场所',
+  '家用电器', '家具', '职业', '天气', '自然', '自然场所', '教学用具', '表情与感觉',
+  '季节', '时间', '乐器', '植物与花朵', '节日', '质地', '立体形状', '安全标识',
+];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('课程数量与 courseId 顺序严格对齐竞品清单（36 / 30 / 35）', () async {
+  test('课程数量与 courseId 顺序严格对齐竞品清单（36 / 30 / 33）', () async {
     final catalog = await const AssetCourseCatalogRepository().load();
     expect(catalog.ofDomain(1).length, 36);
     expect(catalog.ofDomain(2).length, 30);
-    expect(catalog.ofDomain(3).length, 35);
+    expect(catalog.ofDomain(3).length, 33);
     for (final entry in _expectedCourseIds.entries) {
       expect(
         catalog.ofDomain(entry.key).map((c) => c.courseId).toList(),
@@ -48,6 +62,8 @@ void main() {
         reason: '领域 ${entry.key}',
       );
     }
+    expect(catalog.ofDomain(1).map((c) => c.name).toList(), _namesDomain1);
+    expect(catalog.ofDomain(3).map((c) => c.name).toList(), _namesDomain3);
     expect(catalog.ofDomain(6), isEmpty);
   });
 
@@ -91,6 +107,14 @@ void main() {
           }
         }
       }
+    }
+  });
+
+  test('领域 3 与领域 1 同名课程共用卡片集', () async {
+    final catalog = await const AssetCourseCatalogRepository().load();
+    final byName = {for (final c in catalog.ofDomain(1)) c.name: c};
+    for (final c in catalog.ofDomain(3)) {
+      expect(c.wordIds, byName[c.name]!.wordIds, reason: c.courseId);
     }
   });
 

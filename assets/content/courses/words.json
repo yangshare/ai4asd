@@ -1637,6 +1637,42 @@
       "name": "福字",
       "image": "assets/content/cards/festival_fuzi.png",
       "audio": "assets/audio/words/festival_fuzi.mp3"
+    },
+    {
+      "wordId": "home_keting",
+      "name": "客厅",
+      "image": "assets/content/cards/home_keting.png",
+      "audio": "assets/audio/words/home_keting.mp3"
+    },
+    {
+      "wordId": "home_woshi",
+      "name": "卧室",
+      "image": "assets/content/cards/home_woshi.png",
+      "audio": "assets/audio/words/home_woshi.mp3"
+    },
+    {
+      "wordId": "home_chufang",
+      "name": "厨房",
+      "image": "assets/content/cards/home_chufang.png",
+      "audio": "assets/audio/words/home_chufang.mp3"
+    },
+    {
+      "wordId": "home_weishengjian",
+      "name": "卫生间",
+      "image": "assets/content/cards/home_weishengjian.png",
+      "audio": "assets/audio/words/home_weishengjian.mp3"
+    },
+    {
+      "wordId": "home_yangtai",
+      "name": "阳台",
+      "image": "assets/content/cards/home_yangtai.png",
+      "audio": "assets/audio/words/home_yangtai.mp3"
+    },
+    {
+      "wordId": "home_shufang",
+      "name": "书房",
+      "image": "assets/content/cards/home_shufang.png",
+      "audio": "assets/audio/words/home_shufang.mp3"
     }
   ]
 }

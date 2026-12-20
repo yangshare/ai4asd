@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 WORDS_DIR = ROOT / "assets" / "content" / "words"
 OUT_DIR = ROOT / "assets" / "content" / "courses"
 
-EXPECTED_COUNTS = {1: 36, 2: 30, 3: 35}
-EXPECTED_NEW_WORDS = 272
+EXPECTED_COUNTS = {1: 36, 2: 30, 3: 33}
+EXPECTED_NEW_WORDS = 278
 
 
 def load_existing_names():
