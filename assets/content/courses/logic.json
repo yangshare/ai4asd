@@ -1981,6 +1981,267 @@
       ]
     },
     {
+      "courseId": "20107",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20107-01",
+          "questionString": "左的反义词是什么？",
+          "questionAudio": "assets/audio/courses/logic_85c638e77b.mp3",
+          "promptCards": [
+            {
+              "label": "左",
+              "url": "assets/content/cards/direction_zuo.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "右",
+              "url": "assets/content/cards/direction_you.png",
+              "isCorrect": true
+            },
+            {
+              "label": "上",
+              "url": "assets/content/cards/direction_shang.png"
+            },
+            {
+              "label": "前",
+              "url": "assets/content/cards/direction_qian.png"
+            },
+            {
+              "label": "后",
+              "url": "assets/content/cards/direction_hou.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20107-02",
+          "questionString": "上的反义词是什么？",
+          "questionAudio": "assets/audio/courses/logic_0493335b36.mp3",
+          "promptCards": [
+            {
+              "label": "上",
+              "url": "assets/content/cards/direction_shang.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "左",
+              "url": "assets/content/cards/direction_zuo.png"
+            },
+            {
+              "label": "下",
+              "url": "assets/content/cards/direction_xia.png",
+              "isCorrect": true
+            },
+            {
+              "label": "右",
+              "url": "assets/content/cards/direction_you.png"
+            },
+            {
+              "label": "前",
+              "url": "assets/content/cards/direction_qian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20107-03",
+          "questionString": "前的反义词是什么？",
+          "questionAudio": "assets/audio/courses/logic_7e60a0a6c8.mp3",
+          "promptCards": [
+            {
+              "label": "前",
+              "url": "assets/content/cards/direction_qian.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "上",
+              "url": "assets/content/cards/direction_shang.png"
+            },
+            {
+              "label": "下",
+              "url": "assets/content/cards/direction_xia.png"
+            },
+            {
+              "label": "后",
+              "url": "assets/content/cards/direction_hou.png",
+              "isCorrect": true
+            },
+            {
+              "label": "左",
+              "url": "assets/content/cards/direction_zuo.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20107-04",
+          "questionString": "上面的反义词是什么？",
+          "questionAudio": "assets/audio/courses/logic_3817f413d0.mp3",
+          "promptCards": [
+            {
+              "label": "上面",
+              "url": "assets/content/cards/space_shangmian.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "里面",
+              "url": "assets/content/cards/space_limian.png"
+            },
+            {
+              "label": "外面",
+              "url": "assets/content/cards/space_waimian.png"
+            },
+            {
+              "label": "前面",
+              "url": "assets/content/cards/space_qianmian.png"
+            },
+            {
+              "label": "下面",
+              "url": "assets/content/cards/space_xiamian.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20107-05",
+          "questionString": "里面的反义词是什么？",
+          "questionAudio": "assets/audio/courses/logic_de8d51aef8.mp3",
+          "promptCards": [
+            {
+              "label": "里面",
+              "url": "assets/content/cards/space_limian.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "上面",
+              "url": "assets/content/cards/space_shangmian.png"
+            },
+            {
+              "label": "外面",
+              "url": "assets/content/cards/space_waimian.png",
+              "isCorrect": true
+            },
+            {
+              "label": "下面",
+              "url": "assets/content/cards/space_xiamian.png"
+            },
+            {
+              "label": "旁边",
+              "url": "assets/content/cards/space_pangbian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20107-06",
+          "questionString": "前面的反义词是什么？",
+          "questionAudio": "assets/audio/courses/logic_90ecb34b5d.mp3",
+          "promptCards": [
+            {
+              "label": "前面",
+              "url": "assets/content/cards/space_qianmian.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "后面",
+              "url": "assets/content/cards/space_houmian.png",
+              "isCorrect": true
+            },
+            {
+              "label": "里面",
+              "url": "assets/content/cards/space_limian.png"
+            },
+            {
+              "label": "外面",
+              "url": "assets/content/cards/space_waimian.png"
+            },
+            {
+              "label": "中间",
+              "url": "assets/content/cards/space_zhongjian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20107-07",
+          "questionString": "早上的反义词是什么？",
+          "questionAudio": "assets/audio/courses/logic_937d87b63e.mp3",
+          "promptCards": [
+            {
+              "label": "早上",
+              "url": "assets/content/cards/time_zaoshang.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "中午",
+              "url": "assets/content/cards/time_zhongwu.png"
+            },
+            {
+              "label": "下午",
+              "url": "assets/content/cards/time_xiawu.png"
+            },
+            {
+              "label": "晚上",
+              "url": "assets/content/cards/time_wanshang.png",
+              "isCorrect": true
+            },
+            {
+              "label": "今天",
+              "url": "assets/content/cards/time_jintian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20107-08",
+          "questionString": "昨天的反义词是什么？",
+          "questionAudio": "assets/audio/courses/logic_b9cbe6da8c.mp3",
+          "promptCards": [
+            {
+              "label": "昨天",
+              "url": "assets/content/cards/time_zuotian.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "今天",
+              "url": "assets/content/cards/time_jintian.png"
+            },
+            {
+              "label": "早上",
+              "url": "assets/content/cards/time_zaoshang.png"
+            },
+            {
+              "label": "晚上",
+              "url": "assets/content/cards/time_wanshang.png"
+            },
+            {
+              "label": "明天",
+              "url": "assets/content/cards/time_mingtian.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
       "courseId": "20108",
       "rounds": [
         {
@@ -2401,6 +2662,1573 @@
             {
               "label": "摩托车",
               "url": "assets/content/cards/vehicle_motuoche.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20109",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20109-01",
+          "questionString": "下雨了，出门要带什么？",
+          "questionAudio": "assets/audio/courses/logic_af08c4976e.mp3",
+          "questionCards": [
+            {
+              "label": "雨伞",
+              "url": "assets/content/cards/tool_yusan.png",
+              "isCorrect": true
+            },
+            {
+              "label": "帽子",
+              "url": "assets/content/cards/cloth_maozi.png"
+            },
+            {
+              "label": "手套",
+              "url": "assets/content/cards/cloth_shoutao.png"
+            },
+            {
+              "label": "勺子",
+              "url": "assets/content/cards/daily_shaozi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20109-02",
+          "questionString": "天黑了看不见，要打开什么？",
+          "questionAudio": "assets/audio/courses/logic_e25ca98b7d.mp3",
+          "questionCards": [
+            {
+              "label": "电风扇",
+              "url": "assets/content/cards/appliance_dianfengshan.png"
+            },
+            {
+              "label": "手电筒",
+              "url": "assets/content/cards/tool_shoudiantong.png",
+              "isCorrect": true
+            },
+            {
+              "label": "冰箱",
+              "url": "assets/content/cards/appliance_bingxiang.png"
+            },
+            {
+              "label": "微波炉",
+              "url": "assets/content/cards/appliance_weibolu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20109-03",
+          "questionString": "手脏了，应该怎么做？",
+          "questionAudio": "assets/audio/courses/logic_89a871a0ee.mp3",
+          "questionCards": [
+            {
+              "label": "跑",
+              "url": "assets/content/cards/action_pao.png"
+            },
+            {
+              "label": "坐",
+              "url": "assets/content/cards/action_zuo.png"
+            },
+            {
+              "label": "洗手",
+              "url": "assets/content/cards/action_xishou.png",
+              "isCorrect": true
+            },
+            {
+              "label": "睡",
+              "url": "assets/content/cards/action_shui.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20109-04",
+          "questionString": "天气冷了，应该怎么做？",
+          "questionAudio": "assets/audio/courses/logic_55cf673ee4.mp3",
+          "questionCards": [
+            {
+              "label": "吃饭",
+              "url": "assets/content/cards/habit_chifan.png"
+            },
+            {
+              "label": "睡觉",
+              "url": "assets/content/cards/habit_shuijiao.png"
+            },
+            {
+              "label": "上厕所",
+              "url": "assets/content/cards/habit_shangcesuo.png"
+            },
+            {
+              "label": "穿衣",
+              "url": "assets/content/cards/habit_chuanyi.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20109-05",
+          "questionString": "肚子饿了，应该怎么做？",
+          "questionAudio": "assets/audio/courses/logic_bda4cd2bf8.mp3",
+          "questionCards": [
+            {
+              "label": "吃饭",
+              "url": "assets/content/cards/habit_chifan.png",
+              "isCorrect": true
+            },
+            {
+              "label": "刷牙",
+              "url": "assets/content/cards/habit_shuaya.png"
+            },
+            {
+              "label": "穿衣",
+              "url": "assets/content/cards/habit_chuanyi.png"
+            },
+            {
+              "label": "上厕所",
+              "url": "assets/content/cards/habit_shangcesuo.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20109-06",
+          "questionString": "口渴了，应该怎么做？",
+          "questionAudio": "assets/audio/courses/logic_a1611fb3c4.mp3",
+          "questionCards": [
+            {
+              "label": "吃",
+              "url": "assets/content/cards/action_chi.png"
+            },
+            {
+              "label": "喝",
+              "url": "assets/content/cards/action_he.png",
+              "isCorrect": true
+            },
+            {
+              "label": "睡",
+              "url": "assets/content/cards/action_shui.png"
+            },
+            {
+              "label": "刷牙",
+              "url": "assets/content/cards/habit_shuaya.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20109-07",
+          "questionString": "困了，应该怎么做？",
+          "questionAudio": "assets/audio/courses/logic_ef27c839a3.mp3",
+          "questionCards": [
+            {
+              "label": "吃",
+              "url": "assets/content/cards/action_chi.png"
+            },
+            {
+              "label": "跑",
+              "url": "assets/content/cards/action_pao.png"
+            },
+            {
+              "label": "洗手",
+              "url": "assets/content/cards/action_xishou.png"
+            },
+            {
+              "label": "睡觉",
+              "url": "assets/content/cards/habit_shuijiao.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20109-08",
+          "questionString": "头发乱了，应该怎么做？",
+          "questionAudio": "assets/audio/courses/logic_63351f1f71.mp3",
+          "questionCards": [
+            {
+              "label": "洗脸",
+              "url": "assets/content/cards/habit_xilian.png"
+            },
+            {
+              "label": "刷牙",
+              "url": "assets/content/cards/habit_shuaya.png"
+            },
+            {
+              "label": "梳头",
+              "url": "assets/content/cards/habit_shutou.png",
+              "isCorrect": true
+            },
+            {
+              "label": "洗澡",
+              "url": "assets/content/cards/habit_xizao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20109-09",
+          "questionString": "脸脏了，应该怎么做？",
+          "questionAudio": "assets/audio/courses/logic_2f07f9e942.mp3",
+          "questionCards": [
+            {
+              "label": "洗脸",
+              "url": "assets/content/cards/habit_xilian.png",
+              "isCorrect": true
+            },
+            {
+              "label": "梳头",
+              "url": "assets/content/cards/habit_shutou.png"
+            },
+            {
+              "label": "刷牙",
+              "url": "assets/content/cards/habit_shuaya.png"
+            },
+            {
+              "label": "洗澡",
+              "url": "assets/content/cards/habit_xizao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20109-10",
+          "questionString": "牙齿脏了，应该怎么做？",
+          "questionAudio": "assets/audio/courses/logic_a602618764.mp3",
+          "questionCards": [
+            {
+              "label": "洗脸",
+              "url": "assets/content/cards/habit_xilian.png"
+            },
+            {
+              "label": "梳头",
+              "url": "assets/content/cards/habit_shutou.png"
+            },
+            {
+              "label": "洗澡",
+              "url": "assets/content/cards/habit_xizao.png"
+            },
+            {
+              "label": "刷牙",
+              "url": "assets/content/cards/habit_shuaya.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20110",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20110-01",
+          "questionString": "熊猫爱吃什么？",
+          "questionAudio": "assets/audio/courses/logic_e2ca06dc76.mp3",
+          "questionCards": [
+            {
+              "label": "竹子",
+              "url": "assets/content/cards/plant_zhuzi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "胡萝卜",
+              "url": "assets/content/cards/veg_huluobo.png"
+            },
+            {
+              "label": "香蕉",
+              "url": "assets/content/cards/fruit_xiangjiao.png"
+            },
+            {
+              "label": "鱼",
+              "url": "assets/content/cards/animal_yu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20110-02",
+          "questionString": "兔子爱吃什么？",
+          "questionAudio": "assets/audio/courses/logic_f0c4a930ad.mp3",
+          "questionCards": [
+            {
+              "label": "白菜",
+              "url": "assets/content/cards/veg_baicai.png"
+            },
+            {
+              "label": "胡萝卜",
+              "url": "assets/content/cards/veg_huluobo.png",
+              "isCorrect": true
+            },
+            {
+              "label": "草",
+              "url": "assets/content/cards/plant_cao.png"
+            },
+            {
+              "label": "苹果",
+              "url": "assets/content/cards/fruit_pingguo.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20110-03",
+          "questionString": "猴子爱吃什么？",
+          "questionAudio": "assets/audio/courses/logic_46722a97b2.mp3",
+          "questionCards": [
+            {
+              "label": "葡萄",
+              "url": "assets/content/cards/fruit_putao.png"
+            },
+            {
+              "label": "橘子",
+              "url": "assets/content/cards/fruit_juzi.png"
+            },
+            {
+              "label": "香蕉",
+              "url": "assets/content/cards/fruit_xiangjiao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "苹果",
+              "url": "assets/content/cards/fruit_pingguo.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20110-04",
+          "questionString": "猫爱吃什么？",
+          "questionAudio": "assets/audio/courses/logic_23e5fc3510.mp3",
+          "questionCards": [
+            {
+              "label": "苹果",
+              "url": "assets/content/cards/fruit_pingguo.png"
+            },
+            {
+              "label": "橘子",
+              "url": "assets/content/cards/fruit_juzi.png"
+            },
+            {
+              "label": "香蕉",
+              "url": "assets/content/cards/fruit_xiangjiao.png"
+            },
+            {
+              "label": "鱼",
+              "url": "assets/content/cards/animal_yu.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20110-05",
+          "questionString": "牛爱吃什么？",
+          "questionAudio": "assets/audio/courses/logic_649be373be.mp3",
+          "questionCards": [
+            {
+              "label": "胡萝卜",
+              "url": "assets/content/cards/veg_huluobo.png"
+            },
+            {
+              "label": "草",
+              "url": "assets/content/cards/plant_cao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "香蕉",
+              "url": "assets/content/cards/fruit_xiangjiao.png"
+            },
+            {
+              "label": "面包",
+              "url": "assets/content/cards/food_mianbao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20110-06",
+          "questionString": "鸭子爱吃什么？",
+          "questionAudio": "assets/audio/courses/logic_b13da168be.mp3",
+          "questionCards": [
+            {
+              "label": "草",
+              "url": "assets/content/cards/plant_cao.png"
+            },
+            {
+              "label": "香蕉",
+              "url": "assets/content/cards/fruit_xiangjiao.png"
+            },
+            {
+              "label": "胡萝卜",
+              "url": "assets/content/cards/veg_huluobo.png"
+            },
+            {
+              "label": "鱼",
+              "url": "assets/content/cards/animal_yu.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20111",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20111-01",
+          "questionString": "小鸟住在哪里？",
+          "questionAudio": "assets/audio/courses/logic_b96686573c.mp3",
+          "questionCards": [
+            {
+              "label": "树",
+              "url": "assets/content/cards/plant_shu.png",
+              "isCorrect": true
+            },
+            {
+              "label": "花",
+              "url": "assets/content/cards/plant_hua.png"
+            },
+            {
+              "label": "河",
+              "url": "assets/content/cards/scenery_he.png"
+            },
+            {
+              "label": "房子",
+              "url": "assets/content/cards/build_fangzi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20111-02",
+          "questionString": "小鱼住在哪里？",
+          "questionAudio": "assets/audio/courses/logic_8dfe3fbf96.mp3",
+          "questionCards": [
+            {
+              "label": "树",
+              "url": "assets/content/cards/plant_shu.png"
+            },
+            {
+              "label": "河",
+              "url": "assets/content/cards/scenery_he.png",
+              "isCorrect": true
+            },
+            {
+              "label": "森林",
+              "url": "assets/content/cards/scenery_senlin.png"
+            },
+            {
+              "label": "房子",
+              "url": "assets/content/cards/build_fangzi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20111-03",
+          "questionString": "蜜蜂住在哪里？",
+          "questionAudio": "assets/audio/courses/logic_6c57b4d814.mp3",
+          "questionCards": [
+            {
+              "label": "树",
+              "url": "assets/content/cards/plant_shu.png"
+            },
+            {
+              "label": "河",
+              "url": "assets/content/cards/scenery_he.png"
+            },
+            {
+              "label": "花",
+              "url": "assets/content/cards/plant_hua.png",
+              "isCorrect": true
+            },
+            {
+              "label": "房子",
+              "url": "assets/content/cards/build_fangzi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20111-04",
+          "questionString": "熊猫住在哪里？",
+          "questionAudio": "assets/audio/courses/logic_49283e9bc3.mp3",
+          "questionCards": [
+            {
+              "label": "花",
+              "url": "assets/content/cards/plant_hua.png"
+            },
+            {
+              "label": "河",
+              "url": "assets/content/cards/scenery_he.png"
+            },
+            {
+              "label": "房子",
+              "url": "assets/content/cards/build_fangzi.png"
+            },
+            {
+              "label": "森林",
+              "url": "assets/content/cards/scenery_senlin.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20111-05",
+          "questionString": "小狗住在哪里？",
+          "questionAudio": "assets/audio/courses/logic_2c8328866f.mp3",
+          "questionCards": [
+            {
+              "label": "房子",
+              "url": "assets/content/cards/build_fangzi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "树",
+              "url": "assets/content/cards/plant_shu.png"
+            },
+            {
+              "label": "河",
+              "url": "assets/content/cards/scenery_he.png"
+            },
+            {
+              "label": "花",
+              "url": "assets/content/cards/plant_hua.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20111-06",
+          "questionString": "牛住在哪里？",
+          "questionAudio": "assets/audio/courses/logic_f2cdb2cbe5.mp3",
+          "questionCards": [
+            {
+              "label": "房子",
+              "url": "assets/content/cards/build_fangzi.png"
+            },
+            {
+              "label": "草",
+              "url": "assets/content/cards/plant_cao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "树",
+              "url": "assets/content/cards/plant_shu.png"
+            },
+            {
+              "label": "河",
+              "url": "assets/content/cards/scenery_he.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20112",
+      "rounds": [
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20112-01",
+          "questionString": "它是做什么用的？",
+          "questionAudio": "assets/audio/courses/logic_031d742b30.mp3",
+          "promptCards": [
+            {
+              "label": "牙刷",
+              "url": "assets/content/cards/daily_yashua.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "刷牙",
+              "url": "assets/content/cards/habit_shuaya.png",
+              "isCorrect": true
+            },
+            {
+              "label": "洗脸",
+              "url": "assets/content/cards/habit_xilian.png"
+            },
+            {
+              "label": "梳头",
+              "url": "assets/content/cards/habit_shutou.png"
+            },
+            {
+              "label": "洗澡",
+              "url": "assets/content/cards/habit_xizao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20112-02",
+          "questionString": "它是做什么用的？",
+          "questionAudio": "assets/audio/courses/logic_031d742b30.mp3",
+          "promptCards": [
+            {
+              "label": "梳子",
+              "url": "assets/content/cards/daily_shuzi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "刷牙",
+              "url": "assets/content/cards/habit_shuaya.png"
+            },
+            {
+              "label": "梳头",
+              "url": "assets/content/cards/habit_shutou.png",
+              "isCorrect": true
+            },
+            {
+              "label": "洗脸",
+              "url": "assets/content/cards/habit_xilian.png"
+            },
+            {
+              "label": "吃饭",
+              "url": "assets/content/cards/habit_chifan.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20112-03",
+          "questionString": "它是做什么用的？",
+          "questionAudio": "assets/audio/courses/logic_031d742b30.mp3",
+          "promptCards": [
+            {
+              "label": "毛巾",
+              "url": "assets/content/cards/daily_maojin.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "梳头",
+              "url": "assets/content/cards/habit_shutou.png"
+            },
+            {
+              "label": "刷牙",
+              "url": "assets/content/cards/habit_shuaya.png"
+            },
+            {
+              "label": "洗脸",
+              "url": "assets/content/cards/habit_xilian.png",
+              "isCorrect": true
+            },
+            {
+              "label": "洗澡",
+              "url": "assets/content/cards/habit_xizao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20112-04",
+          "questionString": "它是做什么用的？",
+          "questionAudio": "assets/audio/courses/logic_031d742b30.mp3",
+          "promptCards": [
+            {
+              "label": "香皂",
+              "url": "assets/content/cards/daily_xiangzao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "刷牙",
+              "url": "assets/content/cards/habit_shuaya.png"
+            },
+            {
+              "label": "洗脸",
+              "url": "assets/content/cards/habit_xilian.png"
+            },
+            {
+              "label": "梳头",
+              "url": "assets/content/cards/habit_shutou.png"
+            },
+            {
+              "label": "洗澡",
+              "url": "assets/content/cards/habit_xizao.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20112-05",
+          "questionString": "它是做什么用的？",
+          "questionAudio": "assets/audio/courses/logic_031d742b30.mp3",
+          "promptCards": [
+            {
+              "label": "勺子",
+              "url": "assets/content/cards/daily_shaozi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "吃饭",
+              "url": "assets/content/cards/habit_chifan.png",
+              "isCorrect": true
+            },
+            {
+              "label": "喝",
+              "url": "assets/content/cards/action_he.png"
+            },
+            {
+              "label": "睡觉",
+              "url": "assets/content/cards/habit_shuijiao.png"
+            },
+            {
+              "label": "穿衣",
+              "url": "assets/content/cards/habit_chuanyi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20112-06",
+          "questionString": "它是做什么用的？",
+          "questionAudio": "assets/audio/courses/logic_031d742b30.mp3",
+          "promptCards": [
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "吃饭",
+              "url": "assets/content/cards/habit_chifan.png"
+            },
+            {
+              "label": "喝",
+              "url": "assets/content/cards/action_he.png",
+              "isCorrect": true
+            },
+            {
+              "label": "吃",
+              "url": "assets/content/cards/action_chi.png"
+            },
+            {
+              "label": "刷牙",
+              "url": "assets/content/cards/habit_shuaya.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20112-07",
+          "questionString": "它是做什么用的？",
+          "questionAudio": "assets/audio/courses/logic_031d742b30.mp3",
+          "promptCards": [
+            {
+              "label": "雨伞",
+              "url": "assets/content/cards/tool_yusan.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "下雪",
+              "url": "assets/content/cards/weather_xiaxue.png"
+            },
+            {
+              "label": "刮风",
+              "url": "assets/content/cards/weather_guafeng.png"
+            },
+            {
+              "label": "下雨",
+              "url": "assets/content/cards/weather_xiayu.png",
+              "isCorrect": true
+            },
+            {
+              "label": "晴天",
+              "url": "assets/content/cards/weather_qingtian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20112-08",
+          "questionString": "它是做什么用的？",
+          "questionAudio": "assets/audio/courses/logic_031d742b30.mp3",
+          "promptCards": [
+            {
+              "label": "钥匙",
+              "url": "assets/content/cards/tool_yaoshi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "锤子",
+              "url": "assets/content/cards/tool_chuizi.png"
+            },
+            {
+              "label": "手电筒",
+              "url": "assets/content/cards/tool_shoudiantong.png"
+            },
+            {
+              "label": "电池",
+              "url": "assets/content/cards/tool_dianchi.png"
+            },
+            {
+              "label": "锁",
+              "url": "assets/content/cards/tool_suo.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20113",
+      "rounds": [
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20113-01",
+          "questionString": "这是谁的？",
+          "questionAudio": "assets/audio/courses/logic_2510d3198e.mp3",
+          "promptCards": [
+            {
+              "label": "奶瓶",
+              "url": "assets/content/cards/own_naiping.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "爸爸",
+              "url": "assets/content/cards/person_baba.png"
+            },
+            {
+              "label": "宝宝",
+              "url": "assets/content/cards/person_baobao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "妈妈",
+              "url": "assets/content/cards/person_mom.png"
+            },
+            {
+              "label": "奶奶",
+              "url": "assets/content/cards/person_nainai.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20113-02",
+          "questionString": "这是谁的？",
+          "questionAudio": "assets/audio/courses/logic_2510d3198e.mp3",
+          "promptCards": [
+            {
+              "label": "领带",
+              "url": "assets/content/cards/own_lingdai.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "爸爸",
+              "url": "assets/content/cards/person_baba.png",
+              "isCorrect": true
+            },
+            {
+              "label": "哥哥",
+              "url": "assets/content/cards/person_gege.png"
+            },
+            {
+              "label": "爷爷",
+              "url": "assets/content/cards/person_yeye.png"
+            },
+            {
+              "label": "弟弟",
+              "url": "assets/content/cards/person_didi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20113-03",
+          "questionString": "这是谁的？",
+          "questionAudio": "assets/audio/courses/logic_2510d3198e.mp3",
+          "promptCards": [
+            {
+              "label": "口红",
+              "url": "assets/content/cards/own_kouhong.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "姐姐",
+              "url": "assets/content/cards/person_jiejie.png"
+            },
+            {
+              "label": "妹妹",
+              "url": "assets/content/cards/person_meimei.png"
+            },
+            {
+              "label": "妈妈",
+              "url": "assets/content/cards/person_mom.png",
+              "isCorrect": true
+            },
+            {
+              "label": "奶奶",
+              "url": "assets/content/cards/person_nainai.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20113-04",
+          "questionString": "这是谁的？",
+          "questionAudio": "assets/audio/courses/logic_2510d3198e.mp3",
+          "promptCards": [
+            {
+              "label": "拐杖",
+              "url": "assets/content/cards/own_guazhang.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "爷爷",
+              "url": "assets/content/cards/person_yeye.png",
+              "isCorrect": true
+            },
+            {
+              "label": "奶奶",
+              "url": "assets/content/cards/person_nainai.png"
+            },
+            {
+              "label": "爸爸",
+              "url": "assets/content/cards/person_baba.png"
+            },
+            {
+              "label": "妈妈",
+              "url": "assets/content/cards/person_mom.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20113-05",
+          "questionString": "这是谁的？",
+          "questionAudio": "assets/audio/courses/logic_2510d3198e.mp3",
+          "promptCards": [
+            {
+              "label": "眼镜",
+              "url": "assets/content/cards/own_yanjing.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "妈妈",
+              "url": "assets/content/cards/person_mom.png"
+            },
+            {
+              "label": "奶奶",
+              "url": "assets/content/cards/person_nainai.png",
+              "isCorrect": true
+            },
+            {
+              "label": "爷爷",
+              "url": "assets/content/cards/person_yeye.png"
+            },
+            {
+              "label": "姐姐",
+              "url": "assets/content/cards/person_jiejie.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20113-06",
+          "questionString": "这是谁的？",
+          "questionAudio": "assets/audio/courses/logic_2510d3198e.mp3",
+          "promptCards": [
+            {
+              "label": "书包",
+              "url": "assets/content/cards/stationery_shubao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "宝宝",
+              "url": "assets/content/cards/person_baobao.png"
+            },
+            {
+              "label": "弟弟",
+              "url": "assets/content/cards/person_didi.png"
+            },
+            {
+              "label": "哥哥",
+              "url": "assets/content/cards/person_gege.png"
+            },
+            {
+              "label": "姐姐",
+              "url": "assets/content/cards/person_jiejie.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20113-07",
+          "questionString": "这是谁的？",
+          "questionAudio": "assets/audio/courses/logic_2510d3198e.mp3",
+          "promptCards": [
+            {
+              "label": "娃娃",
+              "url": "assets/content/cards/toy_wawa.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "妹妹",
+              "url": "assets/content/cards/person_meimei.png",
+              "isCorrect": true
+            },
+            {
+              "label": "姐姐",
+              "url": "assets/content/cards/person_jiejie.png"
+            },
+            {
+              "label": "弟弟",
+              "url": "assets/content/cards/person_didi.png"
+            },
+            {
+              "label": "宝宝",
+              "url": "assets/content/cards/person_baobao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20113-08",
+          "questionString": "这是谁的？",
+          "questionAudio": "assets/audio/courses/logic_2510d3198e.mp3",
+          "promptCards": [
+            {
+              "label": "机器人",
+              "url": "assets/content/cards/toy_jiqiren.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "弟弟",
+              "url": "assets/content/cards/person_didi.png"
+            },
+            {
+              "label": "哥哥",
+              "url": "assets/content/cards/person_gege.png",
+              "isCorrect": true
+            },
+            {
+              "label": "爸爸",
+              "url": "assets/content/cards/person_baba.png"
+            },
+            {
+              "label": "妹妹",
+              "url": "assets/content/cards/person_meimei.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20114",
+      "rounds": [
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20114-01",
+          "questionString": "它来自哪里？",
+          "questionAudio": "assets/audio/courses/logic_f8e1c5e69c.mp3",
+          "promptCards": [
+            {
+              "label": "牛奶",
+              "url": "assets/content/cards/drink_niunai.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "牛",
+              "url": "assets/content/cards/animal_niu.png",
+              "isCorrect": true
+            },
+            {
+              "label": "鸡",
+              "url": "assets/content/cards/src_ji.png"
+            },
+            {
+              "label": "羊",
+              "url": "assets/content/cards/src_yang.png"
+            },
+            {
+              "label": "蜜蜂",
+              "url": "assets/content/cards/src_mifeng.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20114-02",
+          "questionString": "它来自哪里？",
+          "questionAudio": "assets/audio/courses/logic_f8e1c5e69c.mp3",
+          "promptCards": [
+            {
+              "label": "鸡蛋",
+              "url": "assets/content/cards/food_jidan.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "羊",
+              "url": "assets/content/cards/src_yang.png"
+            },
+            {
+              "label": "鸡",
+              "url": "assets/content/cards/src_ji.png",
+              "isCorrect": true
+            },
+            {
+              "label": "蜜蜂",
+              "url": "assets/content/cards/src_mifeng.png"
+            },
+            {
+              "label": "牛",
+              "url": "assets/content/cards/animal_niu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20114-03",
+          "questionString": "它来自哪里？",
+          "questionAudio": "assets/audio/courses/logic_f8e1c5e69c.mp3",
+          "promptCards": [
+            {
+              "label": "羊毛",
+              "url": "assets/content/cards/src_yangmao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "鸡",
+              "url": "assets/content/cards/src_ji.png"
+            },
+            {
+              "label": "牛",
+              "url": "assets/content/cards/animal_niu.png"
+            },
+            {
+              "label": "羊",
+              "url": "assets/content/cards/src_yang.png",
+              "isCorrect": true
+            },
+            {
+              "label": "蜜蜂",
+              "url": "assets/content/cards/src_mifeng.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20114-04",
+          "questionString": "它来自哪里？",
+          "questionAudio": "assets/audio/courses/logic_f8e1c5e69c.mp3",
+          "promptCards": [
+            {
+              "label": "面包",
+              "url": "assets/content/cards/food_mianbao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "水稻",
+              "url": "assets/content/cards/src_shuidao.png"
+            },
+            {
+              "label": "橘子",
+              "url": "assets/content/cards/fruit_juzi.png"
+            },
+            {
+              "label": "牛",
+              "url": "assets/content/cards/animal_niu.png"
+            },
+            {
+              "label": "小麦",
+              "url": "assets/content/cards/src_xiaomai.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20114-05",
+          "questionString": "它来自哪里？",
+          "questionAudio": "assets/audio/courses/logic_f8e1c5e69c.mp3",
+          "promptCards": [
+            {
+              "label": "米饭",
+              "url": "assets/content/cards/food_mifan.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "水稻",
+              "url": "assets/content/cards/src_shuidao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "小麦",
+              "url": "assets/content/cards/src_xiaomai.png"
+            },
+            {
+              "label": "橘子",
+              "url": "assets/content/cards/fruit_juzi.png"
+            },
+            {
+              "label": "鸡",
+              "url": "assets/content/cards/src_ji.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20114-06",
+          "questionString": "它来自哪里？",
+          "questionAudio": "assets/audio/courses/logic_f8e1c5e69c.mp3",
+          "promptCards": [
+            {
+              "label": "果汁",
+              "url": "assets/content/cards/drink_guozhi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "水稻",
+              "url": "assets/content/cards/src_shuidao.png"
+            },
+            {
+              "label": "橘子",
+              "url": "assets/content/cards/fruit_juzi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "小麦",
+              "url": "assets/content/cards/src_xiaomai.png"
+            },
+            {
+              "label": "胡萝卜",
+              "url": "assets/content/cards/veg_huluobo.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20114-07",
+          "questionString": "它来自哪里？",
+          "questionAudio": "assets/audio/courses/logic_f8e1c5e69c.mp3",
+          "promptCards": [
+            {
+              "label": "围巾",
+              "url": "assets/content/cards/cloth_weijin.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "牛",
+              "url": "assets/content/cards/animal_niu.png"
+            },
+            {
+              "label": "鸡",
+              "url": "assets/content/cards/src_ji.png"
+            },
+            {
+              "label": "水稻",
+              "url": "assets/content/cards/src_shuidao.png"
+            },
+            {
+              "label": "羊毛",
+              "url": "assets/content/cards/src_yangmao.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20115",
+      "rounds": [
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20115-01",
+          "questionString": "哪个和它有关系？",
+          "questionAudio": "assets/audio/courses/logic_3ff16312da.mp3",
+          "promptCards": [
+            {
+              "label": "医生",
+              "url": "assets/content/cards/job_yisheng.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "医院",
+              "url": "assets/content/cards/place_yiyuan.png",
+              "isCorrect": true
+            },
+            {
+              "label": "学校",
+              "url": "assets/content/cards/place_xuexiao.png"
+            },
+            {
+              "label": "商店",
+              "url": "assets/content/cards/place_shangdian.png"
+            },
+            {
+              "label": "公园",
+              "url": "assets/content/cards/place_gongyuan.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20115-02",
+          "questionString": "哪个和它有关系？",
+          "questionAudio": "assets/audio/courses/logic_3ff16312da.mp3",
+          "promptCards": [
+            {
+              "label": "老师",
+              "url": "assets/content/cards/job_laoshi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "医院",
+              "url": "assets/content/cards/place_yiyuan.png"
+            },
+            {
+              "label": "学校",
+              "url": "assets/content/cards/place_xuexiao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "餐厅",
+              "url": "assets/content/cards/place_canting.png"
+            },
+            {
+              "label": "超市",
+              "url": "assets/content/cards/place_chaoshi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20115-03",
+          "questionString": "哪个和它有关系？",
+          "questionAudio": "assets/audio/courses/logic_3ff16312da.mp3",
+          "promptCards": [
+            {
+              "label": "消防员",
+              "url": "assets/content/cards/job_xiaofangyuan.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png"
+            },
+            {
+              "label": "汽车",
+              "url": "assets/content/cards/vehicle_qiche.png"
+            },
+            {
+              "label": "消防车",
+              "url": "assets/content/cards/vehicle_xiaofangche.png",
+              "isCorrect": true
+            },
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/vehicle_zixingche.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20115-04",
+          "questionString": "哪个和它有关系？",
+          "questionAudio": "assets/audio/courses/logic_3ff16312da.mp3",
+          "promptCards": [
+            {
+              "label": "厨师",
+              "url": "assets/content/cards/job_chushi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "医院",
+              "url": "assets/content/cards/place_yiyuan.png"
+            },
+            {
+              "label": "学校",
+              "url": "assets/content/cards/place_xuexiao.png"
+            },
+            {
+              "label": "图书馆",
+              "url": "assets/content/cards/place_tushuguan.png"
+            },
+            {
+              "label": "餐厅",
+              "url": "assets/content/cards/place_canting.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20115-05",
+          "questionString": "哪个和它有关系？",
+          "questionAudio": "assets/audio/courses/logic_3ff16312da.mp3",
+          "promptCards": [
+            {
+              "label": "司机",
+              "url": "assets/content/cards/job_siji.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "医院",
+              "url": "assets/content/cards/place_yiyuan.png"
+            },
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "学校",
+              "url": "assets/content/cards/place_xuexiao.png"
+            },
+            {
+              "label": "餐厅",
+              "url": "assets/content/cards/place_canting.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20115-06",
+          "questionString": "哪个和它有关系？",
+          "questionAudio": "assets/audio/courses/logic_3ff16312da.mp3",
+          "promptCards": [
+            {
+              "label": "警察",
+              "url": "assets/content/cards/job_jingcha.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "图书馆",
+              "url": "assets/content/cards/place_tushuguan.png"
+            },
+            {
+              "label": "飞机",
+              "url": "assets/content/cards/vehicle_feiji.png"
+            },
+            {
+              "label": "锤子",
+              "url": "assets/content/cards/tool_chuizi.png"
+            },
+            {
+              "label": "警车",
+              "url": "assets/content/cards/job_jingche.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20115-07",
+          "questionString": "哪个和它有关系？",
+          "questionAudio": "assets/audio/courses/logic_3ff16312da.mp3",
+          "promptCards": [
+            {
+              "label": "农民",
+              "url": "assets/content/cards/job_nongmin.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "铅笔",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            },
+            {
+              "label": "胡萝卜",
+              "url": "assets/content/cards/veg_huluobo.png",
+              "isCorrect": true
+            },
+            {
+              "label": "电视",
+              "url": "assets/content/cards/appliance_dianshi.png"
+            },
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png"
             }
           ],
           "answerType": "stringEqual"
@@ -3309,6 +5137,536 @@
           ],
           "answerType": "stringEqual",
           "showMs": 2000
+        }
+      ]
+    },
+    {
+      "courseId": "20119",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20119-01",
+          "questionString": "它在哪里？",
+          "questionAudio": "assets/audio/courses/logic_3cece0dafd.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "情景",
+              "url": "assets/content/cards/scene_fangwei_1.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "下面",
+              "url": "assets/content/cards/space_xiamian.png"
+            },
+            {
+              "label": "上面",
+              "url": "assets/content/cards/space_shangmian.png",
+              "isCorrect": true
+            },
+            {
+              "label": "里面",
+              "url": "assets/content/cards/space_limian.png"
+            },
+            {
+              "label": "外面",
+              "url": "assets/content/cards/space_waimian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20119-02",
+          "questionString": "它在哪里？",
+          "questionAudio": "assets/audio/courses/logic_3cece0dafd.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "情景",
+              "url": "assets/content/cards/scene_fangwei_2.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "上面",
+              "url": "assets/content/cards/space_shangmian.png"
+            },
+            {
+              "label": "下面",
+              "url": "assets/content/cards/space_xiamian.png",
+              "isCorrect": true
+            },
+            {
+              "label": "前面",
+              "url": "assets/content/cards/space_qianmian.png"
+            },
+            {
+              "label": "后面",
+              "url": "assets/content/cards/space_houmian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20119-03",
+          "questionString": "它在哪里？",
+          "questionAudio": "assets/audio/courses/logic_3cece0dafd.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "情景",
+              "url": "assets/content/cards/scene_fangwei_3.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "外面",
+              "url": "assets/content/cards/space_waimian.png"
+            },
+            {
+              "label": "上面",
+              "url": "assets/content/cards/space_shangmian.png"
+            },
+            {
+              "label": "里面",
+              "url": "assets/content/cards/space_limian.png",
+              "isCorrect": true
+            },
+            {
+              "label": "旁边",
+              "url": "assets/content/cards/space_pangbian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20119-04",
+          "questionString": "它在哪里？",
+          "questionAudio": "assets/audio/courses/logic_3cece0dafd.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "情景",
+              "url": "assets/content/cards/scene_fangwei_4.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "里面",
+              "url": "assets/content/cards/space_limian.png"
+            },
+            {
+              "label": "外面",
+              "url": "assets/content/cards/space_waimian.png",
+              "isCorrect": true
+            },
+            {
+              "label": "下面",
+              "url": "assets/content/cards/space_xiamian.png"
+            },
+            {
+              "label": "中间",
+              "url": "assets/content/cards/space_zhongjian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20119-05",
+          "questionString": "它在哪里？",
+          "questionAudio": "assets/audio/courses/logic_3cece0dafd.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "情景",
+              "url": "assets/content/cards/scene_fangwei_5.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "后面",
+              "url": "assets/content/cards/space_houmian.png"
+            },
+            {
+              "label": "前面",
+              "url": "assets/content/cards/space_qianmian.png",
+              "isCorrect": true
+            },
+            {
+              "label": "旁边",
+              "url": "assets/content/cards/space_pangbian.png"
+            },
+            {
+              "label": "上面",
+              "url": "assets/content/cards/space_shangmian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20119-06",
+          "questionString": "它在哪里？",
+          "questionAudio": "assets/audio/courses/logic_3cece0dafd.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "情景",
+              "url": "assets/content/cards/scene_fangwei_6.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "前面",
+              "url": "assets/content/cards/space_qianmian.png"
+            },
+            {
+              "label": "后面",
+              "url": "assets/content/cards/space_houmian.png",
+              "isCorrect": true
+            },
+            {
+              "label": "中间",
+              "url": "assets/content/cards/space_zhongjian.png"
+            },
+            {
+              "label": "下面",
+              "url": "assets/content/cards/space_xiamian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20119-07",
+          "questionString": "它在哪里？",
+          "questionAudio": "assets/audio/courses/logic_3cece0dafd.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "情景",
+              "url": "assets/content/cards/scene_fangwei_7.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "中间",
+              "url": "assets/content/cards/space_zhongjian.png"
+            },
+            {
+              "label": "里面",
+              "url": "assets/content/cards/space_limian.png"
+            },
+            {
+              "label": "旁边",
+              "url": "assets/content/cards/space_pangbian.png",
+              "isCorrect": true
+            },
+            {
+              "label": "外面",
+              "url": "assets/content/cards/space_waimian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20119-08",
+          "questionString": "它在哪里？",
+          "questionAudio": "assets/audio/courses/logic_3cece0dafd.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "情景",
+              "url": "assets/content/cards/scene_fangwei_8.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "旁边",
+              "url": "assets/content/cards/space_pangbian.png"
+            },
+            {
+              "label": "前面",
+              "url": "assets/content/cards/space_qianmian.png"
+            },
+            {
+              "label": "后面",
+              "url": "assets/content/cards/space_houmian.png"
+            },
+            {
+              "label": "中间",
+              "url": "assets/content/cards/space_zhongjian.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20120",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20120-01",
+          "questionString": "用梳子刷牙，应该用什么？",
+          "questionAudio": "assets/audio/courses/logic_0fdf87d9ba.mp3",
+          "promptCards": [
+            {
+              "label": "梳子",
+              "url": "assets/content/cards/daily_shuzi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "牙刷",
+              "url": "assets/content/cards/daily_yashua.png",
+              "isCorrect": true
+            },
+            {
+              "label": "毛巾",
+              "url": "assets/content/cards/daily_maojin.png"
+            },
+            {
+              "label": "勺子",
+              "url": "assets/content/cards/daily_shaozi.png"
+            },
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20120-02",
+          "questionString": "用牙刷梳头，应该用什么？",
+          "questionAudio": "assets/audio/courses/logic_dbe7dbe41d.mp3",
+          "promptCards": [
+            {
+              "label": "牙刷",
+              "url": "assets/content/cards/daily_yashua.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "梳子",
+              "url": "assets/content/cards/daily_shuzi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "毛巾",
+              "url": "assets/content/cards/daily_maojin.png"
+            },
+            {
+              "label": "勺子",
+              "url": "assets/content/cards/daily_shaozi.png"
+            },
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20120-03",
+          "questionString": "用纸巾洗脸，应该用什么？",
+          "questionAudio": "assets/audio/courses/logic_4de90e04df.mp3",
+          "promptCards": [
+            {
+              "label": "纸巾",
+              "url": "assets/content/cards/daily_zhijin.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "梳子",
+              "url": "assets/content/cards/daily_shuzi.png"
+            },
+            {
+              "label": "毛巾",
+              "url": "assets/content/cards/daily_maojin.png",
+              "isCorrect": true
+            },
+            {
+              "label": "牙刷",
+              "url": "assets/content/cards/daily_yashua.png"
+            },
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20120-04",
+          "questionString": "用铅笔吃饭，应该用什么？",
+          "questionAudio": "assets/audio/courses/logic_50aab6d669.mp3",
+          "promptCards": [
+            {
+              "label": "铅笔",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "梳子",
+              "url": "assets/content/cards/daily_shuzi.png"
+            },
+            {
+              "label": "牙刷",
+              "url": "assets/content/cards/daily_yashua.png"
+            },
+            {
+              "label": "勺子",
+              "url": "assets/content/cards/daily_shaozi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20120-05",
+          "questionString": "用勺子写字，应该用什么？",
+          "questionAudio": "assets/audio/courses/logic_c214203c78.mp3",
+          "promptCards": [
+            {
+              "label": "勺子",
+              "url": "assets/content/cards/daily_shaozi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "尺子",
+              "url": "assets/content/cards/stationery_chizi.png"
+            },
+            {
+              "label": "铅笔",
+              "url": "assets/content/cards/stationery_qianbi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "橡皮",
+              "url": "assets/content/cards/stationery_xiangpi.png"
+            },
+            {
+              "label": "剪刀",
+              "url": "assets/content/cards/stationery_jiandao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20120-06",
+          "questionString": "用铅笔洗澡，应该用什么？",
+          "questionAudio": "assets/audio/courses/logic_16525ce6fe.mp3",
+          "promptCards": [
+            {
+              "label": "铅笔",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "梳子",
+              "url": "assets/content/cards/daily_shuzi.png"
+            },
+            {
+              "label": "香皂",
+              "url": "assets/content/cards/daily_xiangzao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "牙刷",
+              "url": "assets/content/cards/daily_yashua.png"
+            },
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20120-07",
+          "questionString": "用袜子戴在头上，应该用什么？",
+          "questionAudio": "assets/audio/courses/logic_728784dc4e.mp3",
+          "promptCards": [
+            {
+              "label": "袜子",
+              "url": "assets/content/cards/cloth_wazi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "手套",
+              "url": "assets/content/cards/cloth_shoutao.png"
+            },
+            {
+              "label": "鞋",
+              "url": "assets/content/cards/cloth_xie.png"
+            },
+            {
+              "label": "帽子",
+              "url": "assets/content/cards/cloth_maozi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "裤子",
+              "url": "assets/content/cards/cloth_kuzi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20120-08",
+          "questionString": "用碗喝水，应该用什么？",
+          "questionAudio": "assets/audio/courses/logic_9284d82d75.mp3",
+          "promptCards": [
+            {
+              "label": "碗",
+              "url": "assets/content/cards/daily_wan.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "勺子",
+              "url": "assets/content/cards/daily_shaozi.png"
+            },
+            {
+              "label": "牙刷",
+              "url": "assets/content/cards/daily_yashua.png"
+            },
+            {
+              "label": "梳子",
+              "url": "assets/content/cards/daily_shuzi.png"
+            },
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
         }
       ]
     },
@@ -5451,6 +7809,1428 @@
             {
               "label": "天气",
               "url": "assets/content/cards/weather_qingtian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20125",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20125-01",
+          "questionString": "小明有苹果和香蕉，他吃了苹果，还剩什么？",
+          "questionAudio": "assets/audio/courses/logic_39d7f3c291.mp3",
+          "questionCards": [
+            {
+              "label": "苹果",
+              "url": "assets/content/cards/fruit_pingguo.png"
+            },
+            {
+              "label": "香蕉",
+              "url": "assets/content/cards/fruit_xiangjiao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "橘子",
+              "url": "assets/content/cards/fruit_juzi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20125-02",
+          "questionString": "盘子里有3个苹果，吃掉1个，还剩几个？",
+          "questionAudio": "assets/audio/courses/logic_849231a749.mp3",
+          "questionCards": [
+            {
+              "label": "一",
+              "url": "assets/content/cards/number_1.png"
+            },
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png",
+              "isCorrect": true
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20125-03",
+          "questionString": "小红有2支铅笔，又买了1支，现在有几支？",
+          "questionAudio": "assets/audio/courses/logic_2cc987ebd7.mp3",
+          "questionCards": [
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png"
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png",
+              "isCorrect": true
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20125-04",
+          "questionString": "盘子里有4个包子，小明吃了1个，还剩几个？",
+          "questionAudio": "assets/audio/courses/logic_33f3f14c43.mp3",
+          "questionCards": [
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png"
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png",
+              "isCorrect": true
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20125-05",
+          "questionString": "哥哥和妹妹一起吃饭，哥哥吃完了，谁还没吃完？",
+          "questionAudio": "assets/audio/courses/logic_212415c6f4.mp3",
+          "questionCards": [
+            {
+              "label": "哥哥",
+              "url": "assets/content/cards/person_gege.png"
+            },
+            {
+              "label": "妹妹",
+              "url": "assets/content/cards/person_meimei.png",
+              "isCorrect": true
+            },
+            {
+              "label": "妈妈",
+              "url": "assets/content/cards/person_mom.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20125-06",
+          "questionString": "小猫有1条鱼，妈妈又给它1条，小鱼现在有几条？",
+          "questionAudio": "assets/audio/courses/logic_9b44a9cc68.mp3",
+          "questionCards": [
+            {
+              "label": "一",
+              "url": "assets/content/cards/number_1.png"
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            },
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20125-07",
+          "questionString": "书架上有5本书，小明拿走2本，还剩几本？",
+          "questionAudio": "assets/audio/courses/logic_92ecd35085.mp3",
+          "questionCards": [
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png"
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png",
+              "isCorrect": true
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20125-08",
+          "questionString": "妈妈买了3个橘子，又买了1个，一共有几个？",
+          "questionAudio": "assets/audio/courses/logic_ad40899ec5.mp3",
+          "questionCards": [
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png",
+              "isCorrect": true
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20125-09",
+          "questionString": "篮子里有3根香蕉，小猴子吃了1根，还剩几根？",
+          "questionAudio": "assets/audio/courses/logic_55c3c7de83.mp3",
+          "questionCards": [
+            {
+              "label": "一",
+              "url": "assets/content/cards/number_1.png"
+            },
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png",
+              "isCorrect": true
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20125-10",
+          "questionString": "树上有3只小鸟，又飞来1只，一共有几只？",
+          "questionAudio": "assets/audio/courses/logic_b23a5394b9.mp3",
+          "questionCards": [
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png",
+              "isCorrect": true
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20126",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20126-01",
+          "questionString": "哥哥比姐姐高，姐姐比弟弟高，谁最高？",
+          "questionAudio": "assets/audio/courses/logic_1081aa07ff.mp3",
+          "questionCards": [
+            {
+              "label": "姐姐",
+              "url": "assets/content/cards/person_jiejie.png"
+            },
+            {
+              "label": "哥哥",
+              "url": "assets/content/cards/person_gege.png",
+              "isCorrect": true
+            },
+            {
+              "label": "弟弟",
+              "url": "assets/content/cards/person_didi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20126-02",
+          "questionString": "3加2等于几？",
+          "questionAudio": "assets/audio/courses/logic_b3e5da2b43.mp3",
+          "questionCards": [
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png",
+              "isCorrect": true
+            },
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20126-03",
+          "questionString": "小明有5块糖，吃了2块，还剩几块？",
+          "questionAudio": "assets/audio/courses/logic_b3d50674dc.mp3",
+          "questionCards": [
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png"
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png",
+              "isCorrect": true
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20126-04",
+          "questionString": "妈妈买了4个苹果，又买了2个，一共有几个？",
+          "questionAudio": "assets/audio/courses/logic_9e04a7a810.mp3",
+          "questionCards": [
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            },
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20126-05",
+          "questionString": "大象比熊猫重，熊猫比兔子重，谁最重？",
+          "questionAudio": "assets/audio/courses/logic_3e61ca547e.mp3",
+          "questionCards": [
+            {
+              "label": "大象",
+              "url": "assets/content/cards/animal_daxiang.png",
+              "isCorrect": true
+            },
+            {
+              "label": "熊猫",
+              "url": "assets/content/cards/animal_xiongmao.png"
+            },
+            {
+              "label": "兔子",
+              "url": "assets/content/cards/animal_tuzi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20126-06",
+          "questionString": "姐姐比妹妹高，妈妈比姐姐高，谁最高？",
+          "questionAudio": "assets/audio/courses/logic_7f9f57a517.mp3",
+          "questionCards": [
+            {
+              "label": "姐姐",
+              "url": "assets/content/cards/person_jiejie.png"
+            },
+            {
+              "label": "妹妹",
+              "url": "assets/content/cards/person_meimei.png"
+            },
+            {
+              "label": "妈妈",
+              "url": "assets/content/cards/person_mom.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20126-07",
+          "questionString": "7减3等于几？",
+          "questionAudio": "assets/audio/courses/logic_5538b61d37.mp3",
+          "questionCards": [
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png",
+              "isCorrect": true
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20126-08",
+          "questionString": "小红有2支铅笔，妈妈又给她3支，现在有几支？",
+          "questionAudio": "assets/audio/courses/logic_b7fe798c15.mp3",
+          "questionCards": [
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png",
+              "isCorrect": true
+            },
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20126-09",
+          "questionString": "长颈鹿比小兔高，小兔比小猫高，谁最矮？",
+          "questionAudio": "assets/audio/courses/logic_75098d1105.mp3",
+          "questionCards": [
+            {
+              "label": "长颈鹿",
+              "url": "assets/content/cards/animal_changjinglu.png"
+            },
+            {
+              "label": "兔子",
+              "url": "assets/content/cards/animal_tuzi.png"
+            },
+            {
+              "label": "猫",
+              "url": "assets/content/cards/animal_mao.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20126-10",
+          "questionString": "小明有6个气球，飞走了2个，又飞走了1个，还剩几个？",
+          "questionAudio": "assets/audio/courses/logic_04a969b057.mp3",
+          "questionCards": [
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png",
+              "isCorrect": true
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20127",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20127-01",
+          "questionString": "大象比长颈鹿重，长颈鹿比熊猫重，谁最轻？",
+          "questionAudio": "assets/audio/courses/logic_c2dab052d6.mp3",
+          "questionCards": [
+            {
+              "label": "大象",
+              "url": "assets/content/cards/animal_daxiang.png"
+            },
+            {
+              "label": "长颈鹿",
+              "url": "assets/content/cards/animal_changjinglu.png"
+            },
+            {
+              "label": "熊猫",
+              "url": "assets/content/cards/animal_xiongmao.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20127-02",
+          "questionString": "小明有5块糖，吃了2块，又买了1块，现在有几块？",
+          "questionAudio": "assets/audio/courses/logic_04a008dedb.mp3",
+          "questionCards": [
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png",
+              "isCorrect": true
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20127-03",
+          "questionString": "妈妈买了3个苹果，爸爸买了2个苹果，小明吃了1个，还剩几个？",
+          "questionAudio": "assets/audio/courses/logic_a6286b2602.mp3",
+          "questionCards": [
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png",
+              "isCorrect": true
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20127-04",
+          "questionString": "哥哥比姐姐高，姐姐比弟弟高，弟弟比妹妹高，谁最矮？",
+          "questionAudio": "assets/audio/courses/logic_0bb6be5510.mp3",
+          "questionCards": [
+            {
+              "label": "哥哥",
+              "url": "assets/content/cards/person_gege.png"
+            },
+            {
+              "label": "弟弟",
+              "url": "assets/content/cards/person_didi.png"
+            },
+            {
+              "label": "妹妹",
+              "url": "assets/content/cards/person_meimei.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20127-05",
+          "questionString": "公交车上有4个人，到站上来3个人，又下去2个人，现在车上有几个人？",
+          "questionAudio": "assets/audio/courses/logic_7cd8fac9a3.mp3",
+          "questionCards": [
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png",
+              "isCorrect": true
+            },
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20127-06",
+          "questionString": "小华有2本书，小红给小华2本，小华又借出去1本，小华现在有几本？",
+          "questionAudio": "assets/audio/courses/logic_2962c3443f.mp3",
+          "questionCards": [
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png"
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png",
+              "isCorrect": true
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20127-07",
+          "questionString": "小猫钓了4条鱼，又钓了2条，中午吃了3条，还剩几条？",
+          "questionAudio": "assets/audio/courses/logic_c71d2d1576.mp3",
+          "questionCards": [
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png"
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png",
+              "isCorrect": true
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20127-08",
+          "questionString": "狮子比熊猫重，熊猫比长颈鹿重，长颈鹿比兔子重，谁最轻？",
+          "questionAudio": "assets/audio/courses/logic_b842eddfd1.mp3",
+          "questionCards": [
+            {
+              "label": "狮子",
+              "url": "assets/content/cards/animal_shizi.png"
+            },
+            {
+              "label": "熊猫",
+              "url": "assets/content/cards/animal_xiongmao.png"
+            },
+            {
+              "label": "长颈鹿",
+              "url": "assets/content/cards/animal_changjinglu.png"
+            },
+            {
+              "label": "兔子",
+              "url": "assets/content/cards/animal_tuzi.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20127-09",
+          "questionString": "5加4再减3等于几？",
+          "questionAudio": "assets/audio/courses/logic_def7e1e46f.mp3",
+          "questionCards": [
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            },
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png",
+              "isCorrect": true
+            },
+            {
+              "label": "七",
+              "url": "assets/content/cards/number_7.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20127-10",
+          "questionString": "小明有7个积木，送给弟弟2个，爸爸又买了3个，现在有几个？",
+          "questionAudio": "assets/audio/courses/logic_8b0cd82813.mp3",
+          "questionCards": [
+            {
+              "label": "七",
+              "url": "assets/content/cards/number_7.png"
+            },
+            {
+              "label": "八",
+              "url": "assets/content/cards/number_8.png",
+              "isCorrect": true
+            },
+            {
+              "label": "九",
+              "url": "assets/content/cards/number_9.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20128",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20128-01",
+          "questionString": "哪个形状有3个角？",
+          "questionAudio": "assets/audio/courses/logic_4715c1677c.mp3",
+          "questionCards": [
+            {
+              "label": "正方形",
+              "url": "assets/content/cards/shape_zhengfangxing.png"
+            },
+            {
+              "label": "三角形",
+              "url": "assets/content/cards/shape_sanjiaoxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png"
+            },
+            {
+              "label": "长方形",
+              "url": "assets/content/cards/shape_changfangxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20128-02",
+          "questionString": "什么东西是圆圆的？",
+          "questionAudio": "assets/audio/courses/logic_e6c282f7c1.mp3",
+          "questionCards": [
+            {
+              "label": "球",
+              "url": "assets/content/cards/daily_qiu.png",
+              "isCorrect": true
+            },
+            {
+              "label": "本子",
+              "url": "assets/content/cards/stationery_benzi.png"
+            },
+            {
+              "label": "尺子",
+              "url": "assets/content/cards/stationery_chizi.png"
+            },
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20128-03",
+          "questionString": "哪个形状是圆圆的？",
+          "questionAudio": "assets/audio/courses/logic_1ec25fa033.mp3",
+          "questionCards": [
+            {
+              "label": "三角形",
+              "url": "assets/content/cards/shape_sanjiaoxing.png"
+            },
+            {
+              "label": "正方形",
+              "url": "assets/content/cards/shape_zhengfangxing.png"
+            },
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "菱形",
+              "url": "assets/content/cards/shape_lingxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20128-04",
+          "questionString": "哪个形状有4条边一样长？",
+          "questionAudio": "assets/audio/courses/logic_80e209b559.mp3",
+          "questionCards": [
+            {
+              "label": "长方形",
+              "url": "assets/content/cards/shape_changfangxing.png"
+            },
+            {
+              "label": "三角形",
+              "url": "assets/content/cards/shape_sanjiaoxing.png"
+            },
+            {
+              "label": "椭圆形",
+              "url": "assets/content/cards/shape_tuoyuanxing.png"
+            },
+            {
+              "label": "正方形",
+              "url": "assets/content/cards/shape_zhengfangxing.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20128-05",
+          "questionString": "哪个形状没有角？",
+          "questionAudio": "assets/audio/courses/logic_306b70808c.mp3",
+          "questionCards": [
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "三角形",
+              "url": "assets/content/cards/shape_sanjiaoxing.png"
+            },
+            {
+              "label": "正方形",
+              "url": "assets/content/cards/shape_zhengfangxing.png"
+            },
+            {
+              "label": "长方形",
+              "url": "assets/content/cards/shape_changfangxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20128-06",
+          "questionString": "五角星是什么形状？",
+          "questionAudio": "assets/audio/courses/logic_9ba972c729.mp3",
+          "questionCards": [
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png"
+            },
+            {
+              "label": "星形",
+              "url": "assets/content/cards/shape_xingxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "三角形",
+              "url": "assets/content/cards/shape_sanjiaoxing.png"
+            },
+            {
+              "label": "正方形",
+              "url": "assets/content/cards/shape_zhengfangxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20128-07",
+          "questionString": "哪个形状像爱心？",
+          "questionAudio": "assets/audio/courses/logic_a279c61abe.mp3",
+          "questionCards": [
+            {
+              "label": "心形",
+              "url": "assets/content/cards/shape_xinxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "星形",
+              "url": "assets/content/cards/shape_xingxing.png"
+            },
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png"
+            },
+            {
+              "label": "三角形",
+              "url": "assets/content/cards/shape_sanjiaoxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20128-08",
+          "questionString": "哪个形状是扁扁的、长长的？",
+          "questionAudio": "assets/audio/courses/logic_79feaa1ec0.mp3",
+          "questionCards": [
+            {
+              "label": "正方形",
+              "url": "assets/content/cards/shape_zhengfangxing.png"
+            },
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png"
+            },
+            {
+              "label": "长方形",
+              "url": "assets/content/cards/shape_changfangxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "三角形",
+              "url": "assets/content/cards/shape_sanjiaoxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20128-09",
+          "questionString": "哪个形状像鸡蛋？",
+          "questionAudio": "assets/audio/courses/logic_bc7e498135.mp3",
+          "questionCards": [
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png"
+            },
+            {
+              "label": "椭圆形",
+              "url": "assets/content/cards/shape_tuoyuanxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "菱形",
+              "url": "assets/content/cards/shape_lingxing.png"
+            },
+            {
+              "label": "三角形",
+              "url": "assets/content/cards/shape_sanjiaoxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20128-10",
+          "questionString": "哪个形状像风筝？",
+          "questionAudio": "assets/audio/courses/logic_a58ac3c8b4.mp3",
+          "questionCards": [
+            {
+              "label": "正方形",
+              "url": "assets/content/cards/shape_zhengfangxing.png"
+            },
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png"
+            },
+            {
+              "label": "心形",
+              "url": "assets/content/cards/shape_xinxing.png"
+            },
+            {
+              "label": "菱形",
+              "url": "assets/content/cards/shape_lingxing.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20129",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20129-01",
+          "questionString": "正方形有几条边？",
+          "questionAudio": "assets/audio/courses/logic_6035fff3a8.mp3",
+          "questionCards": [
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png",
+              "isCorrect": true
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20129-02",
+          "questionString": "两个三角形一共有几个角？",
+          "questionAudio": "assets/audio/courses/logic_1621881f61.mp3",
+          "questionCards": [
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            },
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png",
+              "isCorrect": true
+            },
+            {
+              "label": "七",
+              "url": "assets/content/cards/number_7.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20129-03",
+          "questionString": "一个三角形有几个角？",
+          "questionAudio": "assets/audio/courses/logic_fa034a1704.mp3",
+          "questionCards": [
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png"
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png",
+              "isCorrect": true
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20129-04",
+          "questionString": "长方形有几条边？",
+          "questionAudio": "assets/audio/courses/logic_da22cf189d.mp3",
+          "questionCards": [
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png",
+              "isCorrect": true
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20129-05",
+          "questionString": "两个正方形一共有几条边？",
+          "questionAudio": "assets/audio/courses/logic_b9a0b192d6.mp3",
+          "questionCards": [
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png"
+            },
+            {
+              "label": "七",
+              "url": "assets/content/cards/number_7.png"
+            },
+            {
+              "label": "八",
+              "url": "assets/content/cards/number_8.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20129-06",
+          "questionString": "一个长方形和一个三角形一共有几个角？",
+          "questionAudio": "assets/audio/courses/logic_07c424f1cd.mp3",
+          "questionCards": [
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png"
+            },
+            {
+              "label": "七",
+              "url": "assets/content/cards/number_7.png",
+              "isCorrect": true
+            },
+            {
+              "label": "八",
+              "url": "assets/content/cards/number_8.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20129-07",
+          "questionString": "五角星有几个角？",
+          "questionAudio": "assets/audio/courses/logic_d2b6fa305f.mp3",
+          "questionCards": [
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png",
+              "isCorrect": true
+            },
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20129-08",
+          "questionString": "一个三角形和一个正方形一共有几条边？",
+          "questionAudio": "assets/audio/courses/logic_7efa3f0193.mp3",
+          "questionCards": [
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png"
+            },
+            {
+              "label": "七",
+              "url": "assets/content/cards/number_7.png",
+              "isCorrect": true
+            },
+            {
+              "label": "八",
+              "url": "assets/content/cards/number_8.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20129-09",
+          "questionString": "三个三角形一共有几个角？",
+          "questionAudio": "assets/audio/courses/logic_28a2979536.mp3",
+          "questionCards": [
+            {
+              "label": "八",
+              "url": "assets/content/cards/number_8.png"
+            },
+            {
+              "label": "九",
+              "url": "assets/content/cards/number_9.png",
+              "isCorrect": true
+            },
+            {
+              "label": "十",
+              "url": "assets/content/cards/number_10.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20129-10",
+          "questionString": "哪个形状有3条边？",
+          "questionAudio": "assets/audio/courses/logic_9ac0f35195.mp3",
+          "questionCards": [
+            {
+              "label": "正方形",
+              "url": "assets/content/cards/shape_zhengfangxing.png"
+            },
+            {
+              "label": "三角形",
+              "url": "assets/content/cards/shape_sanjiaoxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "长方形",
+              "url": "assets/content/cards/shape_changfangxing.png"
+            },
+            {
+              "label": "菱形",
+              "url": "assets/content/cards/shape_lingxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20130",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20130-01",
+          "questionString": "用两个相同的三角形可以拼成什么形状？",
+          "questionAudio": "assets/audio/courses/logic_ab3061a586.mp3",
+          "questionCards": [
+            {
+              "label": "正方形",
+              "url": "assets/content/cards/shape_zhengfangxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png"
+            },
+            {
+              "label": "心形",
+              "url": "assets/content/cards/shape_xinxing.png"
+            },
+            {
+              "label": "星形",
+              "url": "assets/content/cards/shape_xingxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20130-02",
+          "questionString": "用4个正方形可以拼成什么？",
+          "questionAudio": "assets/audio/courses/logic_e446951661.mp3",
+          "questionCards": [
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png"
+            },
+            {
+              "label": "正方形",
+              "url": "assets/content/cards/shape_zhengfangxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "心形",
+              "url": "assets/content/cards/shape_xinxing.png"
+            },
+            {
+              "label": "菱形",
+              "url": "assets/content/cards/shape_lingxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20130-03",
+          "questionString": "用两个一样的正方形可以拼成什么形状？",
+          "questionAudio": "assets/audio/courses/logic_293fdd189c.mp3",
+          "questionCards": [
+            {
+              "label": "长方形",
+              "url": "assets/content/cards/shape_changfangxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "三角形",
+              "url": "assets/content/cards/shape_sanjiaoxing.png"
+            },
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png"
+            },
+            {
+              "label": "心形",
+              "url": "assets/content/cards/shape_xinxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20130-04",
+          "questionString": "用正方形和三角形可以拼成什么？",
+          "questionAudio": "assets/audio/courses/logic_5afbc3097e.mp3",
+          "questionCards": [
+            {
+              "label": "桥",
+              "url": "assets/content/cards/build_qiao.png"
+            },
+            {
+              "label": "房子",
+              "url": "assets/content/cards/build_fangzi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "塔",
+              "url": "assets/content/cards/build_ta.png"
+            },
+            {
+              "label": "帐篷",
+              "url": "assets/content/cards/build_zhangpeng.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20130-05",
+          "questionString": "一个三角形剪掉一个角，还剩几个角？",
+          "questionAudio": "assets/audio/courses/logic_7c72da1080.mp3",
+          "questionCards": [
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png",
+              "isCorrect": true
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20130-06",
+          "questionString": "用2个三角形可以拼成1个正方形，用4个这样的三角形可以拼成几个正方形？",
+          "questionAudio": "assets/audio/courses/logic_883fb9fe99.mp3",
+          "questionCards": [
+            {
+              "label": "一",
+              "url": "assets/content/cards/number_1.png"
+            },
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png",
+              "isCorrect": true
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20130-07",
+          "questionString": "搭一座桥要2个三角形积木，搭3座桥要几个三角形积木？",
+          "questionAudio": "assets/audio/courses/logic_e3241ab55f.mp3",
+          "questionCards": [
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            },
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20130-08",
+          "questionString": "房子的屋顶通常是什么形状？",
+          "questionAudio": "assets/audio/courses/logic_89f8ed290a.mp3",
+          "questionCards": [
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png"
+            },
+            {
+              "label": "三角形",
+              "url": "assets/content/cards/shape_sanjiaoxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "正方形",
+              "url": "assets/content/cards/shape_zhengfangxing.png"
+            },
+            {
+              "label": "心形",
+              "url": "assets/content/cards/shape_xinxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20130-09",
+          "questionString": "一个正方形和两个三角形一共有几个角？",
+          "questionAudio": "assets/audio/courses/logic_4a02f35104.mp3",
+          "questionCards": [
+            {
+              "label": "八",
+              "url": "assets/content/cards/number_8.png"
+            },
+            {
+              "label": "九",
+              "url": "assets/content/cards/number_9.png"
+            },
+            {
+              "label": "十",
+              "url": "assets/content/cards/number_10.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20130-10",
+          "questionString": "易拉罐的上面和下面是什么形状？",
+          "questionAudio": "assets/audio/courses/logic_21086029cb.mp3",
+          "questionCards": [
+            {
+              "label": "三角形",
+              "url": "assets/content/cards/shape_sanjiaoxing.png"
+            },
+            {
+              "label": "正方形",
+              "url": "assets/content/cards/shape_zhengfangxing.png"
+            },
+            {
+              "label": "圆形",
+              "url": "assets/content/cards/shape_yuanxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "星形",
+              "url": "assets/content/cards/shape_xingxing.png"
             }
           ],
           "answerType": "stringEqual"

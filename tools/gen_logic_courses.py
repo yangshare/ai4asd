@@ -25,6 +25,7 @@ from logic_course_data import (
     SET_LABELS,
     audio_path,
     load_words,
+    scene,
     sil,
     word,
 )
@@ -32,6 +33,8 @@ from course_catalog_data import LOGIC_TEMPLATE_IDS
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "assets" / "content" / "courses" / "logic.json"
+COURSE_CATALOG_PATH = ROOT / "assets" / "content" / "courses" / "2.json"
+EXPECTED_DOMAIN2_COURSES = 30
 
 ROUNDS_PER_COURSE = 10
 # 20116 找不同：同题必有 3 张相同 label 的卡，豁免选项 label 唯一性。
@@ -87,6 +90,47 @@ def _unique_names(ids):
         seen.add(label)
         out.append(wid)
     return out
+
+
+def load_course_templates():
+    """读取 2.json：courseId → 课程模板 id。"""
+    data = json.loads(COURSE_CATALOG_PATH.read_text(encoding="utf-8"))
+    return {course["courseId"]: course["template"] for course in data.get("courses", [])}
+
+
+def _prompt_card(entry):
+    """手工题 prompt 条目：wordId 字符串，或 ("scene", n) 方位合成场景图。"""
+    if isinstance(entry, str):
+        return word(entry)
+    if isinstance(entry, (tuple, list)) and len(entry) == 2 and entry[0] == "scene":
+        return scene(entry[1])
+    raise ValueError(f"未知 prompt 条目：{entry!r}")
+
+
+def convert_hand_rounds(info, template):
+    """把 HAND_COURSES 的 wordId 题表转成 round map（CardInfo）。"""
+    rounds = []
+    for spec in info:
+        options = []
+        for wid, is_correct in spec["options"]:
+            card = word(wid)
+            if is_correct:
+                card["isCorrect"] = True
+            options.append(card)
+        prompt_ids = spec.get("prompt")
+        prompt_cards = (
+            [_prompt_card(entry) for entry in prompt_ids] if prompt_ids else None
+        )
+        rounds.append(
+            _round(
+                template,
+                spec["question"],
+                prompt_style=spec.get("promptStyle"),
+                prompt_cards=prompt_cards,
+                question_cards=options,
+            )
+        )
+    return rounds
 
 
 def _set_ids(key):
@@ -414,17 +458,24 @@ def check(condition, message, errors):
         errors.append(message)
 
 
-def validate_course(course_id, template, rounds, errors):
+def validate_course(course_id, template, rounds, errors, *, exact_count):
     check(
         template in LOGIC_TEMPLATE_IDS,
         f"{course_id} 未知题型模板 {template}",
         errors,
     )
-    check(
-        len(rounds) == ROUNDS_PER_COURSE,
-        f"{course_id} 题数应为 {ROUNDS_PER_COURSE}，实际 {len(rounds)}",
-        errors,
-    )
+    if exact_count:
+        check(
+            len(rounds) == ROUNDS_PER_COURSE,
+            f"{course_id} 题数应为 {ROUNDS_PER_COURSE}，实际 {len(rounds)}",
+            errors,
+        )
+    else:
+        check(
+            6 <= len(rounds) <= ROUNDS_PER_COURSE,
+            f"{course_id} 手工课题数应为 6–{ROUNDS_PER_COURSE}，实际 {len(rounds)}",
+            errors,
+        )
     seen_keys = set()
     for i, r in enumerate(rounds):
         ck = r.get("contentKey", "")
@@ -545,9 +596,30 @@ def main():
         f"AUTO_COURSES 应为 14 门，实际 {len(AUTO_COURSES)}",
         errors,
     )
+    check(
+        len(HAND_COURSES) == 16,
+        f"HAND_COURSES 应为 16 门，实际 {len(HAND_COURSES)}",
+        errors,
+    )
+    try:
+        catalog_templates = load_course_templates()
+    except Exception as exc:  # noqa: BLE001 - 汇总为校验失败
+        catalog_templates = {}
+        errors.append(f"读取 2.json 失败：{exc!r}")
+    check(
+        len(catalog_templates) == EXPECTED_DOMAIN2_COURSES,
+        f"2.json 应有 {EXPECTED_DOMAIN2_COURSES} 门课程，实际 {len(catalog_templates)}",
+        errors,
+    )
 
     courses_payload = []
     for course_id in sorted(set(AUTO_COURSES) | set(HAND_COURSES)):
+        catalog_template = catalog_templates.get(course_id)
+        check(
+            catalog_template is not None,
+            f"{course_id} 不在 2.json 课程表中",
+            errors,
+        )
         if course_id in AUTO_COURSES:
             info = AUTO_COURSES[course_id]
             template = info["template"]
@@ -563,12 +635,37 @@ def main():
                 continue
         else:
             info = HAND_COURSES[course_id]
-            template = info["template"]
-            raw_rounds = info["rounds"]
+            template = catalog_template
+            if template is None:
+                continue
+            try:
+                raw_rounds = convert_hand_rounds(info, template)
+            except Exception as exc:  # noqa: BLE001 - 汇总为校验失败
+                errors.append(f"{course_id} 手工题转换失败：{exc!r}")
+                continue
 
+        if catalog_template is not None:
+            check(
+                template == catalog_template,
+                f"{course_id} 模板与 2.json 不一致：{template!r} != {catalog_template!r}",
+                errors,
+            )
         rounds = finalize_rounds(course_id, template, raw_rounds)
-        validate_course(course_id, template, rounds, errors)
+        validate_course(
+            course_id,
+            template,
+            rounds,
+            errors,
+            exact_count=course_id in AUTO_COURSES,
+        )
         courses_payload.append({"courseId": course_id, "rounds": rounds})
+
+    missing_courses = sorted(set(catalog_templates) - set(HAND_COURSES) - set(AUTO_COURSES))
+    check(
+        not missing_courses,
+        f"2.json 课程缺题池：{missing_courses}",
+        errors,
+    )
 
     if errors:
         print("校验失败：", file=sys.stderr)

@@ -225,9 +225,9 @@ void main() {
 
   test('领域 2 逻辑题池：每门课 ≥6 题且格式合法', () async {
     final catalog = await const AssetCourseCatalogRepository().load();
+    final loadedUrls = <String>{};
     for (final course in catalog.ofDomain(2)) {
       final rounds = catalog.logicRoundsOf(course.courseId);
-      if (rounds.isEmpty) continue; // Task 14 补全 30 门后删除本行
       expect(rounds.length, greaterThanOrEqualTo(6), reason: course.courseId);
       final keys = <String>{};
       for (final r in rounds) {
@@ -259,9 +259,10 @@ void main() {
             }
         }
         for (final card in [...r.promptCards, ...r.questionCards, ...r.destCards]) {
-          if (card.url == null) continue;
-          final data = await rootBundle.load(card.url!);
-          expect(data.lengthInBytes, greaterThan(0), reason: card.url);
+          final url = card.url;
+          if (url == null || !loadedUrls.add(url)) continue;
+          final data = await rootBundle.load(url);
+          expect(data.lengthInBytes, greaterThan(0), reason: url);
         }
       }
     }
