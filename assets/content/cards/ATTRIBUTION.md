@@ -37,5 +37,29 @@
 - 词表、提示词与随机种子见 `tools/redraw_course_cards.py`（本机模型生成，不涉及任何第三方图库素材）；出图后白底抠为透明，统一为 500×500 透明 PNG；
 - 其中「福字」「春联」两张由模型生成无字红纸底图，汉字用系统楷体（simkai.ttf）叠加；
 - 同日（2026-12-20）其中 19 张（白菜、毛豆、冬瓜、饺子、粽子、汤圆、月饼、年糕、春卷、鞭炮、红包、木头、苦瓜、丝瓜、紫甘蓝、莲藕、白萝卜、长豆角、四季豆）因扁平风不够逼真，改用写实绘本风提示词重绘（提示词与种子同步更新在 `tools/redraw_course_cards.py`）；
+- 同日再下一轮：其中 14 张（白菜、毛豆、冬瓜、饺子、年糕、春卷、鞭炮、红包、丝瓜、紫甘蓝、莲藕、白萝卜、长豆角、四季豆）用户仍不满意，改用 Wikimedia Commons 开源授权照片替换，见下文「课程图卡换用 Wikimedia Commons 素材」；本脚本现仅覆盖其余 20 张（人物/天气/场所/季节/粽子/汤圆/月饼/灯笼/烟花/木头/苦瓜/河/福字/春联）；
 - 原 24 张 emoji 渲染 / 10 张 PIL 自绘文件已被覆盖，不再保留。
+
+## 课程图卡换用 Wikimedia Commons 素材（2026-12-20 新增）
+
+以下 14 张课程图卡改用 Wikimedia Commons 开源授权照片，由 `tools/fetch_commons_cards.py` 下载 500px 缩略图后 EXIF 转正、等比缩放（年糕图另裁掉上方多余背景）居中贴到 500×500 白底 PNG：
+
+| wordId | 中文名 | Commons 文件 | 作者 | 许可 | 来源 |
+|---|---|---|---|---|---|
+| veg_baicai | 白菜 | File:Napa Cabbage.jpg | SarKaLay စာကလေး | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Napa_Cabbage.jpg |
+| veg_maodou | 毛豆 | File:Edamame by Augapfel.jpg | Augapfel | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Edamame_by_Augapfel.jpg |
+| veg_donggua | 冬瓜 | File:A winter melon.jpg | GTSPACE | CC0 | https://commons.wikimedia.org/wiki/File:A_winter_melon.jpg |
+| festive_jiaozi | 饺子 | File:Mulmandu (boiled dumplings).jpg | 국립국어원 | CC BY-SA 2.0 kr | https://commons.wikimedia.org/wiki/File:Mulmandu_(boiled_dumplings).jpg |
+| festive_niangao | 年糕 | File:Fired Nian Gao from Tai Wing Wah.jpg | Peachyeung316 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Fired_Nian_Gao_from_Tai_Wing_Wah.jpg |
+| festive_chunjuan | 春卷 | File:Golden Vegetable Spring Rolls Served with Dipping Sauce.jpg | Srujanabotcha | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Golden_Vegetable_Spring_Rolls_Served_with_Dipping_Sauce.jpg |
+| festival_bianpao | 鞭炮 | File:Firecracker String.jpg | Tom Harpel（Seattle, Washington, United States） | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Firecracker_String.jpg |
+| festival_hongbao | 红包 | File:The Lucky Red Envelopes or Packets in Lunar New Year.jpg | AH-LOD | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:The_Lucky_Red_Envelopes_or_Packets_in_Lunar_New_Year.jpg |
+| veg_sigua | 丝瓜 | File:Beerakaayalu 1.JPG | Bhaskaranaidu | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Beerakaayalu_1.JPG |
+| veg_ziganlan | 紫甘蓝 | File:Chou cabus rouge 01.jpg | Coyau | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Chou_cabus_rouge_01.jpg |
+| veg_lianou | 莲藕 | File:Lotus root.jpg | FotoosRobin | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Lotus_root.jpg |
+| veg_bailuobo | 白萝卜 | File:Daikon radish - Minowase.jpg | Eric Polk | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Daikon_radish_-_Minowase.jpg |
+| veg_changdoujiao | 长豆角 | File:Achinga.jpg | Vis M | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Achinga.jpg |
+| veg_sijidou | 四季豆 | File:Macro of Fresh Green Beans Buncis.jpg | Undeka 11 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Macro_of_Fresh_Green_Beans_Buncis.jpg |
+
+说明：均为 Commons 开源授权（CC0 / CC BY / CC BY-SA），使用时须保留上表署名与来源链接；经缩放/裁切的衍生图沿用原许可（CC BY-SA 相同方式共享）。
 
