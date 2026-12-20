@@ -10,7 +10,9 @@
 - sil_<wordId>.png：剪影，词池 = 动物 13 + 交通工具 8 = 21 词；
 - answer_yes.png / answer_no.png：是 / 否选项图；
 - scene_fangwei_1..10.png：10 张方位合成场景（猫在桌上/桌下、苹果在碗里/碗外、
-  狗在房前/房后、猫在狗旁、球在中间、猫在狗左/右）。
+  狗在房前/房后、猫在狗旁、球在中间、猫在狗左/右）；
+- fangwei_bowl_front.png：碗前沿遮挡层（由 daily_wan.png 裁出碗口前沿以下像素，
+  用于 logicPlace 碗里/碗外玩法「苹果在碗里」遮挡）。
 
 输入卡图来自 assets/content/words/*.json 与 assets/content/courses/words.json。
 """
@@ -327,6 +329,23 @@ SCENE_BUILDERS = (
 )
 
 
+def make_bowl_front(words, dst):
+    """碗前沿遮挡层：daily_wan 原图 500×500 中碗口前沿以下的像素，其余透明。"""
+    im = Image.open(card_path("daily_wan", words)).convert("RGBA")
+    out = Image.new("RGBA", SIZE, (0, 0, 0, 0))
+    src = im.load(); dst_px = out.load()
+    cx, cy, rx, ry = 250, 192, 226, 96
+    for y in range(SIZE[1]):
+        for x in range(SIZE[0]):
+            if src[x, y][3] == 0:
+                continue
+            t = (x - cx) / rx
+            front = y > cy if abs(t) >= 1 else y >= cy + ry * math.sqrt(1 - t * t)
+            if front:
+                dst_px[x, y] = src[x, y]
+    out.save(dst)
+
+
 # ---------- contact sheet ----------
 
 
@@ -404,6 +423,12 @@ def main():
     for (name, _desc), builder in zip(SCENES, SCENE_BUILDERS):
         dst = CARD_DIR / name
         jobs.append((dst, lambda builder=builder, dst=dst: builder(words).convert("RGB").save(dst)))
+    jobs.append(
+        (
+            CARD_DIR / "fangwei_bowl_front.png",
+            lambda: make_bowl_front(words, CARD_DIR / "fangwei_bowl_front.png"),
+        )
+    )
 
     generated = skipped = 0
     for dst, make in jobs:

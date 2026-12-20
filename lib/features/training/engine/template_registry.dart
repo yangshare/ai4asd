@@ -7,6 +7,7 @@ import '../templates/logic_choice/logic_choice_template.dart';
 import '../templates/logic_match/logic_match_template.dart';
 import '../templates/logic_memory/logic_memory_template.dart';
 import '../templates/logic_order/logic_order_template.dart';
+import '../templates/logic_place/logic_place_template.dart';
 import '../templates/say_word/say_word_template.dart';
 import '../templates/sequence_tap/sequence_tap_template.dart';
 import '../templates/tap_select/tap_select_template.dart';
@@ -41,6 +42,7 @@ class RoundTemplateRegistry {
     r.register(const LogicClassifyTemplate());
     r.register(const LogicOrderTemplate());
     r.register(const LogicMemoryTemplate());
+    r.register(const LogicPlaceTemplate());
     return r;
   }
 }

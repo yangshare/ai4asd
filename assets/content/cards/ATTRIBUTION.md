@@ -26,3 +26,7 @@
 - 是 / 否选项图 `answer_yes.png`、`answer_no.png` 2 张（PIL 绘制）；
 - 方位合成场景图 `scene_fangwei_1..8.png` 8 张（PIL 将既有透明底卡图缩放拼贴）。
 
+## 方位「放一放」派生图（2026-12-20 新增）
+
+- `fangwei_bowl_front.png` 碗前沿遮挡层（由既有 ARASAAC 碗图卡 `daily_wan.png` 经 PIL 裁出前沿部分，项目自生成，`tools/gen_logic_images.py` 产出；所含 ARASAAC 图卡衍生内容沿用 CC BY-NC-SA 4.0 相同方式共享）。
+
