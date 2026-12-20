@@ -36,7 +36,7 @@ void main() {
       (await rootBundle.load(AudioAssets.questionWhatIsThis)).lengthInBytes,
       greaterThan(0),
     );
-    for (final path in AudioAssets.praise) {
+    for (final path in {...AudioAssets.praise, ...AudioAssets.praiseSpeak}) {
       expect(
         (await rootBundle.load(path)).lengthInBytes,
         greaterThan(0),

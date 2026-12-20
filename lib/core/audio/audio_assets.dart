@@ -27,12 +27,20 @@ class AudioAssets {
   static String instruction(String wordId, int steps) =>
       'assets/audio/instructions/${wordId}_$steps.mp3';
 
-  /// praiseAudios 表扬语音池（随机抽一条，避免每次相同）。
+  /// praiseAudios 通用表扬语音池（随机抽一条，避免每次相同）。
+  ///
+  /// 仅用于非开口题型：不含 praise_5「说得真好！」——点选 / 拖拽 / 放一放
+  /// 等题孩子没有开口，表扬只能说「做得好」；开口题（sayWord）用 [praiseSpeak]。
   static const List<String> praise = [
     'assets/audio/praise_1.mp3',
     'assets/audio/praise_2.mp3',
     'assets/audio/praise_3.mp3',
     'assets/audio/praise_4.mp3',
+  ];
+
+  /// 开口表达题型（sayWord）表扬语音池：通用池 + praise_5「说得真好！」。
+  static const List<String> praiseSpeak = [
+    ...praise,
     'assets/audio/praise_5.mp3',
   ];
 }

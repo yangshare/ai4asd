@@ -21,7 +21,8 @@ import 'session_assembler.dart';
 /// 行为规格（全部还原自情报 05）：
 /// - 答错只累计 mistakes，**不结束回合、不清进度**，直到选对；
 /// - 2 秒防抖锁（AnswerGuard），窗口内提交 → toast「不要点太快哦，请稍等2秒！」；
-/// - 答对反馈 = 正确音 + praiseAudios 随机表扬 + 掌声叠加；自由练习随后弹
+/// - 答对反馈 = 正确音 + 按题型随机表扬（开口题 sayWord 含「说得真好」，
+///   其余题型用通用池）+ 掌声叠加；自由练习随后弹
 ///   UIHintRound，今日计划（轻反馈）反馈窗后直接下一题，不弹任何东西；
 /// - 无应答超时 / 答错 ≥2 次 → autoHint 高亮正确卡；
 /// - 自由练习每回合答对后必弹 UIHintRound（继续学习/更换内容）；
@@ -47,6 +48,9 @@ class RoundEngine extends Notifier<RoundEngineState>
   static const Duration feedbackWindow = Duration(milliseconds: 900);
   static const Duration wrongFeedbackWindow = Duration(milliseconds: 700);
   static const Duration noAnswerTimeout = Duration(seconds: 8);
+
+  /// 需要孩子开口的题型：答对才可抽到 praise_5「说得真好！」。
+  static const Set<String> _speakingTemplates = {'sayWord'};
 
   @override
   RoundEngineState build() {
@@ -212,9 +216,13 @@ class RoundEngine extends Notifier<RoundEngineState>
       return;
     }
     if (verdict.kind == VerdictKind.correct) {
-      // 答对：正确音 + 随机表扬 + 掌声叠加。
+      // 答对：正确音 + 按题型抽表扬（开口题含「说得真好」）+ 掌声叠加。
       _audio?.playCorrect(round.answerYAudio ?? AudioAssets.correct);
-      _audio?.playPraise(AudioAssets.praise);
+      _audio?.playPraise(
+        _speakingTemplates.contains(round.templateKey)
+            ? AudioAssets.praiseSpeak
+            : AudioAssets.praise,
+      );
       _audio?.playApplause(AudioAssets.applause);
       state = state.copyWith(lastVerdict: VerdictKind.correct);
       _feedbackTimer = Timer(feedbackWindow, () {

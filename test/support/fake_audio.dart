@@ -6,6 +6,8 @@ class FakeAudio implements AudioService {
   int correct = 0;
   int incorrect = 0;
   int praise = 0;
+  /// 每次 playPraise 收到的候选池（断言按题型选池）。
+  final List<List<String?>> praisePools = [];
   int stopQuestionCalls = 0;
 
   @override
@@ -16,7 +18,10 @@ class FakeAudio implements AudioService {
   @override
   Future<void> playIncorrect(String? assetPath) async => incorrect++;
   @override
-  Future<void> playPraise(List<String?> assetPaths) async => praise++;
+  Future<void> playPraise(List<String?> assetPaths) async {
+    praise++;
+    praisePools.add(assetPaths);
+  }
   @override
   Future<void> playBgm(String? assetPath) async {}
   @override

@@ -6,6 +6,7 @@ import 'package:ai4asd/content/models/course_round_set.dart';
 import 'package:ai4asd/content/models/training_mode.dart';
 import 'package:ai4asd/content/models/training_round.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';
+import 'package:ai4asd/core/audio/audio_service.dart';
 import 'package:ai4asd/core/audio/silent_audio_service.dart';
 import 'package:ai4asd/core/speech/prompt_level.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
@@ -14,13 +15,15 @@ import 'package:ai4asd/features/training/engine/round_engine.dart';
 import 'package:ai4asd/features/training/engine/round_engine_state.dart';
 import 'package:ai4asd/features/training/engine/session_assembler.dart';
 
-/// 引擎单测：静默音频 + mock prefs（Riverpod 3 容器直接驱动 Notifier）。
-Future<ProviderContainer> makeContainer() async {
+import 'support/fake_audio.dart';
+
+/// 引擎单测：静默音频（或传入的 [audio]）+ mock prefs（Riverpod 3 容器直接驱动 Notifier）。
+Future<ProviderContainer> makeContainer({AudioService? audio}) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = PrefsService(await SharedPreferences.getInstance());
   return ProviderContainer(overrides: [
     sharedPrefsProvider.overrideWithValue(prefs),
-    audioServiceProvider.overrideWithValue(SilentAudioService()),
+    audioServiceProvider.overrideWithValue(audio ?? SilentAudioService()),
   ]);
 }
 
@@ -269,6 +272,116 @@ void main() {
           expect(state.roundIndex, i + 1);
         }
       }
+    });
+  });
+
+  group('答对表扬按题型选池', () {
+    // 说得真好！：仅开口题（sayWord）适用，非开口题听到会与任务不符。
+    const speakPraise = 'assets/audio/praise_5.mp3';
+
+    CourseRoundSet logicPlacePool() => CourseRoundSet(
+          courseId: '20119',
+          categoryId: '201',
+          roundPool: [
+            TrainingRound.fromJson(const {
+              'templateKey': 'logicPlace',
+              'contentKey': 'front',
+              'questionString': '把球放到房子前面',
+              'questionCards': [
+                {'label': '球', 'isCorrect': true},
+              ],
+              'answerString': '前面',
+              'answerType': 'stringEqual',
+            }),
+          ],
+        );
+
+    TrainingConfig logicPlaceConfig() => TrainingConfig(
+          courseId: '20119',
+          categoryId: '201',
+          mode: TrainingMode.teachEasy,
+          selectedContents: const ['front'],
+          cardCount: 1,
+        );
+
+    test('非开口题（放一放 logicPlace）答对表扬不含「说得真好」', () async {
+      final audio = FakeAudio();
+      final container = await makeContainer(audio: audio);
+      addTearDown(container.dispose);
+      final engine = container.read(roundEngineProvider.notifier);
+      engine.start(
+        pool: logicPlacePool(),
+        config: logicPlaceConfig(),
+        settingSaved: true,
+        toast: (_) {},
+      );
+      final round = container.read(roundEngineProvider).currentRound!;
+      engine.submitAnswer(TapAnswer(round.questionCards.first));
+      expect(audio.praisePools, hasLength(1));
+      expect(audio.praisePools.single, isNotEmpty);
+      expect(audio.praisePools.single, isNot(contains(speakPraise)));
+    });
+
+    test('非开口题（找一找 tapSelect）答对表扬不含「说得真好」', () async {
+      final audio = FakeAudio();
+      final container = await makeContainer(audio: audio);
+      addTearDown(container.dispose);
+      final engine = container.read(roundEngineProvider.notifier);
+      engine.start(
+        pool: singleRoundPool(),
+        config: TrainingConfig(
+          courseId: '10101',
+          categoryId: '101',
+          mode: TrainingMode.teachEasy,
+          selectedContents: const ['白菜'],
+          cardCount: 1,
+        ),
+        settingSaved: true,
+        toast: (_) {},
+      );
+      final round = container.read(roundEngineProvider).currentRound!;
+      engine.submitAnswer(
+        TapAnswer(round.questionCards.firstWhere((c) => c.isCorrect)),
+      );
+      expect(audio.praisePools, hasLength(1));
+      expect(audio.praisePools.single, isNotEmpty);
+      expect(audio.praisePools.single, isNot(contains(speakPraise)));
+    });
+
+    test('开口题 sayWord 答对表扬仍含「说得真好」', () async {
+      final audio = FakeAudio();
+      final container = await makeContainer(audio: audio);
+      addTearDown(container.dispose);
+      final engine = container.read(roundEngineProvider.notifier);
+      engine.start(
+        pool: CourseRoundSet(
+          courseId: 'today-say',
+          categoryId: 'today',
+          roundPool: [
+            TrainingRound.fromJson(const {
+              'templateKey': 'sayWord',
+              'contentKey': 'say',
+              'questionString': '这是什么？',
+              'questionCards': [
+                {'label': '苹果', 'isCorrect': true},
+              ],
+              'wordId': 'w_0',
+            }),
+          ],
+        ),
+        config: TrainingConfig(
+          courseId: 'today-say',
+          categoryId: 'today',
+          mode: TrainingMode.teachEasy,
+          selectedContents: const ['say'],
+          cardCount: 1,
+        ),
+        settingSaved: true,
+        toast: (_) {},
+      );
+      engine.submitAnswer(const PromptAnswer(PromptLevel.p));
+      expect(audio.praisePools, hasLength(1));
+      expect(audio.praisePools.single, contains(speakPraise));
     });
   });
 
