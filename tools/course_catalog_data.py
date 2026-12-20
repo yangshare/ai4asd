@@ -311,7 +311,8 @@ CARD_SETS = {
     "build": _ids("build") + ["toy_jimu"],
     "safety": _ids("safety"),
     "direction": _ids("direction"),
-    "job": _ids("job"),
+    # job_jingche 是领域 2 题目专属素材（spec §6.3），不进领域 1/3 职业卡片集。
+    "job": [w for w in _ids("job") if w != "job_jingche"],
     "space": _ids("space"),
     "letter": _ids("letter"),
     "scenery": _ids("scenery"),

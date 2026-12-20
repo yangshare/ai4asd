@@ -113,6 +113,28 @@ void main() {
     }
   });
 
+  test('领域 2 专属新词不进领域 1/3 课程卡片集', () async {
+    final catalog = await const AssetCourseCatalogRepository().load();
+    const domain2OnlyWords = {
+      'own_naiping', 'own_lingdai', 'own_kouhong', 'own_guazhang', 'own_yanjing',
+      'src_ji', 'src_yang', 'src_mifeng', 'src_xiaomai', 'src_shuidao', 'src_yangmao',
+      'job_jingche',
+    };
+    for (final domainId in [1, 3]) {
+      for (final course in catalog.ofDomain(domainId)) {
+        for (final wordId in course.wordIds) {
+          expect(
+            domain2OnlyWords,
+            isNot(contains(wordId)),
+            reason: '${course.courseId} 含领域 2 专属词 $wordId',
+          );
+        }
+      }
+    }
+    expect(catalog.findCourse(1, '10120')!.wordIds, isNot(contains('job_jingche')));
+    expect(catalog.findCourse(3, '30120')!.wordIds, isNot(contains('job_jingche')));
+  });
+
   test('领域 1/3 每门课程的全部词可解析，图卡与词音可加载', () async {
     final catalog = await const AssetCourseCatalogRepository().load();
     final bank = await const AssetWordBankRepository().load();
