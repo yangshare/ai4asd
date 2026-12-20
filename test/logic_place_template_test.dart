@@ -555,9 +555,19 @@ void main() {
           reason: '拖动时物品不应变大');
       expect(feedbackSize.height, closeTo(itemSize.height, 0.01),
           reason: '拖动时物品不应变大');
+      // 缩放后 feedback 中心应跟随手指位移，而不是被默认锚点偏移。
+      expect(
+        tester.getCenter(feedback),
+        offsetMoreOrLessEquals(
+          tester.getCenter(itemFinder) + const Offset(40, 40),
+          epsilon: 0.01,
+        ),
+        reason: 'feedback 中心应贴住手指（不因缩放漂移）',
+      );
 
       await gesture.up();
       await tester.pump();
+      expect(engine.answers, isEmpty, reason: '落在落点区外不提交');
     });
 
     test('注册表按 logicPlace 取到 LogicPlaceTemplate', () {

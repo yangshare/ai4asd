@@ -130,7 +130,7 @@
 |---|---|---|---|
 | `table_lr` | (240, 55, 360, 360) | 左边 (20, 105, 210, 275) 圆角矩形；右边 (610, 105, 175, 275) 圆角矩形 | 左边 (125, 300, 110) 前；右边 (697, 300, 110) 前 |
 | `table_ud` | (240, 55, 360, 360) | 上面 (245, 15, 350, 165) 圆角矩形；下面 (265, 200, 310, 185) 圆角矩形 | 上面 (420, 67, 100) 前；下面 (420, 206, 100) 前 |
-| `bowl_io` | 碗 (250, 54, 340, 340)；前沿层 `fangwei_bowl_front.png` 同 box | 里面 (275, 128, 290, 110) **胶囊形**（大圆角）；外面 (615, 175, 170, 195) 圆角矩形 | 里面 (420, 202, 100) 碗与前沿之间；外面 (700, 295, 100) 前 |
+| `bowl_io` | 碗 (250, 54, 340, 340)；前沿层 `fangwei_bowl_front.png` 同 box | 里面 (275, 128, 290, 110) **胶囊形**（大圆角）；外面 (615, 175, 170, 195) 圆角矩形 | 里面 (420, 220, 100) 碗与前沿之间；外面 (700, 295, 100) 前 |
 | `house_fb` | (260, 50, 300, 300) | 前面 (240, 250, 350, 175) 圆角矩形；后面 (240, 15, 370, 195) 圆角矩形 | 前面 (415, 350, 170) 前（盖住房子）；后面 (545, 250, 170) 房子之后（被房子挡住右半） |
 
 说明：
@@ -227,7 +227,7 @@
 - `assets/content/courses/2.json`（重生成，仅 20119 template 行）、`assets/content/courses/logic.json`（重生成）
 - `assets/content/cards/ATTRIBUTION.md`、`README.md`
 - 旧规格 `docs/superpowers/specs/2026-12-20-practice-logic-select-content-design.md` 顶部加「20119 方位玩法/题量被本规格取代」指针
-- 测试：`test/practice_logic_template_test.dart`、`test/practice_logic_templates_test.dart`、`test/practice_course_catalog_test.dart`、`test/practice_logic_select_test.dart`、`test/practice_logic_session_test.dart`（可并入新测试文件）、`test/judging_test.dart`
+- 测试：`test/practice_logic_template_test.dart`、`test/practice_logic_templates_test.dart`、`test/practice_course_catalog_test.dart`、`test/practice_logic_select_test.dart`
 
 ## 10. 测试计划
 
@@ -239,7 +239,7 @@
    - 回合切换（新 round 对象）清空徽标与 `_pickedZone`，物品回起点。
    - 4 种 layout 在 845×480（含顶栏）、800×600、640×360 下渲染无异常；物品起点与落点区在视口内；缩放后仍能拖到正确落点；拖拽 feedback 与静态物品同屏尺寸（不放大）。
    - 真实数据回归：20119 全部 40 回合用 `LogicPlaceTemplate` 渲染无异常（含 bowl_io 前沿层、house_fb 遮挡层）。
-2. **判定**（`test/judging_test.dart`）：`logicPlace` 回合 `TapAnswer(正确落点卡)` → correct；`TapAnswer(错误落点卡)` → incorrect；`answerString` 等值语义。
+2. **判定**：logicPlace 判定覆盖在 `test/logic_place_template_test.dart`（拖对/拖错用例对 `judgeRound` 断言 correct/incorrect），不单改 `test/judging_test.dart`。
 3. **模板枚举/注册表**（`test/practice_logic_template_test.dart`、`practice_logic_templates_test.dart`）：6 个逻辑题型 id/练法名顺序含 `place`「放一放」；`supportsCardCount` 仍仅配一配；注册表能按 `logicPlace` 取到模板（真实 28 门课首题渲染测试覆盖 20119）。
 4. **真实数据约束**（`test/practice_course_catalog_test.dart`）：
    - 模板映射表 20119 → `logicPlace`。

@@ -69,13 +69,11 @@ class _PlaceRect {
 
 class _ZoneSpec {
   const _ZoneSpec({
-    required this.zone,
     required this.rect,
     required this.landing,
     this.pill = false,
   });
 
-  final String zone;
   final _PlaceRect rect;
   final _PlacePose landing;
 
@@ -103,13 +101,11 @@ const Map<String, _PlaceLayout> _layouts = {
     refBox: _PlaceRect(240, 55, 360, 360),
     zones: {
       'left': _ZoneSpec(
-        zone: 'left',
         rect: _PlaceRect(20, 105, 210, 275),
         landing: _PlacePose(
             cx: 125, cy: 300, size: 110, layer: _PlaceLayer.front),
       ),
       'right': _ZoneSpec(
-        zone: 'right',
         rect: _PlaceRect(610, 105, 175, 275),
         landing: _PlacePose(
             cx: 697, cy: 300, size: 110, layer: _PlaceLayer.front),
@@ -120,13 +116,11 @@ const Map<String, _PlaceLayout> _layouts = {
     refBox: _PlaceRect(240, 55, 360, 360),
     zones: {
       'above': _ZoneSpec(
-        zone: 'above',
         rect: _PlaceRect(245, 15, 350, 165),
         landing: _PlacePose(
             cx: 420, cy: 67, size: 100, layer: _PlaceLayer.front),
       ),
       'below': _ZoneSpec(
-        zone: 'below',
         rect: _PlaceRect(265, 200, 310, 185),
         landing: _PlacePose(
             cx: 420, cy: 206, size: 100, layer: _PlaceLayer.front),
@@ -138,14 +132,12 @@ const Map<String, _PlaceLayout> _layouts = {
     overlayUrl: 'assets/content/cards/fangwei_bowl_front.png',
     zones: {
       'inside': _ZoneSpec(
-        zone: 'inside',
         rect: _PlaceRect(275, 128, 290, 110),
         landing: _PlacePose(
-            cx: 420, cy: 202, size: 100, layer: _PlaceLayer.between),
+            cx: 420, cy: 220, size: 100, layer: _PlaceLayer.between),
         pill: true,
       ),
       'outside': _ZoneSpec(
-        zone: 'outside',
         rect: _PlaceRect(615, 175, 170, 195),
         landing: _PlacePose(
             cx: 700, cy: 295, size: 100, layer: _PlaceLayer.front),
@@ -156,13 +148,11 @@ const Map<String, _PlaceLayout> _layouts = {
     refBox: _PlaceRect(260, 50, 300, 300),
     zones: {
       'front': _ZoneSpec(
-        zone: 'front',
         rect: _PlaceRect(240, 250, 350, 175),
         landing: _PlacePose(
             cx: 415, cy: 350, size: 170, layer: _PlaceLayer.front),
       ),
       'back': _ZoneSpec(
-        zone: 'back',
         rect: _PlaceRect(240, 15, 370, 195),
         landing: _PlacePose(
             cx: 545, cy: 250, size: 170, layer: _PlaceLayer.behind),
@@ -356,6 +346,13 @@ class _LogicPlaceViewState extends State<_LogicPlaceView>
         key: ValueKey('logic-place-item-${item.label}'),
         data: item,
         maxSimultaneousDrags: verdict == null ? 1 : 0,
+        // 默认 childDragAnchorStrategy 返回设计坐标 px，与 feedback 的屏幕
+        // 尺寸（设计尺寸 × scale）不一致，缩放下会让 feedback 相对手指偏移；
+        // 改按 feedback 自身的屏幕坐标计算抓取锚点。
+        dragAnchorStrategy: (draggable, context, position) {
+          final box = context.findRenderObject()! as RenderBox;
+          return box.globalToLocal(position) * scale;
+        },
         feedback: Material(
           color: Colors.transparent,
           // feedback 在 Overlay 里脱离 FittedBox，显式按 设计尺寸 × scale

@@ -20,11 +20,11 @@
 
 ## 领域 2 逻辑思维自生成图（2026-12-19 新增）
 
-以下 31 张由 `tools/gen_logic_images.py` 用 PIL 以既有 ARASAAC 图卡为输入自生成（不含第三方图库素材；所含 ARASAAC 图卡衍生内容沿用 CC BY-NC-SA 4.0 相同方式共享）：
+以下 33 张由 `tools/gen_logic_images.py` 用 PIL 以既有 ARASAAC 图卡为输入自生成（不含第三方图库素材；所含 ARASAAC 图卡衍生内容沿用 CC BY-NC-SA 4.0 相同方式共享）：
 
 - 剪影图 `sil_*.png` 21 张（动物 13 + 交通工具 8，由对应图卡按 alpha 生成）；
 - 是 / 否选项图 `answer_yes.png`、`answer_no.png` 2 张（PIL 绘制）；
-- 方位合成场景图 `scene_fangwei_1..8.png` 8 张（PIL 将既有透明底卡图缩放拼贴）。
+- 方位合成场景图 `scene_fangwei_1..10.png` 10 张（PIL 将既有透明底卡图缩放拼贴）。
 
 ## 方位「放一放」派生图（2026-12-20 新增）
 
