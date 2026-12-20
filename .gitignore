@@ -59,6 +59,8 @@ obfuscate*.txt
 
 # Android 本地配置与签名文件（含 SDK 路径、密钥，不提交）
 android/.gradle/
+# Kotlin Gradle Plugin 编译守护进程生成的会话标记文件
+android/.kotlin/
 android/local.properties
 key.properties
 *.jks
