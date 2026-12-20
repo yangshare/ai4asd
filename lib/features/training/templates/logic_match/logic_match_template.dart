@@ -91,35 +91,41 @@ class _LogicMatchViewState extends State<_LogicMatchView>
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          // 提示卡（可拖拽）。
+          // 提示卡（可拖拽）。FittedBox 适配横屏平板/小视口的受限高度。
           Expanded(
             child: Center(
               child: prompt == null
                   ? const SizedBox.shrink()
-                  : Draggable<CardInfo>(
-                      key: const ValueKey('logic-prompt-card'),
-                      data: prompt,
-                      feedback: _PromptCard(card: prompt, elevated: true),
-                      childWhenDragging: Opacity(
-                        opacity: 0.35,
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Draggable<CardInfo>(
+                        key: const ValueKey('logic-prompt-card'),
+                        data: prompt,
+                        feedback: _PromptCard(card: prompt, elevated: true),
+                        childWhenDragging: Opacity(
+                          opacity: 0.35,
+                          child: _PromptCard(card: prompt),
+                        ),
                         child: _PromptCard(card: prompt),
                       ),
-                      child: _PromptCard(card: prompt),
                     ),
             ),
           ),
-          // 选项卡（点选 / 拖放落点）。
+          // 选项卡（点选 / 拖放落点）。FittedBox 让 2/3/4 张单行缩放适配。
           Expanded(
             child: Center(
-              child: Wrap(
-                spacing: 16,
-                runSpacing: 16,
-                alignment: WrapAlignment.center,
-                runAlignment: WrapAlignment.center,
-                children: [
-                  for (final card in round.questionCards)
-                    _buildOption(card, verdict),
-                ],
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  alignment: WrapAlignment.center,
+                  runAlignment: WrapAlignment.center,
+                  children: [
+                    for (final card in round.questionCards)
+                      _buildOption(card, verdict),
+                  ],
+                ),
               ),
             ),
           ),
@@ -145,8 +151,8 @@ class _LogicMatchViewState extends State<_LogicMatchView>
             key: highlighted
                 ? ValueKey('logic-option-hint-${card.label}')
                 : null,
-            width: 190,
-            height: 210,
+            width: 174,
+            height: 180,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
@@ -163,17 +169,20 @@ class _LogicMatchViewState extends State<_LogicMatchView>
                     offset: Offset(0, 4)),
               ],
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CardImage(url: card.url, label: card.label, size: 140),
-                const SizedBox(height: 6),
-                Text(
-                  card.label,
-                  style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.w600),
-                ),
-              ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CardImage(url: card.url, label: card.label, size: 140),
+                  const SizedBox(height: 6),
+                  Text(
+                    card.label,
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
             ),
           );
           final blink = _blink;
