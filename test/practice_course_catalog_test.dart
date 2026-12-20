@@ -235,6 +235,11 @@ void main() {
         expect(r.questionString, isNotEmpty, reason: r.contentKey);
         expect(r.questionAudios, isNotEmpty, reason: r.contentKey);
         expect(r.questionAudios.first, startsWith('assets/audio/courses/'), reason: r.contentKey);
+        for (final path in r.questionAudios) {
+          if (!loadedUrls.add(path)) continue;
+          final data = await rootBundle.load(path);
+          expect(data.lengthInBytes, greaterThan(0), reason: path);
+        }
         final correct = r.questionCards.where((c) => c.isCorrect).toList();
         switch (course.template) {
           case 'logicClassify':

@@ -73,6 +73,7 @@ flutter:
     - assets/audio/words/
     - assets/audio/instructions/
     - assets/audio/questions/
+    - assets/audio/courses/
     - assets/games/config/
     - assets/games/common/ui/
     - assets/games/common/sfx/
