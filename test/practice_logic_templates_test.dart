@@ -2,12 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ai4asd/content/models/card_info.dart';
 import 'package:ai4asd/content/models/training_round.dart';
+import 'package:ai4asd/core/ui/placeholder_image.dart';
 import 'package:ai4asd/features/training/engine/answer_payload.dart';
 import 'package:ai4asd/features/training/engine/judging.dart';
 import 'package:ai4asd/features/training/engine/round_callbacks.dart';
 import 'package:ai4asd/features/training/templates/logic_classify/logic_classify_template.dart';
 import 'package:ai4asd/features/training/templates/logic_choice/logic_choice_template.dart';
 import 'package:ai4asd/features/training/templates/logic_match/logic_match_template.dart';
+import 'package:ai4asd/features/training/templates/logic_order/logic_order_template.dart';
 import 'package:ai4asd/features/training/widgets/verdict_badge.dart';
 
 class _FakeEngine implements RoundEngineApi {
@@ -149,6 +151,51 @@ TrainingRound _classifyLargeRound() => TrainingRound.fromJson({
         {'label': '狗', 'url': 'assets/content/cards/animal_gou.png', 'bin': '动物'},
       ],
     });
+
+TrainingRound _orderRound() => TrainingRound.fromJson({
+      'templateKey': 'logicOrder',
+      'contentKey': '20106-01',
+      'questionString': '按顺序排一排',
+      'answerSequence': ['一', '二', '三'],
+      'questionCards': [
+        {'label': '三', 'url': 'assets/content/cards/number_3.png'},
+        {'label': '一', 'url': 'assets/content/cards/number_1.png'},
+        {'label': '二', 'url': 'assets/content/cards/number_2.png'},
+      ],
+      'answerType': 'sequence',
+    });
+
+TrainingRound _orderFiveRound() => TrainingRound.fromJson({
+      'templateKey': 'logicOrder',
+      'contentKey': '20106-02',
+      'questionString': '按顺序排一排',
+      'answerSequence': ['一', '二', '三', '四', '五'],
+      'questionCards': [
+        {'label': '五', 'url': 'assets/content/cards/number_5.png'},
+        {'label': '三', 'url': 'assets/content/cards/number_3.png'},
+        {'label': '一', 'url': 'assets/content/cards/number_1.png'},
+        {'label': '四', 'url': 'assets/content/cards/number_4.png'},
+        {'label': '二', 'url': 'assets/content/cards/number_2.png'},
+      ],
+      'answerType': 'sequence',
+    });
+
+Future<void> _dragOrderItemToSlot(
+  WidgetTester tester,
+  String itemLabel,
+  int slotIndex,
+) async {
+  final gesture = await tester.startGesture(
+    tester.getCenter(find.byKey(ValueKey('logic-item-$itemLabel'))),
+  );
+  await tester.pump(const Duration(milliseconds: 100));
+  await gesture.moveTo(
+    tester.getCenter(find.byKey(ValueKey('logic-slot-$slotIndex'))),
+  );
+  await tester.pump();
+  await gesture.up();
+  await tester.pumpAndSettle();
+}
 
 Future<void> _dragItemToBin(
   WidgetTester tester,
@@ -709,6 +756,312 @@ void main() {
         // 缩放布局下仍能正常拖放到筐。
         await _dragItemToBin(tester, '苹果', '水果');
         expect(find.byKey(const ValueKey('logic-item-苹果')), findsNothing);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+  });
+
+  group('logicOrder 排一排', () {
+    testWidgets('点卡依次入槽，填满提交 SequenceAnswer（正确顺序）', (tester) async {
+      final round = _orderRound();
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicOrderTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+      expect(find.byKey(const ValueKey('logic-item-一')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-item-二')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-item-三')), findsOneWidget);
+      expect(engine.answers, isEmpty);
+
+      await tester.tap(find.byKey(const ValueKey('logic-item-一')));
+      await tester.pump();
+      expect(engine.answers, isEmpty);
+      await tester.tap(find.byKey(const ValueKey('logic-item-二')));
+      await tester.pump();
+      expect(engine.answers, isEmpty);
+      await tester.tap(find.byKey(const ValueKey('logic-item-三')));
+      await tester.pump();
+
+      expect(engine.answers, hasLength(1));
+      final answer = engine.answers.single;
+      expect(answer, isA<SequenceAnswer>());
+      final seq = answer as SequenceAnswer;
+      expect(seq.orderedLabels, ['一', '二', '三']);
+      expect(seq.orderedIndexes, [1, 2, 0]);
+      expect(judgeRound(round, answer).kind, VerdictKind.correct);
+    });
+
+    testWidgets('点错顺序提交错误序列', (tester) async {
+      final round = _orderRound();
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicOrderTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+      await tester.tap(find.byKey(const ValueKey('logic-item-一')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('logic-item-三')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('logic-item-二')));
+      await tester.pump();
+
+      expect(engine.answers, hasLength(1));
+      final answer = engine.answers.single;
+      expect(answer, isA<SequenceAnswer>());
+      expect((answer as SequenceAnswer).orderedLabels, ['一', '三', '二']);
+      expect(judgeRound(round, answer).kind, VerdictKind.incorrect);
+    });
+
+    testWidgets('hintVisible 显示每槽正确答案缩略图', (tester) async {
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicOrderTemplate(),
+        RoundTemplateArgs(
+          round: _orderRound(),
+          engine: engine,
+          toast: (_) {},
+          hintVisible: true,
+        ),
+      );
+      expect(find.byKey(const ValueKey('logic-slot-hint-0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-slot-hint-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-slot-hint-2')), findsOneWidget);
+    });
+
+    testWidgets('拖放卡到指定空槽；已填槽不接受拖放', (tester) async {
+      final round = _orderRound();
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicOrderTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+
+      await _dragOrderItemToSlot(tester, '二', 0);
+      expect(find.byKey(const ValueKey('logic-item-二')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('logic-slot-0')),
+          matching: find.text('二'),
+        ),
+        findsWidgets,
+      );
+
+      // 已填满的槽 0 拒绝拖放：卡「一」仍在卡池。
+      await _dragOrderItemToSlot(tester, '一', 0);
+      expect(find.byKey(const ValueKey('logic-item-一')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('logic-slot-0')),
+          matching: find.text('一'),
+        ),
+        findsNothing,
+      );
+      expect(engine.answers, isEmpty);
+
+      await _dragOrderItemToSlot(tester, '一', 1);
+      await _dragOrderItemToSlot(tester, '三', 2);
+      expect(engine.answers, hasLength(1));
+      final answer = engine.answers.single as SequenceAnswer;
+      expect(answer.orderedLabels, ['二', '一', '三']);
+      expect(judgeRound(round, answer).kind, VerdictKind.incorrect);
+    });
+
+    testWidgets('槽满提交被 2 秒防抖拒绝（verdict 仍为空）时可点击已填槽取回重试，不卡死',
+        (tester) async {
+      final round = _orderRound();
+      final engine = _RejectOnceEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicOrderTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+      for (final label in ['一', '二', '三']) {
+        await tester.tap(find.byKey(ValueKey('logic-item-$label')));
+        await tester.pump();
+      }
+      expect(engine.calls, 1);
+      expect(engine.answers, isEmpty, reason: '第一次提交被防抖拒绝');
+      expect(find.byType(Draggable<CardInfo>), findsNothing,
+          reason: '槽满后卡池为空');
+      expect(find.byType(VerdictBadge), findsNothing);
+
+      // 点击槽 2 取回「三」回池。
+      await tester.tap(find.byKey(const ValueKey('logic-slot-2')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('logic-item-三')), findsOneWidget);
+      expect(find.byType(Draggable<CardInfo>), findsNWidgets(1));
+      expect(engine.calls, 1);
+
+      // 重新入槽 → 再次提交并成功。
+      await tester.tap(find.byKey(const ValueKey('logic-item-三')));
+      await tester.pump();
+      expect(engine.calls, 2);
+      expect(engine.answers, hasLength(1));
+      final answer = engine.answers.single as SequenceAnswer;
+      expect(answer.orderedLabels, ['一', '二', '三']);
+      expect(judgeRound(round, answer).kind, VerdictKind.correct);
+    });
+
+    testWidgets('verdict 锚定槽位；解锁与回合切换清空槽位回池', (tester) async {
+      final round = _orderRound();
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicOrderTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+      for (final label in ['一', '二', '三']) {
+        await tester.tap(find.byKey(ValueKey('logic-item-$label')));
+        await tester.pump();
+      }
+      expect((engine.answers.single as SequenceAnswer).orderedLabels,
+          ['一', '二', '三']);
+
+      // 判定结论：三个已填槽叠加 ✓。
+      await _pumpTemplate(
+        tester,
+        const LogicOrderTemplate(),
+        RoundTemplateArgs(
+          round: round,
+          engine: engine,
+          toast: (_) {},
+          verdict: VerdictKind.correct,
+        ),
+      );
+      expect(find.byType(VerdictBadge), findsNWidgets(3));
+      for (var i = 0; i < 3; i++) {
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey('logic-slot-$i')),
+            matching: find.byType(VerdictBadge),
+          ),
+          findsOneWidget,
+          reason: '槽 $i 叠加 ✓',
+        );
+      }
+      // 反馈窗口内点击槽不取回。
+      await tester.tap(find.byKey(const ValueKey('logic-slot-0')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('logic-item-一')), findsNothing);
+
+      // 解锁（verdict → null）：清空槽位，三张卡全部回池。
+      await _pumpTemplate(
+        tester,
+        const LogicOrderTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+      expect(find.byType(VerdictBadge), findsNothing);
+      for (final label in ['一', '二', '三']) {
+        expect(find.byKey(ValueKey('logic-item-$label')), findsOneWidget,
+            reason: '$label 回到卡池');
+      }
+      expect(find.byType(Draggable<CardInfo>), findsNWidgets(3));
+
+      // 判错结论：槽位叠加 ✗。
+      await tester.tap(find.byKey(const ValueKey('logic-item-一')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('logic-item-三')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('logic-item-二')));
+      await tester.pump();
+      await _pumpTemplate(
+        tester,
+        const LogicOrderTemplate(),
+        RoundTemplateArgs(
+          round: round,
+          engine: engine,
+          toast: (_) {},
+          verdict: VerdictKind.incorrect,
+        ),
+      );
+      expect(find.byType(VerdictBadge), findsNWidgets(3));
+
+      // 回合切换清空：换新 round 后槽位为空、卡全部回池。
+      await _pumpTemplate(
+        tester,
+        const LogicOrderTemplate(),
+        RoundTemplateArgs(round: _orderRound(), engine: engine, toast: (_) {}),
+      );
+      expect(find.byType(VerdictBadge), findsNothing);
+      for (final label in ['一', '二', '三']) {
+        expect(find.byKey(ValueKey('logic-item-$label')), findsOneWidget,
+            reason: '新回合 $label 在卡池');
+      }
+      for (var i = 0; i < 3; i++) {
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey('logic-slot-$i')),
+            matching: find.byType(CardImage),
+          ),
+          findsNothing,
+          reason: '新回合槽 $i 为空',
+        );
+      }
+    });
+
+    testWidgets('5 项在 845×480（含顶栏）、800×600 与 640×360 下不溢出且不重叠',
+        (tester) async {
+      const labels = ['一', '二', '三', '四', '五'];
+      final scenarios = <({Size size, bool topBar})>[
+        (size: const Size(845, 480), topBar: true),
+        (size: const Size(800, 600), topBar: false),
+        (size: const Size(640, 360), topBar: true),
+      ];
+      for (final s in scenarios) {
+        _useViewSize(tester, s.size);
+        final engine = _FakeEngine();
+        final args = RoundTemplateArgs(
+          round: _orderFiveRound(),
+          engine: engine,
+          toast: (_) {},
+        );
+        if (s.topBar) {
+          await _pumpTemplateWithTopBar(
+              tester, const LogicOrderTemplate(), args);
+        } else {
+          await _pumpTemplate(tester, const LogicOrderTemplate(), args);
+        }
+        expect(tester.takeException(), isNull, reason: '${s.size} 无溢出');
+
+        final viewport = Offset.zero & s.size;
+        final topBarHeight = s.topBar ? 58.0 : 0.0;
+        var maxSlotBottom = 0.0;
+        var prevSlotRight = 0.0;
+        for (var i = 0; i < labels.length; i++) {
+          final r = tester.getRect(find.byKey(ValueKey('logic-slot-$i')));
+          expect(viewport.contains(r.topLeft), isTrue,
+              reason: '${s.size} 槽 $i 在视口内');
+          expect(
+              viewport.contains(r.bottomRight - const Offset(0.01, 0.01)),
+              isTrue,
+              reason: '${s.size} 槽 $i 在视口内');
+          expect(r.top, greaterThanOrEqualTo(topBarHeight));
+          expect(r.left, greaterThanOrEqualTo(prevSlotRight),
+              reason: '${s.size} 槽 $i 不与前一槽重叠');
+          prevSlotRight = r.right;
+          if (r.bottom > maxSlotBottom) maxSlotBottom = r.bottom;
+        }
+        for (final label in labels) {
+          final r = tester.getRect(find.byKey(ValueKey('logic-item-$label')));
+          expect(viewport.contains(r.topLeft), isTrue,
+              reason: '${s.size} 卡 $label 在视口内');
+          expect(
+              viewport.contains(r.bottomRight - const Offset(0.01, 0.01)),
+              isTrue,
+              reason: '${s.size} 卡 $label 在视口内');
+          expect(r.top, greaterThanOrEqualTo(maxSlotBottom),
+              reason: '${s.size} 卡 $label 不与槽区重叠');
+        }
+
+        // 缩放布局下交互仍可用：点「一」自动填入最左空槽。
+        await tester.tap(find.byKey(const ValueKey('logic-item-一')));
+        await tester.pump();
+        expect(find.byKey(const ValueKey('logic-item-一')), findsNothing);
         await tester.pumpWidget(const SizedBox.shrink());
       }
     });
