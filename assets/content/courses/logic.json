@@ -2969,8 +2969,8 @@
           "questionAudio": "assets/audio/courses/logic_f0c4a930ad.mp3",
           "questionCards": [
             {
-              "label": "白菜",
-              "url": "assets/content/cards/veg_baicai.png"
+              "label": "鱼",
+              "url": "assets/content/cards/animal_yu.png"
             },
             {
               "label": "胡萝卜",
@@ -2978,12 +2978,12 @@
               "isCorrect": true
             },
             {
-              "label": "草",
-              "url": "assets/content/cards/plant_cao.png"
+              "label": "香肠",
+              "url": "assets/content/cards/food_xiangchang.png"
             },
             {
-              "label": "苹果",
-              "url": "assets/content/cards/fruit_pingguo.png"
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png"
             }
           ],
           "answerType": "stringEqual"
@@ -2995,12 +2995,12 @@
           "questionAudio": "assets/audio/courses/logic_46722a97b2.mp3",
           "questionCards": [
             {
-              "label": "葡萄",
-              "url": "assets/content/cards/fruit_putao.png"
+              "label": "竹子",
+              "url": "assets/content/cards/plant_zhuzi.png"
             },
             {
-              "label": "橘子",
-              "url": "assets/content/cards/fruit_juzi.png"
+              "label": "鱼",
+              "url": "assets/content/cards/animal_yu.png"
             },
             {
               "label": "香蕉",
@@ -3008,8 +3008,8 @@
               "isCorrect": true
             },
             {
-              "label": "苹果",
-              "url": "assets/content/cards/fruit_pingguo.png"
+              "label": "草",
+              "url": "assets/content/cards/plant_cao.png"
             }
           ],
           "answerType": "stringEqual"
@@ -3633,16 +3633,16 @@
               "isCorrect": true
             },
             {
-              "label": "奶奶",
-              "url": "assets/content/cards/person_nainai.png"
+              "label": "宝宝",
+              "url": "assets/content/cards/person_baobao.png"
             },
             {
-              "label": "爸爸",
-              "url": "assets/content/cards/person_baba.png"
+              "label": "哥哥",
+              "url": "assets/content/cards/person_gege.png"
             },
             {
-              "label": "妈妈",
-              "url": "assets/content/cards/person_mom.png"
+              "label": "妹妹",
+              "url": "assets/content/cards/person_meimei.png"
             }
           ],
           "answerType": "stringEqual"
@@ -3660,21 +3660,21 @@
           ],
           "questionCards": [
             {
-              "label": "妈妈",
-              "url": "assets/content/cards/person_mom.png"
-            },
-            {
               "label": "奶奶",
               "url": "assets/content/cards/person_nainai.png",
               "isCorrect": true
             },
             {
-              "label": "爷爷",
-              "url": "assets/content/cards/person_yeye.png"
+              "label": "宝宝",
+              "url": "assets/content/cards/person_baobao.png"
             },
             {
-              "label": "姐姐",
-              "url": "assets/content/cards/person_jiejie.png"
+              "label": "弟弟",
+              "url": "assets/content/cards/person_didi.png"
+            },
+            {
+              "label": "妹妹",
+              "url": "assets/content/cards/person_meimei.png"
             }
           ],
           "answerType": "stringEqual"

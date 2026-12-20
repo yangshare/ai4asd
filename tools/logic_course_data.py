@@ -558,19 +558,19 @@ HAND_COURSES = {
         {
             "question": "兔子爱吃什么？",
             "options": [
-                ("veg_baicai", False),
+                ("animal_yu", False),
                 ("veg_huluobo", True),
-                ("plant_cao", False),
-                ("fruit_pingguo", False),
+                ("food_xiangchang", False),
+                ("toy_jimu", False),
             ],
         },
         {
             "question": "猴子爱吃什么？",
             "options": [
-                ("fruit_putao", False),
-                ("fruit_juzi", False),
+                ("plant_zhuzi", False),
+                ("animal_yu", False),
                 ("fruit_xiangjiao", True),
-                ("fruit_pingguo", False),
+                ("plant_cao", False),
             ],
         },
         {
@@ -778,19 +778,19 @@ HAND_COURSES = {
             "prompt": ["own_guazhang"],
             "options": [
                 ("person_yeye", True),
-                ("person_nainai", False),
-                ("person_baba", False),
-                ("person_mom", False),
+                ("person_baobao", False),
+                ("person_gege", False),
+                ("person_meimei", False),
             ],
         },
         {
             "question": "这是谁的？",
             "prompt": ["own_yanjing"],
             "options": [
-                ("person_mom", False),
                 ("person_nainai", True),
-                ("person_yeye", False),
-                ("person_jiejie", False),
+                ("person_baobao", False),
+                ("person_didi", False),
+                ("person_meimei", False),
             ],
         },
         {
