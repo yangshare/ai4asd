@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ai4asd/content/models/card_info.dart';
 import 'package:ai4asd/content/models/training_round.dart';
 import 'package:ai4asd/features/training/engine/answer_payload.dart';
 import 'package:ai4asd/features/training/engine/judging.dart';
 import 'package:ai4asd/features/training/engine/round_callbacks.dart';
+import 'package:ai4asd/features/training/templates/logic_classify/logic_classify_template.dart';
 import 'package:ai4asd/features/training/templates/logic_choice/logic_choice_template.dart';
 import 'package:ai4asd/features/training/templates/logic_match/logic_match_template.dart';
 import 'package:ai4asd/features/training/widgets/verdict_badge.dart';
@@ -94,6 +96,60 @@ TrainingRound _choiceRound({
           {'label': '袜子', 'url': 'assets/content/cards/cloth_wazi.png'},
       ],
     });
+
+TrainingRound _classifyRound() => TrainingRound.fromJson({
+      'templateKey': 'logicClassify',
+      'contentKey': '20104-01',
+      'questionString': '把卡片分一分',
+      'destCards': [
+        {'label': '水果', 'url': 'assets/content/cards/fruit_pingguo.png'},
+        {'label': '蔬菜', 'url': 'assets/content/cards/veg_baicai.png'},
+      ],
+      'questionCards': [
+        {'label': '苹果', 'url': 'assets/content/cards/fruit_pingguo.png', 'bin': '水果'},
+        {'label': '香蕉', 'url': 'assets/content/cards/fruit_xiangjiao.png', 'bin': '水果'},
+        {'label': '白菜', 'url': 'assets/content/cards/veg_baicai.png', 'bin': '蔬菜'},
+        {'label': '黄瓜', 'url': 'assets/content/cards/veg_huanggua.png', 'bin': '蔬菜'},
+      ],
+    });
+
+TrainingRound _classifyLargeRound() => TrainingRound.fromJson({
+      'templateKey': 'logicClassify',
+      'contentKey': '20124-01',
+      'questionString': '把卡片分一分',
+      'destCards': [
+        {'label': '水果', 'url': 'assets/content/cards/fruit_pingguo.png'},
+        {'label': '蔬菜', 'url': 'assets/content/cards/veg_baicai.png'},
+        {'label': '动物', 'url': 'assets/content/cards/animal_gou.png'},
+      ],
+      'questionCards': [
+        {'label': '苹果', 'url': 'assets/content/cards/fruit_pingguo.png', 'bin': '水果'},
+        {'label': '香蕉', 'url': 'assets/content/cards/fruit_xiangjiao.png', 'bin': '水果'},
+        {'label': '橘子', 'url': 'assets/content/cards/fruit_juzi.png', 'bin': '水果'},
+        {'label': '白菜', 'url': 'assets/content/cards/veg_baicai.png', 'bin': '蔬菜'},
+        {'label': '黄瓜', 'url': 'assets/content/cards/veg_huanggua.png', 'bin': '蔬菜'},
+        {'label': '番茄', 'url': 'assets/content/cards/veg_xihongshi.png', 'bin': '蔬菜'},
+        {'label': '猫', 'url': 'assets/content/cards/animal_mao.png', 'bin': '动物'},
+        {'label': '狗', 'url': 'assets/content/cards/animal_gou.png', 'bin': '动物'},
+      ],
+    });
+
+Future<void> _dragItemToBin(
+  WidgetTester tester,
+  String itemLabel,
+  String binLabel,
+) async {
+  final gesture = await tester.startGesture(
+    tester.getCenter(find.byKey(ValueKey('logic-item-$itemLabel'))),
+  );
+  await tester.pump(const Duration(milliseconds: 100));
+  await gesture.moveTo(
+    tester.getCenter(find.byKey(ValueKey('logic-bin-$binLabel'))),
+  );
+  await tester.pump();
+  await gesture.up();
+  await tester.pumpAndSettle();
+}
 
 void _useViewSize(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
@@ -390,6 +446,195 @@ void main() {
         }
         await tester.tap(find.byKey(const ValueKey('logic-option-香蕉')));
         expect((engine.answers.single as TapAnswer).card.label, '香蕉');
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+  });
+
+  group('logicClassify 分一分', () {
+    testWidgets('拖物品到正确筐，全部放完提交 VerdictAnswer(correct: true)', (tester) async {
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicClassifyTemplate(),
+        RoundTemplateArgs(round: _classifyRound(), engine: engine, toast: (_) {}),
+      );
+      expect(find.byKey(const ValueKey('logic-bin-水果')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-bin-蔬菜')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-item-苹果')), findsOneWidget);
+
+      await _dragItemToBin(tester, '苹果', '水果');
+      expect(find.byKey(const ValueKey('logic-item-苹果')), findsNothing,
+          reason: '已放置物品从卡池移除');
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('logic-bin-水果')),
+          matching: find.text('苹果'),
+        ),
+        findsOneWidget,
+        reason: '放入筐内应可见',
+      );
+      expect(engine.answers, isEmpty);
+
+      await _dragItemToBin(tester, '香蕉', '水果');
+      await _dragItemToBin(tester, '白菜', '蔬菜');
+      expect(engine.answers, isEmpty);
+      await _dragItemToBin(tester, '黄瓜', '蔬菜');
+
+      expect(engine.answers, hasLength(1));
+      final answer = engine.answers.single;
+      expect(answer, isA<VerdictAnswer>());
+      expect((answer as VerdictAnswer).correct, isTrue);
+      expect(find.byType(Draggable<CardInfo>), findsNothing, reason: '卡池已空');
+    });
+
+    testWidgets('放错筐 → 提交 VerdictAnswer(correct: false)；verdict 清空后清空摆放',
+        (tester) async {
+      final round = _classifyRound();
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicClassifyTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+
+      await _dragItemToBin(tester, '苹果', '蔬菜');
+      await _dragItemToBin(tester, '香蕉', '水果');
+      await _dragItemToBin(tester, '白菜', '蔬菜');
+      await _dragItemToBin(tester, '黄瓜', '蔬菜');
+
+      expect(engine.answers, hasLength(1));
+      final answer = engine.answers.single as VerdictAnswer;
+      expect(answer.correct, isFalse);
+      for (final label in ['苹果', '香蕉', '白菜', '黄瓜']) {
+        expect(find.byKey(ValueKey('logic-item-$label')), findsNothing,
+            reason: '$label 已放入筐中');
+      }
+
+      // 判定反馈窗口：放错的筐叠加 ✗，正确筐不显示。
+      await _pumpTemplate(
+        tester,
+        const LogicClassifyTemplate(),
+        RoundTemplateArgs(
+          round: round,
+          engine: engine,
+          toast: (_) {},
+          verdict: VerdictKind.incorrect,
+        ),
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('logic-bin-蔬菜')),
+          matching: find.byType(VerdictBadge),
+        ),
+        findsOneWidget,
+        reason: '放错的筐显示 ✗',
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('logic-bin-水果')),
+          matching: find.byType(VerdictBadge),
+        ),
+        findsNothing,
+      );
+
+      // 解锁（verdict → null）：清空摆放，物品全部回到卡池。
+      await _pumpTemplate(
+        tester,
+        const LogicClassifyTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+      expect(find.byType(VerdictBadge), findsNothing);
+      for (final label in ['苹果', '香蕉', '白菜', '黄瓜']) {
+        expect(find.byKey(ValueKey('logic-item-$label')), findsOneWidget,
+            reason: '$label 回到卡池');
+      }
+      expect(find.byType(Draggable<CardInfo>), findsNWidgets(4));
+    });
+
+    testWidgets('hintVisible 高亮未放物品的正确筐', (tester) async {
+      final round = _classifyRound();
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicClassifyTemplate(),
+        RoundTemplateArgs(
+          round: round,
+          engine: engine,
+          toast: (_) {},
+          hintVisible: true,
+        ),
+      );
+      expect(find.byKey(const ValueKey('logic-bin-hint-水果')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-bin-hint-蔬菜')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-bin-水果')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-bin-蔬菜')), findsOneWidget);
+
+      // 水果全部放完后，水果筐不再提示；蔬菜仍提示。
+      await _dragItemToBin(tester, '苹果', '水果');
+      await _dragItemToBin(tester, '香蕉', '水果');
+      expect(find.byKey(const ValueKey('logic-bin-hint-水果')), findsNothing);
+      expect(find.byKey(const ValueKey('logic-bin-hint-蔬菜')), findsOneWidget);
+    });
+
+    testWidgets('3 筐 8 物品在 845×480（含顶栏）与 800×600 下不溢出且不重叠', (tester) async {
+      final scenarios = <({Size size, bool topBar})>[
+        (size: const Size(845, 480), topBar: true),
+        (size: const Size(800, 600), topBar: false),
+      ];
+      const binLabels = ['水果', '蔬菜', '动物'];
+      const itemLabels = ['苹果', '香蕉', '橘子', '白菜', '黄瓜', '番茄', '猫', '狗'];
+      for (final s in scenarios) {
+        _useViewSize(tester, s.size);
+        final engine = _FakeEngine();
+        final args = RoundTemplateArgs(
+          round: _classifyLargeRound(),
+          engine: engine,
+          toast: (_) {},
+        );
+        if (s.topBar) {
+          await _pumpTemplateWithTopBar(
+              tester, const LogicClassifyTemplate(), args);
+        } else {
+          await _pumpTemplate(tester, const LogicClassifyTemplate(), args);
+        }
+        expect(tester.takeException(), isNull, reason: '${s.size} 无溢出');
+
+        final viewport = Offset.zero & s.size;
+        final topBarHeight = s.topBar ? 58.0 : 0.0;
+        var maxBinBottom = 0.0;
+        var prevRight = 0.0;
+        for (final label in binLabels) {
+          final r = tester.getRect(find.byKey(ValueKey('logic-bin-$label')));
+          expect(viewport.contains(r.topLeft), isTrue,
+              reason: '${s.size} 筐 $label 在视口内');
+          expect(
+            viewport.contains(r.bottomRight - const Offset(0.01, 0.01)),
+            isTrue,
+            reason: '${s.size} 筐 $label 在视口内',
+          );
+          expect(r.top, greaterThanOrEqualTo(topBarHeight));
+          expect(r.left, greaterThanOrEqualTo(prevRight),
+              reason: '${s.size} 筐 $label 不与前一筐重叠');
+          prevRight = r.right;
+          if (r.bottom > maxBinBottom) maxBinBottom = r.bottom;
+        }
+        for (final label in itemLabels) {
+          final r = tester.getRect(find.byKey(ValueKey('logic-item-$label')));
+          expect(viewport.contains(r.topLeft), isTrue,
+              reason: '${s.size} 物品 $label 在视口内');
+          expect(
+            viewport.contains(r.bottomRight - const Offset(0.01, 0.01)),
+            isTrue,
+            reason: '${s.size} 物品 $label 在视口内',
+          );
+          expect(r.top, greaterThanOrEqualTo(maxBinBottom),
+              reason: '${s.size} 物品 $label 不与筐区重叠');
+        }
+
+        // 缩放布局下仍能正常拖放到筐。
+        await _dragItemToBin(tester, '苹果', '水果');
+        expect(find.byKey(const ValueKey('logic-item-苹果')), findsNothing);
         await tester.pumpWidget(const SizedBox.shrink());
       }
     });
