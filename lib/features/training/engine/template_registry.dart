@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../templates/drag_drop/drag_drop_template.dart';
 import '../templates/listen_tap/listen_tap_template.dart';
+import '../templates/logic_choice/logic_choice_template.dart';
 import '../templates/logic_match/logic_match_template.dart';
 import '../templates/say_word/say_word_template.dart';
 import '../templates/sequence_tap/sequence_tap_template.dart';
@@ -33,6 +34,7 @@ class RoundTemplateRegistry {
     r.register(const SayWordTemplate());
     r.register(const SequenceTapTemplate());
     r.register(const LogicMatchTemplate());
+    r.register(const LogicChoiceTemplate());
     return r;
   }
 }
