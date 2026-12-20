@@ -30,7 +30,7 @@ import '../features/today/today_screen.dart';
 /// /eval             认知评估
 /// /progress         进步（概览 + 词表）
 /// /practice         练习首页（?domain=1..7）
-/// /practice/:domainId/:categoryId  选训练内容
+/// /practice/:domainId/:categoryId  选训练内容（领域 2 有子内容的课为逻辑单选页）
 /// /practice/:domainId/:categoryId/session  练习会话
 final appRouter = GoRouter(
   initialLocation: '/',
@@ -98,6 +98,7 @@ final appRouter = GoRouter(
       builder: (ctx, state) => PracticeSelectScreen(
         domainId: int.tryParse(state.pathParameters['domainId'] ?? '') ?? 0,
         categoryId: state.pathParameters['categoryId'] ?? '',
+        initialContentId: state.uri.queryParameters['content'],
       ),
     ),
   ],

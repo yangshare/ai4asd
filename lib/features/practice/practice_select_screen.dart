@@ -12,6 +12,7 @@ import '../../core/storage/storage_keys.dart';
 import '../../core/ui/app_toast.dart';
 import 'practice_courses.dart';
 import 'practice_domain.dart';
+import 'practice_logic_select_screen.dart';
 import 'practice_rounds.dart';
 import 'practice_template.dart';
 
@@ -39,10 +40,14 @@ class PracticeSelectScreen extends ConsumerStatefulWidget {
     super.key,
     required this.domainId,
     required this.categoryId,
+    this.initialContentId,
   });
 
   final int domainId;
   final String categoryId;
+
+  /// 领域 2 逻辑选择页的 `?content=<id>` 预选项（其他领域忽略）。
+  final String? initialContentId;
 
   @override
   ConsumerState<PracticeSelectScreen> createState() =>
@@ -142,8 +147,10 @@ class _PracticeSelectScreenState extends ConsumerState<PracticeSelectScreen> {
       return const SizedBox.shrink();
     }
     if (domain.usesLogic) {
-      _deferGo('/practice/2/${widget.categoryId}/session');
-      return const SizedBox.shrink();
+      return LogicSelectScreen(
+        courseId: widget.categoryId,
+        initialContentId: widget.initialContentId,
+      );
     }
 
     final bankAsync = ref.watch(wordBankProvider);
