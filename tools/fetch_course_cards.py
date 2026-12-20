@@ -128,6 +128,9 @@ PINNED = {
     "direction_qian": 5438,
     "direction_zhizou": 21395,
     "home_shufang": 37534,
+    "src_ji": 2403,
+    "src_shuidao": 6921,
+    "src_yang": 2489,
 }
 
 # ARASAAC 无合适图或检索成本高的词用 emoji 兜底。

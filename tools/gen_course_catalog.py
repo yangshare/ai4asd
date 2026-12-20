@@ -18,15 +18,17 @@ from course_catalog_data import (
     CONFUSABLE_PAIRS,
     COURSES,
     EXISTING,
+    LOGIC_TEMPLATE_IDS,
     NEW_WORDS,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
 WORDS_DIR = ROOT / "assets" / "content" / "words"
+CARDS_DIR = ROOT / "assets" / "content" / "cards"
 OUT_DIR = ROOT / "assets" / "content" / "courses"
 
 EXPECTED_COUNTS = {1: 36, 2: 30, 3: 33}
-EXPECTED_NEW_WORDS = 278
+EXPECTED_NEW_WORDS = 290
 
 
 def load_existing_names():
@@ -108,6 +110,27 @@ def main():
             all_course_ids.add(course_id)
             check(name not in names_in_domain, f"领域 {domain_id} 课程名重复：{name}", errors)
             names_in_domain.add(name)
+            if domain_id == 2:
+                template = set_key
+                check(
+                    template in LOGIC_TEMPLATE_IDS,
+                    f"课程 {course_id} 引用未知题型模板 {template}",
+                    errors,
+                )
+                check(
+                    icon_word in all_word_ids
+                    or (CARDS_DIR / f"{icon_word}.png").exists(),
+                    f"课程 {course_id} 的图标词 {icon_word} 不在词表且无图卡",
+                    errors,
+                )
+                courses.append({
+                    "courseId": course_id,
+                    "name": name,
+                    "icon": f"assets/content/cards/{icon_word}.png",
+                    "template": template,
+                    "wordIds": [],
+                })
+                continue
             check(set_key in CARD_SETS, f"课程 {course_id} 引用未知卡片集 {set_key}", errors)
             word_ids = CARD_SETS.get(set_key, [])
             check(len(word_ids) >= 2, f"课程 {course_id} 卡片不足 2 张", errors)

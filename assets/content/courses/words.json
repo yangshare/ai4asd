@@ -1423,6 +1423,12 @@
       "audio": "assets/audio/words/job_nongmin.mp3"
     },
     {
+      "wordId": "job_jingche",
+      "name": "警车",
+      "image": "assets/content/cards/job_jingche.png",
+      "audio": "assets/audio/words/job_jingche.mp3"
+    },
+    {
       "wordId": "space_shangmian",
       "name": "上面",
       "image": "assets/content/cards/space_shangmian.png",
@@ -1673,6 +1679,72 @@
       "name": "书房",
       "image": "assets/content/cards/home_shufang.png",
       "audio": "assets/audio/words/home_shufang.mp3"
+    },
+    {
+      "wordId": "own_naiping",
+      "name": "奶瓶",
+      "image": "assets/content/cards/own_naiping.png",
+      "audio": "assets/audio/words/own_naiping.mp3"
+    },
+    {
+      "wordId": "own_lingdai",
+      "name": "领带",
+      "image": "assets/content/cards/own_lingdai.png",
+      "audio": "assets/audio/words/own_lingdai.mp3"
+    },
+    {
+      "wordId": "own_kouhong",
+      "name": "口红",
+      "image": "assets/content/cards/own_kouhong.png",
+      "audio": "assets/audio/words/own_kouhong.mp3"
+    },
+    {
+      "wordId": "own_guazhang",
+      "name": "拐杖",
+      "image": "assets/content/cards/own_guazhang.png",
+      "audio": "assets/audio/words/own_guazhang.mp3"
+    },
+    {
+      "wordId": "own_yanjing",
+      "name": "眼镜",
+      "image": "assets/content/cards/own_yanjing.png",
+      "audio": "assets/audio/words/own_yanjing.mp3"
+    },
+    {
+      "wordId": "src_ji",
+      "name": "鸡",
+      "image": "assets/content/cards/src_ji.png",
+      "audio": "assets/audio/words/src_ji.mp3"
+    },
+    {
+      "wordId": "src_yang",
+      "name": "羊",
+      "image": "assets/content/cards/src_yang.png",
+      "audio": "assets/audio/words/src_yang.mp3"
+    },
+    {
+      "wordId": "src_mifeng",
+      "name": "蜜蜂",
+      "image": "assets/content/cards/src_mifeng.png",
+      "audio": "assets/audio/words/src_mifeng.mp3"
+    },
+    {
+      "wordId": "src_xiaomai",
+      "name": "小麦",
+      "image": "assets/content/cards/src_xiaomai.png",
+      "audio": "assets/audio/words/src_xiaomai.mp3"
+    },
+    {
+      "wordId": "src_shuidao",
+      "name": "水稻",
+      "image": "assets/content/cards/src_shuidao.png",
+      "audio": "assets/audio/words/src_shuidao.mp3"
+    },
+    {
+      "wordId": "src_yangmao",
+      "name": "羊毛",
+      "image": "assets/content/cards/src_yangmao.png",
+      "audio": "assets/audio/words/src_yangmao.mp3"
     }
   ]
 }

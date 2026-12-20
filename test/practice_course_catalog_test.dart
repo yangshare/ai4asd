@@ -7,6 +7,7 @@ import 'package:ai4asd/content/course_catalog_repository.dart';
 import 'package:ai4asd/content/models/training_mode.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/features/practice/practice_courses.dart';
+import 'package:ai4asd/features/practice/practice_logic_template.dart';
 import 'package:ai4asd/features/practice/practice_rounds.dart';
 import 'package:ai4asd/features/practice/practice_template.dart';
 
@@ -19,10 +20,10 @@ const Map<int, List<String>> _expectedCourseIds = {
     '10133', '10134', '10135', '10136',
   ],
   2: [
-    '20101', '20102', '20103', '20104', '20201', '20301', '20401', '20501',
-    '20601', '20602', '20603', '20604', '20605', '20606', '20607', '20701',
-    '20702', '20801', '20901', '21001', '21002', '21003', '21004', '21005',
-    '21006', '21007', '21008', '21009', '21101', '21201',
+    '20101', '20102', '20103', '20104', '20105', '20106', '20107', '20108',
+    '20109', '20110', '20111', '20112', '20113', '20114', '20115', '20116',
+    '20117', '20118', '20119', '20120', '20121', '20122', '20123', '20124',
+    '20125', '20126', '20127', '20128', '20129', '20130',
   ],
   3: [
     '30101', '30102', '30103', '30104', '30105', '30106', '30107', '30108',
@@ -39,6 +40,13 @@ const _namesDomain1 = [
   '家用电器', '家具', '职业', '天气', '自然', '自然场所', '教学用具', '数字',
   '表情与感觉', '季节', '时间', '乐器', '植物与花朵', '节日', '货币', '质地',
   '立体形状', '安全标识', '方向',
+];
+const _namesDomain2 = [
+  '相同配对', '相似配对', '影子配对', '分类', '肯定与否定', '排序', '反义词', '找规律',
+  '怎么办', '吃什么', '住哪里', '物品功能配对', '物品所属权', '事物的来源', '职业相关联',
+  '找不同', '找不一类', '什么不见了', '方位', '哪里错了', '高阶分类', '分类对应(初阶)',
+  '分类对应(中阶)', '分类对应(高阶)', '逻辑推理(初阶)', '逻辑推理(中阶)', '逻辑推理(高阶)',
+  '形状空间(初阶)', '形状空间(中阶)', '形状空间(高阶)',
 ];
 const _namesDomain3 = [
   '蔬菜', '水果', '动物', '交通工具', '生活用品', '常见物品', '身体部位', '人物',
@@ -63,13 +71,14 @@ void main() {
       );
     }
     expect(catalog.ofDomain(1).map((c) => c.name).toList(), _namesDomain1);
+    expect(catalog.ofDomain(2).map((c) => c.name).toList(), _namesDomain2);
     expect(catalog.ofDomain(3).map((c) => c.name).toList(), _namesDomain3);
     expect(catalog.ofDomain(6), isEmpty);
   });
 
-  test('每门课程名称非空唯一、词数 ≥2 且图标可加载', () async {
+  test('领域 1/3 每门课程名称非空唯一、词数 ≥2 且图标可加载', () async {
     final catalog = await const AssetCourseCatalogRepository().load();
-    for (final domainId in [1, 2, 3]) {
+    for (final domainId in [1, 3]) {
       final names = <String>{};
       for (final course in catalog.ofDomain(domainId)) {
         expect(course.domainId, domainId, reason: course.courseId);
@@ -88,11 +97,27 @@ void main() {
     }
   });
 
-  test('每门课程的全部词可解析，图卡与词音可加载', () async {
+  test('领域 2 每门课程名称非空唯一、模板有效、无词表且图标可加载', () async {
+    final catalog = await const AssetCourseCatalogRepository().load();
+    final validTemplates = LogicTemplate.values.map((t) => t.id).toSet();
+    final names = <String>{};
+    for (final course in catalog.ofDomain(2)) {
+      expect(course.domainId, 2, reason: course.courseId);
+      expect(course.name, isNotEmpty, reason: course.courseId);
+      expect(names.add(course.name), isTrue, reason: '${course.courseId} ${course.name}');
+      expect(course.wordIds, isEmpty, reason: course.courseId);
+      expect(validTemplates, contains(course.template), reason: course.courseId);
+      expect(course.icon, isNotEmpty, reason: course.courseId);
+      final icon = await rootBundle.load(course.icon);
+      expect(icon.lengthInBytes, greaterThan(0), reason: course.icon);
+    }
+  });
+
+  test('领域 1/3 每门课程的全部词可解析，图卡与词音可加载', () async {
     final catalog = await const AssetCourseCatalogRepository().load();
     final bank = await const AssetWordBankRepository().load();
     final checkedAssets = <String>{};
-    for (final domainId in [1, 2, 3]) {
+    for (final domainId in [1, 3]) {
       for (final course in catalog.ofDomain(domainId)) {
         for (final wordId in course.wordIds) {
           final word = bank.byId(wordId) ?? catalog.wordById(wordId);

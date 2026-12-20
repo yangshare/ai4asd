@@ -48,6 +48,11 @@ EXISTING = {
     ],
 }
 
+# 领域 2 逻辑思维课程的题型模板 id（对应 Dart 侧 LogicTemplate.id）。
+LOGIC_TEMPLATE_IDS = {
+    "logicMatch", "logicChoice", "logicClassify", "logicOrder", "logicMemory",
+}
+
 # 课程专属新词条：set 键 → [(wordId, 中文名), ...]。
 # 只服务练习课程，不写入 assets/content/words/（不进入日常词库与今日计划）。
 NEW_WORDS = {
@@ -215,6 +220,7 @@ NEW_WORDS = {
         ("job_jingcha", "警察"), ("job_xiaofangyuan", "消防员"),
         ("job_laoshi", "老师"), ("job_chushi", "厨师"),
         ("job_siji", "司机"), ("job_nongmin", "农民"),
+        ("job_jingche", "警车"),
     ],
     "space": [
         ("space_shangmian", "上面"), ("space_xiamian", "下面"),
@@ -247,6 +253,14 @@ NEW_WORDS = {
         ("home_keting", "客厅"), ("home_woshi", "卧室"),
         ("home_chufang", "厨房"), ("home_weishengjian", "卫生间"),
         ("home_yangtai", "阳台"), ("home_shufang", "书房"),
+    ],
+    "own": [
+        ("own_naiping", "奶瓶"), ("own_lingdai", "领带"), ("own_kouhong", "口红"),
+        ("own_guazhang", "拐杖"), ("own_yanjing", "眼镜"),
+    ],
+    "src": [
+        ("src_ji", "鸡"), ("src_yang", "羊"), ("src_mifeng", "蜜蜂"),
+        ("src_xiaomai", "小麦"), ("src_shuidao", "水稻"), ("src_yangmao", "羊毛"),
     ],
 }
 
@@ -310,7 +324,7 @@ CARD_SETS = {
     ],
 }
 
-# 99 门课程：(courseId, 课程名, 卡片集键, 图标词 wordId)
+# 99 门课程：(courseId, 课程名, 卡片集键/领域 2 题型模板 id, 图标词 wordId)
 COURSES = {
     1: [
         ("10101", "蔬菜", "veg", "veg_huluobo"),
@@ -351,36 +365,36 @@ COURSES = {
         ("10136", "方向", "direction", "direction_zhuanwan"),
     ],
     2: [
-        ("20101", "冬季衣物", "cloth", "cloth_shoutao"),
-        ("20102", "衣物", "cloth", "cloth_wazi"),
-        ("20103", "动物配对", "animal", "animal_gou"),
-        ("20104", "食物分类", "food", "food_mifan"),
-        ("20201", "情绪表达", "emotion", "emotion_shengqi"),
-        ("20301", "植物观察", "plant", "plant_shu"),
-        ("20401", "树木", "plant", "plant_zhuzi"),
-        ("20501", "玩具", "toy", "toy_fengzheng"),
-        ("20601", "天气", "weather", "weather_xiayu"),
-        ("20602", "动物", "animal", "animal_xiongmao"),
-        ("20603", "宠物", "animal", "animal_gou"),
-        ("20604", "传统美食", "festive", "festive_jiaozi"),
-        ("20605", "日常用品", "daily", "daily_beizi"),
-        ("20606", "水果", "fruit", "fruit_xiangjiao"),
-        ("20607", "职业", "job", "job_xiaofangyuan"),
-        ("20701", "颜色", "color", "color_lanse"),
-        ("20702", "蔬菜", "veg", "veg_baicai"),
-        ("20801", "小动物", "animal", "animal_tuzi"),
-        ("20901", "空间方位", "space", "space_shangmian"),
-        ("21001", "食物推理(初阶)", "food", "food_jidan"),
-        ("21002", "分类推理(中阶)", "daily", "daily_qiu"),
-        ("21003", "顺序推理(高阶)", "time", "time_zaoshang"),
-        ("21004", "图形推理(初阶)", "shape", "shape_sanjiaoxing"),
-        ("21005", "图形推理(中阶)", "shape", "shape_yuanxing"),
-        ("21006", "职业推理(高阶)", "job", "job_jingcha"),
-        ("21007", "数据观察(初阶)", "number", "number_1"),
-        ("21008", "绘画推理(中阶)", "stationery", "stationery_qianbi"),
-        ("21009", "生活推理(高阶)", "build", "build_fangzi"),
-        ("21101", "安全规则", "safety", "safety_jinggao"),
-        ("21201", "分类配对", "mixed", "fruit_pingguo"),
+        ("20101", "相同配对", "logicMatch", "cloth_shoutao"),
+        ("20102", "相似配对", "logicMatch", "cloth_wazi"),
+        ("20103", "影子配对", "logicMatch", "animal_shizi"),
+        ("20104", "分类", "logicClassify", "fruit_pingguo"),
+        ("20105", "肯定与否定", "logicChoice", "answer_no"),
+        ("20106", "排序", "logicOrder", "number_3"),
+        ("20107", "反义词", "logicChoice", "direction_zuo"),
+        ("20108", "找规律", "logicChoice", "shape_xingxing"),
+        ("20109", "怎么办", "logicChoice", "tool_yusan"),
+        ("20110", "吃什么", "logicChoice", "animal_xiongmao"),
+        ("20111", "住哪里", "logicChoice", "build_fangzi"),
+        ("20112", "物品功能配对", "logicMatch", "daily_yashua"),
+        ("20113", "物品所属权", "logicMatch", "own_naiping"),
+        ("20114", "事物的来源", "logicMatch", "drink_niunai"),
+        ("20115", "职业相关联", "logicMatch", "job_yisheng"),
+        ("20116", "找不同", "logicChoice", "color_hongse"),
+        ("20117", "找不一类", "logicChoice", "fruit_xiangjiao"),
+        ("20118", "什么不见了", "logicMemory", "animal_tuzi"),
+        ("20119", "方位", "logicChoice", "scene_fangwei_1"),
+        ("20120", "哪里错了", "logicChoice", "daily_shuzi"),
+        ("20121", "高阶分类", "logicClassify", "appliance_xiyiji"),
+        ("20122", "分类对应(初阶)", "logicClassify", "fruit_juzi"),
+        ("20123", "分类对应(中阶)", "logicClassify", "fruit_putao"),
+        ("20124", "分类对应(高阶)", "logicClassify", "fruit_xigua"),
+        ("20125", "逻辑推理(初阶)", "logicChoice", "person_gege"),
+        ("20126", "逻辑推理(中阶)", "logicChoice", "person_jiejie"),
+        ("20127", "逻辑推理(高阶)", "logicChoice", "animal_daxiang"),
+        ("20128", "形状空间(初阶)", "logicChoice", "shape_yuanxing"),
+        ("20129", "形状空间(中阶)", "logicChoice", "shape_sanjiaoxing"),
+        ("20130", "形状空间(高阶)", "logicChoice", "toy_jimu"),
     ],
     3: [
         ("30101", "蔬菜", "veg", "veg_huluobo"),
