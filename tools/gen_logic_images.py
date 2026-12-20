@@ -9,8 +9,8 @@
 产物（均为 500×500 PNG，放 assets/content/cards/）：
 - sil_<wordId>.png：剪影，词池 = 动物 13 + 交通工具 8 = 21 词；
 - answer_yes.png / answer_no.png：是 / 否选项图；
-- scene_fangwei_1..8.png：8 张方位合成场景（猫在桌上/桌下、苹果在碗里/碗外、
-  狗在房前/房后、猫在狗旁、球在中间）。
+- scene_fangwei_1..10.png：10 张方位合成场景（猫在桌上/桌下、苹果在碗里/碗外、
+  狗在房前/房后、猫在狗旁、球在中间、猫在狗左/右）。
 
 输入卡图来自 assets/content/words/*.json 与 assets/content/courses/words.json。
 """
@@ -44,6 +44,8 @@ SCENES = (
     ("scene_fangwei_6.png", "dog behind house"),
     ("scene_fangwei_7.png", "cat beside dog"),
     ("scene_fangwei_8.png", "ball in middle"),
+    ("scene_fangwei_9.png", "cat left of dog"),
+    ("scene_fangwei_10.png", "cat right of dog"),
 )
 
 
@@ -291,6 +293,26 @@ def scene_8(words):
     return canvas
 
 
+def scene_9(words):
+    """猫在狗的左边（猫左狗右，并排同基线）。"""
+    canvas = new_canvas()
+    cat = sized("animal_mao", words, 170)
+    put(canvas, cat, center_x=130, bottom=430)
+    dog = sized("animal_gou", words, 210)
+    put(canvas, dog, center_x=372, bottom=430)
+    return canvas
+
+
+def scene_10(words):
+    """猫在狗的右边（狗左猫右，并排同基线）。"""
+    canvas = new_canvas()
+    dog = sized("animal_gou", words, 210)
+    put(canvas, dog, center_x=130, bottom=430)
+    cat = sized("animal_mao", words, 170)
+    put(canvas, cat, center_x=372, bottom=430)
+    return canvas
+
+
 SCENE_BUILDERS = (
     scene_1,
     scene_2,
@@ -300,6 +322,8 @@ SCENE_BUILDERS = (
     scene_6,
     scene_7,
     scene_8,
+    scene_9,
+    scene_10,
 )
 
 

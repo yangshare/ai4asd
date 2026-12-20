@@ -147,11 +147,16 @@ def audio_path(text):
     return f"assets/audio/courses/logic_{digest}.mp3"
 
 
-# 20108 找规律：模式 → (题干序列符号, 正确下一项符号)。
+# 20108 找规律：模式 → (题干序列符号, 正确下一项符号)。8 种与竞品选择页同名。
 PATTERN_SPECS = {
     "ABAB": ("ABAB", "A"),
-    "AABB": ("AABB", "A"),
     "ABCABC": ("ABCAB", "C"),
+    "AABAAB": ("AABAA", "B"),
+    "ABBABB": ("ABBAB", "B"),
+    "ABCDABCD": ("ABCDABC", "D"),
+    "ABCCABCC": ("ABCCABC", "C"),
+    "AABCAABC": ("AABCAAB", "C"),
+    "AABBAABB": ("AABBAA", "B"),
 }
 
 # 14 门自动生成课（Task 13）；其余 16 门手工课由 Task 14 填入 HAND_COURSES。
@@ -240,17 +245,15 @@ AUTO_COURSES = {
             ],
         },
     },
-    # 找规律：ABAB / AABB / ABCABC 轮转，集合轮转。
+    # 找规律：8 种模式各出 1 题（ABAB/ABCABC 各 2 题），集合轮转。
     "20108": {
         "template": "logicChoice",
         "generator": "pattern",
         "params": {
             "sets": ["shape", "color", "fruit", "animal", "vehicle"],
             "modes": [
-                "ABAB", "AABB", "ABCABC",
-                "ABAB", "AABB", "ABCABC",
-                "ABAB", "AABB", "ABCABC",
-                "ABAB",
+                "ABAB", "ABCABC", "AABAAB", "ABBABB", "ABCDABCD",
+                "ABCCABCC", "AABCAABC", "AABBAABB", "ABAB", "ABCABC",
             ],
         },
     },
@@ -971,7 +974,53 @@ HAND_COURSES = {
         },
     ],
     # 20119 方位（logicChoice，8 题）：prompt = 合成场景图（scene 1..8），题「它在哪里？」
+    # 方位（logicChoice，8 题）：按竞品选择页重组为 前后/左右/上下/里外 4 组 × 2 题。
+    # 左右组用新场景 9（猫在狗左边）/10（猫在狗右边），答案卡用 direction_zuo/direction_you。
     "20119": [
+        {
+            "question": "它在哪里？",
+            "prompt": [("scene", 5)],
+            "promptStyle": "single",
+            "options": [
+                ("space_houmian", False),
+                ("space_qianmian", True),
+                ("space_shangmian", False),
+                ("space_xiamian", False),
+            ],
+        },
+        {
+            "question": "它在哪里？",
+            "prompt": [("scene", 6)],
+            "promptStyle": "single",
+            "options": [
+                ("space_qianmian", False),
+                ("space_houmian", True),
+                ("space_shangmian", False),
+                ("space_xiamian", False),
+            ],
+        },
+        {
+            "question": "它在哪里？",
+            "prompt": [("scene", 9)],
+            "promptStyle": "single",
+            "options": [
+                ("direction_you", False),
+                ("direction_zuo", True),
+                ("direction_shang", False),
+                ("direction_xia", False),
+            ],
+        },
+        {
+            "question": "它在哪里？",
+            "prompt": [("scene", 10)],
+            "promptStyle": "single",
+            "options": [
+                ("direction_zuo", False),
+                ("direction_you", True),
+                ("direction_shang", False),
+                ("direction_xia", False),
+            ],
+        },
         {
             "question": "它在哪里？",
             "prompt": [("scene", 1)],
@@ -990,8 +1039,8 @@ HAND_COURSES = {
             "options": [
                 ("space_shangmian", False),
                 ("space_xiamian", True),
-                ("space_qianmian", False),
-                ("space_houmian", False),
+                ("space_limian", False),
+                ("space_waimian", False),
             ],
         },
         {
@@ -1000,9 +1049,9 @@ HAND_COURSES = {
             "promptStyle": "single",
             "options": [
                 ("space_waimian", False),
-                ("space_shangmian", False),
                 ("space_limian", True),
-                ("space_pangbian", False),
+                ("space_shangmian", False),
+                ("space_xiamian", False),
             ],
         },
         {
@@ -1012,52 +1061,8 @@ HAND_COURSES = {
             "options": [
                 ("space_limian", False),
                 ("space_waimian", True),
-                ("space_xiamian", False),
-                ("space_zhongjian", False),
-            ],
-        },
-        {
-            "question": "它在哪里？",
-            "prompt": [("scene", 5)],
-            "promptStyle": "single",
-            "options": [
-                ("space_houmian", False),
-                ("space_qianmian", True),
-                ("space_pangbian", False),
                 ("space_shangmian", False),
-            ],
-        },
-        {
-            "question": "它在哪里？",
-            "prompt": [("scene", 6)],
-            "promptStyle": "single",
-            "options": [
-                ("space_qianmian", False),
-                ("space_houmian", True),
-                ("space_zhongjian", False),
                 ("space_xiamian", False),
-            ],
-        },
-        {
-            "question": "它在哪里？",
-            "prompt": [("scene", 7)],
-            "promptStyle": "single",
-            "options": [
-                ("space_zhongjian", False),
-                ("space_limian", False),
-                ("space_pangbian", True),
-                ("space_waimian", False),
-            ],
-        },
-        {
-            "question": "它在哪里？",
-            "prompt": [("scene", 8)],
-            "promptStyle": "single",
-            "options": [
-                ("space_pangbian", False),
-                ("space_qianmian", False),
-                ("space_houmian", False),
-                ("space_zhongjian", True),
             ],
         },
     ],
@@ -1660,4 +1665,115 @@ HAND_COURSES = {
             ],
         },
     ],
+}
+
+# 16 门「先选训练内容」课程（竞品实测名单）的子内容表：
+# courseId → [(suffix, label, [1-based 回合序号, ...]), ...]。
+CONTENT_SPECS = {
+    "20106": [
+        ("c1", "一~四", [1]),
+        ("c2", "二~五", [2]),
+        ("c3", "三~六", [3]),
+        ("c4", "四~七", [4]),
+        ("c5", "五~八", [5]),
+        ("c6", "六~九", [6]),
+        ("c7", "七~十", [7]),
+        ("c8", "早上到晚上", [8]),
+        ("c9", "春夏秋冬", [9]),
+        ("c10", "昨天今天明天", [10]),
+    ],
+    "20107": [
+        ("c1", "左和右", [1]),
+        ("c2", "上和下", [2]),
+        ("c3", "前和后", [3]),
+        ("c4", "上面和下面", [4]),
+        ("c5", "里面和外面", [5]),
+        ("c6", "前面和后面", [6]),
+        ("c7", "早上和晚上", [7]),
+        ("c8", "昨天和明天", [8]),
+    ],
+    "20108": [
+        ("c1", "ABAB", [1, 9]),
+        ("c2", "ABCABC", [2, 10]),
+        ("c3", "AABAAB", [3]),
+        ("c4", "ABBABB", [4]),
+        ("c5", "ABCDABCD", [5]),
+        ("c6", "ABCCABCC", [6]),
+        ("c7", "AABCAABC", [7]),
+        ("c8", "AABBAABB", [8]),
+    ],
+    "20114": [
+        ("c1", "牛奶", [1]),
+        ("c2", "鸡蛋", [2]),
+        ("c3", "羊毛", [3]),
+        ("c4", "面包", [4]),
+        ("c5", "米饭", [5]),
+        ("c6", "果汁", [6]),
+        ("c7", "围巾", [7]),
+    ],
+    "20119": [
+        ("c1", "前后", [1, 2]),
+        ("c2", "左右", [3, 4]),
+        ("c3", "上下", [5, 6]),
+        ("c4", "里外", [7, 8]),
+    ],
+    "20121": [
+        ("c1", "水果、蔬菜、动物", [1]),
+        ("c2", "食物、玩具、衣物", [2]),
+        ("c3", "家用电器、家具、文具", [3]),
+        ("c4", "交通工具、乐器、植物", [4]),
+        ("c5", "水果、蔬菜、饮料", [5]),
+        ("c6", "动物、交通工具、玩具", [6]),
+        ("c7", "衣物、食物、家具", [7]),
+        ("c8", "文具、乐器、家用电器", [8]),
+        ("c9", "饮料、生活用品、植物", [9]),
+        ("c10", "自然、建筑、季节", [10]),
+    ],
+    "20122": [
+        ("c1", "动物、食物", [1]),
+        ("c2", "水果、玩具", [2]),
+        ("c3", "交通工具、衣物", [3]),
+        ("c4", "植物、文具", [4]),
+        ("c5", "家用电器、天气", [5]),
+        ("c6", "生活用品、乐器", [6]),
+        ("c7", "场所、职业", [7]),
+        ("c8", "建筑、自然", [8]),
+        ("c9", "水果、蔬菜", [9]),
+        ("c10", "动物、交通工具", [10]),
+    ],
+    "20123": [
+        ("c1", "水果、蔬菜、动物", [1]),
+        ("c2", "食物、玩具、衣物", [2]),
+        ("c3", "家用电器、家具、文具", [3]),
+        ("c4", "交通工具、乐器、植物", [4]),
+        ("c5", "水果、蔬菜、饮料", [5]),
+        ("c6", "动物、交通工具、玩具", [6]),
+        ("c7", "衣物、食物、家具", [7]),
+        ("c8", "文具、乐器、家用电器", [8]),
+        ("c9", "饮料、生活用品、植物", [9]),
+        ("c10", "自然、建筑、天气", [10]),
+    ],
+    "20124": [
+        ("c1", "水果、蔬菜、动物", [1]),
+        ("c2", "食物、玩具、衣物", [2]),
+        ("c3", "家用电器、家具、文具", [3]),
+        ("c4", "交通工具、乐器、植物", [4]),
+        ("c5", "水果、蔬菜、饮料", [5]),
+        ("c6", "动物、交通工具、玩具", [6]),
+        ("c7", "衣物、食物、家具", [7]),
+        ("c8", "文具、乐器、家用电器", [8]),
+        ("c9", "饮料、生活用品、植物", [9]),
+        ("c10", "自然、建筑、天气", [10]),
+    ],
+}
+
+# 子内容 label 直接取各回合 questionString（每回合 1 项，10 项）。
+QUESTION_LABEL_COURSES = {
+    "20120",
+    "20125",
+    "20126",
+    "20127",
+    "20128",
+    "20129",
+    "20130",
 }

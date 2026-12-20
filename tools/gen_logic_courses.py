@@ -20,8 +20,10 @@ from logic_course_data import (
     ANSWER_YES,
     AUTO_COURSES,
     CARD_SETS,
+    CONTENT_SPECS,
     HAND_COURSES,
     PATTERN_SPECS,
+    QUESTION_LABEL_COURSES,
     SET_LABELS,
     audio_path,
     load_words,
@@ -587,6 +589,45 @@ def validate_course(course_id, template, rounds, errors, *, exact_count):
                 )
 
 
+def build_contents(course_id, rounds, errors):
+    """生成并校验某门课的子内容列表；不在 16 门名单返回 None。"""
+    if course_id in QUESTION_LABEL_COURSES:
+        specs = [
+            (f"c{i + 1}", r.get("questionString", ""), [i + 1])
+            for i, r in enumerate(rounds)
+        ]
+    elif course_id in CONTENT_SPECS:
+        specs = CONTENT_SPECS[course_id]
+    else:
+        return None
+    contents = []
+    seen_ids = set()
+    seen_labels = set()
+    seen_rounds = {}
+    for suffix, label, numbers in specs:
+        cid = f"{course_id}-{suffix}"
+        check(cid not in seen_ids, f"{course_id} 子内容 id 重复：{cid}", errors)
+        seen_ids.add(cid)
+        check(isinstance(label, str) and label != "", f"{cid} 缺 label", errors)
+        check(label not in seen_labels, f"{course_id} 子内容 label 重复：{label}", errors)
+        seen_labels.add(label)
+        round_keys = []
+        for n in numbers:
+            check(1 <= n <= len(rounds), f"{cid} 回合序号越界：{n}", errors)
+            if not (1 <= n <= len(rounds)):
+                continue
+            key = f"{course_id}-{n:02d}"
+            check(key not in seen_rounds, f"{course_id} 回合 {key} 被多个子内容引用", errors)
+            seen_rounds[key] = cid
+            round_keys.append(key)
+        check(bool(round_keys), f"{cid} roundKeys 为空", errors)
+        contents.append({"id": cid, "label": label, "roundKeys": round_keys})
+    all_keys = {f"{course_id}-{i + 1:02d}" for i in range(len(rounds))}
+    missing = sorted(all_keys - set(seen_rounds))
+    check(not missing, f"{course_id} 子内容未覆盖回合：{missing}", errors)
+    return contents
+
+
 def main():
     errors = []
     overlap = set(AUTO_COURSES) & set(HAND_COURSES)
@@ -599,6 +640,18 @@ def main():
     check(
         len(HAND_COURSES) == 16,
         f"HAND_COURSES 应为 16 门，实际 {len(HAND_COURSES)}",
+        errors,
+    )
+    content_override = set(CONTENT_SPECS) & QUESTION_LABEL_COURSES
+    check(
+        not content_override,
+        f"CONTENT_SPECS 与 QUESTION_LABEL_COURSES 重复：{sorted(content_override)}",
+        errors,
+    )
+    check(
+        len(set(CONTENT_SPECS) | QUESTION_LABEL_COURSES) == 16,
+        "有子内容的逻辑课应为 16 门，实际 "
+        f"{len(set(CONTENT_SPECS) | QUESTION_LABEL_COURSES)}",
         errors,
     )
     try:
@@ -658,7 +711,12 @@ def main():
             errors,
             exact_count=course_id in AUTO_COURSES,
         )
-        courses_payload.append({"courseId": course_id, "rounds": rounds})
+        contents = build_contents(course_id, rounds, errors)
+        entry = {"courseId": course_id}
+        if contents is not None:
+            entry["contents"] = contents
+        entry["rounds"] = rounds
+        courses_payload.append(entry)
 
     missing_courses = sorted(set(catalog_templates) - set(HAND_COURSES) - set(AUTO_COURSES))
     check(
@@ -679,7 +737,11 @@ def main():
         encoding="utf-8",
     )
     total_rounds = sum(len(c["rounds"]) for c in courses_payload)
-    print(f"已生成：{len(courses_payload)} 门逻辑课程，{total_rounds} 道题 → {OUT_PATH}")
+    total_contents = sum(len(c.get("contents", [])) for c in courses_payload)
+    print(
+        f"已生成：{len(courses_payload)} 门逻辑课程，{total_rounds} 道题，"
+        f"{total_contents} 个子内容 → {OUT_PATH}"
+    )
 
 
 if __name__ == "__main__":
