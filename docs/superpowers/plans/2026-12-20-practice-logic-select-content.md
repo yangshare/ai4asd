@@ -1,6 +1,6 @@
 # 领域 2 逻辑思维「先选训练内容」页 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 按竞品把领域 2 逻辑思维的 16 门课改成先进入「请选择训练内容」页（粉色胶囊单选 + 开始），选中哪一项只练该项题目；其余 14 门保持点卡直达会话。
 
@@ -38,7 +38,7 @@
 - Add: `docs/superpowers/specs/2026-12-20-practice-logic-select-content-design.md`（已存在）
 - Add: `docs/superpowers/plans/2026-12-20-practice-logic-select-content.md`（本文件）
 
-- [ ] **Step 1: 提交文档**
+- [x] **Step 1: 提交文档**
 
 ```powershell
 git add docs/superpowers/specs/2026-12-20-practice-logic-select-content-design.md docs/superpowers/plans/2026-12-20-practice-logic-select-content.md
@@ -59,12 +59,12 @@ git commit -m "docs: 新增领域 2 逻辑课先选训练内容设计规格与�
 **Interfaces:**
 - Produces：`logic.json` 中 16 门课的 `contents: [{id, label, roundKeys}]`（id 形如 `20119-c1`）；20119 新 8 题（01/02 前后、03/04 左右、05/06 上下、07/08 里外）；20108 10 题覆盖 8 种 pattern、PATTERN_SPECS 8 种键；`scene_fangwei_9/10.png`。
 
-- [ ] **Step 1: 改 `tools/logic_course_data.py` 的 `PATTERN_SPECS`（spec §4.3）**
+- [x] **Step 1: 改 `tools/logic_course_data.py` 的 `PATTERN_SPECS`（spec §4.3）**
 
 8 个键（`ABAB`、`ABCABC`、`AABAAB`、`ABBABB`、`ABCDABCD`、`ABCCABCC`、`AABCAABC`、`AABBAABB`），值 `(sequence, next)` 逐字取 spec §4.3：
 `ABAB→("ABAB","A")`、`ABCABC→("ABCAB","C")`、`AABAAB→("AABAA","B")`、`ABBABB→("ABBAB","B")`、`ABCDABCD→("ABCDABC","D")`、`ABCCABCC→("ABCCABC","C")`、`AABCAABC→("AABCAAB","C")`、`AABBAABB→("AABBAA","B")`。
 
-- [ ] **Step 2: 改 `AUTO_COURSES["20108"]["params"]["modes"]`（spec §4.3）**
+- [x] **Step 2: 改 `AUTO_COURSES["20108"]["params"]["modes"]`（spec §4.3）**
 
 ```python
 "modes": [
@@ -73,7 +73,7 @@ git commit -m "docs: 新增领域 2 逻辑课先选训练内容设计规格与�
 ],
 ```
 
-- [ ] **Step 3: 重写 `HAND_COURSES["20119"]`（spec §5.5）**
+- [x] **Step 3: 重写 `HAND_COURSES["20119"]`（spec §5.5）**
 
 8 题，题干均为 `"它在哪里？"`，`promptStyle: "single"`，`prompt: [("scene", n)]`，options 依次：
 1. scene 5，正确 `space_qianmian`，干扰 `space_houmian` / `space_shangmian` / `space_xiamian`。
@@ -85,7 +85,7 @@ git commit -m "docs: 新增领域 2 逻辑课先选训练内容设计规格与�
 7. scene 3，正确 `space_limian`，干扰 `space_waimian` / `space_shangmian` / `space_xiamian`。
 8. scene 4，正确 `space_waimian`，干扰 `space_limian` / `space_shangmian` / `space_xiamian`。
 
-- [ ] **Step 4: 在 `tools/logic_course_data.py` 加子内容定义**
+- [x] **Step 4: 在 `tools/logic_course_data.py` 加子内容定义**
 
 ```python
 # 16 门「先选训练内容」课程（竞品实测名单）的子内容表：
@@ -154,18 +154,18 @@ QUESTION_LABEL_COURSES = {
 }
 ```
 
-- [ ] **Step 5: 改 `tools/gen_logic_courses.py` 生成并校验 `contents`**
+- [x] **Step 5: 改 `tools/gen_logic_courses.py` 生成并校验 `contents`**
 
 - 新增 `build_contents(course_id, rounds, errors)`：若 course_id 在 `QUESTION_LABEL_COURSES`：`[(f"c{i+1}", r["questionString"], [i+1]) for i, r in enumerate(rounds)]`；若在 `CONTENT_SPECS`：按 spec 列表生成；否则返回 `None`。
 - 校验：`sorted(set(CONTENT_SPECS) | QUESTION_LABEL_COURSES) == 16 门名单`；每门 label 非空且唯一；轮次编号 1..len(rounds) 不越界；每个回合恰好属于一个子内容；`roundKeys` 生成 `f"{course_id}-{n:02d}"`。
 - `courses_payload.append({"courseId": course_id, **({"contents": contents} if contents is not None else {}), "rounds": rounds})`；`contents` 结构 `{"id": f"{courseId}-{suffix}", "label": label, "roundKeys": [...]}`。
 
-- [ ] **Step 6: 改 `tools/gen_logic_images.py` 加场景 9/10**
+- [x] **Step 6: 改 `tools/gen_logic_images.py` 加场景 9/10**
 
 - `SCENES` 追加 `("scene_fangwei_9.png", "cat left of dog")`、`("scene_fangwei_10.png", "cat right of dog")`；docstring 改为 1..10。
 - 新增 `scene_9` / `scene_10`：`scene_9` 猫左（`center_x=130, bottom=430`, width 170）+ 狗右（`center_x=372, bottom=430`, width 210）；`scene_10` 狗左（`center_x=130`）+ 猫右（`center_x=372`）；`SCENE_BUILDERS` 追加。
 
-- [ ] **Step 7: 重新生成并核对**
+- [x] **Step 7: 重新生成并核对**
 
 ```powershell
 python tools/gen_logic_courses.py
@@ -176,7 +176,7 @@ python -c "import json; d=json.load(open(r'assets/content/courses/logic.json',en
 
 Expected: 校验 0 错；30 门课、`contents` 总数 = 10+8+8+7+4+8+10×4+10×6 = 145 项（按 spec §5 求和）；20119 contents 为 前后/左右/上下/里外；20108 为 8 项。生成 `scene_fangwei_9.png` / `scene_fangwei_10.png` 非空。把 `logic.json` 与两张新图入提交。
 
-- [ ] **Step 8: 跑既有测试确认数据变化未破坏**
+- [x] **Step 8: 跑既有测试确认数据变化未破坏**
 
 ```powershell
 $env:Path = "E:\flutter\bin;$env:Path"
@@ -186,7 +186,7 @@ flutter test test/practice_course_catalog_test.dart test/practice_logic_template
 
 Expected: 0 issue、两组测试全绿（如 20119/20108 渲染测试报错，回到 Step 3/4 修正数据）。
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```powershell
 git add tools/logic_course_data.py tools/gen_logic_courses.py tools/gen_logic_images.py assets/content/courses/logic.json assets/content/cards/scene_fangwei_9.png assets/content/cards/scene_fangwei_10.png
@@ -212,7 +212,7 @@ git commit -m "feat(logic): 逻辑课子内容数据与方位四组/找规律八
   - `LogicContent? logicContentById(List<LogicContent> contents, String? id)`
   - `TrainingConfig.allowSingleContent`（`bool`，默认 `false`；`copyWith` 保留）；`logicTrainingConfig` 设 `allowSingleContent: true`。
 
-- [ ] **Step 1: 写失败测试 — 模型与仓库**
+- [x] **Step 1: 写失败测试 — 模型与仓库**
 
 `test/practice_course_catalog_model_test.dart` 追加：
 
@@ -284,7 +284,7 @@ test('20119 方位四组：前后/左右/上下/里外，答案依次正确', ()
 });
 ```
 
-- [ ] **Step 2: 写失败测试 — 过滤助手与单题放行**
+- [x] **Step 2: 写失败测试 — 过滤助手与单题放行**
 
 `test/practice_logic_rounds_test.dart` 追加：
 
@@ -370,7 +370,7 @@ test('泛化模式 allowSingleContent=true：1 个内容可开；默认 false �
 
 （`pool` 是该测试文件里已有的样例池；若变量名不同按文件内已有变量适配。）
 
-- [ ] **Step 3: 运行测试确认失败**
+- [x] **Step 3: 运行测试确认失败**
 
 ```powershell
 $env:Path = "E:\flutter\bin;$env:Path"
@@ -379,7 +379,7 @@ flutter test test/practice_course_catalog_model_test.dart test/practice_logic_ro
 
 Expected: 编译失败（`LogicContent` / `logicContentsOf` / `allowSingleContent` 未定义）。
 
-- [ ] **Step 4: 实现模型与仓库解析**
+- [x] **Step 4: 实现模型与仓库解析**
 
 `lib/content/models/practice_course.dart` 顶部（`PracticeCourse` 之前或之后）加：
 
@@ -424,7 +424,7 @@ if (contents.isNotEmpty) logicContents[courseId] = contents;
 
 `return CourseCatalog(..., logicContents: logicContents)`。
 
-- [ ] **Step 5: 实现过滤助手与 `allowSingleContent`**
+- [x] **Step 5: 实现过滤助手与 `allowSingleContent`**
 
 `lib/features/practice/practice_logic_rounds.dart`：
 
@@ -458,7 +458,7 @@ if (config.selectedContents.length < (config.allowSingleContent ? 1 : 2)) {
 
 导入 `LogicContent` 到 `practice_logic_rounds.dart`（`../../content/models/practice_course.dart`）。
 
-- [ ] **Step 6: 运行测试确认通过**
+- [x] **Step 6: 运行测试确认通过**
 
 ```powershell
 $env:Path = "E:\flutter\bin;$env:Path"
@@ -468,7 +468,7 @@ flutter test test/practice_course_catalog_model_test.dart test/practice_course_c
 
 Expected: 0 issue、全绿。
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```powershell
 git add lib/content/models/practice_course.dart lib/content/course_catalog_repository.dart lib/features/practice/practice_logic_rounds.dart lib/features/training/engine/session_assembler.dart test/practice_course_catalog_model_test.dart test/practice_course_catalog_test.dart test/practice_logic_rounds_test.dart test/session_assembler_test.dart
@@ -489,7 +489,7 @@ git commit -m "feat(practice): 逻辑课子内容模型解析与单题会话放�
 - Consumes：`LogicContent`、`CourseCatalog.logicContentsOf`、`LogicTemplate`、`AppToast`。
 - Produces：`LogicSelectScreen({super.key, required String courseId, String? initialContentId})`；页面 Keys：`logic-select-back`、`logic-content-<id>`、`logic-content-check-<id>`、`logic-start`；`PracticeSelectScreen(initialContentId: ...)`；路由 `/practice/:domainId/:categoryId` 的 `content` 查询参数传给 `PracticeSelectScreen.initialContentId`。
 
-- [ ] **Step 1: 写失败 widget 测试 `test/practice_logic_select_test.dart`**
+- [x] **Step 1: 写失败 widget 测试 `test/practice_logic_select_test.dart`**
 
 测试容器参照 `test/practice_select_test.dart` 的 `_pump`（SharedPreferences mock、prefs、FakeWordBankRepository、FixedCourseCatalogRepository、SilentAudioService、`appRouter.go(location)`）。
 
@@ -542,7 +542,7 @@ CourseCatalog _logicCatalogWithContents() {
 5. `?content=20119-c2 进入时预选左右`：`/practice/2/20119?content=20119-c2` → check c2 有、c1 无。
 6. `返回按钮回练习首页领域 2`：`/practice/2/20119` 点 `logic-select-back` → uri.path `/practice`、domain=2（无可 pop 时）。
 
-- [ ] **Step 2: 运行确认失败**
+- [x] **Step 2: 运行确认失败**
 
 ```powershell
 $env:Path = "E:\flutter\bin;$env:Path"
@@ -551,7 +551,7 @@ flutter test test/practice_logic_select_test.dart --concurrency=1
 
 Expected: 失败（`LogicSelectScreen` 不存在 / 选择页未渲染）。
 
-- [ ] **Step 3: 实现 `LogicSelectScreen`**
+- [x] **Step 3: 实现 `LogicSelectScreen`**
 
 `lib/features/practice/practice_logic_select_screen.dart`（新建，ConsumerStatefulWidget）：
 
@@ -569,12 +569,12 @@ Expected: 失败（`LogicSelectScreen` 不存在 / 选择页未渲染）。
   - `_back`：`context.canPop() ? context.pop() : context.go('/practice?domain=2')`。
   - `_StartButton`：`Material(color: Color(0xFF4FA9F5), borderRadius: BorderRadius.circular(18), child: InkWell(onTap: onPressed, child: Container(width: 150, height: 60, alignment: center, child: Text('开始', style: TextStyle(fontSize: 28, color: Colors.white, fontWeight: FontWeight.w500)))))`。
 
-- [ ] **Step 4: 改 `PracticeSelectScreen` 与 router**
+- [x] **Step 4: 改 `PracticeSelectScreen` 与 router**
 
 - `PracticeSelectScreen` 增 `this.initialContentId` 构造参数 + `final String? initialContentId;`；`build` 中 `if (domain.usesLogic) { return LogicSelectScreen(courseId: widget.categoryId, initialContentId: widget.initialContentId); }`（替换原 `_deferGo` 两行）。
 - `lib/app/router.dart`：`PracticeSelectScreen(...)` 增加 `initialContentId: state.uri.queryParameters['content']`；文件顶部注释同步（`/practice/:domainId/:categoryId  选训练内容（领域 2 有子内容的课为逻辑单选页）`）。
 
-- [ ] **Step 5: 运行测试确认通过**
+- [x] **Step 5: 运行测试确认通过**
 
 ```powershell
 $env:Path = "E:\flutter\bin;$env:Path"
@@ -584,7 +584,7 @@ flutter test test/practice_logic_select_test.dart test/practice_select_test.dart
 
 Expected: 0 issue、全绿（既有 `practice_select_test` 的 `/practice/2/20117` 重定向仍通过——其 fake 目录无 contents）。
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```powershell
 git add lib/features/practice/practice_logic_select_screen.dart lib/features/practice/practice_select_screen.dart lib/app/router.dart test/practice_logic_select_test.dart
@@ -605,7 +605,7 @@ git commit -m "feat(practice): 逻辑课先选训练内容页（单选胶囊+开
 - Consumes：`logicContentsOf`、`logicContentById`、`logicRoundsForContent`、`logicTrainingConfig(allowSingleContent)`、`PracticeScaffold(showChangeContent)`。
 - Produces：`PracticeSessionScreen({..., String? logicContentId})`；`PracticeSessionScreen._backToSelect` 对带子内容课程回 `/practice/2/<id>?content=<id>`；首页 `_onLogicCourseTap` 对 `logicContentsOf(id).isNotEmpty` push `/practice/2/<id>`。
 
-- [ ] **Step 1: 追加失败测试到 `test/practice_logic_select_test.dart`**
+- [x] **Step 1: 追加失败测试到 `test/practice_logic_select_test.dart`**
 
 复用 `_pump` 与 `_logicCatalogWithContents()`：
 1. `选中前后进入会话：只出该组题（第 1/2 题）`：`/practice/2/20119/session?content=20119-c1` → `find.text('方位 · 选一选')` 1、`find.text('第 1/2 题')` 1；`container.read(roundEngineProvider).session!.rounds.map((r) => r.contentKey).toSet() == {'20119-01','20119-02'}`。
@@ -617,7 +617,7 @@ git commit -m "feat(practice): 逻辑课先选训练内容页（单选胶囊+开
 7. `首页：有子内容的课点卡进选择页`：`/practice?domain=2` + `_logicCatalogWithContents` → tap `方位` → pumpAndSettle → `请选择训练内容` 1、uri.path `/practice/2/20119`。
 8. `首页：无 contents 的直达课仍直达会话`（用 `testCourseCatalog`：tap `相同配对` → `相同配对 · 配一配`，地点 `/practice/2/20101/session`）——已有 `practice_home_test` 覆盖；若 helper 不同可仅保留第 7 条。
 
-- [ ] **Step 2: 运行确认失败**
+- [x] **Step 2: 运行确认失败**
 
 ```powershell
 $env:Path = "E:\flutter\bin;$env:Path"
@@ -626,7 +626,7 @@ flutter test test/practice_logic_select_test.dart --concurrency=1
 
 Expected: 新用例失败（会话用全题池显示 `第 1/4 题` 或深链未重定向等）。
 
-- [ ] **Step 3: 实现会话页过滤与齿轮/换内容**
+- [x] **Step 3: 实现会话页过滤与齿轮/换内容**
 
 - `router.dart`：session 路由 builder 增 `logicContentId: state.uri.queryParameters['content']`。
 - `PracticeSessionScreen`：新增 `final String? logicContentId;` 构造参数（默认 null）。
@@ -651,7 +651,7 @@ if (PracticeDomain.byId(widget.domainId) == PracticeDomain.logic) {
 ```
 （替换现有 `if (... == logic) { _exitToHome(); return; }`；单词库保留原 pop/go 逻辑。）
 
-- [ ] **Step 4: 实现首页分流**
+- [x] **Step 4: 实现首页分流**
 
 `practice_home_screen.dart` `_onLogicCourseTap`：
 ```dart
@@ -664,7 +664,7 @@ context.push(hasContents
     : '/practice/2/${course.courseId}/session');
 ```
 
-- [ ] **Step 5: 运行测试确认通过（含回归）**
+- [x] **Step 5: 运行测试确认通过（含回归）**
 
 ```powershell
 $env:Path = "E:\flutter\bin;$env:Path"
@@ -674,7 +674,7 @@ flutter test test/practice_logic_select_test.dart test/practice_logic_session_te
 
 Expected: 0 issue、全绿。若既有用例受影响，按新口径更新（如 `practice_logic_select` 与 `practice_session` 的领域 2 齿轮测试用 fake 无 contents 仍保持原断言）。
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```powershell
 git add lib/features/practice/practice_session_screen.dart lib/features/practice/practice_home_screen.dart lib/app/router.dart test/practice_logic_select_test.dart
@@ -689,20 +689,20 @@ git commit -m "feat(practice): 逻辑会话按所选子内容过滤并支持齿�
 - Modify: `README.md`
 - Modify: `docs/superpowers/specs/2026-12-19-practice-logic-courses-design.md`（顶部加指针）
 
-- [ ] **Step 1: 更新 README**
+- [x] **Step 1: 更新 README**
 
 - 第 54 行左右：领域 2 描述改为「30 门课程网格（配一配 / 选一选 / 分一分 / 排一排 / 记一记；16 门先进入『请选择训练内容』单选页，14 门点卡直达会话）」。
 - 第 89 行左右：「领域 2 点课程卡直达逻辑会话（不经选内容页）」改为「领域 2 有子内容的 16 门课先进入单选『请选择训练内容』页（`logic.json` 的 `contents`），其余 14 门点卡直达逻辑会话；领域 1/3 仍走选训练内容页」。
 - 第 90 行左右补一句 `CourseCatalog.logicContentsOf` + `practice_logic_rounds.dart` 的 `logicRoundsForContent` 过滤说明。
 - 第 103 行左右场景图数量 `scene_fangwei_1..8.png`（8 张）改为 `scene_fangwei_1..10.png`（10 张，含左右两张）。
 
-- [ ] **Step 2: 旧规格加「部分被取代」指针**
+- [x] **Step 2: 旧规格加「部分被取代」指针**
 
 在 `docs/superpowers/specs/2026-12-19-practice-logic-courses-design.md` 头部（状态行后）追加一行：
 
 `> 部分被取代（2026-12-20）：领域 2「不做选内容页/点卡直达」「20108 三种规律」「20119 八个场景」口径由 \`docs/superpowers/specs/2026-12-20-practice-logic-select-content-design.md\` 取代；题型模板/判定/无记录约定仍有效。`
 
-- [ ] **Step 3: 全量验证**
+- [x] **Step 3: 全量验证**
 
 ```powershell
 $env:Path = "E:\flutter\bin;$env:Path"
@@ -713,7 +713,7 @@ flutter build apk --debug
 
 Expected：`flutter analyze` No issues found；`flutter test` 全绿；`flutter build apk --debug` 成功。记录测试总数与 APK 产物路径/大小。
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```powershell
 git add README.md docs/superpowers/specs/2026-12-19-practice-logic-courses-design.md
