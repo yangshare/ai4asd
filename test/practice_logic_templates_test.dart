@@ -9,6 +9,7 @@ import 'package:ai4asd/features/training/engine/round_callbacks.dart';
 import 'package:ai4asd/features/training/templates/logic_classify/logic_classify_template.dart';
 import 'package:ai4asd/features/training/templates/logic_choice/logic_choice_template.dart';
 import 'package:ai4asd/features/training/templates/logic_match/logic_match_template.dart';
+import 'package:ai4asd/features/training/templates/logic_memory/logic_memory_template.dart';
 import 'package:ai4asd/features/training/templates/logic_order/logic_order_template.dart';
 import 'package:ai4asd/features/training/widgets/verdict_badge.dart';
 
@@ -178,6 +179,49 @@ TrainingRound _orderFiveRound() => TrainingRound.fromJson({
         {'label': '二', 'url': 'assets/content/cards/number_2.png'},
       ],
       'answerType': 'sequence',
+    });
+
+TrainingRound _memoryRound({int showMs = 2000}) => TrainingRound.fromJson({
+      'templateKey': 'logicMemory',
+      'contentKey': '20118-01',
+      'questionString': '什么不见了？',
+      'showMs': showMs,
+      'promptCards': [
+        {'label': '苹果', 'url': 'assets/content/cards/fruit_pingguo.png'},
+        {'label': '香蕉', 'url': 'assets/content/cards/fruit_xiangjiao.png'},
+        {'label': '橘子', 'url': 'assets/content/cards/fruit_juzi.png'},
+      ],
+      'questionCards': [
+        {
+          'label': '苹果',
+          'url': 'assets/content/cards/fruit_pingguo.png',
+          'isCorrect': true,
+        },
+        {'label': '香蕉', 'url': 'assets/content/cards/fruit_xiangjiao.png'},
+        {'label': '橘子', 'url': 'assets/content/cards/fruit_juzi.png'},
+      ],
+    });
+
+TrainingRound _memoryFourOptionRound() => TrainingRound.fromJson({
+      'templateKey': 'logicMemory',
+      'contentKey': '20118-02',
+      'questionString': '什么不见了？',
+      'showMs': 2000,
+      'promptCards': [
+        {'label': '苹果', 'url': 'assets/content/cards/fruit_pingguo.png'},
+        {'label': '香蕉', 'url': 'assets/content/cards/fruit_xiangjiao.png'},
+        {'label': '橘子', 'url': 'assets/content/cards/fruit_juzi.png'},
+      ],
+      'questionCards': [
+        {
+          'label': '苹果',
+          'url': 'assets/content/cards/fruit_pingguo.png',
+          'isCorrect': true,
+        },
+        {'label': '香蕉', 'url': 'assets/content/cards/fruit_xiangjiao.png'},
+        {'label': '橘子', 'url': 'assets/content/cards/fruit_juzi.png'},
+        {'label': '帽子', 'url': 'assets/content/cards/cloth_maozi.png'},
+      ],
     });
 
 Future<void> _dragOrderItemToSlot(
@@ -1062,6 +1106,275 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('logic-item-一')));
         await tester.pump();
         expect(find.byKey(const ValueKey('logic-item-一')), findsNothing);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+  });
+
+  group('logicMemory 记一记', () {
+    testWidgets('记住阶段显示全部 promptCards 与提示文案，未到时间不显示选项',
+        (tester) async {
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicMemoryTemplate(),
+        RoundTemplateArgs(round: _memoryRound(), engine: engine, toast: (_) {}),
+      );
+      expect(find.text('记住它们哦'), findsOneWidget);
+      expect(find.byType(CardImage), findsNWidgets(3));
+      for (final label in ['苹果', '香蕉', '橘子']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      expect(find.byKey(const ValueKey('logic-option-苹果')), findsNothing);
+      expect(engine.answers, isEmpty);
+
+      await tester.pump(const Duration(milliseconds: 2000));
+      expect(find.text('记住它们哦'), findsNothing);
+      expect(find.byKey(const ValueKey('logic-option-苹果')), findsOneWidget);
+    });
+
+    testWidgets('提问阶段显示其余卡 + ? 空位，点选项提交 TapAnswer',
+        (tester) async {
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicMemoryTemplate(),
+        RoundTemplateArgs(round: _memoryRound(), engine: engine, toast: (_) {}),
+      );
+      await tester.pump(const Duration(milliseconds: 2000));
+
+      expect(find.byKey(const ValueKey('logic-memory-remaining-香蕉')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-memory-remaining-橘子')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-memory-remaining-苹果')),
+          findsNothing,
+          reason: '被藏卡不出现在剩余区');
+      expect(find.byKey(const ValueKey('logic-memory-missing')),
+          findsOneWidget);
+      expect(find.text('?'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('logic-option-苹果')));
+      expect(engine.answers, hasLength(1));
+      final tap = engine.answers.single as TapAnswer;
+      expect(tap.card.label, '苹果');
+      expect(tap.card.isCorrect, isTrue);
+    });
+
+    testWidgets('hintVisible 闪烁正确选项', (tester) async {
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicMemoryTemplate(),
+        RoundTemplateArgs(
+          round: _memoryRound(),
+          engine: engine,
+          toast: (_) {},
+          hintVisible: true,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 2000));
+      expect(find.byKey(const ValueKey('logic-option-hint-苹果')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-option-hint-香蕉')),
+          findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('showMs 可配置：未到时保持记住阶段，到时显示选项', (tester) async {
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicMemoryTemplate(),
+        RoundTemplateArgs(
+          round: _memoryRound(showMs: 500),
+          engine: engine,
+          toast: (_) {},
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 499));
+      expect(find.text('记住它们哦'), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-option-苹果')), findsNothing);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(find.text('记住它们哦'), findsNothing);
+      expect(find.byKey(const ValueKey('logic-option-苹果')), findsOneWidget);
+    });
+
+    testWidgets('点错选项提交错误卡；verdict 锚定被点选项，解锁后清除',
+        (tester) async {
+      final round = _memoryRound();
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicMemoryTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+      await tester.pump(const Duration(milliseconds: 2000));
+      await tester.tap(find.byKey(const ValueKey('logic-option-香蕉')));
+      expect(engine.answers, hasLength(1));
+      final tap = engine.answers.single as TapAnswer;
+      expect(tap.card.label, '香蕉');
+      expect(tap.card.isCorrect, isFalse);
+
+      await _pumpTemplate(
+        tester,
+        const LogicMemoryTemplate(),
+        RoundTemplateArgs(
+          round: round,
+          engine: engine,
+          toast: (_) {},
+          verdict: VerdictKind.incorrect,
+        ),
+      );
+      expect(find.byType(VerdictBadge), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('logic-option-香蕉')),
+          matching: find.byType(VerdictBadge),
+        ),
+        findsOneWidget,
+      );
+
+      await _pumpTemplate(
+        tester,
+        const LogicMemoryTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+      expect(find.byType(VerdictBadge), findsNothing);
+    });
+
+    testWidgets('回合切换回到记住阶段并重启计时，清空上次选择', (tester) async {
+      final engine = _FakeEngine();
+      final firstRound = _memoryRound();
+      await _pumpTemplate(
+        tester,
+        const LogicMemoryTemplate(),
+        RoundTemplateArgs(round: firstRound, engine: engine, toast: (_) {}),
+      );
+      await tester.pump(const Duration(milliseconds: 2000));
+      await tester.tap(find.byKey(const ValueKey('logic-option-香蕉')));
+      await _pumpTemplate(
+        tester,
+        const LogicMemoryTemplate(),
+        RoundTemplateArgs(
+          round: firstRound,
+          engine: engine,
+          toast: (_) {},
+          verdict: VerdictKind.incorrect,
+        ),
+      );
+      expect(find.byType(VerdictBadge), findsOneWidget);
+
+      // 新回合（新 round 对象）：立即回到记住阶段，重新计时，清空 _picked。
+      await _pumpTemplate(
+        tester,
+        const LogicMemoryTemplate(),
+        RoundTemplateArgs(
+          round: _memoryRound(),
+          engine: engine,
+          toast: (_) {},
+          verdict: VerdictKind.incorrect,
+        ),
+      );
+      expect(find.text('记住它们哦'), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-option-苹果')), findsNothing);
+
+      await tester.pump(const Duration(milliseconds: 2000));
+      expect(find.text('记住它们哦'), findsNothing);
+      expect(find.byKey(const ValueKey('logic-option-苹果')), findsOneWidget);
+      expect(find.byType(VerdictBadge), findsNothing,
+          reason: '新回合不沿用上一回合的 _picked');
+    });
+
+    testWidgets('questionCards 为空时不崩溃，剩余区显示全部 promptCards + ?',
+        (tester) async {
+      final round = TrainingRound.fromJson({
+        'templateKey': 'logicMemory',
+        'contentKey': '20118-99',
+        'questionString': '什么不见了？',
+        'showMs': 100,
+        'promptCards': [
+          {'label': '苹果', 'url': 'assets/content/cards/fruit_pingguo.png'},
+          {'label': '香蕉', 'url': 'assets/content/cards/fruit_xiangjiao.png'},
+        ],
+        'questionCards': [],
+      });
+      final engine = _FakeEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicMemoryTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('logic-memory-remaining-苹果')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-memory-remaining-香蕉')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-memory-missing')),
+          findsOneWidget);
+      expect(engine.answers, isEmpty);
+    });
+
+    testWidgets('4 张选项在 845×480（含顶栏）、800×600 与 640×360 下不溢出且不重叠',
+        (tester) async {
+      const scenarios = <({Size size, bool topBar})>[
+        (size: Size(845, 480), topBar: true),
+        (size: Size(800, 600), topBar: false),
+        (size: Size(640, 360), topBar: true),
+      ];
+      for (final s in scenarios) {
+        _useViewSize(tester, s.size);
+        final engine = _FakeEngine();
+        final args = RoundTemplateArgs(
+          round: _memoryFourOptionRound(),
+          engine: engine,
+          toast: (_) {},
+        );
+        if (s.topBar) {
+          await _pumpTemplateWithTopBar(
+              tester, const LogicMemoryTemplate(), args);
+        } else {
+          await _pumpTemplate(tester, const LogicMemoryTemplate(), args);
+        }
+        // 等记住阶段计时结束进入提问阶段（同时消费 pending Timer）。
+        await tester.pump(const Duration(milliseconds: 2000));
+        expect(tester.takeException(), isNull, reason: '${s.size} 无溢出');
+
+        final viewport = Offset.zero & s.size;
+        final topBarHeight = s.topBar ? 58.0 : 0.0;
+        final remainingRects = [
+          tester.getRect(
+              find.byKey(const ValueKey('logic-memory-remaining-香蕉'))),
+          tester.getRect(
+              find.byKey(const ValueKey('logic-memory-remaining-橘子'))),
+          tester.getRect(find.byKey(const ValueKey('logic-memory-missing'))),
+        ];
+        var maxRemainingBottom = 0.0;
+        for (final r in remainingRects) {
+          expect(viewport.contains(r.topLeft), isTrue,
+              reason: '${s.size} 剩余区在视口内');
+          expect(
+              viewport.contains(r.bottomRight - const Offset(0.01, 0.01)),
+              isTrue,
+              reason: '${s.size} 剩余区在视口内');
+          expect(r.top, greaterThanOrEqualTo(topBarHeight));
+          if (r.bottom > maxRemainingBottom) maxRemainingBottom = r.bottom;
+        }
+        for (final label in ['苹果', '香蕉', '橘子', '帽子']) {
+          final r =
+              tester.getRect(find.byKey(ValueKey('logic-option-$label')));
+          expect(viewport.contains(r.topLeft), isTrue,
+              reason: '${s.size} $label 在视口内');
+          expect(
+              viewport.contains(r.bottomRight - const Offset(0.01, 0.01)),
+              isTrue,
+              reason: '${s.size} $label 在视口内');
+          expect(r.top, greaterThanOrEqualTo(maxRemainingBottom - 0.01),
+              reason: '${s.size} $label 不与剩余区重叠');
+        }
+        expect(find.byKey(const ValueKey('logic-memory-remaining-苹果')),
+            findsNothing);
         await tester.pumpWidget(const SizedBox.shrink());
       }
     });
