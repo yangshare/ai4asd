@@ -207,18 +207,27 @@ class _LogicClassifyViewState extends State<_LogicClassifyView> {
                             runAlignment: WrapAlignment.center,
                             children: [
                               for (final item in placedItems)
-                                Container(
+                                GestureDetector(
                                   key: ValueKey(
                                       'logic-bin-placed-${item.label}'),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 6, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF5F5F5),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    item.label,
-                                    style: const TextStyle(fontSize: 12),
+                                  behavior: HitTestBehavior.opaque,
+                                  // 点击已放入筐的物品取回卡池：若放满提交被引擎
+                                  // 2 秒防抖拒绝（无 verdict），可借此重试避免卡死。
+                                  onTap: verdict == null
+                                      ? () => setState(
+                                          () => _placed.remove(item.label))
+                                      : null,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF5F5F5),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      item.label,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
                                   ),
                                 ),
                             ],

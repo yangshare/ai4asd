@@ -18,6 +18,22 @@ class _FakeEngine implements RoundEngineApi {
   void requestHint() {}
 }
 
+/// 模拟第 1 次提交被引擎 2 秒防抖拒绝（仅 toast，不产生 verdict）。
+class _RejectOnceEngine implements RoundEngineApi {
+  final List<AnswerPayload> answers = [];
+  int calls = 0;
+
+  @override
+  void submitAnswer(AnswerPayload payload) {
+    calls++;
+    if (calls == 1) return;
+    answers.add(payload);
+  }
+
+  @override
+  void requestHint() {}
+}
+
 Future<void> _pumpTemplate(
   WidgetTester tester,
   RoundTemplate template,
@@ -552,6 +568,42 @@ void main() {
       expect(find.byType(Draggable<CardInfo>), findsNWidgets(4));
     });
 
+    testWidgets('放满提交被 2 秒防抖拒绝（verdict 仍为空）时可取回重试，不卡死',
+        (tester) async {
+      final round = _classifyRound();
+      final engine = _RejectOnceEngine();
+      await _pumpTemplate(
+        tester,
+        const LogicClassifyTemplate(),
+        RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+      );
+
+      await _dragItemToBin(tester, '苹果', '水果');
+      await _dragItemToBin(tester, '香蕉', '水果');
+      await _dragItemToBin(tester, '白菜', '蔬菜');
+      await _dragItemToBin(tester, '黄瓜', '蔬菜');
+
+      expect(engine.calls, 1);
+      expect(engine.answers, isEmpty, reason: '第一次提交被防抖拒绝');
+      expect(find.byType(Draggable<CardInfo>), findsNothing,
+          reason: '放满后卡池为空');
+      expect(find.byType(VerdictBadge), findsNothing);
+
+      // 点击筐内已放物品取回卡池。
+      await tester.tap(find.byKey(const ValueKey('logic-bin-placed-苹果')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('logic-item-苹果')), findsOneWidget);
+      expect(find.byKey(const ValueKey('logic-bin-placed-苹果')), findsNothing);
+      expect(find.byType(Draggable<CardInfo>), findsNWidgets(1));
+
+      // 重新拖回筐内 → 再次提交并成功。
+      await _dragItemToBin(tester, '苹果', '水果');
+      expect(engine.calls, 2);
+      expect(engine.answers, hasLength(1));
+      expect((engine.answers.single as VerdictAnswer).correct, isTrue);
+      expect(find.byKey(const ValueKey('logic-bin-placed-苹果')), findsOneWidget);
+    });
+
     testWidgets('hintVisible 高亮未放物品的正确筐', (tester) async {
       final round = _classifyRound();
       final engine = _FakeEngine();
@@ -577,10 +629,13 @@ void main() {
       expect(find.byKey(const ValueKey('logic-bin-hint-蔬菜')), findsOneWidget);
     });
 
-    testWidgets('3 筐 8 物品在 845×480（含顶栏）与 800×600 下不溢出且不重叠', (tester) async {
+    testWidgets('3 筐 8 物品在 845×480（含顶栏）、800×600 与 640×360 缩放下不溢出且不重叠',
+        (tester) async {
       final scenarios = <({Size size, bool topBar})>[
         (size: const Size(845, 480), topBar: true),
         (size: const Size(800, 600), topBar: false),
+        // 640×360 含 58 顶栏时筐与卡池均超出可用高度，触发 FittedBox 缩放。
+        (size: const Size(640, 360), topBar: true),
       ];
       const binLabels = ['水果', '蔬菜', '动物'];
       const itemLabels = ['苹果', '香蕉', '橘子', '白菜', '黄瓜', '番茄', '猫', '狗'];
@@ -599,6 +654,25 @@ void main() {
           await _pumpTemplate(tester, const LogicClassifyTemplate(), args);
         }
         expect(tester.takeException(), isNull, reason: '${s.size} 无溢出');
+
+        if (s.size == const Size(640, 360)) {
+          expect(
+            tester
+                .getRect(
+                    find.byKey(ValueKey('logic-bin-${binLabels.first}')))
+                .height,
+            lessThan(180),
+            reason: '640×360 含顶栏触发筐区 FittedBox 缩放',
+          );
+          expect(
+            tester
+                .getRect(
+                    find.byKey(ValueKey('logic-item-${itemLabels.first}')))
+                .height,
+            lessThan(100),
+            reason: '640×360 触发卡池 FittedBox 缩放',
+          );
+        }
 
         final viewport = Offset.zero & s.size;
         final topBarHeight = s.topBar ? 58.0 : 0.0;
