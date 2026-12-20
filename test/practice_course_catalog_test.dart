@@ -312,4 +312,52 @@ void main() {
       }
     }
   });
+
+  test('领域 2 子内容：16 门有 contents、14 门直达无 contents，覆盖每个回合且不重叠', () async {
+    final catalog = await const AssetCourseCatalogRepository().load();
+    const withContents = {
+      '20106', '20107', '20108', '20114', '20119', '20120', '20121', '20122',
+      '20123', '20124', '20125', '20126', '20127', '20128', '20129', '20130',
+    };
+    for (final course in catalog.ofDomain(2)) {
+      final contents = catalog.logicContentsOf(course.courseId);
+      final rounds = catalog.logicRoundsOf(course.courseId);
+      if (withContents.contains(course.courseId)) {
+        expect(contents, isNotEmpty, reason: course.courseId);
+        final labels = contents.map((c) => c.label).toList();
+        expect(labels.toSet().length, labels.length,
+            reason: '${course.courseId} label 重复');
+        final seen = <String>{};
+        for (final c in contents) {
+          expect(c.roundKeys, isNotEmpty, reason: c.id);
+          for (final k in c.roundKeys) {
+            expect(seen.add(k), isTrue, reason: '${c.id} 重复 $k');
+          }
+        }
+        expect(seen, rounds.map((r) => r.contentKey).toSet(),
+            reason: course.courseId);
+      } else {
+        expect(contents, isEmpty, reason: course.courseId);
+      }
+    }
+  });
+
+  test('20119 方位四组：前后/左右/上下/里外，答案依次正确', () async {
+    final catalog = await const AssetCourseCatalogRepository().load();
+    final contents = catalog.logicContentsOf('20119');
+    expect(contents.map((c) => c.label).toList(), ['前后', '左右', '上下', '里外']);
+    expect(contents[0].roundKeys, ['20119-01', '20119-02']);
+    expect(contents[1].roundKeys, ['20119-03', '20119-04']);
+    expect(contents[2].roundKeys, ['20119-05', '20119-06']);
+    expect(contents[3].roundKeys, ['20119-07', '20119-08']);
+    final rounds = {for (final r in catalog.logicRoundsOf('20119')) r.contentKey: r};
+    expect(rounds['20119-01']!.questionCards.firstWhere((c) => c.isCorrect).label, '前面');
+    expect(rounds['20119-02']!.questionCards.firstWhere((c) => c.isCorrect).label, '后面');
+    expect(rounds['20119-03']!.questionCards.firstWhere((c) => c.isCorrect).label, '左');
+    expect(rounds['20119-04']!.questionCards.firstWhere((c) => c.isCorrect).label, '右');
+    expect(rounds['20119-05']!.questionCards.firstWhere((c) => c.isCorrect).label, '上面');
+    expect(rounds['20119-06']!.questionCards.firstWhere((c) => c.isCorrect).label, '下面');
+    expect(rounds['20119-07']!.questionCards.firstWhere((c) => c.isCorrect).label, '里面');
+    expect(rounds['20119-08']!.questionCards.firstWhere((c) => c.isCorrect).label, '外面');
+  });
 }

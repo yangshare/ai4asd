@@ -30,4 +30,20 @@ void main() {
     final catalog = await const AssetCourseCatalogRepository().load();
     expect(catalog.logicRoundsOf('__missing__'), isEmpty);
   });
+
+  test('LogicContent.fromJson 解析 id/label/roundKeys', () {
+    final c = LogicContent.fromJson(const {
+      'id': '20119-c1',
+      'label': '前后',
+      'roundKeys': ['20119-01', '20119-02'],
+    });
+    expect(c.id, '20119-c1');
+    expect(c.label, '前后');
+    expect(c.roundKeys, ['20119-01', '20119-02']);
+  });
+
+  test('CourseCatalog.logicContentsOf 缺省为空', () {
+    const catalog = CourseCatalog(coursesByDomain: {}, words: {});
+    expect(catalog.logicContentsOf('20119'), isEmpty);
+  });
 }

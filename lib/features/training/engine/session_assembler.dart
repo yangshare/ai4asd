@@ -13,6 +13,7 @@ class TrainingConfig {
     required this.mode,
     required this.selectedContents,
     this.cardCount = 3,
+    this.allowSingleContent = false,
   });
 
   final String courseId;
@@ -25,12 +26,16 @@ class TrainingConfig {
   /// 候选卡数档位（原版 cardCount：2/3/4 张）。
   final int cardCount;
 
+  /// 逻辑课单选子内容时只含 1 个 contentKey；默认 false（词库练习泛化仍 ≥2）。
+  final bool allowSingleContent;
+
   TrainingConfig copyWith({int? cardCount}) => TrainingConfig(
         courseId: courseId,
         categoryId: categoryId,
         mode: mode,
         selectedContents: selectedContents,
         cardCount: cardCount ?? this.cardCount,
+        allowSingleContent: allowSingleContent,
       );
 }
 
@@ -79,10 +84,10 @@ class SessionAssembler {
     return rounds;
   }
 
-  /// 泛化模式：内容池 ≥2，randomShuffle。
+  /// 泛化模式：内容池 ≥2（allowSingleContent 时 ≥1），randomShuffle。
   static List<TrainingRound> _generalRounds(
       CourseRoundSet pool, TrainingConfig config, math.Random random) {
-    if (config.selectedContents.length < 2) {
+    if (config.selectedContents.length < (config.allowSingleContent ? 1 : 2)) {
       throw const SessionConfigException('最少选择两个哦！');
     }
     final selected = config.selectedContents.toSet();

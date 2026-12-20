@@ -42,12 +42,35 @@ class PracticeCourse {
   }
 }
 
+/// 逻辑课子训练内容（logic.json 的 `contents[]`）：单选后只练 [roundKeys]。
+class LogicContent {
+  const LogicContent({
+    required this.id,
+    required this.label,
+    required this.roundKeys,
+  });
+
+  final String id;
+  final String label;
+  final List<String> roundKeys;
+
+  factory LogicContent.fromJson(Map<String, dynamic> json) => LogicContent(
+        id: json['id']?.toString() ?? '',
+        label: json['label']?.toString() ?? '',
+        roundKeys: (json['roundKeys'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .where((e) => e.isNotEmpty)
+            .toList(),
+      );
+}
+
 /// 课程目录：按领域分组的课程 + 课程专属新词字典。
 class CourseCatalog {
   const CourseCatalog({
     required this.coursesByDomain,
     required this.words,
     this.logicRounds = const {},
+    this.logicContents = const {},
   });
 
   final Map<int, List<PracticeCourse>> coursesByDomain;
@@ -58,8 +81,14 @@ class CourseCatalog {
   /// 逻辑题池：courseId → 训练回合列表（logic.json，可缺省）。
   final Map<String, List<TrainingRound>> logicRounds;
 
+  /// 逻辑课子内容：courseId → 子内容列表（仅 16 门「先选训练内容」课有）。
+  final Map<String, List<LogicContent>> logicContents;
+
   List<TrainingRound> logicRoundsOf(String courseId) =>
       logicRounds[courseId] ?? const [];
+
+  List<LogicContent> logicContentsOf(String courseId) =>
+      logicContents[courseId] ?? const [];
 
   List<PracticeCourse> ofDomain(int domainId) =>
       coursesByDomain[domainId] ?? const [];

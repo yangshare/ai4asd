@@ -220,4 +220,39 @@ void main() {
       }
     });
   });
+
+  group('SessionAssembler.allowSingleContent', () {
+    test('泛化模式 allowSingleContent=true：1 个内容可开；默认 false 仍抛', () {
+      final full = buildPool();
+      final single = full.roundPool.take(1).toList();
+      final onePool = CourseRoundSet(
+        courseId: full.courseId,
+        categoryId: full.categoryId,
+        roundPool: single,
+      );
+      final ok = SessionAssembler.assemble(
+        pool: onePool,
+        config: TrainingConfig(
+          courseId: 'x',
+          categoryId: 'y',
+          mode: TrainingMode.general,
+          selectedContents: [single.first.contentKey],
+          allowSingleContent: true,
+        ),
+      );
+      expect(ok.rounds.length, 1);
+      expect(
+        () => SessionAssembler.assemble(
+          pool: onePool,
+          config: TrainingConfig(
+            courseId: 'x',
+            categoryId: 'y',
+            mode: TrainingMode.general,
+            selectedContents: [single.first.contentKey],
+          ),
+        ),
+        throwsA(predicate((e) => e.toString() == '最少选择两个哦！')),
+      );
+    });
+  });
 }

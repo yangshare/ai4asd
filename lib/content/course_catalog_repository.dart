@@ -49,6 +49,7 @@ class AssetCourseCatalogRepository implements CourseCatalogRepository {
       if (word.wordId.isNotEmpty) words[word.wordId] = word;
     }
     final logicRounds = <String, List<TrainingRound>>{};
+    final logicContents = <String, List<LogicContent>>{};
     try {
       final logicRaw =
           await rootBundle.loadString('assets/content/courses/logic.json');
@@ -61,6 +62,14 @@ class AssetCourseCatalogRepository implements CourseCatalogRepository {
           for (final round in (entry['rounds'] as List<dynamic>? ?? const []))
             if (round is Map<String, dynamic>) TrainingRound.fromJson(round),
         ];
+        final contents = <LogicContent>[];
+        for (final raw in (entry['contents'] as List<dynamic>? ?? const [])) {
+          if (raw is! Map<String, dynamic>) continue;
+          final content = LogicContent.fromJson(raw);
+          if (content.id.isEmpty || content.label.isEmpty) continue;
+          contents.add(content);
+        }
+        if (contents.isNotEmpty) logicContents[courseId] = contents;
       }
     } catch (_) {
       // logic.json 尚未生成（或读取失败）：逻辑题池为空，不影响词汇课程。
@@ -69,6 +78,7 @@ class AssetCourseCatalogRepository implements CourseCatalogRepository {
       coursesByDomain: coursesByDomain,
       words: words,
       logicRounds: logicRounds,
+      logicContents: logicContents,
     );
   }
 }
