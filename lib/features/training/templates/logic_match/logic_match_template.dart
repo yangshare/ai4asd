@@ -1,0 +1,234 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../content/models/card_info.dart';
+import '../../../../core/ui/placeholder_image.dart';
+import '../../engine/answer_payload.dart';
+import '../../engine/judging.dart';
+import '../../engine/round_callbacks.dart';
+import '../../widgets/mixins/hint_animation_mixin.dart';
+import '../../widgets/verdict_badge.dart';
+
+/// 逻辑思维新题型：配一配（logicMatch）。
+///
+/// 交互：上部提示卡（大号卡）可拖拽；下部一行选项卡（点选或拖放落点均可），
+/// 把提示卡拖到 / 点到与它一致的选项 → 提交 [TapAnswer] 由引擎判定。
+class LogicMatchTemplate extends RoundTemplate {
+  const LogicMatchTemplate();
+
+  @override
+  String get id => 'logicMatch';
+
+  @override
+  Widget build(BuildContext context, RoundTemplateArgs args) =>
+      _LogicMatchView(args: args);
+}
+
+class _LogicMatchView extends StatefulWidget {
+  const _LogicMatchView({required this.args});
+
+  final RoundTemplateArgs args;
+
+  @override
+  State<_LogicMatchView> createState() => _LogicMatchViewState();
+}
+
+// 与 TapSelectTemplate 一致：同一 State 跨回合复用，给提示会新建 blink
+// controller（旧的已 dispose），必须用可多 ticker 的 TickerProviderStateMixin。
+class _LogicMatchViewState extends State<_LogicMatchView>
+    with TickerProviderStateMixin, HintAnimationMixin {
+  Animation<double>? _blink;
+  bool _blinking = false;
+
+  /// 本次选中（点选或落点）的卡片：用于把 ✓/✗ 锚定在被选卡上。
+  CardInfo? _picked;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncHint(widget.args.hintVisible);
+  }
+
+  @override
+  void didUpdateWidget(covariant _LogicMatchView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.args.round, widget.args.round)) {
+      _picked = null; // 回合切换清空，防止旧选择串到新回合。
+    }
+    _syncHint(widget.args.hintVisible);
+  }
+
+  /// hintVisible=true → 高亮并闪烁正确选项；false → 停止。
+  void _syncHint(bool hintVisible) {
+    if (hintVisible && !_blinking) {
+      setState(() {
+        _blinking = true;
+        _blink = startBlink();
+      });
+    } else if (!hintVisible && _blinking) {
+      setState(() {
+        _blinking = false;
+        stopBlink();
+        _blink = null;
+      });
+    }
+  }
+
+  void _pick(CardInfo card) {
+    // 防抖唯一由引擎负责；反馈窗口内（verdict != null）不更新 _picked，
+    // 徽标不随连点漂移（与 TapSelectTemplate 一致）。
+    if (widget.args.verdict == null) {
+      setState(() => _picked = card);
+    }
+    widget.args.engine.submitAnswer(TapAnswer(card));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final round = widget.args.round;
+    final verdict = widget.args.verdict;
+    final prompt = round.promptCards.isEmpty ? null : round.promptCards.first;
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          // 提示卡（可拖拽）。
+          Expanded(
+            child: Center(
+              child: prompt == null
+                  ? const SizedBox.shrink()
+                  : Draggable<CardInfo>(
+                      key: const ValueKey('logic-prompt-card'),
+                      data: prompt,
+                      feedback: _PromptCard(card: prompt, elevated: true),
+                      childWhenDragging: Opacity(
+                        opacity: 0.35,
+                        child: _PromptCard(card: prompt),
+                      ),
+                      child: _PromptCard(card: prompt),
+                    ),
+            ),
+          ),
+          // 选项卡（点选 / 拖放落点）。
+          Expanded(
+            child: Center(
+              child: Wrap(
+                spacing: 16,
+                runSpacing: 16,
+                alignment: WrapAlignment.center,
+                runAlignment: WrapAlignment.center,
+                children: [
+                  for (final card in round.questionCards)
+                    _buildOption(card, verdict),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOption(CardInfo card, VerdictKind? verdict) {
+    final highlighted = widget.args.hintVisible && card.isCorrect;
+    final badge = verdict != null && card.label == _picked?.label
+        ? verdict
+        : null;
+    return GestureDetector(
+      key: ValueKey('logic-option-${card.label}'),
+      onTap: () => _pick(card),
+      child: DragTarget<CardInfo>(
+        // 反馈窗口内不再接收落点（与点选防抖一致）。
+        onWillAcceptWithDetails: (_) => verdict == null,
+        onAcceptWithDetails: (_) => _pick(card),
+        builder: (ctx, candidate, rejected) {
+          final cardWidget = Container(
+            key: highlighted
+                ? ValueKey('logic-option-hint-${card.label}')
+                : null,
+            width: 190,
+            height: 210,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: highlighted
+                    ? const Color(0xFFFF9800)
+                    : const Color(0xFFE0E0E0),
+                width: highlighted ? 4 : 2,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                    color: Color(0x22000000),
+                    blurRadius: 8,
+                    offset: Offset(0, 4)),
+              ],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CardImage(url: card.url, label: card.label, size: 140),
+                const SizedBox(height: 6),
+                Text(
+                  card.label,
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          );
+          final blink = _blink;
+          final animated = highlighted && _blinking && blink != null
+              ? FadeTransition(opacity: blink, child: cardWidget)
+              : cardWidget;
+          return Stack(
+            children: [
+              animated,
+              if (badge != null)
+                Positioned.fill(child: VerdictBadge(kind: badge)),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// 提示卡（大号 200×200）：拖拽 feedback 时加阴影。
+class _PromptCard extends StatelessWidget {
+  const _PromptCard({required this.card, this.elevated = false});
+
+  final CardInfo card;
+  final bool elevated;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 200,
+      height: 200,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF90CAF9), width: 2),
+        boxShadow: elevated
+            ? const [
+                BoxShadow(
+                    color: Color(0x44000000),
+                    blurRadius: 14,
+                    offset: Offset(0, 6)),
+              ]
+            : const [],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CardImage(url: card.url, label: card.label, size: 140),
+          const SizedBox(height: 6),
+          Text(
+            card.label,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+}
