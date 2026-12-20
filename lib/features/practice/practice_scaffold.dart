@@ -177,6 +177,9 @@ class _TopBar extends StatelessWidget {
     final center = question.isEmpty
         ? ''
         : (method.modePrefix ? '$modeLabel：$question' : question);
+    // 长题干（如 20125–20130 情景题，最长 35 字）折最多 2 行并略降字号，
+    // 避免单行 ellipsis 截断题面；短题干保持原 22px 一行。
+    final longQuestion = center.length > 20;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       color: const Color(0xFFF6E7C8),
@@ -196,12 +199,13 @@ class _TopBar extends StatelessWidget {
               child: Text(
                 center,
                 key: const ValueKey('practice-question'),
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 22,
+                style: TextStyle(
+                  fontSize: longQuestion ? 18 : 22,
                   fontWeight: FontWeight.bold,
+                  height: 1.2,
                 ),
               ),
             ),

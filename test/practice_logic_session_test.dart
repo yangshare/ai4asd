@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,10 +6,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ai4asd/app/router.dart';
 import 'package:ai4asd/content/course_catalog_repository.dart';
+import 'package:ai4asd/content/models/practice_course.dart';
+import 'package:ai4asd/content/models/training_round.dart';
 import 'package:ai4asd/content/word_bank_repository.dart';
 import 'package:ai4asd/core/audio/audio_assets.dart';
 import 'package:ai4asd/core/audio/silent_audio_service.dart';
 import 'package:ai4asd/core/storage/prefs_service.dart';
+import 'package:ai4asd/features/training/engine/round_engine.dart';
 
 import 'support/test_data.dart';
 
@@ -17,8 +21,10 @@ import 'support/test_data.dart';
 /// **故意不注入 `recordStoreProvider`**（规格 §6.3：练习全程不写训练记录）。
 Future<ProviderContainer> _pumpLogicSession(
   WidgetTester tester,
-  String courseId,
-) async {
+  String courseId, {
+  CourseCatalogRepository catalogRepository =
+      const FakeCourseCatalogRepository(),
+}) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = PrefsService(await SharedPreferences.getInstance());
   final container = ProviderContainer(overrides: [
@@ -26,9 +32,7 @@ Future<ProviderContainer> _pumpLogicSession(
     wordBankRepositoryProvider.overrideWithValue(
       const FakeWordBankRepository(),
     ),
-    courseCatalogRepositoryProvider.overrideWithValue(
-      const FakeCourseCatalogRepository(),
-    ),
+    courseCatalogRepositoryProvider.overrideWithValue(catalogRepository),
     audioServiceProvider.overrideWithValue(SilentAudioService()),
   ]);
   addTearDown(container.dispose);
@@ -204,5 +208,132 @@ void main() {
       appRouter.routerDelegate.currentConfiguration.uri.queryParameters['domain'],
       '2',
     );
+  });
+
+  testWidgets('20101 配一配：会话内点 card-count-2 后当前题不变、下一题变为 2 张',
+      (tester) async {
+    final catalog = (await tester.runAsync(
+      () => const AssetCourseCatalogRepository().load(),
+    ))!;
+    final container = await _pumpLogicSession(
+      tester,
+      '20101',
+      catalogRepository: FixedCourseCatalogRepository(catalog),
+    );
+    expect(find.text('相同配对 · 配一配'), findsOneWidget);
+    expect(find.byKey(const ValueKey('card-count-2')), findsOneWidget);
+
+    final state0 = container.read(roundEngineProvider);
+    expect(state0.currentRound!.questionCards.length, 3);
+    final correctLabel = state0.currentRound!.questionCards
+        .firstWhere((c) => c.isCorrect)
+        .label;
+
+    await tester.tap(find.byKey(const ValueKey('card-count-2')));
+    await tester.pump();
+
+    final state1 = container.read(roundEngineProvider);
+    expect(state1.cardCount, 2);
+    expect(identical(state1.currentRound, state0.currentRound), isTrue,
+        reason: '当前题不动');
+    expect(state1.session!.rounds[1].questionCards.length, 2,
+        reason: '下一题起按 2 张重采样');
+
+    await tester.tap(find.byKey(ValueKey('logic-option-$correctLabel')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+
+    expect(find.text('第 2/10 题'), findsOneWidget);
+    final next = container.read(roundEngineProvider).currentRound!;
+    expect(next.questionCards.length, 2);
+    expect(next.questionCards.where((c) => c.isCorrect).length, 1);
+    final optionFinder = find.byWidgetPredicate((w) {
+      final key = w.key;
+      if (key is! ValueKey<String>) return false;
+      final value = key.value;
+      return value.startsWith('logic-option-') &&
+          !value.startsWith('logic-option-hint-');
+    });
+    expect(optionFinder, findsNWidgets(2));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('长题干（真实 20130-06 共 35 字）在 845×480 顶栏完整显示且不溢出',
+      (tester) async {
+    tester.view.physicalSize = const Size(845, 480);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final catalog = (await tester.runAsync(
+      () => const AssetCourseCatalogRepository().load(),
+    ))!;
+    final longRound = catalog
+        .logicRoundsOf('20130')
+        .firstWhere((r) => r.contentKey == '20130-06');
+    const expectedQuestion = '用2个三角形可以拼成1个正方形，用4个这样的三角形可以拼成几个正方形？';
+    expect(longRound.questionString, expectedQuestion);
+    expect(expectedQuestion.length, 35);
+
+    TrainingRound longRoundWithKey(String key) => TrainingRound.fromJson({
+          'templateKey': 'logicChoice',
+          'contentKey': key,
+          'questionString': longRound.questionString,
+          'questionCards': [
+            {
+              'label': '苹果',
+              'url': 'assets/content/cards/fruit_pingguo.png',
+              'isCorrect': true,
+            },
+            {
+              'label': '香蕉',
+              'url': 'assets/content/cards/fruit_xiangjiao.png',
+            },
+          ],
+        });
+    final sourceCourse = catalog.findCourse(2, '20130')!;
+    final fixed = CourseCatalog(
+      coursesByDomain: {
+        2: [
+          PracticeCourse(
+            courseId: '20130',
+            domainId: 2,
+            name: sourceCourse.name,
+            icon: sourceCourse.icon,
+            wordIds: const [],
+            template: 'logicChoice',
+          ),
+        ],
+      },
+      words: const {},
+      logicRounds: {
+        '20130': [
+          longRoundWithKey('20130-06'),
+          longRoundWithKey('20130-07'),
+        ],
+      },
+    );
+
+    await _pumpLogicSession(
+      tester,
+      '20130',
+      catalogRepository: FixedCourseCatalogRepository(fixed),
+    );
+    expect(tester.takeException(), isNull, reason: '长题干不溢出');
+
+    final questionFinder = find.byKey(const ValueKey('practice-question'));
+    expect(questionFinder, findsOneWidget);
+    final paragraph = tester.renderObject<RenderParagraph>(questionFinder);
+    expect(paragraph.didExceedMaxLines, isFalse, reason: '35 字题干完整显示不被截断');
+
+    final rect = tester.getRect(questionFinder);
+    const viewport = Rect.fromLTWH(0, 0, 845, 480);
+    expect(viewport.contains(rect.topLeft), isTrue);
+    expect(
+      viewport.contains(rect.bottomRight - const Offset(0.01, 0.01)),
+      isTrue,
+    );
+    expect(find.byKey(const ValueKey('logic-option-苹果')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

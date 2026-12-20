@@ -20,7 +20,7 @@ import 'practice_template.dart';
 /// 练习首页（规格 2026-12-19-practice-courses-design §5.2）：7 个领域底部页签 +
 /// 左侧竖排领域标 + 右侧内容区。
 ///
-/// 领域 1/2/3 展示课程目录网格（36/30/35 门）；领域 6 展示 8 类词库类别卡；
+/// 领域 1/2/3 展示课程目录网格（36/30/33 门）；领域 6 展示 8 类词库类别卡；
 /// 领域 4/5/7 空态。
 class PracticeHomeScreen extends ConsumerStatefulWidget {
   const PracticeHomeScreen({super.key, this.initialDomainId});
