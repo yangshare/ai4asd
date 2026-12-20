@@ -15,6 +15,10 @@
 
 产物：assets/content/cards/<wordId>.png（500×500 白底 PNG，ARASAAC CC BY-NC-SA 4.0
 或项目自绘 / 系统 emoji 渲染）。
+
+注意（2026-12-20）：EMOJI_FALLBACK（24 词）与 CUSTOM_DRAWINGS（10 词）对应的 34 张图卡
+已全部改为本机模型重绘（见 tools/redraw_course_cards.py 与 ATTRIBUTION.md「课程图卡重绘」），
+请勿再对这些词执行 --force 重抓，否则会覆盖为重绘前的旧风格。
 """
 import argparse
 import concurrent.futures
