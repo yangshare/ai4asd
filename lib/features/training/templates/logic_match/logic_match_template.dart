@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../content/models/card_info.dart';
@@ -22,6 +24,13 @@ class LogicMatchTemplate extends RoundTemplate {
   Widget build(BuildContext context, RoundTemplateArgs args) =>
       _LogicMatchView(args: args);
 }
+
+/// 提示卡最大边长（受限视口下按可用高度/宽度等比缩小）。
+const double _promptCardSize = 200;
+
+/// 选项卡尺寸；选项卡之间至少留一张卡宽的空隙，防止丢在两卡之间也命中。
+const double _optionCardWidth = 174;
+const double _optionCardHeight = 180;
 
 class _LogicMatchView extends StatefulWidget {
   const _LogicMatchView({required this.args});
@@ -91,42 +100,54 @@ class _LogicMatchViewState extends State<_LogicMatchView>
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          // 提示卡（可拖拽）。FittedBox 适配横屏平板/小视口的受限高度。
+          // 提示卡（可拖拽）。由 LayoutBuilder 显式算好缩放后的尺寸并同时
+          // 用于静态卡与拖拽 feedback，避免 feedback 脱离 FittedBox 后按
+          // 原始 200 尺寸绘制，看起来比静态卡大。
           Expanded(
-            child: Center(
-              child: prompt == null
-                  ? const SizedBox.shrink()
-                  : FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Draggable<CardInfo>(
-                        key: const ValueKey('logic-prompt-card'),
-                        data: prompt,
-                        feedback: Material(
-                          color: Colors.transparent,
-                          child: _PromptCard(card: prompt, elevated: true),
+            child: prompt == null
+                ? const SizedBox.shrink()
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final size = math.min(
+                        _promptCardSize,
+                        math.min(constraints.maxWidth, constraints.maxHeight),
+                      );
+                      return Center(
+                        child: Draggable<CardInfo>(
+                          key: const ValueKey('logic-prompt-card'),
+                          data: prompt,
+                          feedback: Material(
+                            color: Colors.transparent,
+                            child: _PromptCard(
+                              card: prompt,
+                              size: size,
+                              elevated: true,
+                            ),
+                          ),
+                          childWhenDragging: Opacity(
+                            opacity: 0.35,
+                            child: _PromptCard(card: prompt, size: size),
+                          ),
+                          child: _PromptCard(card: prompt, size: size),
                         ),
-                        childWhenDragging: Opacity(
-                          opacity: 0.35,
-                          child: _PromptCard(card: prompt),
-                        ),
-                        child: _PromptCard(card: prompt),
-                      ),
-                    ),
-            ),
+                      );
+                    },
+                  ),
           ),
-          // 选项卡（点选 / 拖放落点）。FittedBox 让 2/3/4 张单行缩放适配。
+          // 选项卡（点选 / 拖放落点）。卡片之间留出一张卡宽的空隙，
+          // 避免把卡丢在两卡中间靠正确项一侧也能命中；FittedBox 让 2/3/4 张
+          // 单行整体缩放适配。
           Expanded(
             child: Center(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Wrap(
-                  spacing: 16,
-                  runSpacing: 16,
-                  alignment: WrapAlignment.center,
-                  runAlignment: WrapAlignment.center,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    for (final card in round.questionCards)
-                      _buildOption(card, verdict),
+                    for (var i = 0; i < round.questionCards.length; i++) ...[
+                      if (i > 0) const SizedBox(width: _optionCardWidth),
+                      _buildOption(round.questionCards[i], verdict),
+                    ],
                   ],
                 ),
               ),
@@ -154,8 +175,8 @@ class _LogicMatchViewState extends State<_LogicMatchView>
             key: highlighted
                 ? ValueKey('logic-option-hint-${card.label}')
                 : null,
-            width: 174,
-            height: 180,
+            width: _optionCardWidth,
+            height: _optionCardHeight,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
@@ -205,41 +226,55 @@ class _LogicMatchViewState extends State<_LogicMatchView>
   }
 }
 
-/// 提示卡（大号 200×200）：拖拽 feedback 时加阴影。
+/// 提示卡（最大 200×200）：静态卡与拖拽 feedback 共用同一 [size]，
+/// 受限视口下内部整体等比缩小，保证拖动时不变大。
 class _PromptCard extends StatelessWidget {
-  const _PromptCard({required this.card, this.elevated = false});
+  const _PromptCard({
+    required this.card,
+    required this.size,
+    this.elevated = false,
+  });
 
   final CardInfo card;
+  final double size;
   final bool elevated;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 200,
-      height: 200,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF90CAF9), width: 2),
-        boxShadow: elevated
-            ? const [
-                BoxShadow(
-                    color: Color(0x44000000),
-                    blurRadius: 14,
-                    offset: Offset(0, 6)),
-              ]
-            : const [],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CardImage(url: card.url, label: card.label, size: 140),
-          const SizedBox(height: 6),
-          Text(
-            card.label,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+    return SizedBox(
+      width: size,
+      height: size,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Container(
+          width: _promptCardSize,
+          height: _promptCardSize,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFF90CAF9), width: 2),
+            boxShadow: elevated
+                ? const [
+                    BoxShadow(
+                        color: Color(0x44000000),
+                        blurRadius: 14,
+                        offset: Offset(0, 6)),
+                  ]
+                : const [],
           ),
-        ],
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CardImage(url: card.url, label: card.label, size: 140),
+              const SizedBox(height: 6),
+              Text(
+                card.label,
+                style: const TextStyle(
+                    fontSize: 20, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

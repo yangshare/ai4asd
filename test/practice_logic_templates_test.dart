@@ -285,6 +285,26 @@ Future<void> _pumpTemplateWithTopBar(
   await tester.pump();
 }
 
+/// 模拟练习会话页的真实纵向占用：AppBar（56）+ 练习顶栏（58）。
+Future<void> _pumpTemplateInSessionChrome(
+  WidgetTester tester,
+  RoundTemplate template,
+  RoundTemplateArgs args,
+) async {
+  await tester.pumpWidget(MaterialApp(
+    home: Scaffold(
+      appBar: AppBar(),
+      body: Column(
+        children: [
+          const SizedBox(height: 58),
+          Expanded(child: Builder(builder: (ctx) => template.build(ctx, args))),
+        ],
+      ),
+    ),
+  ));
+  await tester.pump();
+}
+
 void main() {
   group('logicMatch 配一配', () {
     testWidgets('渲染提示卡与选项，点正确选项提交 TapAnswer(correct)', (tester) async {
@@ -418,6 +438,91 @@ void main() {
 
       await gesture.up();
       await tester.pump();
+    });
+
+    testWidgets('拖拽时提示卡不放大：受限视口下 feedback 与静态卡同尺寸', (tester) async {
+      _useViewSize(tester, const Size(845, 480));
+      final engine = _FakeEngine();
+      await _pumpTemplateInSessionChrome(
+        tester,
+        const LogicMatchTemplate(),
+        RoundTemplateArgs(round: _matchRound(), engine: engine, toast: (_) {}),
+      );
+      final promptFinder = find.byKey(const ValueKey('logic-prompt-card'));
+      final promptSize = tester.getRect(promptFinder).size;
+      expect(promptSize.width, lessThan(200),
+          reason: '845×480 含 AppBar + 顶栏时应触发提示卡缩小');
+
+      final gesture = await tester.startGesture(tester.getCenter(promptFinder));
+      await tester.pump(const Duration(milliseconds: 100));
+      await gesture.moveBy(const Offset(40, 40));
+      await tester.pump();
+
+      final feedback = find.byWidgetPredicate(
+        (widget) => widget is Material && widget.color == Colors.transparent,
+      );
+      expect(feedback, findsOneWidget, reason: '拖拽 feedback 需用透明 Material 包裹');
+      final feedbackSize = tester.getRect(feedback).size;
+      expect(feedbackSize.width, closeTo(promptSize.width, 0.01),
+          reason: '拖动时卡片不应变大');
+      expect(feedbackSize.height, closeTo(promptSize.height, 0.01),
+          reason: '拖动时卡片不应变大');
+
+      await gesture.up();
+      await tester.pump();
+    });
+
+    testWidgets('选项间距至少一张卡宽，落在间隙不提交，拖到正确卡才提交',
+        (tester) async {
+      _useViewSize(tester, const Size(845, 480));
+      for (final round in [_matchRound(), _fourOptionRound()]) {
+        final engine = _FakeEngine();
+        await _pumpTemplate(
+          tester,
+          const LogicMatchTemplate(),
+          RoundTemplateArgs(round: round, engine: engine, toast: (_) {}),
+        );
+        final rects = [
+          for (final card in round.questionCards)
+            tester.getRect(
+                find.byKey(ValueKey('logic-option-${card.label}'))),
+        ];
+        for (var i = 1; i < rects.length; i++) {
+          final gap = rects[i].left - rects[i - 1].right;
+          expect(
+            gap,
+            greaterThanOrEqualTo(rects[i - 1].width - 0.01),
+            reason:
+                '${round.questionCards.length} 张选项时第 $i 张与前一张的间隙应至少一张卡宽',
+          );
+        }
+
+        final gapCenter = Offset(
+          (rects[0].right + rects[1].left) / 2,
+          rects[0].center.dy,
+        );
+        final promptCenter =
+            tester.getCenter(find.byKey(const ValueKey('logic-prompt-card')));
+        final gapDrag = await tester.startGesture(promptCenter);
+        await tester.pump(const Duration(milliseconds: 100));
+        await gapDrag.moveTo(gapCenter);
+        await tester.pump();
+        await gapDrag.up();
+        await tester.pumpAndSettle();
+        expect(engine.answers, isEmpty,
+            reason: '${round.questionCards.length} 张选项时落在卡片间隙不应提交');
+
+        final targetDrag = await tester.startGesture(promptCenter);
+        await tester.pump(const Duration(milliseconds: 100));
+        await targetDrag.moveTo(rects.first.center);
+        await tester.pump();
+        await targetDrag.up();
+        await tester.pumpAndSettle();
+        expect(engine.answers, hasLength(1));
+        expect((engine.answers.single as TapAnswer).card.label, '手套');
+
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     });
   });
 
