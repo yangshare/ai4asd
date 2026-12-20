@@ -222,4 +222,48 @@ void main() {
     expect(bank.categories.length, 8);
     expect(bank.words.length, 67);
   });
+
+  test('领域 2 逻辑题池：每门课 ≥6 题且格式合法', () async {
+    final catalog = await const AssetCourseCatalogRepository().load();
+    for (final course in catalog.ofDomain(2)) {
+      final rounds = catalog.logicRoundsOf(course.courseId);
+      if (rounds.isEmpty) continue; // Task 14 补全 30 门后删除本行
+      expect(rounds.length, greaterThanOrEqualTo(6), reason: course.courseId);
+      final keys = <String>{};
+      for (final r in rounds) {
+        expect(keys.add(r.contentKey), isTrue, reason: '${course.courseId} 重复 contentKey');
+        expect(r.questionString, isNotEmpty, reason: r.contentKey);
+        expect(r.questionAudios, isNotEmpty, reason: r.contentKey);
+        expect(r.questionAudios.first, startsWith('assets/audio/courses/'), reason: r.contentKey);
+        final correct = r.questionCards.where((c) => c.isCorrect).toList();
+        switch (course.template) {
+          case 'logicClassify':
+            expect(r.destCards.length, inInclusiveRange(2, 3), reason: r.contentKey);
+            expect(r.questionCards.length, greaterThanOrEqualTo(4), reason: r.contentKey);
+            final bins = r.destCards.map((b) => b.label).toSet();
+            for (final item in r.questionCards) {
+              expect(bins, contains(item.extra['bin']), reason: '${r.contentKey} ${item.label}');
+            }
+          case 'logicOrder':
+            final expected = (r.extra['answerSequence'] as List).map((e) => e.toString()).toList();
+            expect(expected.toSet(), r.questionCards.map((c) => c.label).toSet(), reason: r.contentKey);
+          default:
+            expect(correct.length, 1, reason: r.contentKey);
+            expect(r.questionCards.length, inInclusiveRange(2, 4), reason: r.contentKey);
+            if (course.template == 'logicMemory') {
+              expect(r.promptCards.length, 3, reason: r.contentKey);
+              expect(r.promptCards.map((c) => c.label), contains(correct.single.label));
+            }
+            if (course.template == 'logicMatch') {
+              expect(r.promptCards.length, 1, reason: r.contentKey);
+            }
+        }
+        for (final card in [...r.promptCards, ...r.questionCards, ...r.destCards]) {
+          if (card.url == null) continue;
+          final data = await rootBundle.load(card.url!);
+          expect(data.lengthInBytes, greaterThan(0), reason: card.url);
+        }
+      }
+    }
+  });
 }

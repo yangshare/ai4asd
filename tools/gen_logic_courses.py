@@ -1,0 +1,589 @@
+#!/usr/bin/env python3
+"""由 tools/logic_course_data.py 生成领域 2 逻辑思维题池 logic.json。
+
+用法（项目根目录）：
+    python tools/gen_logic_courses.py
+
+输出：
+    assets/content/courses/logic.json
+
+自动生成课按课程固定随机种子（random.Random(int(courseId))）出题，
+重复运行输出字节一致。校验失败以退出码 1 结束。
+"""
+import json
+import random
+import sys
+from pathlib import Path
+
+from logic_course_data import (
+    ANSWER_NO,
+    ANSWER_YES,
+    AUTO_COURSES,
+    CARD_SETS,
+    HAND_COURSES,
+    PATTERN_SPECS,
+    SET_LABELS,
+    audio_path,
+    load_words,
+    sil,
+    word,
+)
+from course_catalog_data import LOGIC_TEMPLATE_IDS
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_PATH = ROOT / "assets" / "content" / "courses" / "logic.json"
+
+ROUNDS_PER_COURSE = 10
+# 20116 找不同：同题必有 3 张相同 label 的卡，豁免选项 label 唯一性。
+DUPLICATE_LABEL_OPTION_COURSES = {"20116"}
+
+
+def _opt(card, is_correct=False):
+    out = dict(card)
+    if is_correct:
+        out["isCorrect"] = True
+    return out
+
+
+def _round(
+    template,
+    question_string,
+    *,
+    prompt_style=None,
+    prompt_cards=None,
+    question_cards=None,
+    dest_cards=None,
+    answer_type="stringEqual",
+    extra=None,
+):
+    r = {
+        "templateKey": template,
+        "contentKey": "",
+        "questionString": question_string,
+        "questionAudio": "",
+    }
+    if prompt_style is not None:
+        r["promptStyle"] = prompt_style
+    if prompt_cards is not None:
+        r["promptCards"] = prompt_cards
+    if question_cards is not None:
+        r["questionCards"] = question_cards
+    if dest_cards is not None:
+        r["destCards"] = dest_cards
+    r["answerType"] = answer_type
+    if extra:
+        r.update(extra)
+    return r
+
+
+def _unique_names(ids):
+    """剔除同名（理论上词名全局唯一，兜底保证同题选项 label 互异）。"""
+    seen = set()
+    out = []
+    for wid in ids:
+        label = load_words()[wid]["label"]
+        if label in seen:
+            continue
+        seen.add(label)
+        out.append(wid)
+    return out
+
+
+def _set_ids(key):
+    ids = CARD_SETS[key]
+    if ids and not all(wid in load_words() for wid in ids):
+        missing = [wid for wid in ids if wid not in load_words()]
+        raise KeyError(f"CARD_SETS[{key}] 含词表缺失词：{missing}")
+    return list(ids)
+
+
+# ---------- 生成器（返回回合列表，逐条确定性） ----------
+
+
+def gen_match_same(params, rng):
+    sets = params["sets"]
+    all_ids = _unique_names([wid for key in sets for wid in CARD_SETS[key]])
+    used_per_set = {key: 0 for key in sets}
+    rounds = []
+    for i in range(ROUNDS_PER_COURSE):
+        set_key = sets[i % len(sets)]
+        ids = _set_ids(set_key)
+        idx = used_per_set[set_key] % len(ids)
+        used_per_set[set_key] += 1
+        prompt_id = ids[idx]
+        prompt_label = load_words()[prompt_id]["label"]
+        distractor_pool = [
+            wid for wid in all_ids
+            if wid != prompt_id and load_words()[wid]["label"] != prompt_label
+        ]
+        distractors = rng.sample(distractor_pool, 3)
+        options = [_opt(word(prompt_id), True)] + [_opt(word(wid)) for wid in distractors]
+        rng.shuffle(options)
+        rounds.append(
+            _round(
+                "logicMatch",
+                "哪一张和它一样？",
+                prompt_cards=[word(prompt_id)],
+                question_cards=options,
+            )
+        )
+    return rounds
+
+
+def gen_match_category(params, rng):
+    sets = params["sets"]
+    rounds = []
+    for i in range(ROUNDS_PER_COURSE):
+        set_key = sets[i % len(sets)]
+        ids = _set_ids(set_key)
+        idx = i % len(ids)
+        prompt_id = ids[idx]
+        correct_id = ids[(idx + 1) % len(ids)]
+        other_ids = _unique_names(
+            [
+                wid
+                for other_set in sets
+                if other_set != set_key
+                for wid in CARD_SETS[other_set]
+            ]
+        )
+        correct_label = load_words()[correct_id]["label"]
+        pool = [wid for wid in other_ids if load_words()[wid]["label"] != correct_label]
+        distractors = rng.sample(pool, 3)
+        options = [_opt(word(correct_id), True)] + [_opt(word(wid)) for wid in distractors]
+        rng.shuffle(options)
+        rounds.append(
+            _round(
+                "logicMatch",
+                "哪一张和它是一类？",
+                prompt_cards=[word(prompt_id)],
+                question_cards=options,
+            )
+        )
+    return rounds
+
+
+def gen_match_shadow(params, rng):
+    sets = params["sets"]
+    pool = _unique_names([wid for key in sets for wid in CARD_SETS[key]])
+    rounds = []
+    for i in range(ROUNDS_PER_COURSE):
+        set_key = sets[i % len(sets)]
+        ids = _set_ids(set_key)
+        prompt_id = ids[(i // len(sets)) % len(ids)]
+        prompt_label = load_words()[prompt_id]["label"]
+        others = [
+            wid for wid in pool
+            if wid != prompt_id and load_words()[wid]["label"] != prompt_label
+        ]
+        distractors = rng.sample(others, 3)
+        options = [_opt(sil(prompt_id), True)] + [_opt(sil(wid)) for wid in distractors]
+        rng.shuffle(options)
+        rounds.append(
+            _round(
+                "logicMatch",
+                "哪一张是它的影子？",
+                prompt_cards=[word(prompt_id)],
+                question_cards=options,
+            )
+        )
+    return rounds
+
+
+def gen_classify(params, rng):
+    specs = params["rounds"]
+    rounds = []
+    for spec in specs:
+        bins = spec["bins"]
+        counts = spec["counts"]
+        dest_cards = []
+        items = []
+        for key, count in zip(bins, counts):
+            ids = _unique_names(_set_ids(key))
+            picked = rng.sample(ids, count)
+            bin_label = SET_LABELS[key]
+            dest_cards.append(
+                {
+                    "label": bin_label,
+                    "url": word(ids[0])["url"],
+                }
+            )
+            for wid in picked:
+                card = word(wid)
+                card["bin"] = bin_label
+                items.append(card)
+        rng.shuffle(items)
+        rounds.append(
+            _round(
+                "logicClassify",
+                "把卡片分一分",
+                question_cards=items,
+                dest_cards=dest_cards,
+            )
+        )
+    return rounds
+
+
+def gen_choice_yes_no(params, rng):
+    rounds = []
+    for wid in params["yes_words"]:
+        card = word(wid)
+        options = [_opt(ANSWER_YES, True), _opt(ANSWER_NO)]
+        rng.shuffle(options)
+        rounds.append(
+            _round(
+                "logicChoice",
+                f"这是{card['label']}吗？",
+                prompt_style="single",
+                prompt_cards=[card],
+                question_cards=options,
+            )
+        )
+    for shown_id, asked_id in params["no_pairs"]:
+        shown = word(shown_id)
+        asked = word(asked_id)
+        options = [_opt(ANSWER_YES), _opt(ANSWER_NO, True)]
+        rng.shuffle(options)
+        rounds.append(
+            _round(
+                "logicChoice",
+                f"这是{asked['label']}吗？",
+                prompt_style="single",
+                prompt_cards=[shown],
+                question_cards=options,
+            )
+        )
+    return rounds
+
+
+def gen_order(params, rng):
+    rounds = []
+    for seq in params["sequences"]:
+        labels = [word(wid)["label"] for wid in seq]
+        cards = [word(wid) for wid in seq]
+        rng.shuffle(cards)
+        rounds.append(
+            _round(
+                "logicOrder",
+                "按顺序排一排",
+                question_cards=cards,
+                answer_type="sequence",
+                extra={"answerSequence": labels},
+            )
+        )
+    return rounds
+
+
+def gen_pattern(params, rng):
+    sets = params["sets"]
+    modes = params["modes"]
+    rounds = []
+    for i, mode in enumerate(modes):
+        set_key = sets[i % len(sets)]
+        seq_symbols, next_symbol = PATTERN_SPECS[mode]
+        needed = len(set(seq_symbols))
+        ids = _unique_names(_set_ids(set_key))
+        chosen = rng.sample(ids, needed)
+        sym_to_card = {
+            chr(ord("A") + idx): word(wid) for idx, wid in enumerate(chosen)
+        }
+        prompt_cards = [dict(sym_to_card[sym]) for sym in seq_symbols]
+        correct_card = sym_to_card[next_symbol]
+        correct_label = correct_card["label"]
+        distractor_pool = [
+            wid for wid in ids
+            if load_words()[wid]["label"] != correct_label
+        ]
+        distractors = rng.sample(distractor_pool, 2)
+        options = [_opt(correct_card, True)] + [_opt(word(wid)) for wid in distractors]
+        rng.shuffle(options)
+        rounds.append(
+            _round(
+                "logicChoice",
+                "接下来是什么？",
+                prompt_style="pattern",
+                prompt_cards=prompt_cards,
+                question_cards=options,
+            )
+        )
+    return rounds
+
+
+def gen_odd_one_out(params, rng):
+    sets = params["sets"]
+    rounds = []
+    for i in range(ROUNDS_PER_COURSE):
+        base_set = sets[i % len(sets)]
+        diff_set = sets[(i + 1) % len(sets)]
+        base_id = rng.choice(_unique_names(_set_ids(base_set)))
+        diff_id = rng.choice(_unique_names(_set_ids(diff_set)))
+        base_card = word(base_id)
+        diff_card = word(diff_id)
+        options = [_opt(base_card), _opt(base_card), _opt(base_card), _opt(diff_card, True)]
+        rng.shuffle(options)
+        rounds.append(
+            _round(
+                "logicChoice",
+                "哪一个不一样？",
+                question_cards=options,
+            )
+        )
+    return rounds
+
+
+def gen_odd_category(params, rng):
+    sets = params["sets"]
+    rounds = []
+    for i in range(ROUNDS_PER_COURSE):
+        set_key = sets[i % len(sets)]
+        other_key = sets[(i + 1) % len(sets)]
+        target_ids = rng.sample(_unique_names(_set_ids(set_key)), 3)
+        outsider_id = rng.choice(_unique_names(_set_ids(other_key)))
+        options = [_opt(word(wid)) for wid in target_ids] + [
+            _opt(word(outsider_id), True)
+        ]
+        rng.shuffle(options)
+        rounds.append(
+            _round(
+                "logicChoice",
+                f"哪个不是{SET_LABELS[set_key]}？",
+                question_cards=options,
+            )
+        )
+    return rounds
+
+
+def gen_memory(params, rng):
+    sets = params["sets"]
+    show_ms = params.get("show_ms", 2000)
+    rounds = []
+    for i in range(ROUNDS_PER_COURSE):
+        set_key = sets[i % len(sets)]
+        ids = rng.sample(_unique_names(_set_ids(set_key)), 3)
+        prompt_cards = [word(wid) for wid in ids]
+        hidden_index = rng.randrange(3)
+        options = [
+            _opt(word(wid), idx == hidden_index) for idx, wid in enumerate(ids)
+        ]
+        rng.shuffle(options)
+        rounds.append(
+            _round(
+                "logicMemory",
+                "什么不见了？",
+                prompt_cards=prompt_cards,
+                question_cards=options,
+                extra={"showMs": show_ms},
+            )
+        )
+    return rounds
+
+
+GENERATORS = {
+    "match_same": gen_match_same,
+    "match_category": gen_match_category,
+    "match_shadow": gen_match_shadow,
+    "classify": gen_classify,
+    "choice_yes_no": gen_choice_yes_no,
+    "order": gen_order,
+    "pattern": gen_pattern,
+    "odd_one_out": gen_odd_one_out,
+    "odd_category": gen_odd_category,
+    "memory": gen_memory,
+}
+
+
+def finalize_rounds(course_id, template, rounds):
+    out = []
+    for i, raw in enumerate(rounds):
+        r = dict(raw)
+        r["templateKey"] = template
+        r["contentKey"] = f"{course_id}-{i + 1:02d}"
+        question = r.get("questionString", "")
+        r["questionAudio"] = audio_path(question)
+        if "answerType" not in r:
+            r["answerType"] = "sequence" if template == "logicOrder" else "stringEqual"
+        out.append(r)
+    return out
+
+
+# ---------- 校验 ----------
+
+
+def check(condition, message, errors):
+    if not condition:
+        errors.append(message)
+
+
+def validate_course(course_id, template, rounds, errors):
+    check(
+        template in LOGIC_TEMPLATE_IDS,
+        f"{course_id} 未知题型模板 {template}",
+        errors,
+    )
+    check(
+        len(rounds) == ROUNDS_PER_COURSE,
+        f"{course_id} 题数应为 {ROUNDS_PER_COURSE}，实际 {len(rounds)}",
+        errors,
+    )
+    seen_keys = set()
+    for i, r in enumerate(rounds):
+        ck = r.get("contentKey", "")
+        check(
+            ck == f"{course_id}-{i + 1:02d}",
+            f"{course_id} 第 {i + 1} 题 contentKey 应为 {course_id}-{i + 1:02d}，实际 {ck!r}",
+            errors,
+        )
+        check(ck not in seen_keys, f"{course_id} 重复 contentKey {ck}", errors)
+        seen_keys.add(ck)
+        if r.get("templateKey") != template:
+            errors.append(f"{ck} templateKey 应为 {template}，实际 {r.get('templateKey')!r}")
+
+        question = r.get("questionString", "")
+        check(isinstance(question, str) and question != "", f"{ck} 缺 questionString", errors)
+        expected_audio = audio_path(question) if isinstance(question, str) else ""
+        check(
+            r.get("questionAudio") == expected_audio,
+            f"{ck} questionAudio 不符：{r.get('questionAudio')!r} != {expected_audio!r}",
+            errors,
+        )
+
+        if template == "logicOrder":
+            check(r.get("answerType") == "sequence", f"{ck} logicOrder answerType 应为 sequence", errors)
+            seq = r.get("answerSequence")
+            cards = r.get("questionCards", [])
+            check(isinstance(seq, list) and len(seq) >= 2, f"{ck} answerSequence 缺或过短", errors)
+            labels = [c.get("label") for c in cards]
+            check(
+                len(labels) >= 2 and len(labels) == len(set(labels)),
+                f"{ck} questionCards label 重复或不足",
+                errors,
+            )
+            if isinstance(seq, list):
+                check(
+                    set(seq) == set(labels) and len(seq) == len(labels),
+                    f"{ck} answerSequence 与 questionCards label 集合不相等",
+                    errors,
+                )
+            continue
+
+        if template == "logicClassify":
+            check(r.get("answerType") == "stringEqual", f"{ck} logicClassify answerType 应为 stringEqual", errors)
+            dest_cards = r.get("destCards", [])
+            cards = r.get("questionCards", [])
+            bins = [b.get("label") for b in dest_cards]
+            check(2 <= len(dest_cards) <= 3, f"{ck} 筐数应为 2–3，实际 {len(dest_cards)}", errors)
+            check(len(bins) == len(set(bins)), f"{ck} 筐 label 重复：{bins}", errors)
+            check(len(cards) >= 4, f"{ck} 物品卡应 ≥4，实际 {len(cards)}", errors)
+            item_labels = [c.get("label") for c in cards]
+            check(
+                len(item_labels) == len(set(item_labels)),
+                f"{ck} 物品卡 label 重复",
+                errors,
+            )
+            used_bins = set()
+            for item in cards:
+                bin_label = item.get("bin")
+                check(bin_label in bins, f"{ck} 物品 {item.get('label')} 的 bin 不在筐 label 中：{bin_label!r}", errors)
+                used_bins.add(bin_label)
+            for bin_label in bins:
+                check(bin_label in used_bins, f"{ck} 筐 {bin_label} 没有物品", errors)
+            continue
+
+        # logicMatch / logicChoice / logicMemory
+        check(r.get("answerType") == "stringEqual", f"{ck} {template} answerType 应为 stringEqual", errors)
+        cards = r.get("questionCards", [])
+        check(2 <= len(cards) <= 4, f"{ck} 选项卡数应为 2–4，实际 {len(cards)}", errors)
+        labels = [c.get("label") for c in cards]
+        correct = [c for c in cards if c.get("isCorrect") is True]
+        check(len(correct) == 1, f"{ck} 应恰 1 张 isCorrect，实际 {len(correct)}", errors)
+
+        if course_id in DUPLICATE_LABEL_OPTION_COURSES:
+            if len(cards) == 4 and len(correct) == 1:
+                correct_label = correct[0].get("label")
+                others = [c.get("label") for c in cards if c is not correct[0]]
+                check(
+                    len(set(others)) == 1 and others[0] != correct_label,
+                    f"{ck} 找不同应为 3 张同 label + 1 张不同 label：{labels}",
+                    errors,
+                )
+        else:
+            check(
+                len(labels) == len(set(labels)),
+                f"{ck} 选项 label 重复：{labels}",
+                errors,
+            )
+
+        if template == "logicMatch":
+            check(
+                len(r.get("promptCards", [])) == 1,
+                f"{ck} logicMatch 应有 1 张提示卡",
+                errors,
+            )
+        if template == "logicMemory":
+            prompt_cards = r.get("promptCards", [])
+            prompt_labels = [c.get("label") for c in prompt_cards]
+            check(len(prompt_cards) == 3, f"{ck} logicMemory 应有 3 张 promptCards", errors)
+            check(
+                len(prompt_labels) == len(set(prompt_labels)),
+                f"{ck} logicMemory promptCards label 重复",
+                errors,
+            )
+            if len(correct) == 1:
+                check(
+                    correct[0].get("label") in prompt_labels,
+                    f"{ck} 被藏卡 {correct[0].get('label')} 不在 promptCards 中",
+                    errors,
+                )
+
+
+def main():
+    errors = []
+    overlap = set(AUTO_COURSES) & set(HAND_COURSES)
+    check(not overlap, f"AUTO_COURSES 与 HAND_COURSES 重复 courseId：{sorted(overlap)}", errors)
+    check(
+        len(AUTO_COURSES) == 14,
+        f"AUTO_COURSES 应为 14 门，实际 {len(AUTO_COURSES)}",
+        errors,
+    )
+
+    courses_payload = []
+    for course_id in sorted(set(AUTO_COURSES) | set(HAND_COURSES)):
+        if course_id in AUTO_COURSES:
+            info = AUTO_COURSES[course_id]
+            template = info["template"]
+            gen_name = info["generator"]
+            if gen_name not in GENERATORS:
+                errors.append(f"{course_id} 未知生成器 {gen_name}")
+                continue
+            rng = random.Random(int(course_id))
+            try:
+                raw_rounds = GENERATORS[gen_name](info.get("params", {}), rng)
+            except Exception as exc:  # noqa: BLE001 - 汇总为校验失败
+                errors.append(f"{course_id} 生成失败：{exc!r}")
+                continue
+        else:
+            info = HAND_COURSES[course_id]
+            template = info["template"]
+            raw_rounds = info["rounds"]
+
+        rounds = finalize_rounds(course_id, template, raw_rounds)
+        validate_course(course_id, template, rounds, errors)
+        courses_payload.append({"courseId": course_id, "rounds": rounds})
+
+    if errors:
+        print("校验失败：", file=sys.stderr)
+        for message in errors:
+            print(f"  - {message}", file=sys.stderr)
+        sys.exit(1)
+
+    payload = {"courses": courses_payload}
+    OUT_PATH.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    total_rounds = sum(len(c["rounds"]) for c in courses_payload)
+    print(f"已生成：{len(courses_payload)} 门逻辑课程，{total_rounds} 道题 → {OUT_PATH}")
+
+
+if __name__ == "__main__":
+    main()

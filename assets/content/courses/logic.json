@@ -1,0 +1,5461 @@
+{
+  "courses": [
+    {
+      "courseId": "20101",
+      "rounds": [
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20101-01",
+          "questionString": "哪一张和它一样？",
+          "questionAudio": "assets/audio/courses/logic_d37891a013.mp3",
+          "promptCards": [
+            {
+              "label": "狗",
+              "url": "assets/content/cards/animal_gou.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "风筝",
+              "url": "assets/content/cards/toy_fengzheng.png"
+            },
+            {
+              "label": "电风扇",
+              "url": "assets/content/cards/appliance_dianfengshan.png"
+            },
+            {
+              "label": "电视",
+              "url": "assets/content/cards/appliance_dianshi.png"
+            },
+            {
+              "label": "狗",
+              "url": "assets/content/cards/animal_gou.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20101-02",
+          "questionString": "哪一张和它一样？",
+          "questionAudio": "assets/audio/courses/logic_d37891a013.mp3",
+          "promptCards": [
+            {
+              "label": "草莓",
+              "url": "assets/content/cards/fruit_caomei.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "球",
+              "url": "assets/content/cards/daily_qiu.png"
+            },
+            {
+              "label": "洗衣机",
+              "url": "assets/content/cards/appliance_xiyiji.png"
+            },
+            {
+              "label": "面条",
+              "url": "assets/content/cards/food_miantiao.png"
+            },
+            {
+              "label": "草莓",
+              "url": "assets/content/cards/fruit_caomei.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20101-03",
+          "questionString": "哪一张和它一样？",
+          "questionAudio": "assets/audio/courses/logic_d37891a013.mp3",
+          "promptCards": [
+            {
+              "label": "船",
+              "url": "assets/content/cards/vehicle_chuan.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "汤",
+              "url": "assets/content/cards/food_tang.png"
+            },
+            {
+              "label": "船",
+              "url": "assets/content/cards/vehicle_chuan.png",
+              "isCorrect": true
+            },
+            {
+              "label": "拼图",
+              "url": "assets/content/cards/toy_pintu.png"
+            },
+            {
+              "label": "帽子",
+              "url": "assets/content/cards/cloth_maozi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20101-04",
+          "questionString": "哪一张和它一样？",
+          "questionAudio": "assets/audio/courses/logic_d37891a013.mp3",
+          "promptCards": [
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "冰箱",
+              "url": "assets/content/cards/appliance_bingxiang.png"
+            },
+            {
+              "label": "外套",
+              "url": "assets/content/cards/cloth_waitao.png"
+            },
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png",
+              "isCorrect": true
+            },
+            {
+              "label": "鞋",
+              "url": "assets/content/cards/cloth_xie.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20101-05",
+          "questionString": "哪一张和它一样？",
+          "questionAudio": "assets/audio/courses/logic_d37891a013.mp3",
+          "promptCards": [
+            {
+              "label": "裤子",
+              "url": "assets/content/cards/cloth_kuzi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "帽子",
+              "url": "assets/content/cards/cloth_maozi.png"
+            },
+            {
+              "label": "船",
+              "url": "assets/content/cards/vehicle_chuan.png"
+            },
+            {
+              "label": "裤子",
+              "url": "assets/content/cards/cloth_kuzi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "葡萄",
+              "url": "assets/content/cards/fruit_putao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20101-06",
+          "questionString": "哪一张和它一样？",
+          "questionAudio": "assets/audio/courses/logic_d37891a013.mp3",
+          "promptCards": [
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "米饭",
+              "url": "assets/content/cards/food_mifan.png"
+            },
+            {
+              "label": "鸡蛋",
+              "url": "assets/content/cards/food_jidan.png"
+            },
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "镜子",
+              "url": "assets/content/cards/furniture_jingzi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20101-07",
+          "questionString": "哪一张和它一样？",
+          "questionAudio": "assets/audio/courses/logic_d37891a013.mp3",
+          "promptCards": [
+            {
+              "label": "饼干",
+              "url": "assets/content/cards/food_binggan.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "桌子",
+              "url": "assets/content/cards/furniture_zhuozi.png"
+            },
+            {
+              "label": "牙刷",
+              "url": "assets/content/cards/daily_yashua.png"
+            },
+            {
+              "label": "饼干",
+              "url": "assets/content/cards/food_binggan.png",
+              "isCorrect": true
+            },
+            {
+              "label": "桃",
+              "url": "assets/content/cards/fruit_tao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20101-08",
+          "questionString": "哪一张和它一样？",
+          "questionAudio": "assets/audio/courses/logic_d37891a013.mp3",
+          "promptCards": [
+            {
+              "label": "电视",
+              "url": "assets/content/cards/appliance_dianshi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "饼干",
+              "url": "assets/content/cards/food_binggan.png"
+            },
+            {
+              "label": "大象",
+              "url": "assets/content/cards/animal_daxiang.png"
+            },
+            {
+              "label": "纸巾",
+              "url": "assets/content/cards/daily_zhijin.png"
+            },
+            {
+              "label": "电视",
+              "url": "assets/content/cards/appliance_dianshi.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20101-09",
+          "questionString": "哪一张和它一样？",
+          "questionAudio": "assets/audio/courses/logic_d37891a013.mp3",
+          "promptCards": [
+            {
+              "label": "沙发",
+              "url": "assets/content/cards/furniture_shafa.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "沙发",
+              "url": "assets/content/cards/furniture_shafa.png",
+              "isCorrect": true
+            },
+            {
+              "label": "书架",
+              "url": "assets/content/cards/furniture_shujia.png"
+            },
+            {
+              "label": "机器人",
+              "url": "assets/content/cards/toy_jiqiren.png"
+            },
+            {
+              "label": "小熊",
+              "url": "assets/content/cards/toy_xiaoxiong.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20101-10",
+          "questionString": "哪一张和它一样？",
+          "questionAudio": "assets/audio/courses/logic_d37891a013.mp3",
+          "promptCards": [
+            {
+              "label": "猫",
+              "url": "assets/content/cards/animal_mao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "橘子",
+              "url": "assets/content/cards/fruit_juzi.png"
+            },
+            {
+              "label": "小熊",
+              "url": "assets/content/cards/toy_xiaoxiong.png"
+            },
+            {
+              "label": "猫",
+              "url": "assets/content/cards/animal_mao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "汤",
+              "url": "assets/content/cards/food_tang.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20102",
+      "rounds": [
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20102-01",
+          "questionString": "哪一张和它是一类？",
+          "questionAudio": "assets/audio/courses/logic_2758155a95.mp3",
+          "promptCards": [
+            {
+              "label": "草莓",
+              "url": "assets/content/cards/fruit_caomei.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "橘子",
+              "url": "assets/content/cards/fruit_juzi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "冰箱",
+              "url": "assets/content/cards/appliance_bingxiang.png"
+            },
+            {
+              "label": "吉他",
+              "url": "assets/content/cards/instrument_jita.png"
+            },
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/vehicle_zixingche.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20102-02",
+          "questionString": "哪一张和它是一类？",
+          "questionAudio": "assets/audio/courses/logic_2758155a95.mp3",
+          "promptCards": [
+            {
+              "label": "猫",
+              "url": "assets/content/cards/animal_mao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "电风扇",
+              "url": "assets/content/cards/appliance_dianfengshan.png"
+            },
+            {
+              "label": "鸟",
+              "url": "assets/content/cards/animal_niao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "风筝",
+              "url": "assets/content/cards/toy_fengzheng.png"
+            },
+            {
+              "label": "花",
+              "url": "assets/content/cards/plant_hua.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20102-03",
+          "questionString": "哪一张和它是一类？",
+          "questionAudio": "assets/audio/courses/logic_2758155a95.mp3",
+          "promptCards": [
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "长颈鹿",
+              "url": "assets/content/cards/animal_changjinglu.png"
+            },
+            {
+              "label": "苹果",
+              "url": "assets/content/cards/fruit_pingguo.png"
+            },
+            {
+              "label": "火车",
+              "url": "assets/content/cards/vehicle_huoche.png",
+              "isCorrect": true
+            },
+            {
+              "label": "树",
+              "url": "assets/content/cards/plant_shu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20102-04",
+          "questionString": "哪一张和它是一类？",
+          "questionAudio": "assets/audio/courses/logic_2758155a95.mp3",
+          "promptCards": [
+            {
+              "label": "拼图",
+              "url": "assets/content/cards/toy_pintu.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "柠檬",
+              "url": "assets/content/cards/fruit_ningmeng.png"
+            },
+            {
+              "label": "鸟",
+              "url": "assets/content/cards/animal_niao.png"
+            },
+            {
+              "label": "铅笔",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            },
+            {
+              "label": "小熊",
+              "url": "assets/content/cards/toy_xiaoxiong.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20102-05",
+          "questionString": "哪一张和它是一类？",
+          "questionAudio": "assets/audio/courses/logic_2758155a95.mp3",
+          "promptCards": [
+            {
+              "label": "袜子",
+              "url": "assets/content/cards/cloth_wazi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "鸡蛋",
+              "url": "assets/content/cards/food_jidan.png"
+            },
+            {
+              "label": "围巾",
+              "url": "assets/content/cards/cloth_weijin.png",
+              "isCorrect": true
+            },
+            {
+              "label": "梨",
+              "url": "assets/content/cards/fruit_li.png"
+            },
+            {
+              "label": "气球",
+              "url": "assets/content/cards/toy_qiqiu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20102-06",
+          "questionString": "哪一张和它是一类？",
+          "questionAudio": "assets/audio/courses/logic_2758155a95.mp3",
+          "promptCards": [
+            {
+              "label": "面包",
+              "url": "assets/content/cards/food_mianbao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "消防车",
+              "url": "assets/content/cards/vehicle_xiaofangche.png"
+            },
+            {
+              "label": "鞋",
+              "url": "assets/content/cards/cloth_xie.png"
+            },
+            {
+              "label": "猴子",
+              "url": "assets/content/cards/animal_houzi.png"
+            },
+            {
+              "label": "包子",
+              "url": "assets/content/cards/food_baozi.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20102-07",
+          "questionString": "哪一张和它是一类？",
+          "questionAudio": "assets/audio/courses/logic_2758155a95.mp3",
+          "promptCards": [
+            {
+              "label": "剪刀",
+              "url": "assets/content/cards/stationery_jiandao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "机器人",
+              "url": "assets/content/cards/toy_jiqiren.png"
+            },
+            {
+              "label": "糖果",
+              "url": "assets/content/cards/food_tangguo.png"
+            },
+            {
+              "label": "草",
+              "url": "assets/content/cards/plant_cao.png"
+            },
+            {
+              "label": "彩笔",
+              "url": "assets/content/cards/stationery_caibi.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20102-08",
+          "questionString": "哪一张和它是一类？",
+          "questionAudio": "assets/audio/courses/logic_2758155a95.mp3",
+          "promptCards": [
+            {
+              "label": "木琴",
+              "url": "assets/content/cards/instrument_muqin.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "鼓",
+              "url": "assets/content/cards/instrument_gu.png",
+              "isCorrect": true
+            },
+            {
+              "label": "猫",
+              "url": "assets/content/cards/animal_mao.png"
+            },
+            {
+              "label": "包子",
+              "url": "assets/content/cards/food_baozi.png"
+            },
+            {
+              "label": "面条",
+              "url": "assets/content/cards/food_miantiao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20102-09",
+          "questionString": "哪一张和它是一类？",
+          "questionAudio": "assets/audio/courses/logic_2758155a95.mp3",
+          "promptCards": [
+            {
+              "label": "电视",
+              "url": "assets/content/cards/appliance_dianshi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "冰箱",
+              "url": "assets/content/cards/appliance_bingxiang.png",
+              "isCorrect": true
+            },
+            {
+              "label": "糖果",
+              "url": "assets/content/cards/food_tangguo.png"
+            },
+            {
+              "label": "鱼",
+              "url": "assets/content/cards/animal_yu.png"
+            },
+            {
+              "label": "小熊",
+              "url": "assets/content/cards/toy_xiaoxiong.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20102-10",
+          "questionString": "哪一张和它是一类？",
+          "questionAudio": "assets/audio/courses/logic_2758155a95.mp3",
+          "promptCards": [
+            {
+              "label": "花",
+              "url": "assets/content/cards/plant_hua.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "娃娃",
+              "url": "assets/content/cards/toy_wawa.png"
+            },
+            {
+              "label": "草",
+              "url": "assets/content/cards/plant_cao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "书包",
+              "url": "assets/content/cards/stationery_shubao.png"
+            },
+            {
+              "label": "小熊",
+              "url": "assets/content/cards/toy_xiaoxiong.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20103",
+      "rounds": [
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20103-01",
+          "questionString": "哪一张是它的影子？",
+          "questionAudio": "assets/audio/courses/logic_bee3bc8e27.mp3",
+          "promptCards": [
+            {
+              "label": "狗",
+              "url": "assets/content/cards/animal_gou.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "狗",
+              "url": "assets/content/cards/sil_animal_gou.png",
+              "isCorrect": true
+            },
+            {
+              "label": "鱼",
+              "url": "assets/content/cards/sil_animal_yu.png"
+            },
+            {
+              "label": "消防车",
+              "url": "assets/content/cards/sil_vehicle_xiaofangche.png"
+            },
+            {
+              "label": "猫",
+              "url": "assets/content/cards/sil_animal_mao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20103-02",
+          "questionString": "哪一张是它的影子？",
+          "questionAudio": "assets/audio/courses/logic_bee3bc8e27.mp3",
+          "promptCards": [
+            {
+              "label": "船",
+              "url": "assets/content/cards/vehicle_chuan.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "猪",
+              "url": "assets/content/cards/sil_animal_zhu.png"
+            },
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/sil_vehicle_gongjiao.png"
+            },
+            {
+              "label": "船",
+              "url": "assets/content/cards/sil_vehicle_chuan.png",
+              "isCorrect": true
+            },
+            {
+              "label": "大象",
+              "url": "assets/content/cards/sil_animal_daxiang.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20103-03",
+          "questionString": "哪一张是它的影子？",
+          "questionAudio": "assets/audio/courses/logic_bee3bc8e27.mp3",
+          "promptCards": [
+            {
+              "label": "猫",
+              "url": "assets/content/cards/animal_mao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/sil_vehicle_zixingche.png"
+            },
+            {
+              "label": "汽车",
+              "url": "assets/content/cards/sil_vehicle_qiche.png"
+            },
+            {
+              "label": "猪",
+              "url": "assets/content/cards/sil_animal_zhu.png"
+            },
+            {
+              "label": "猫",
+              "url": "assets/content/cards/sil_animal_mao.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20103-04",
+          "questionString": "哪一张是它的影子？",
+          "questionAudio": "assets/audio/courses/logic_bee3bc8e27.mp3",
+          "promptCards": [
+            {
+              "label": "飞机",
+              "url": "assets/content/cards/vehicle_feiji.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "鸟",
+              "url": "assets/content/cards/sil_animal_niao.png"
+            },
+            {
+              "label": "飞机",
+              "url": "assets/content/cards/sil_vehicle_feiji.png",
+              "isCorrect": true
+            },
+            {
+              "label": "猪",
+              "url": "assets/content/cards/sil_animal_zhu.png"
+            },
+            {
+              "label": "摩托车",
+              "url": "assets/content/cards/sil_vehicle_motuoche.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20103-05",
+          "questionString": "哪一张是它的影子？",
+          "questionAudio": "assets/audio/courses/logic_bee3bc8e27.mp3",
+          "promptCards": [
+            {
+              "label": "鸟",
+              "url": "assets/content/cards/animal_niao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "猴子",
+              "url": "assets/content/cards/sil_animal_houzi.png"
+            },
+            {
+              "label": "摩托车",
+              "url": "assets/content/cards/sil_vehicle_motuoche.png"
+            },
+            {
+              "label": "汽车",
+              "url": "assets/content/cards/sil_vehicle_qiche.png"
+            },
+            {
+              "label": "鸟",
+              "url": "assets/content/cards/sil_animal_niao.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20103-06",
+          "questionString": "哪一张是它的影子？",
+          "questionAudio": "assets/audio/courses/logic_bee3bc8e27.mp3",
+          "promptCards": [
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/sil_vehicle_gongjiao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "狮子",
+              "url": "assets/content/cards/sil_animal_shizi.png"
+            },
+            {
+              "label": "牛",
+              "url": "assets/content/cards/sil_animal_niu.png"
+            },
+            {
+              "label": "火车",
+              "url": "assets/content/cards/sil_vehicle_huoche.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20103-07",
+          "questionString": "哪一张是它的影子？",
+          "questionAudio": "assets/audio/courses/logic_bee3bc8e27.mp3",
+          "promptCards": [
+            {
+              "label": "牛",
+              "url": "assets/content/cards/animal_niu.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "牛",
+              "url": "assets/content/cards/sil_animal_niu.png",
+              "isCorrect": true
+            },
+            {
+              "label": "狮子",
+              "url": "assets/content/cards/sil_animal_shizi.png"
+            },
+            {
+              "label": "猫",
+              "url": "assets/content/cards/sil_animal_mao.png"
+            },
+            {
+              "label": "消防车",
+              "url": "assets/content/cards/sil_vehicle_xiaofangche.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20103-08",
+          "questionString": "哪一张是它的影子？",
+          "questionAudio": "assets/audio/courses/logic_bee3bc8e27.mp3",
+          "promptCards": [
+            {
+              "label": "火车",
+              "url": "assets/content/cards/vehicle_huoche.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/sil_vehicle_zixingche.png"
+            },
+            {
+              "label": "船",
+              "url": "assets/content/cards/sil_vehicle_chuan.png"
+            },
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/sil_vehicle_gongjiao.png"
+            },
+            {
+              "label": "火车",
+              "url": "assets/content/cards/sil_vehicle_huoche.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20103-09",
+          "questionString": "哪一张是它的影子？",
+          "questionAudio": "assets/audio/courses/logic_bee3bc8e27.mp3",
+          "promptCards": [
+            {
+              "label": "兔子",
+              "url": "assets/content/cards/animal_tuzi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "鸭子",
+              "url": "assets/content/cards/sil_animal_yazi.png"
+            },
+            {
+              "label": "猫",
+              "url": "assets/content/cards/sil_animal_mao.png"
+            },
+            {
+              "label": "兔子",
+              "url": "assets/content/cards/sil_animal_tuzi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "长颈鹿",
+              "url": "assets/content/cards/sil_animal_changjinglu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicMatch",
+          "contentKey": "20103-10",
+          "questionString": "哪一张是它的影子？",
+          "questionAudio": "assets/audio/courses/logic_bee3bc8e27.mp3",
+          "promptCards": [
+            {
+              "label": "摩托车",
+              "url": "assets/content/cards/vehicle_motuoche.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "摩托车",
+              "url": "assets/content/cards/sil_vehicle_motuoche.png",
+              "isCorrect": true
+            },
+            {
+              "label": "汽车",
+              "url": "assets/content/cards/sil_vehicle_qiche.png"
+            },
+            {
+              "label": "飞机",
+              "url": "assets/content/cards/sil_vehicle_feiji.png"
+            },
+            {
+              "label": "大象",
+              "url": "assets/content/cards/sil_animal_daxiang.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20104",
+      "rounds": [
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20104-01",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "葡萄",
+              "url": "assets/content/cards/fruit_putao.png",
+              "bin": "水果"
+            },
+            {
+              "label": "柠檬",
+              "url": "assets/content/cards/fruit_ningmeng.png",
+              "bin": "水果"
+            },
+            {
+              "label": "西兰花",
+              "url": "assets/content/cards/veg_xilanhua.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "四季豆",
+              "url": "assets/content/cards/veg_sijidou.png",
+              "bin": "蔬菜"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "水果",
+              "url": "assets/content/cards/fruit_caomei.png"
+            },
+            {
+              "label": "蔬菜",
+              "url": "assets/content/cards/veg_baicai.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20104-02",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "鸟",
+              "url": "assets/content/cards/animal_niao.png",
+              "bin": "动物"
+            },
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "消防车",
+              "url": "assets/content/cards/vehicle_xiaofangche.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "猫",
+              "url": "assets/content/cards/animal_mao.png",
+              "bin": "动物"
+            },
+            {
+              "label": "鱼",
+              "url": "assets/content/cards/animal_yu.png",
+              "bin": "动物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "动物",
+              "url": "assets/content/cards/animal_gou.png"
+            },
+            {
+              "label": "交通工具",
+              "url": "assets/content/cards/vehicle_chuan.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20104-03",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "风筝",
+              "url": "assets/content/cards/toy_fengzheng.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "糖果",
+              "url": "assets/content/cards/food_tangguo.png",
+              "bin": "食物"
+            },
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "小熊",
+              "url": "assets/content/cards/toy_xiaoxiong.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "包子",
+              "url": "assets/content/cards/food_baozi.png",
+              "bin": "食物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "食物",
+              "url": "assets/content/cards/food_binggan.png"
+            },
+            {
+              "label": "玩具",
+              "url": "assets/content/cards/toy_jimu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20104-04",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "铅笔",
+              "url": "assets/content/cards/stationery_qianbi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "裤子",
+              "url": "assets/content/cards/cloth_kuzi.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "围巾",
+              "url": "assets/content/cards/cloth_weijin.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "彩笔",
+              "url": "assets/content/cards/stationery_caibi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "本子",
+              "url": "assets/content/cards/stationery_benzi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "帽子",
+              "url": "assets/content/cards/cloth_maozi.png",
+              "bin": "衣物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "衣物",
+              "url": "assets/content/cards/cloth_kuzi.png"
+            },
+            {
+              "label": "文具",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20104-05",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "电风扇",
+              "url": "assets/content/cards/appliance_dianfengshan.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "相机",
+              "url": "assets/content/cards/appliance_xiangji.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "台灯",
+              "url": "assets/content/cards/furniture_taideng.png",
+              "bin": "家具"
+            },
+            {
+              "label": "镜子",
+              "url": "assets/content/cards/furniture_jingzi.png",
+              "bin": "家具"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "家用电器",
+              "url": "assets/content/cards/appliance_dianshi.png"
+            },
+            {
+              "label": "家具",
+              "url": "assets/content/cards/furniture_shafa.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20104-06",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "仙人掌",
+              "url": "assets/content/cards/plant_xianrenzhang.png",
+              "bin": "植物"
+            },
+            {
+              "label": "吉他",
+              "url": "assets/content/cards/instrument_jita.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "鼓",
+              "url": "assets/content/cards/instrument_gu.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "笛子",
+              "url": "assets/content/cards/instrument_dizi.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "树",
+              "url": "assets/content/cards/plant_shu.png",
+              "bin": "植物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "植物",
+              "url": "assets/content/cards/plant_shu.png"
+            },
+            {
+              "label": "乐器",
+              "url": "assets/content/cards/instrument_gu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20104-07",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "牛奶",
+              "url": "assets/content/cards/drink_niunai.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "水",
+              "url": "assets/content/cards/drink_shui.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "香皂",
+              "url": "assets/content/cards/daily_xiangzao.png",
+              "bin": "生活用品"
+            },
+            {
+              "label": "纸巾",
+              "url": "assets/content/cards/daily_zhijin.png",
+              "bin": "生活用品"
+            },
+            {
+              "label": "茶",
+              "url": "assets/content/cards/drink_cha.png",
+              "bin": "饮料"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "饮料",
+              "url": "assets/content/cards/drink_niunai.png"
+            },
+            {
+              "label": "生活用品",
+              "url": "assets/content/cards/daily_beizi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20104-08",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "桥",
+              "url": "assets/content/cards/build_qiao.png",
+              "bin": "建筑"
+            },
+            {
+              "label": "木头",
+              "url": "assets/content/cards/nature_mutou.png",
+              "bin": "自然"
+            },
+            {
+              "label": "城堡",
+              "url": "assets/content/cards/build_chengbao.png",
+              "bin": "建筑"
+            },
+            {
+              "label": "沙子",
+              "url": "assets/content/cards/nature_shazi.png",
+              "bin": "自然"
+            },
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png",
+              "bin": "建筑"
+            },
+            {
+              "label": "石头",
+              "url": "assets/content/cards/nature_shitou.png",
+              "bin": "自然"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "自然",
+              "url": "assets/content/cards/nature_mutou.png"
+            },
+            {
+              "label": "建筑",
+              "url": "assets/content/cards/build_fangzi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20104-09",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "多云",
+              "url": "assets/content/cards/weather_duoyun.png",
+              "bin": "天气"
+            },
+            {
+              "label": "冬天",
+              "url": "assets/content/cards/season_dongtian.png",
+              "bin": "季节"
+            },
+            {
+              "label": "秋天",
+              "url": "assets/content/cards/season_qiutian.png",
+              "bin": "季节"
+            },
+            {
+              "label": "下雨",
+              "url": "assets/content/cards/weather_xiayu.png",
+              "bin": "天气"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "天气",
+              "url": "assets/content/cards/weather_qingtian.png"
+            },
+            {
+              "label": "季节",
+              "url": "assets/content/cards/season_chuntian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20104-10",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "超市",
+              "url": "assets/content/cards/place_chaoshi.png",
+              "bin": "场所"
+            },
+            {
+              "label": "消防员",
+              "url": "assets/content/cards/job_xiaofangyuan.png",
+              "bin": "职业"
+            },
+            {
+              "label": "医院",
+              "url": "assets/content/cards/place_yiyuan.png",
+              "bin": "场所"
+            },
+            {
+              "label": "餐厅",
+              "url": "assets/content/cards/place_canting.png",
+              "bin": "场所"
+            },
+            {
+              "label": "警察",
+              "url": "assets/content/cards/job_jingcha.png",
+              "bin": "职业"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "职业",
+              "url": "assets/content/cards/job_yisheng.png"
+            },
+            {
+              "label": "场所",
+              "url": "assets/content/cards/place_shangdian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20105",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20105-01",
+          "questionString": "这是苹果吗？",
+          "questionAudio": "assets/audio/courses/logic_abbe14a500.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "苹果",
+              "url": "assets/content/cards/fruit_pingguo.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "不是",
+              "url": "assets/content/cards/answer_no.png"
+            },
+            {
+              "label": "是的",
+              "url": "assets/content/cards/answer_yes.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20105-02",
+          "questionString": "这是猫吗？",
+          "questionAudio": "assets/audio/courses/logic_28f92128ba.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "猫",
+              "url": "assets/content/cards/animal_mao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "不是",
+              "url": "assets/content/cards/answer_no.png"
+            },
+            {
+              "label": "是的",
+              "url": "assets/content/cards/answer_yes.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20105-03",
+          "questionString": "这是汽车吗？",
+          "questionAudio": "assets/audio/courses/logic_fc6d608e89.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "汽车",
+              "url": "assets/content/cards/vehicle_qiche.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "是的",
+              "url": "assets/content/cards/answer_yes.png",
+              "isCorrect": true
+            },
+            {
+              "label": "不是",
+              "url": "assets/content/cards/answer_no.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20105-04",
+          "questionString": "这是面包吗？",
+          "questionAudio": "assets/audio/courses/logic_d684558096.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "面包",
+              "url": "assets/content/cards/food_mianbao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "不是",
+              "url": "assets/content/cards/answer_no.png"
+            },
+            {
+              "label": "是的",
+              "url": "assets/content/cards/answer_yes.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20105-05",
+          "questionString": "这是帽子吗？",
+          "questionAudio": "assets/audio/courses/logic_1d4a0a2c29.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "帽子",
+              "url": "assets/content/cards/cloth_maozi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "不是",
+              "url": "assets/content/cards/answer_no.png"
+            },
+            {
+              "label": "是的",
+              "url": "assets/content/cards/answer_yes.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20105-06",
+          "questionString": "这是铅笔吗？",
+          "questionAudio": "assets/audio/courses/logic_55537b4781.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "是的",
+              "url": "assets/content/cards/answer_yes.png"
+            },
+            {
+              "label": "不是",
+              "url": "assets/content/cards/answer_no.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20105-07",
+          "questionString": "这是牛奶吗？",
+          "questionAudio": "assets/audio/courses/logic_a1dd74be56.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "是的",
+              "url": "assets/content/cards/answer_yes.png"
+            },
+            {
+              "label": "不是",
+              "url": "assets/content/cards/answer_no.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20105-08",
+          "questionString": "这是香蕉吗？",
+          "questionAudio": "assets/audio/courses/logic_ca5c10501f.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "狗",
+              "url": "assets/content/cards/animal_gou.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "是的",
+              "url": "assets/content/cards/answer_yes.png"
+            },
+            {
+              "label": "不是",
+              "url": "assets/content/cards/answer_no.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20105-09",
+          "questionString": "这是胡萝卜吗？",
+          "questionAudio": "assets/audio/courses/logic_27da9e344d.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "树",
+              "url": "assets/content/cards/plant_shu.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "是的",
+              "url": "assets/content/cards/answer_yes.png"
+            },
+            {
+              "label": "不是",
+              "url": "assets/content/cards/answer_no.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20105-10",
+          "questionString": "这是电视吗？",
+          "questionAudio": "assets/audio/courses/logic_95b8b329e9.mp3",
+          "promptStyle": "single",
+          "promptCards": [
+            {
+              "label": "鼓",
+              "url": "assets/content/cards/instrument_gu.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "不是",
+              "url": "assets/content/cards/answer_no.png",
+              "isCorrect": true
+            },
+            {
+              "label": "是的",
+              "url": "assets/content/cards/answer_yes.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20106",
+      "rounds": [
+        {
+          "templateKey": "logicOrder",
+          "contentKey": "20106-01",
+          "questionString": "按顺序排一排",
+          "questionAudio": "assets/audio/courses/logic_4a334c8d0b.mp3",
+          "questionCards": [
+            {
+              "label": "一",
+              "url": "assets/content/cards/number_1.png"
+            },
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png"
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            }
+          ],
+          "answerType": "sequence",
+          "answerSequence": [
+            "一",
+            "二",
+            "三",
+            "四"
+          ]
+        },
+        {
+          "templateKey": "logicOrder",
+          "contentKey": "20106-02",
+          "questionString": "按顺序排一排",
+          "questionAudio": "assets/audio/courses/logic_4a334c8d0b.mp3",
+          "questionCards": [
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            },
+            {
+              "label": "二",
+              "url": "assets/content/cards/number_2.png"
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            }
+          ],
+          "answerType": "sequence",
+          "answerSequence": [
+            "二",
+            "三",
+            "四",
+            "五"
+          ]
+        },
+        {
+          "templateKey": "logicOrder",
+          "contentKey": "20106-03",
+          "questionString": "按顺序排一排",
+          "questionAudio": "assets/audio/courses/logic_4a334c8d0b.mp3",
+          "questionCards": [
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png"
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            },
+            {
+              "label": "三",
+              "url": "assets/content/cards/number_3.png"
+            }
+          ],
+          "answerType": "sequence",
+          "answerSequence": [
+            "三",
+            "四",
+            "五",
+            "六"
+          ]
+        },
+        {
+          "templateKey": "logicOrder",
+          "contentKey": "20106-04",
+          "questionString": "按顺序排一排",
+          "questionAudio": "assets/audio/courses/logic_4a334c8d0b.mp3",
+          "questionCards": [
+            {
+              "label": "七",
+              "url": "assets/content/cards/number_7.png"
+            },
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png"
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            },
+            {
+              "label": "四",
+              "url": "assets/content/cards/number_4.png"
+            }
+          ],
+          "answerType": "sequence",
+          "answerSequence": [
+            "四",
+            "五",
+            "六",
+            "七"
+          ]
+        },
+        {
+          "templateKey": "logicOrder",
+          "contentKey": "20106-05",
+          "questionString": "按顺序排一排",
+          "questionAudio": "assets/audio/courses/logic_4a334c8d0b.mp3",
+          "questionCards": [
+            {
+              "label": "八",
+              "url": "assets/content/cards/number_8.png"
+            },
+            {
+              "label": "五",
+              "url": "assets/content/cards/number_5.png"
+            },
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png"
+            },
+            {
+              "label": "七",
+              "url": "assets/content/cards/number_7.png"
+            }
+          ],
+          "answerType": "sequence",
+          "answerSequence": [
+            "五",
+            "六",
+            "七",
+            "八"
+          ]
+        },
+        {
+          "templateKey": "logicOrder",
+          "contentKey": "20106-06",
+          "questionString": "按顺序排一排",
+          "questionAudio": "assets/audio/courses/logic_4a334c8d0b.mp3",
+          "questionCards": [
+            {
+              "label": "七",
+              "url": "assets/content/cards/number_7.png"
+            },
+            {
+              "label": "八",
+              "url": "assets/content/cards/number_8.png"
+            },
+            {
+              "label": "九",
+              "url": "assets/content/cards/number_9.png"
+            },
+            {
+              "label": "六",
+              "url": "assets/content/cards/number_6.png"
+            }
+          ],
+          "answerType": "sequence",
+          "answerSequence": [
+            "六",
+            "七",
+            "八",
+            "九"
+          ]
+        },
+        {
+          "templateKey": "logicOrder",
+          "contentKey": "20106-07",
+          "questionString": "按顺序排一排",
+          "questionAudio": "assets/audio/courses/logic_4a334c8d0b.mp3",
+          "questionCards": [
+            {
+              "label": "八",
+              "url": "assets/content/cards/number_8.png"
+            },
+            {
+              "label": "十",
+              "url": "assets/content/cards/number_10.png"
+            },
+            {
+              "label": "九",
+              "url": "assets/content/cards/number_9.png"
+            },
+            {
+              "label": "七",
+              "url": "assets/content/cards/number_7.png"
+            }
+          ],
+          "answerType": "sequence",
+          "answerSequence": [
+            "七",
+            "八",
+            "九",
+            "十"
+          ]
+        },
+        {
+          "templateKey": "logicOrder",
+          "contentKey": "20106-08",
+          "questionString": "按顺序排一排",
+          "questionAudio": "assets/audio/courses/logic_4a334c8d0b.mp3",
+          "questionCards": [
+            {
+              "label": "晚上",
+              "url": "assets/content/cards/time_wanshang.png"
+            },
+            {
+              "label": "下午",
+              "url": "assets/content/cards/time_xiawu.png"
+            },
+            {
+              "label": "早上",
+              "url": "assets/content/cards/time_zaoshang.png"
+            },
+            {
+              "label": "中午",
+              "url": "assets/content/cards/time_zhongwu.png"
+            }
+          ],
+          "answerType": "sequence",
+          "answerSequence": [
+            "早上",
+            "中午",
+            "下午",
+            "晚上"
+          ]
+        },
+        {
+          "templateKey": "logicOrder",
+          "contentKey": "20106-09",
+          "questionString": "按顺序排一排",
+          "questionAudio": "assets/audio/courses/logic_4a334c8d0b.mp3",
+          "questionCards": [
+            {
+              "label": "春天",
+              "url": "assets/content/cards/season_chuntian.png"
+            },
+            {
+              "label": "秋天",
+              "url": "assets/content/cards/season_qiutian.png"
+            },
+            {
+              "label": "冬天",
+              "url": "assets/content/cards/season_dongtian.png"
+            },
+            {
+              "label": "夏天",
+              "url": "assets/content/cards/season_xiatian.png"
+            }
+          ],
+          "answerType": "sequence",
+          "answerSequence": [
+            "春天",
+            "夏天",
+            "秋天",
+            "冬天"
+          ]
+        },
+        {
+          "templateKey": "logicOrder",
+          "contentKey": "20106-10",
+          "questionString": "按顺序排一排",
+          "questionAudio": "assets/audio/courses/logic_4a334c8d0b.mp3",
+          "questionCards": [
+            {
+              "label": "今天",
+              "url": "assets/content/cards/time_jintian.png"
+            },
+            {
+              "label": "昨天",
+              "url": "assets/content/cards/time_zuotian.png"
+            },
+            {
+              "label": "明天",
+              "url": "assets/content/cards/time_mingtian.png"
+            }
+          ],
+          "answerType": "sequence",
+          "answerSequence": [
+            "昨天",
+            "今天",
+            "明天"
+          ]
+        }
+      ]
+    },
+    {
+      "courseId": "20108",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20108-01",
+          "questionString": "接下来是什么？",
+          "questionAudio": "assets/audio/courses/logic_73ccae6a87.mp3",
+          "promptStyle": "pattern",
+          "promptCards": [
+            {
+              "label": "菱形",
+              "url": "assets/content/cards/shape_lingxing.png"
+            },
+            {
+              "label": "椭圆形",
+              "url": "assets/content/cards/shape_tuoyuanxing.png"
+            },
+            {
+              "label": "菱形",
+              "url": "assets/content/cards/shape_lingxing.png"
+            },
+            {
+              "label": "椭圆形",
+              "url": "assets/content/cards/shape_tuoyuanxing.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "星形",
+              "url": "assets/content/cards/shape_xingxing.png"
+            },
+            {
+              "label": "心形",
+              "url": "assets/content/cards/shape_xinxing.png"
+            },
+            {
+              "label": "菱形",
+              "url": "assets/content/cards/shape_lingxing.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20108-02",
+          "questionString": "接下来是什么？",
+          "questionAudio": "assets/audio/courses/logic_73ccae6a87.mp3",
+          "promptStyle": "pattern",
+          "promptCards": [
+            {
+              "label": "黄色",
+              "url": "assets/content/cards/color_huangse.png"
+            },
+            {
+              "label": "黄色",
+              "url": "assets/content/cards/color_huangse.png"
+            },
+            {
+              "label": "红色",
+              "url": "assets/content/cards/color_hongse.png"
+            },
+            {
+              "label": "红色",
+              "url": "assets/content/cards/color_hongse.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "橙色",
+              "url": "assets/content/cards/color_chengse.png"
+            },
+            {
+              "label": "黄色",
+              "url": "assets/content/cards/color_huangse.png",
+              "isCorrect": true
+            },
+            {
+              "label": "白色",
+              "url": "assets/content/cards/color_baise.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20108-03",
+          "questionString": "接下来是什么？",
+          "questionAudio": "assets/audio/courses/logic_73ccae6a87.mp3",
+          "promptStyle": "pattern",
+          "promptCards": [
+            {
+              "label": "柠檬",
+              "url": "assets/content/cards/fruit_ningmeng.png"
+            },
+            {
+              "label": "西瓜",
+              "url": "assets/content/cards/fruit_xigua.png"
+            },
+            {
+              "label": "桃",
+              "url": "assets/content/cards/fruit_tao.png"
+            },
+            {
+              "label": "柠檬",
+              "url": "assets/content/cards/fruit_ningmeng.png"
+            },
+            {
+              "label": "西瓜",
+              "url": "assets/content/cards/fruit_xigua.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "葡萄",
+              "url": "assets/content/cards/fruit_putao.png"
+            },
+            {
+              "label": "桃",
+              "url": "assets/content/cards/fruit_tao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "西瓜",
+              "url": "assets/content/cards/fruit_xigua.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20108-04",
+          "questionString": "接下来是什么？",
+          "questionAudio": "assets/audio/courses/logic_73ccae6a87.mp3",
+          "promptStyle": "pattern",
+          "promptCards": [
+            {
+              "label": "猴子",
+              "url": "assets/content/cards/animal_houzi.png"
+            },
+            {
+              "label": "猪",
+              "url": "assets/content/cards/animal_zhu.png"
+            },
+            {
+              "label": "猴子",
+              "url": "assets/content/cards/animal_houzi.png"
+            },
+            {
+              "label": "猪",
+              "url": "assets/content/cards/animal_zhu.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "猴子",
+              "url": "assets/content/cards/animal_houzi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "牛",
+              "url": "assets/content/cards/animal_niu.png"
+            },
+            {
+              "label": "猪",
+              "url": "assets/content/cards/animal_zhu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20108-05",
+          "questionString": "接下来是什么？",
+          "questionAudio": "assets/audio/courses/logic_73ccae6a87.mp3",
+          "promptStyle": "pattern",
+          "promptCards": [
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png"
+            },
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png"
+            },
+            {
+              "label": "摩托车",
+              "url": "assets/content/cards/vehicle_motuoche.png"
+            },
+            {
+              "label": "摩托车",
+              "url": "assets/content/cards/vehicle_motuoche.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "汽车",
+              "url": "assets/content/cards/vehicle_qiche.png"
+            },
+            {
+              "label": "消防车",
+              "url": "assets/content/cards/vehicle_xiaofangche.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20108-06",
+          "questionString": "接下来是什么？",
+          "questionAudio": "assets/audio/courses/logic_73ccae6a87.mp3",
+          "promptStyle": "pattern",
+          "promptCards": [
+            {
+              "label": "椭圆形",
+              "url": "assets/content/cards/shape_tuoyuanxing.png"
+            },
+            {
+              "label": "长方形",
+              "url": "assets/content/cards/shape_changfangxing.png"
+            },
+            {
+              "label": "心形",
+              "url": "assets/content/cards/shape_xinxing.png"
+            },
+            {
+              "label": "椭圆形",
+              "url": "assets/content/cards/shape_tuoyuanxing.png"
+            },
+            {
+              "label": "长方形",
+              "url": "assets/content/cards/shape_changfangxing.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "椭圆形",
+              "url": "assets/content/cards/shape_tuoyuanxing.png"
+            },
+            {
+              "label": "心形",
+              "url": "assets/content/cards/shape_xinxing.png",
+              "isCorrect": true
+            },
+            {
+              "label": "菱形",
+              "url": "assets/content/cards/shape_lingxing.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20108-07",
+          "questionString": "接下来是什么？",
+          "questionAudio": "assets/audio/courses/logic_73ccae6a87.mp3",
+          "promptStyle": "pattern",
+          "promptCards": [
+            {
+              "label": "白色",
+              "url": "assets/content/cards/color_baise.png"
+            },
+            {
+              "label": "紫色",
+              "url": "assets/content/cards/color_zise.png"
+            },
+            {
+              "label": "白色",
+              "url": "assets/content/cards/color_baise.png"
+            },
+            {
+              "label": "紫色",
+              "url": "assets/content/cards/color_zise.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "绿色",
+              "url": "assets/content/cards/color_lvse.png"
+            },
+            {
+              "label": "粉色",
+              "url": "assets/content/cards/color_fense.png"
+            },
+            {
+              "label": "白色",
+              "url": "assets/content/cards/color_baise.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20108-08",
+          "questionString": "接下来是什么？",
+          "questionAudio": "assets/audio/courses/logic_73ccae6a87.mp3",
+          "promptStyle": "pattern",
+          "promptCards": [
+            {
+              "label": "西瓜",
+              "url": "assets/content/cards/fruit_xigua.png"
+            },
+            {
+              "label": "西瓜",
+              "url": "assets/content/cards/fruit_xigua.png"
+            },
+            {
+              "label": "草莓",
+              "url": "assets/content/cards/fruit_caomei.png"
+            },
+            {
+              "label": "草莓",
+              "url": "assets/content/cards/fruit_caomei.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "苹果",
+              "url": "assets/content/cards/fruit_pingguo.png"
+            },
+            {
+              "label": "葡萄",
+              "url": "assets/content/cards/fruit_putao.png"
+            },
+            {
+              "label": "西瓜",
+              "url": "assets/content/cards/fruit_xigua.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20108-09",
+          "questionString": "接下来是什么？",
+          "questionAudio": "assets/audio/courses/logic_73ccae6a87.mp3",
+          "promptStyle": "pattern",
+          "promptCards": [
+            {
+              "label": "牛",
+              "url": "assets/content/cards/animal_niu.png"
+            },
+            {
+              "label": "狗",
+              "url": "assets/content/cards/animal_gou.png"
+            },
+            {
+              "label": "熊猫",
+              "url": "assets/content/cards/animal_xiongmao.png"
+            },
+            {
+              "label": "牛",
+              "url": "assets/content/cards/animal_niu.png"
+            },
+            {
+              "label": "狗",
+              "url": "assets/content/cards/animal_gou.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "熊猫",
+              "url": "assets/content/cards/animal_xiongmao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "大象",
+              "url": "assets/content/cards/animal_daxiang.png"
+            },
+            {
+              "label": "狗",
+              "url": "assets/content/cards/animal_gou.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20108-10",
+          "questionString": "接下来是什么？",
+          "questionAudio": "assets/audio/courses/logic_73ccae6a87.mp3",
+          "promptStyle": "pattern",
+          "promptCards": [
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/vehicle_zixingche.png"
+            },
+            {
+              "label": "摩托车",
+              "url": "assets/content/cards/vehicle_motuoche.png"
+            },
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/vehicle_zixingche.png"
+            },
+            {
+              "label": "摩托车",
+              "url": "assets/content/cards/vehicle_motuoche.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "火车",
+              "url": "assets/content/cards/vehicle_huoche.png"
+            },
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/vehicle_zixingche.png",
+              "isCorrect": true
+            },
+            {
+              "label": "摩托车",
+              "url": "assets/content/cards/vehicle_motuoche.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20116",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20116-01",
+          "questionString": "哪一个不一样？",
+          "questionAudio": "assets/audio/courses/logic_282c9c7822.mp3",
+          "questionCards": [
+            {
+              "label": "大象",
+              "url": "assets/content/cards/animal_daxiang.png",
+              "isCorrect": true
+            },
+            {
+              "label": "红色",
+              "url": "assets/content/cards/color_hongse.png"
+            },
+            {
+              "label": "红色",
+              "url": "assets/content/cards/color_hongse.png"
+            },
+            {
+              "label": "红色",
+              "url": "assets/content/cards/color_hongse.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20116-02",
+          "questionString": "哪一个不一样？",
+          "questionAudio": "assets/audio/courses/logic_282c9c7822.mp3",
+          "questionCards": [
+            {
+              "label": "桃",
+              "url": "assets/content/cards/fruit_tao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "狗",
+              "url": "assets/content/cards/animal_gou.png"
+            },
+            {
+              "label": "狗",
+              "url": "assets/content/cards/animal_gou.png"
+            },
+            {
+              "label": "狗",
+              "url": "assets/content/cards/animal_gou.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20116-03",
+          "questionString": "哪一个不一样？",
+          "questionAudio": "assets/audio/courses/logic_282c9c7822.mp3",
+          "questionCards": [
+            {
+              "label": "桃",
+              "url": "assets/content/cards/fruit_tao.png"
+            },
+            {
+              "label": "汽车",
+              "url": "assets/content/cards/vehicle_qiche.png",
+              "isCorrect": true
+            },
+            {
+              "label": "桃",
+              "url": "assets/content/cards/fruit_tao.png"
+            },
+            {
+              "label": "桃",
+              "url": "assets/content/cards/fruit_tao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20116-04",
+          "questionString": "哪一个不一样？",
+          "questionAudio": "assets/audio/courses/logic_282c9c7822.mp3",
+          "questionCards": [
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png"
+            },
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png"
+            },
+            {
+              "label": "风筝",
+              "url": "assets/content/cards/toy_fengzheng.png",
+              "isCorrect": true
+            },
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20116-05",
+          "questionString": "哪一个不一样？",
+          "questionAudio": "assets/audio/courses/logic_282c9c7822.mp3",
+          "questionCards": [
+            {
+              "label": "围巾",
+              "url": "assets/content/cards/cloth_weijin.png",
+              "isCorrect": true
+            },
+            {
+              "label": "拼图",
+              "url": "assets/content/cards/toy_pintu.png"
+            },
+            {
+              "label": "拼图",
+              "url": "assets/content/cards/toy_pintu.png"
+            },
+            {
+              "label": "拼图",
+              "url": "assets/content/cards/toy_pintu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20116-06",
+          "questionString": "哪一个不一样？",
+          "questionAudio": "assets/audio/courses/logic_282c9c7822.mp3",
+          "questionCards": [
+            {
+              "label": "酸奶",
+              "url": "assets/content/cards/food_suannai.png",
+              "isCorrect": true
+            },
+            {
+              "label": "手套",
+              "url": "assets/content/cards/cloth_shoutao.png"
+            },
+            {
+              "label": "手套",
+              "url": "assets/content/cards/cloth_shoutao.png"
+            },
+            {
+              "label": "手套",
+              "url": "assets/content/cards/cloth_shoutao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20116-07",
+          "questionString": "哪一个不一样？",
+          "questionAudio": "assets/audio/courses/logic_282c9c7822.mp3",
+          "questionCards": [
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "酸奶",
+              "url": "assets/content/cards/food_suannai.png"
+            },
+            {
+              "label": "酸奶",
+              "url": "assets/content/cards/food_suannai.png"
+            },
+            {
+              "label": "酸奶",
+              "url": "assets/content/cards/food_suannai.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20116-08",
+          "questionString": "哪一个不一样？",
+          "questionAudio": "assets/audio/courses/logic_282c9c7822.mp3",
+          "questionCards": [
+            {
+              "label": "球",
+              "url": "assets/content/cards/daily_qiu.png"
+            },
+            {
+              "label": "球",
+              "url": "assets/content/cards/daily_qiu.png"
+            },
+            {
+              "label": "球",
+              "url": "assets/content/cards/daily_qiu.png"
+            },
+            {
+              "label": "电视",
+              "url": "assets/content/cards/appliance_dianshi.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20116-09",
+          "questionString": "哪一个不一样？",
+          "questionAudio": "assets/audio/courses/logic_282c9c7822.mp3",
+          "questionCards": [
+            {
+              "label": "冰箱",
+              "url": "assets/content/cards/appliance_bingxiang.png"
+            },
+            {
+              "label": "冰箱",
+              "url": "assets/content/cards/appliance_bingxiang.png"
+            },
+            {
+              "label": "铅笔",
+              "url": "assets/content/cards/stationery_qianbi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "冰箱",
+              "url": "assets/content/cards/appliance_bingxiang.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20116-10",
+          "questionString": "哪一个不一样？",
+          "questionAudio": "assets/audio/courses/logic_282c9c7822.mp3",
+          "questionCards": [
+            {
+              "label": "剪刀",
+              "url": "assets/content/cards/stationery_jiandao.png"
+            },
+            {
+              "label": "剪刀",
+              "url": "assets/content/cards/stationery_jiandao.png"
+            },
+            {
+              "label": "粉色",
+              "url": "assets/content/cards/color_fense.png",
+              "isCorrect": true
+            },
+            {
+              "label": "剪刀",
+              "url": "assets/content/cards/stationery_jiandao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20117",
+      "rounds": [
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20117-01",
+          "questionString": "哪个不是水果？",
+          "questionAudio": "assets/audio/courses/logic_baa551df46.mp3",
+          "questionCards": [
+            {
+              "label": "兔子",
+              "url": "assets/content/cards/animal_tuzi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "香蕉",
+              "url": "assets/content/cards/fruit_xiangjiao.png"
+            },
+            {
+              "label": "橘子",
+              "url": "assets/content/cards/fruit_juzi.png"
+            },
+            {
+              "label": "梨",
+              "url": "assets/content/cards/fruit_li.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20117-02",
+          "questionString": "哪个不是动物？",
+          "questionAudio": "assets/audio/courses/logic_a92abfa931.mp3",
+          "questionCards": [
+            {
+              "label": "长颈鹿",
+              "url": "assets/content/cards/animal_changjinglu.png"
+            },
+            {
+              "label": "牛",
+              "url": "assets/content/cards/animal_niu.png"
+            },
+            {
+              "label": "飞机",
+              "url": "assets/content/cards/vehicle_feiji.png",
+              "isCorrect": true
+            },
+            {
+              "label": "猫",
+              "url": "assets/content/cards/animal_mao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20117-03",
+          "questionString": "哪个不是交通工具？",
+          "questionAudio": "assets/audio/courses/logic_bfdbcdfb13.mp3",
+          "questionCards": [
+            {
+              "label": "飞机",
+              "url": "assets/content/cards/vehicle_feiji.png"
+            },
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/vehicle_zixingche.png"
+            },
+            {
+              "label": "陀螺",
+              "url": "assets/content/cards/toy_tuoluo.png",
+              "isCorrect": true
+            },
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20117-04",
+          "questionString": "哪个不是玩具？",
+          "questionAudio": "assets/audio/courses/logic_a64699adec.mp3",
+          "questionCards": [
+            {
+              "label": "陀螺",
+              "url": "assets/content/cards/toy_tuoluo.png"
+            },
+            {
+              "label": "机器人",
+              "url": "assets/content/cards/toy_jiqiren.png"
+            },
+            {
+              "label": "菠菜",
+              "url": "assets/content/cards/veg_bocai.png",
+              "isCorrect": true
+            },
+            {
+              "label": "拼图",
+              "url": "assets/content/cards/toy_pintu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20117-05",
+          "questionString": "哪个不是蔬菜？",
+          "questionAudio": "assets/audio/courses/logic_cc25e8b85e.mp3",
+          "questionCards": [
+            {
+              "label": "苦瓜",
+              "url": "assets/content/cards/veg_kugua.png"
+            },
+            {
+              "label": "菠菜",
+              "url": "assets/content/cards/veg_bocai.png"
+            },
+            {
+              "label": "长豆角",
+              "url": "assets/content/cards/veg_changdoujiao.png"
+            },
+            {
+              "label": "裤子",
+              "url": "assets/content/cards/cloth_kuzi.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20117-06",
+          "questionString": "哪个不是衣物？",
+          "questionAudio": "assets/audio/courses/logic_4b7868fee1.mp3",
+          "questionCards": [
+            {
+              "label": "手套",
+              "url": "assets/content/cards/cloth_shoutao.png"
+            },
+            {
+              "label": "鞋",
+              "url": "assets/content/cards/cloth_xie.png"
+            },
+            {
+              "label": "汤",
+              "url": "assets/content/cards/food_tang.png",
+              "isCorrect": true
+            },
+            {
+              "label": "帽子",
+              "url": "assets/content/cards/cloth_maozi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20117-07",
+          "questionString": "哪个不是食物？",
+          "questionAudio": "assets/audio/courses/logic_d5dc4d1953.mp3",
+          "questionCards": [
+            {
+              "label": "小提琴",
+              "url": "assets/content/cards/instrument_xiaotiqin.png",
+              "isCorrect": true
+            },
+            {
+              "label": "饼干",
+              "url": "assets/content/cards/food_binggan.png"
+            },
+            {
+              "label": "汤",
+              "url": "assets/content/cards/food_tang.png"
+            },
+            {
+              "label": "酸奶",
+              "url": "assets/content/cards/food_suannai.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20117-08",
+          "questionString": "哪个不是乐器？",
+          "questionAudio": "assets/audio/courses/logic_7137a0bb3f.mp3",
+          "questionCards": [
+            {
+              "label": "喇叭",
+              "url": "assets/content/cards/instrument_laba.png"
+            },
+            {
+              "label": "尺子",
+              "url": "assets/content/cards/stationery_chizi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "鼓",
+              "url": "assets/content/cards/instrument_gu.png"
+            },
+            {
+              "label": "笛子",
+              "url": "assets/content/cards/instrument_dizi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20117-09",
+          "questionString": "哪个不是文具？",
+          "questionAudio": "assets/audio/courses/logic_7cc1a14a08.mp3",
+          "questionCards": [
+            {
+              "label": "书包",
+              "url": "assets/content/cards/stationery_shubao.png"
+            },
+            {
+              "label": "本子",
+              "url": "assets/content/cards/stationery_benzi.png"
+            },
+            {
+              "label": "铅笔",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            },
+            {
+              "label": "冰箱",
+              "url": "assets/content/cards/appliance_bingxiang.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicChoice",
+          "contentKey": "20117-10",
+          "questionString": "哪个不是家用电器？",
+          "questionAudio": "assets/audio/courses/logic_ff9950a2c1.mp3",
+          "questionCards": [
+            {
+              "label": "电风扇",
+              "url": "assets/content/cards/appliance_dianfengshan.png"
+            },
+            {
+              "label": "梨",
+              "url": "assets/content/cards/fruit_li.png",
+              "isCorrect": true
+            },
+            {
+              "label": "微波炉",
+              "url": "assets/content/cards/appliance_weibolu.png"
+            },
+            {
+              "label": "空调",
+              "url": "assets/content/cards/appliance_kongtiao.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20118",
+      "rounds": [
+        {
+          "templateKey": "logicMemory",
+          "contentKey": "20118-01",
+          "questionString": "什么不见了？",
+          "questionAudio": "assets/audio/courses/logic_a340a5dc5d.mp3",
+          "promptCards": [
+            {
+              "label": "苹果",
+              "url": "assets/content/cards/fruit_pingguo.png"
+            },
+            {
+              "label": "柠檬",
+              "url": "assets/content/cards/fruit_ningmeng.png"
+            },
+            {
+              "label": "梨",
+              "url": "assets/content/cards/fruit_li.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "苹果",
+              "url": "assets/content/cards/fruit_pingguo.png"
+            },
+            {
+              "label": "梨",
+              "url": "assets/content/cards/fruit_li.png",
+              "isCorrect": true
+            },
+            {
+              "label": "柠檬",
+              "url": "assets/content/cards/fruit_ningmeng.png"
+            }
+          ],
+          "answerType": "stringEqual",
+          "showMs": 2000
+        },
+        {
+          "templateKey": "logicMemory",
+          "contentKey": "20118-02",
+          "questionString": "什么不见了？",
+          "questionAudio": "assets/audio/courses/logic_a340a5dc5d.mp3",
+          "promptCards": [
+            {
+              "label": "兔子",
+              "url": "assets/content/cards/animal_tuzi.png"
+            },
+            {
+              "label": "猴子",
+              "url": "assets/content/cards/animal_houzi.png"
+            },
+            {
+              "label": "牛",
+              "url": "assets/content/cards/animal_niu.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "牛",
+              "url": "assets/content/cards/animal_niu.png"
+            },
+            {
+              "label": "猴子",
+              "url": "assets/content/cards/animal_houzi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "兔子",
+              "url": "assets/content/cards/animal_tuzi.png"
+            }
+          ],
+          "answerType": "stringEqual",
+          "showMs": 2000
+        },
+        {
+          "templateKey": "logicMemory",
+          "contentKey": "20118-03",
+          "questionString": "什么不见了？",
+          "questionAudio": "assets/audio/courses/logic_a340a5dc5d.mp3",
+          "promptCards": [
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png"
+            },
+            {
+              "label": "小熊",
+              "url": "assets/content/cards/toy_xiaoxiong.png"
+            },
+            {
+              "label": "机器人",
+              "url": "assets/content/cards/toy_jiqiren.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "机器人",
+              "url": "assets/content/cards/toy_jiqiren.png",
+              "isCorrect": true
+            },
+            {
+              "label": "小熊",
+              "url": "assets/content/cards/toy_xiaoxiong.png"
+            },
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png"
+            }
+          ],
+          "answerType": "stringEqual",
+          "showMs": 2000
+        },
+        {
+          "templateKey": "logicMemory",
+          "contentKey": "20118-04",
+          "questionString": "什么不见了？",
+          "questionAudio": "assets/audio/courses/logic_a340a5dc5d.mp3",
+          "promptCards": [
+            {
+              "label": "彩笔",
+              "url": "assets/content/cards/stationery_caibi.png"
+            },
+            {
+              "label": "铅笔",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            },
+            {
+              "label": "剪刀",
+              "url": "assets/content/cards/stationery_jiandao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "剪刀",
+              "url": "assets/content/cards/stationery_jiandao.png"
+            },
+            {
+              "label": "铅笔",
+              "url": "assets/content/cards/stationery_qianbi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "彩笔",
+              "url": "assets/content/cards/stationery_caibi.png"
+            }
+          ],
+          "answerType": "stringEqual",
+          "showMs": 2000
+        },
+        {
+          "templateKey": "logicMemory",
+          "contentKey": "20118-05",
+          "questionString": "什么不见了？",
+          "questionAudio": "assets/audio/courses/logic_a340a5dc5d.mp3",
+          "promptCards": [
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/vehicle_zixingche.png"
+            },
+            {
+              "label": "汽车",
+              "url": "assets/content/cards/vehicle_qiche.png"
+            },
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/vehicle_zixingche.png"
+            },
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png"
+            },
+            {
+              "label": "汽车",
+              "url": "assets/content/cards/vehicle_qiche.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual",
+          "showMs": 2000
+        },
+        {
+          "templateKey": "logicMemory",
+          "contentKey": "20118-06",
+          "questionString": "什么不见了？",
+          "questionAudio": "assets/audio/courses/logic_a340a5dc5d.mp3",
+          "promptCards": [
+            {
+              "label": "围巾",
+              "url": "assets/content/cards/cloth_weijin.png"
+            },
+            {
+              "label": "手套",
+              "url": "assets/content/cards/cloth_shoutao.png"
+            },
+            {
+              "label": "衣服",
+              "url": "assets/content/cards/cloth_yifu.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "围巾",
+              "url": "assets/content/cards/cloth_weijin.png"
+            },
+            {
+              "label": "手套",
+              "url": "assets/content/cards/cloth_shoutao.png",
+              "isCorrect": true
+            },
+            {
+              "label": "衣服",
+              "url": "assets/content/cards/cloth_yifu.png"
+            }
+          ],
+          "answerType": "stringEqual",
+          "showMs": 2000
+        },
+        {
+          "templateKey": "logicMemory",
+          "contentKey": "20118-07",
+          "questionString": "什么不见了？",
+          "questionAudio": "assets/audio/courses/logic_a340a5dc5d.mp3",
+          "promptCards": [
+            {
+              "label": "面条",
+              "url": "assets/content/cards/food_miantiao.png"
+            },
+            {
+              "label": "香肠",
+              "url": "assets/content/cards/food_xiangchang.png"
+            },
+            {
+              "label": "包子",
+              "url": "assets/content/cards/food_baozi.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "香肠",
+              "url": "assets/content/cards/food_xiangchang.png",
+              "isCorrect": true
+            },
+            {
+              "label": "包子",
+              "url": "assets/content/cards/food_baozi.png"
+            },
+            {
+              "label": "面条",
+              "url": "assets/content/cards/food_miantiao.png"
+            }
+          ],
+          "answerType": "stringEqual",
+          "showMs": 2000
+        },
+        {
+          "templateKey": "logicMemory",
+          "contentKey": "20118-08",
+          "questionString": "什么不见了？",
+          "questionAudio": "assets/audio/courses/logic_a340a5dc5d.mp3",
+          "promptCards": [
+            {
+              "label": "球",
+              "url": "assets/content/cards/daily_qiu.png"
+            },
+            {
+              "label": "香皂",
+              "url": "assets/content/cards/daily_xiangzao.png"
+            },
+            {
+              "label": "毛巾",
+              "url": "assets/content/cards/daily_maojin.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "毛巾",
+              "url": "assets/content/cards/daily_maojin.png"
+            },
+            {
+              "label": "球",
+              "url": "assets/content/cards/daily_qiu.png"
+            },
+            {
+              "label": "香皂",
+              "url": "assets/content/cards/daily_xiangzao.png",
+              "isCorrect": true
+            }
+          ],
+          "answerType": "stringEqual",
+          "showMs": 2000
+        },
+        {
+          "templateKey": "logicMemory",
+          "contentKey": "20118-09",
+          "questionString": "什么不见了？",
+          "questionAudio": "assets/audio/courses/logic_a340a5dc5d.mp3",
+          "promptCards": [
+            {
+              "label": "花",
+              "url": "assets/content/cards/plant_hua.png"
+            },
+            {
+              "label": "竹子",
+              "url": "assets/content/cards/plant_zhuzi.png"
+            },
+            {
+              "label": "草",
+              "url": "assets/content/cards/plant_cao.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "花",
+              "url": "assets/content/cards/plant_hua.png",
+              "isCorrect": true
+            },
+            {
+              "label": "草",
+              "url": "assets/content/cards/plant_cao.png"
+            },
+            {
+              "label": "竹子",
+              "url": "assets/content/cards/plant_zhuzi.png"
+            }
+          ],
+          "answerType": "stringEqual",
+          "showMs": 2000
+        },
+        {
+          "templateKey": "logicMemory",
+          "contentKey": "20118-10",
+          "questionString": "什么不见了？",
+          "questionAudio": "assets/audio/courses/logic_a340a5dc5d.mp3",
+          "promptCards": [
+            {
+              "label": "笛子",
+              "url": "assets/content/cards/instrument_dizi.png"
+            },
+            {
+              "label": "鼓",
+              "url": "assets/content/cards/instrument_gu.png"
+            },
+            {
+              "label": "钢琴",
+              "url": "assets/content/cards/instrument_gangqin.png"
+            }
+          ],
+          "questionCards": [
+            {
+              "label": "钢琴",
+              "url": "assets/content/cards/instrument_gangqin.png"
+            },
+            {
+              "label": "笛子",
+              "url": "assets/content/cards/instrument_dizi.png",
+              "isCorrect": true
+            },
+            {
+              "label": "鼓",
+              "url": "assets/content/cards/instrument_gu.png"
+            }
+          ],
+          "answerType": "stringEqual",
+          "showMs": 2000
+        }
+      ]
+    },
+    {
+      "courseId": "20121",
+      "rounds": [
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20121-01",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "草莓",
+              "url": "assets/content/cards/fruit_caomei.png",
+              "bin": "水果"
+            },
+            {
+              "label": "长颈鹿",
+              "url": "assets/content/cards/animal_changjinglu.png",
+              "bin": "动物"
+            },
+            {
+              "label": "冬瓜",
+              "url": "assets/content/cards/veg_donggua.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "猪",
+              "url": "assets/content/cards/animal_zhu.png",
+              "bin": "动物"
+            },
+            {
+              "label": "橘子",
+              "url": "assets/content/cards/fruit_juzi.png",
+              "bin": "水果"
+            },
+            {
+              "label": "白菜",
+              "url": "assets/content/cards/veg_baicai.png",
+              "bin": "蔬菜"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "水果",
+              "url": "assets/content/cards/fruit_caomei.png"
+            },
+            {
+              "label": "蔬菜",
+              "url": "assets/content/cards/veg_baicai.png"
+            },
+            {
+              "label": "动物",
+              "url": "assets/content/cards/animal_gou.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20121-02",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "糖果",
+              "url": "assets/content/cards/food_tangguo.png",
+              "bin": "食物"
+            },
+            {
+              "label": "风筝",
+              "url": "assets/content/cards/toy_fengzheng.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "鞋",
+              "url": "assets/content/cards/cloth_xie.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "机器人",
+              "url": "assets/content/cards/toy_jiqiren.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "手套",
+              "url": "assets/content/cards/cloth_shoutao.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "香肠",
+              "url": "assets/content/cards/food_xiangchang.png",
+              "bin": "食物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "食物",
+              "url": "assets/content/cards/food_binggan.png"
+            },
+            {
+              "label": "玩具",
+              "url": "assets/content/cards/toy_jimu.png"
+            },
+            {
+              "label": "衣物",
+              "url": "assets/content/cards/cloth_kuzi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20121-03",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "本子",
+              "url": "assets/content/cards/stationery_benzi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "电视",
+              "url": "assets/content/cards/appliance_dianshi.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "空调",
+              "url": "assets/content/cards/appliance_kongtiao.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "床",
+              "url": "assets/content/cards/furniture_chuang.png",
+              "bin": "家具"
+            },
+            {
+              "label": "椅子",
+              "url": "assets/content/cards/furniture_yizi.png",
+              "bin": "家具"
+            },
+            {
+              "label": "微波炉",
+              "url": "assets/content/cards/appliance_weibolu.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "铅笔",
+              "url": "assets/content/cards/stationery_qianbi.png",
+              "bin": "文具"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "家用电器",
+              "url": "assets/content/cards/appliance_dianshi.png"
+            },
+            {
+              "label": "家具",
+              "url": "assets/content/cards/furniture_shafa.png"
+            },
+            {
+              "label": "文具",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20121-04",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "汽车",
+              "url": "assets/content/cards/vehicle_qiche.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "树",
+              "url": "assets/content/cards/plant_shu.png",
+              "bin": "植物"
+            },
+            {
+              "label": "飞机",
+              "url": "assets/content/cards/vehicle_feiji.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "木琴",
+              "url": "assets/content/cards/instrument_muqin.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "花",
+              "url": "assets/content/cards/plant_hua.png",
+              "bin": "植物"
+            },
+            {
+              "label": "鼓",
+              "url": "assets/content/cards/instrument_gu.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "小提琴",
+              "url": "assets/content/cards/instrument_xiaotiqin.png",
+              "bin": "乐器"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "交通工具",
+              "url": "assets/content/cards/vehicle_chuan.png"
+            },
+            {
+              "label": "乐器",
+              "url": "assets/content/cards/instrument_gu.png"
+            },
+            {
+              "label": "植物",
+              "url": "assets/content/cards/plant_shu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20121-05",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "咖啡",
+              "url": "assets/content/cards/drink_kafei.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "四季豆",
+              "url": "assets/content/cards/veg_sijidou.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "草莓",
+              "url": "assets/content/cards/fruit_caomei.png",
+              "bin": "水果"
+            },
+            {
+              "label": "桃",
+              "url": "assets/content/cards/fruit_tao.png",
+              "bin": "水果"
+            },
+            {
+              "label": "牛奶",
+              "url": "assets/content/cards/drink_niunai.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "冬瓜",
+              "url": "assets/content/cards/veg_donggua.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "柠檬",
+              "url": "assets/content/cards/fruit_ningmeng.png",
+              "bin": "水果"
+            },
+            {
+              "label": "大蒜",
+              "url": "assets/content/cards/veg_dasuan.png",
+              "bin": "蔬菜"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "水果",
+              "url": "assets/content/cards/fruit_caomei.png"
+            },
+            {
+              "label": "蔬菜",
+              "url": "assets/content/cards/veg_baicai.png"
+            },
+            {
+              "label": "饮料",
+              "url": "assets/content/cards/drink_niunai.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20121-06",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "飞机",
+              "url": "assets/content/cards/vehicle_feiji.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "兔子",
+              "url": "assets/content/cards/animal_tuzi.png",
+              "bin": "动物"
+            },
+            {
+              "label": "鸭子",
+              "url": "assets/content/cards/animal_yazi.png",
+              "bin": "动物"
+            },
+            {
+              "label": "娃娃",
+              "url": "assets/content/cards/toy_wawa.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "风筝",
+              "url": "assets/content/cards/toy_fengzheng.png",
+              "bin": "玩具"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "动物",
+              "url": "assets/content/cards/animal_gou.png"
+            },
+            {
+              "label": "交通工具",
+              "url": "assets/content/cards/vehicle_chuan.png"
+            },
+            {
+              "label": "玩具",
+              "url": "assets/content/cards/toy_jimu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20121-07",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "镜子",
+              "url": "assets/content/cards/furniture_jingzi.png",
+              "bin": "家具"
+            },
+            {
+              "label": "面包",
+              "url": "assets/content/cards/food_mianbao.png",
+              "bin": "食物"
+            },
+            {
+              "label": "米饭",
+              "url": "assets/content/cards/food_mifan.png",
+              "bin": "食物"
+            },
+            {
+              "label": "衣服",
+              "url": "assets/content/cards/cloth_yifu.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "鞋",
+              "url": "assets/content/cards/cloth_xie.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "外套",
+              "url": "assets/content/cards/cloth_waitao.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "床",
+              "url": "assets/content/cards/furniture_chuang.png",
+              "bin": "家具"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "衣物",
+              "url": "assets/content/cards/cloth_kuzi.png"
+            },
+            {
+              "label": "食物",
+              "url": "assets/content/cards/food_binggan.png"
+            },
+            {
+              "label": "家具",
+              "url": "assets/content/cards/furniture_shafa.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20121-08",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "冰箱",
+              "url": "assets/content/cards/appliance_bingxiang.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "笛子",
+              "url": "assets/content/cards/instrument_dizi.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "吉他",
+              "url": "assets/content/cards/instrument_jita.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "橡皮",
+              "url": "assets/content/cards/stationery_xiangpi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "微波炉",
+              "url": "assets/content/cards/appliance_weibolu.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "剪刀",
+              "url": "assets/content/cards/stationery_jiandao.png",
+              "bin": "文具"
+            },
+            {
+              "label": "电风扇",
+              "url": "assets/content/cards/appliance_dianfengshan.png",
+              "bin": "家用电器"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "文具",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            },
+            {
+              "label": "乐器",
+              "url": "assets/content/cards/instrument_gu.png"
+            },
+            {
+              "label": "家用电器",
+              "url": "assets/content/cards/appliance_dianshi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20121-09",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png",
+              "bin": "生活用品"
+            },
+            {
+              "label": "树",
+              "url": "assets/content/cards/plant_shu.png",
+              "bin": "植物"
+            },
+            {
+              "label": "牙刷",
+              "url": "assets/content/cards/daily_yashua.png",
+              "bin": "生活用品"
+            },
+            {
+              "label": "玫瑰",
+              "url": "assets/content/cards/plant_meigui.png",
+              "bin": "植物"
+            },
+            {
+              "label": "酸奶",
+              "url": "assets/content/cards/food_suannai.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "毛巾",
+              "url": "assets/content/cards/daily_maojin.png",
+              "bin": "生活用品"
+            },
+            {
+              "label": "可乐",
+              "url": "assets/content/cards/drink_kele.png",
+              "bin": "饮料"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "饮料",
+              "url": "assets/content/cards/drink_niunai.png"
+            },
+            {
+              "label": "生活用品",
+              "url": "assets/content/cards/daily_beizi.png"
+            },
+            {
+              "label": "植物",
+              "url": "assets/content/cards/plant_shu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20121-10",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "春天",
+              "url": "assets/content/cards/season_chuntian.png",
+              "bin": "季节"
+            },
+            {
+              "label": "石头",
+              "url": "assets/content/cards/nature_shitou.png",
+              "bin": "自然"
+            },
+            {
+              "label": "沙子",
+              "url": "assets/content/cards/nature_shazi.png",
+              "bin": "自然"
+            },
+            {
+              "label": "贝壳",
+              "url": "assets/content/cards/nature_beike.png",
+              "bin": "自然"
+            },
+            {
+              "label": "秋天",
+              "url": "assets/content/cards/season_qiutian.png",
+              "bin": "季节"
+            },
+            {
+              "label": "塔",
+              "url": "assets/content/cards/build_ta.png",
+              "bin": "建筑"
+            },
+            {
+              "label": "城堡",
+              "url": "assets/content/cards/build_chengbao.png",
+              "bin": "建筑"
+            },
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png",
+              "bin": "建筑"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "自然",
+              "url": "assets/content/cards/nature_mutou.png"
+            },
+            {
+              "label": "建筑",
+              "url": "assets/content/cards/build_fangzi.png"
+            },
+            {
+              "label": "季节",
+              "url": "assets/content/cards/season_chuntian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20122",
+      "rounds": [
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20122-01",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "酸奶",
+              "url": "assets/content/cards/food_suannai.png",
+              "bin": "食物"
+            },
+            {
+              "label": "米饭",
+              "url": "assets/content/cards/food_mifan.png",
+              "bin": "食物"
+            },
+            {
+              "label": "鱼",
+              "url": "assets/content/cards/animal_yu.png",
+              "bin": "动物"
+            },
+            {
+              "label": "长颈鹿",
+              "url": "assets/content/cards/animal_changjinglu.png",
+              "bin": "动物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "动物",
+              "url": "assets/content/cards/animal_gou.png"
+            },
+            {
+              "label": "食物",
+              "url": "assets/content/cards/food_binggan.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20122-02",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "草莓",
+              "url": "assets/content/cards/fruit_caomei.png",
+              "bin": "水果"
+            },
+            {
+              "label": "陀螺",
+              "url": "assets/content/cards/toy_tuoluo.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "机器人",
+              "url": "assets/content/cards/toy_jiqiren.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "梨",
+              "url": "assets/content/cards/fruit_li.png",
+              "bin": "水果"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "水果",
+              "url": "assets/content/cards/fruit_caomei.png"
+            },
+            {
+              "label": "玩具",
+              "url": "assets/content/cards/toy_jimu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20122-03",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "帽子",
+              "url": "assets/content/cards/cloth_maozi.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "船",
+              "url": "assets/content/cards/vehicle_chuan.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/vehicle_zixingche.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "手套",
+              "url": "assets/content/cards/cloth_shoutao.png",
+              "bin": "衣物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "交通工具",
+              "url": "assets/content/cards/vehicle_chuan.png"
+            },
+            {
+              "label": "衣物",
+              "url": "assets/content/cards/cloth_kuzi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20122-04",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "尺子",
+              "url": "assets/content/cards/stationery_chizi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "铅笔",
+              "url": "assets/content/cards/stationery_qianbi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "花",
+              "url": "assets/content/cards/plant_hua.png",
+              "bin": "植物"
+            },
+            {
+              "label": "叶子",
+              "url": "assets/content/cards/plant_yezi.png",
+              "bin": "植物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "植物",
+              "url": "assets/content/cards/plant_shu.png"
+            },
+            {
+              "label": "文具",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20122-05",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "相机",
+              "url": "assets/content/cards/appliance_xiangji.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "彩虹",
+              "url": "assets/content/cards/weather_caihong.png",
+              "bin": "天气"
+            },
+            {
+              "label": "微波炉",
+              "url": "assets/content/cards/appliance_weibolu.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "多云",
+              "url": "assets/content/cards/weather_duoyun.png",
+              "bin": "天气"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "家用电器",
+              "url": "assets/content/cards/appliance_dianshi.png"
+            },
+            {
+              "label": "天气",
+              "url": "assets/content/cards/weather_qingtian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20122-06",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "鼓",
+              "url": "assets/content/cards/instrument_gu.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "毛巾",
+              "url": "assets/content/cards/daily_maojin.png",
+              "bin": "生活用品"
+            },
+            {
+              "label": "梳子",
+              "url": "assets/content/cards/daily_shuzi.png",
+              "bin": "生活用品"
+            },
+            {
+              "label": "吉他",
+              "url": "assets/content/cards/instrument_jita.png",
+              "bin": "乐器"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "生活用品",
+              "url": "assets/content/cards/daily_beizi.png"
+            },
+            {
+              "label": "乐器",
+              "url": "assets/content/cards/instrument_gu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20122-07",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "银行",
+              "url": "assets/content/cards/place_yinhang.png",
+              "bin": "场所"
+            },
+            {
+              "label": "农民",
+              "url": "assets/content/cards/job_nongmin.png",
+              "bin": "职业"
+            },
+            {
+              "label": "老师",
+              "url": "assets/content/cards/job_laoshi.png",
+              "bin": "职业"
+            },
+            {
+              "label": "餐厅",
+              "url": "assets/content/cards/place_canting.png",
+              "bin": "场所"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "场所",
+              "url": "assets/content/cards/place_shangdian.png"
+            },
+            {
+              "label": "职业",
+              "url": "assets/content/cards/job_yisheng.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20122-08",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "沙子",
+              "url": "assets/content/cards/nature_shazi.png",
+              "bin": "自然"
+            },
+            {
+              "label": "墙",
+              "url": "assets/content/cards/build_qiang.png",
+              "bin": "建筑"
+            },
+            {
+              "label": "泥土",
+              "url": "assets/content/cards/nature_nitu.png",
+              "bin": "自然"
+            },
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png",
+              "bin": "建筑"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "建筑",
+              "url": "assets/content/cards/build_fangzi.png"
+            },
+            {
+              "label": "自然",
+              "url": "assets/content/cards/nature_mutou.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20122-09",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "辣椒",
+              "url": "assets/content/cards/veg_lajiao.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "桃",
+              "url": "assets/content/cards/fruit_tao.png",
+              "bin": "水果"
+            },
+            {
+              "label": "卷心菜",
+              "url": "assets/content/cards/veg_juancai.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "草莓",
+              "url": "assets/content/cards/fruit_caomei.png",
+              "bin": "水果"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "水果",
+              "url": "assets/content/cards/fruit_caomei.png"
+            },
+            {
+              "label": "蔬菜",
+              "url": "assets/content/cards/veg_baicai.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20122-10",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "鸭子",
+              "url": "assets/content/cards/animal_yazi.png",
+              "bin": "动物"
+            },
+            {
+              "label": "摩托车",
+              "url": "assets/content/cards/vehicle_motuoche.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "兔子",
+              "url": "assets/content/cards/animal_tuzi.png",
+              "bin": "动物"
+            },
+            {
+              "label": "公交车",
+              "url": "assets/content/cards/vehicle_gongjiao.png",
+              "bin": "交通工具"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "动物",
+              "url": "assets/content/cards/animal_gou.png"
+            },
+            {
+              "label": "交通工具",
+              "url": "assets/content/cards/vehicle_chuan.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20123",
+      "rounds": [
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20123-01",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "大象",
+              "url": "assets/content/cards/animal_daxiang.png",
+              "bin": "动物"
+            },
+            {
+              "label": "葡萄",
+              "url": "assets/content/cards/fruit_putao.png",
+              "bin": "水果"
+            },
+            {
+              "label": "猪",
+              "url": "assets/content/cards/animal_zhu.png",
+              "bin": "动物"
+            },
+            {
+              "label": "长豆角",
+              "url": "assets/content/cards/veg_changdoujiao.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "苹果",
+              "url": "assets/content/cards/fruit_pingguo.png",
+              "bin": "水果"
+            },
+            {
+              "label": "丝瓜",
+              "url": "assets/content/cards/veg_sigua.png",
+              "bin": "蔬菜"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "水果",
+              "url": "assets/content/cards/fruit_caomei.png"
+            },
+            {
+              "label": "蔬菜",
+              "url": "assets/content/cards/veg_baicai.png"
+            },
+            {
+              "label": "动物",
+              "url": "assets/content/cards/animal_gou.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20123-02",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "包子",
+              "url": "assets/content/cards/food_baozi.png",
+              "bin": "食物"
+            },
+            {
+              "label": "小熊",
+              "url": "assets/content/cards/toy_xiaoxiong.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "帽子",
+              "url": "assets/content/cards/cloth_maozi.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "鞋",
+              "url": "assets/content/cards/cloth_xie.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "陀螺",
+              "url": "assets/content/cards/toy_tuoluo.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "汤",
+              "url": "assets/content/cards/food_tang.png",
+              "bin": "食物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "食物",
+              "url": "assets/content/cards/food_binggan.png"
+            },
+            {
+              "label": "玩具",
+              "url": "assets/content/cards/toy_jimu.png"
+            },
+            {
+              "label": "衣物",
+              "url": "assets/content/cards/cloth_kuzi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20123-03",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "书架",
+              "url": "assets/content/cards/furniture_shujia.png",
+              "bin": "家具"
+            },
+            {
+              "label": "洗衣机",
+              "url": "assets/content/cards/appliance_xiyiji.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "书包",
+              "url": "assets/content/cards/stationery_shubao.png",
+              "bin": "文具"
+            },
+            {
+              "label": "钢笔",
+              "url": "assets/content/cards/stationery_gangbi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "床",
+              "url": "assets/content/cards/furniture_chuang.png",
+              "bin": "家具"
+            },
+            {
+              "label": "空调",
+              "url": "assets/content/cards/appliance_kongtiao.png",
+              "bin": "家用电器"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "家用电器",
+              "url": "assets/content/cards/appliance_dianshi.png"
+            },
+            {
+              "label": "家具",
+              "url": "assets/content/cards/furniture_shafa.png"
+            },
+            {
+              "label": "文具",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20123-04",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/vehicle_zixingche.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "叶子",
+              "url": "assets/content/cards/plant_yezi.png",
+              "bin": "植物"
+            },
+            {
+              "label": "向日葵",
+              "url": "assets/content/cards/plant_xiangrikui.png",
+              "bin": "植物"
+            },
+            {
+              "label": "鼓",
+              "url": "assets/content/cards/instrument_gu.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "木琴",
+              "url": "assets/content/cards/instrument_muqin.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "汽车",
+              "url": "assets/content/cards/vehicle_qiche.png",
+              "bin": "交通工具"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "交通工具",
+              "url": "assets/content/cards/vehicle_chuan.png"
+            },
+            {
+              "label": "乐器",
+              "url": "assets/content/cards/instrument_gu.png"
+            },
+            {
+              "label": "植物",
+              "url": "assets/content/cards/plant_shu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20123-05",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "果汁",
+              "url": "assets/content/cards/drink_guozhi.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "苹果",
+              "url": "assets/content/cards/fruit_pingguo.png",
+              "bin": "水果"
+            },
+            {
+              "label": "柠檬",
+              "url": "assets/content/cards/fruit_ningmeng.png",
+              "bin": "水果"
+            },
+            {
+              "label": "花菜",
+              "url": "assets/content/cards/veg_huacai.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "长豆角",
+              "url": "assets/content/cards/veg_changdoujiao.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "咖啡",
+              "url": "assets/content/cards/drink_kafei.png",
+              "bin": "饮料"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "水果",
+              "url": "assets/content/cards/fruit_caomei.png"
+            },
+            {
+              "label": "蔬菜",
+              "url": "assets/content/cards/veg_baicai.png"
+            },
+            {
+              "label": "饮料",
+              "url": "assets/content/cards/drink_niunai.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20123-06",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "飞机",
+              "url": "assets/content/cards/vehicle_feiji.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "长颈鹿",
+              "url": "assets/content/cards/animal_changjinglu.png",
+              "bin": "动物"
+            },
+            {
+              "label": "小熊",
+              "url": "assets/content/cards/toy_xiaoxiong.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "大象",
+              "url": "assets/content/cards/animal_daxiang.png",
+              "bin": "动物"
+            },
+            {
+              "label": "气球",
+              "url": "assets/content/cards/toy_qiqiu.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "摩托车",
+              "url": "assets/content/cards/vehicle_motuoche.png",
+              "bin": "交通工具"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "动物",
+              "url": "assets/content/cards/animal_gou.png"
+            },
+            {
+              "label": "交通工具",
+              "url": "assets/content/cards/vehicle_chuan.png"
+            },
+            {
+              "label": "玩具",
+              "url": "assets/content/cards/toy_jimu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20123-07",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "衣服",
+              "url": "assets/content/cards/cloth_yifu.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "汤",
+              "url": "assets/content/cards/food_tang.png",
+              "bin": "食物"
+            },
+            {
+              "label": "袜子",
+              "url": "assets/content/cards/cloth_wazi.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "桌子",
+              "url": "assets/content/cards/furniture_zhuozi.png",
+              "bin": "家具"
+            },
+            {
+              "label": "香肠",
+              "url": "assets/content/cards/food_xiangchang.png",
+              "bin": "食物"
+            },
+            {
+              "label": "书架",
+              "url": "assets/content/cards/furniture_shujia.png",
+              "bin": "家具"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "衣物",
+              "url": "assets/content/cards/cloth_kuzi.png"
+            },
+            {
+              "label": "食物",
+              "url": "assets/content/cards/food_binggan.png"
+            },
+            {
+              "label": "家具",
+              "url": "assets/content/cards/furniture_shafa.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20123-08",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "本子",
+              "url": "assets/content/cards/stationery_benzi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "电视",
+              "url": "assets/content/cards/appliance_dianshi.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "喇叭",
+              "url": "assets/content/cards/instrument_laba.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "木琴",
+              "url": "assets/content/cards/instrument_muqin.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "电风扇",
+              "url": "assets/content/cards/appliance_dianfengshan.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "书包",
+              "url": "assets/content/cards/stationery_shubao.png",
+              "bin": "文具"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "文具",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            },
+            {
+              "label": "乐器",
+              "url": "assets/content/cards/instrument_gu.png"
+            },
+            {
+              "label": "家用电器",
+              "url": "assets/content/cards/appliance_dianshi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20123-09",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "杯子",
+              "url": "assets/content/cards/daily_beizi.png",
+              "bin": "生活用品"
+            },
+            {
+              "label": "香皂",
+              "url": "assets/content/cards/daily_xiangzao.png",
+              "bin": "生活用品"
+            },
+            {
+              "label": "竹子",
+              "url": "assets/content/cards/plant_zhuzi.png",
+              "bin": "植物"
+            },
+            {
+              "label": "咖啡",
+              "url": "assets/content/cards/drink_kafei.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "水",
+              "url": "assets/content/cards/drink_shui.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "叶子",
+              "url": "assets/content/cards/plant_yezi.png",
+              "bin": "植物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "饮料",
+              "url": "assets/content/cards/drink_niunai.png"
+            },
+            {
+              "label": "生活用品",
+              "url": "assets/content/cards/daily_beizi.png"
+            },
+            {
+              "label": "植物",
+              "url": "assets/content/cards/plant_shu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20123-10",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "阴天",
+              "url": "assets/content/cards/weather_yintian.png",
+              "bin": "天气"
+            },
+            {
+              "label": "山洞",
+              "url": "assets/content/cards/build_shandong.png",
+              "bin": "建筑"
+            },
+            {
+              "label": "晴天",
+              "url": "assets/content/cards/weather_qingtian.png",
+              "bin": "天气"
+            },
+            {
+              "label": "树枝",
+              "url": "assets/content/cards/nature_shuzhi.png",
+              "bin": "自然"
+            },
+            {
+              "label": "城堡",
+              "url": "assets/content/cards/build_chengbao.png",
+              "bin": "建筑"
+            },
+            {
+              "label": "木头",
+              "url": "assets/content/cards/nature_mutou.png",
+              "bin": "自然"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "自然",
+              "url": "assets/content/cards/nature_mutou.png"
+            },
+            {
+              "label": "建筑",
+              "url": "assets/content/cards/build_fangzi.png"
+            },
+            {
+              "label": "天气",
+              "url": "assets/content/cards/weather_qingtian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    },
+    {
+      "courseId": "20124",
+      "rounds": [
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20124-01",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "西瓜",
+              "url": "assets/content/cards/fruit_xigua.png",
+              "bin": "水果"
+            },
+            {
+              "label": "毛豆",
+              "url": "assets/content/cards/veg_maodou.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "猴子",
+              "url": "assets/content/cards/animal_houzi.png",
+              "bin": "动物"
+            },
+            {
+              "label": "洋葱",
+              "url": "assets/content/cards/veg_yangcong.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "猪",
+              "url": "assets/content/cards/animal_zhu.png",
+              "bin": "动物"
+            },
+            {
+              "label": "菠菜",
+              "url": "assets/content/cards/veg_bocai.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "柠檬",
+              "url": "assets/content/cards/fruit_ningmeng.png",
+              "bin": "水果"
+            },
+            {
+              "label": "香蕉",
+              "url": "assets/content/cards/fruit_xiangjiao.png",
+              "bin": "水果"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "水果",
+              "url": "assets/content/cards/fruit_caomei.png"
+            },
+            {
+              "label": "蔬菜",
+              "url": "assets/content/cards/veg_baicai.png"
+            },
+            {
+              "label": "动物",
+              "url": "assets/content/cards/animal_gou.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20124-02",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "小熊",
+              "url": "assets/content/cards/toy_xiaoxiong.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "手套",
+              "url": "assets/content/cards/cloth_shoutao.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "风筝",
+              "url": "assets/content/cards/toy_fengzheng.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "米饭",
+              "url": "assets/content/cards/food_mifan.png",
+              "bin": "食物"
+            },
+            {
+              "label": "气球",
+              "url": "assets/content/cards/toy_qiqiu.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "饼干",
+              "url": "assets/content/cards/food_binggan.png",
+              "bin": "食物"
+            },
+            {
+              "label": "外套",
+              "url": "assets/content/cards/cloth_waitao.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "帽子",
+              "url": "assets/content/cards/cloth_maozi.png",
+              "bin": "衣物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "食物",
+              "url": "assets/content/cards/food_binggan.png"
+            },
+            {
+              "label": "玩具",
+              "url": "assets/content/cards/toy_jimu.png"
+            },
+            {
+              "label": "衣物",
+              "url": "assets/content/cards/cloth_kuzi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20124-03",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "书包",
+              "url": "assets/content/cards/stationery_shubao.png",
+              "bin": "文具"
+            },
+            {
+              "label": "电视",
+              "url": "assets/content/cards/appliance_dianshi.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "沙发",
+              "url": "assets/content/cards/furniture_shafa.png",
+              "bin": "家具"
+            },
+            {
+              "label": "钢笔",
+              "url": "assets/content/cards/stationery_gangbi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "洗衣机",
+              "url": "assets/content/cards/appliance_xiyiji.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "相机",
+              "url": "assets/content/cards/appliance_xiangji.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "本子",
+              "url": "assets/content/cards/stationery_benzi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "椅子",
+              "url": "assets/content/cards/furniture_yizi.png",
+              "bin": "家具"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "家用电器",
+              "url": "assets/content/cards/appliance_dianshi.png"
+            },
+            {
+              "label": "家具",
+              "url": "assets/content/cards/furniture_shafa.png"
+            },
+            {
+              "label": "文具",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20124-04",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "喇叭",
+              "url": "assets/content/cards/instrument_laba.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "铃铛",
+              "url": "assets/content/cards/instrument_lingdang.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "木琴",
+              "url": "assets/content/cards/instrument_muqin.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "飞机",
+              "url": "assets/content/cards/vehicle_feiji.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "消防车",
+              "url": "assets/content/cards/vehicle_xiaofangche.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "树",
+              "url": "assets/content/cards/plant_shu.png",
+              "bin": "植物"
+            },
+            {
+              "label": "向日葵",
+              "url": "assets/content/cards/plant_xiangrikui.png",
+              "bin": "植物"
+            },
+            {
+              "label": "火车",
+              "url": "assets/content/cards/vehicle_huoche.png",
+              "bin": "交通工具"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "交通工具",
+              "url": "assets/content/cards/vehicle_chuan.png"
+            },
+            {
+              "label": "乐器",
+              "url": "assets/content/cards/instrument_gu.png"
+            },
+            {
+              "label": "植物",
+              "url": "assets/content/cards/plant_shu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20124-05",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "酸奶",
+              "url": "assets/content/cards/food_suannai.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "西瓜",
+              "url": "assets/content/cards/fruit_xigua.png",
+              "bin": "水果"
+            },
+            {
+              "label": "黄瓜",
+              "url": "assets/content/cards/veg_huanggua.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "咖啡",
+              "url": "assets/content/cards/drink_kafei.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "大蒜",
+              "url": "assets/content/cards/veg_dasuan.png",
+              "bin": "蔬菜"
+            },
+            {
+              "label": "牛奶",
+              "url": "assets/content/cards/drink_niunai.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "香蕉",
+              "url": "assets/content/cards/fruit_xiangjiao.png",
+              "bin": "水果"
+            },
+            {
+              "label": "胡萝卜",
+              "url": "assets/content/cards/veg_huluobo.png",
+              "bin": "蔬菜"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "水果",
+              "url": "assets/content/cards/fruit_caomei.png"
+            },
+            {
+              "label": "蔬菜",
+              "url": "assets/content/cards/veg_baicai.png"
+            },
+            {
+              "label": "饮料",
+              "url": "assets/content/cards/drink_niunai.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20124-06",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "鸭子",
+              "url": "assets/content/cards/animal_yazi.png",
+              "bin": "动物"
+            },
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "船",
+              "url": "assets/content/cards/vehicle_chuan.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "自行车",
+              "url": "assets/content/cards/vehicle_zixingche.png",
+              "bin": "交通工具"
+            },
+            {
+              "label": "狗",
+              "url": "assets/content/cards/animal_gou.png",
+              "bin": "动物"
+            },
+            {
+              "label": "气球",
+              "url": "assets/content/cards/toy_qiqiu.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "机器人",
+              "url": "assets/content/cards/toy_jiqiren.png",
+              "bin": "玩具"
+            },
+            {
+              "label": "鱼",
+              "url": "assets/content/cards/animal_yu.png",
+              "bin": "动物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "动物",
+              "url": "assets/content/cards/animal_gou.png"
+            },
+            {
+              "label": "交通工具",
+              "url": "assets/content/cards/vehicle_chuan.png"
+            },
+            {
+              "label": "玩具",
+              "url": "assets/content/cards/toy_jimu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20124-07",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "衣服",
+              "url": "assets/content/cards/cloth_yifu.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "汤",
+              "url": "assets/content/cards/food_tang.png",
+              "bin": "食物"
+            },
+            {
+              "label": "饼干",
+              "url": "assets/content/cards/food_binggan.png",
+              "bin": "食物"
+            },
+            {
+              "label": "桌子",
+              "url": "assets/content/cards/furniture_zhuozi.png",
+              "bin": "家具"
+            },
+            {
+              "label": "沙发",
+              "url": "assets/content/cards/furniture_shafa.png",
+              "bin": "家具"
+            },
+            {
+              "label": "裤子",
+              "url": "assets/content/cards/cloth_kuzi.png",
+              "bin": "衣物"
+            },
+            {
+              "label": "包子",
+              "url": "assets/content/cards/food_baozi.png",
+              "bin": "食物"
+            },
+            {
+              "label": "袜子",
+              "url": "assets/content/cards/cloth_wazi.png",
+              "bin": "衣物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "衣物",
+              "url": "assets/content/cards/cloth_kuzi.png"
+            },
+            {
+              "label": "食物",
+              "url": "assets/content/cards/food_binggan.png"
+            },
+            {
+              "label": "家具",
+              "url": "assets/content/cards/furniture_shafa.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20124-08",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "电脑",
+              "url": "assets/content/cards/appliance_diannao.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "笛子",
+              "url": "assets/content/cards/instrument_dizi.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "木琴",
+              "url": "assets/content/cards/instrument_muqin.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "橡皮",
+              "url": "assets/content/cards/stationery_xiangpi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "本子",
+              "url": "assets/content/cards/stationery_benzi.png",
+              "bin": "文具"
+            },
+            {
+              "label": "鼓",
+              "url": "assets/content/cards/instrument_gu.png",
+              "bin": "乐器"
+            },
+            {
+              "label": "相机",
+              "url": "assets/content/cards/appliance_xiangji.png",
+              "bin": "家用电器"
+            },
+            {
+              "label": "空调",
+              "url": "assets/content/cards/appliance_kongtiao.png",
+              "bin": "家用电器"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "文具",
+              "url": "assets/content/cards/stationery_qianbi.png"
+            },
+            {
+              "label": "乐器",
+              "url": "assets/content/cards/instrument_gu.png"
+            },
+            {
+              "label": "家用电器",
+              "url": "assets/content/cards/appliance_dianshi.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20124-09",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "牙刷",
+              "url": "assets/content/cards/daily_yashua.png",
+              "bin": "生活用品"
+            },
+            {
+              "label": "可乐",
+              "url": "assets/content/cards/drink_kele.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "仙人掌",
+              "url": "assets/content/cards/plant_xianrenzhang.png",
+              "bin": "植物"
+            },
+            {
+              "label": "咖啡",
+              "url": "assets/content/cards/drink_kafei.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "球",
+              "url": "assets/content/cards/daily_qiu.png",
+              "bin": "生活用品"
+            },
+            {
+              "label": "牛奶",
+              "url": "assets/content/cards/drink_niunai.png",
+              "bin": "饮料"
+            },
+            {
+              "label": "玫瑰",
+              "url": "assets/content/cards/plant_meigui.png",
+              "bin": "植物"
+            },
+            {
+              "label": "竹子",
+              "url": "assets/content/cards/plant_zhuzi.png",
+              "bin": "植物"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "饮料",
+              "url": "assets/content/cards/drink_niunai.png"
+            },
+            {
+              "label": "生活用品",
+              "url": "assets/content/cards/daily_beizi.png"
+            },
+            {
+              "label": "植物",
+              "url": "assets/content/cards/plant_shu.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        },
+        {
+          "templateKey": "logicClassify",
+          "contentKey": "20124-10",
+          "questionString": "把卡片分一分",
+          "questionAudio": "assets/audio/courses/logic_dad1921e10.mp3",
+          "questionCards": [
+            {
+              "label": "泥土",
+              "url": "assets/content/cards/nature_nitu.png",
+              "bin": "自然"
+            },
+            {
+              "label": "房子",
+              "url": "assets/content/cards/build_fangzi.png",
+              "bin": "建筑"
+            },
+            {
+              "label": "松果",
+              "url": "assets/content/cards/nature_songguo.png",
+              "bin": "自然"
+            },
+            {
+              "label": "帐篷",
+              "url": "assets/content/cards/build_zhangpeng.png",
+              "bin": "建筑"
+            },
+            {
+              "label": "木头",
+              "url": "assets/content/cards/nature_mutou.png",
+              "bin": "自然"
+            },
+            {
+              "label": "积木",
+              "url": "assets/content/cards/toy_jimu.png",
+              "bin": "建筑"
+            },
+            {
+              "label": "晴天",
+              "url": "assets/content/cards/weather_qingtian.png",
+              "bin": "天气"
+            },
+            {
+              "label": "刮风",
+              "url": "assets/content/cards/weather_guafeng.png",
+              "bin": "天气"
+            }
+          ],
+          "destCards": [
+            {
+              "label": "自然",
+              "url": "assets/content/cards/nature_mutou.png"
+            },
+            {
+              "label": "建筑",
+              "url": "assets/content/cards/build_fangzi.png"
+            },
+            {
+              "label": "天气",
+              "url": "assets/content/cards/weather_qingtian.png"
+            }
+          ],
+          "answerType": "stringEqual"
+        }
+      ]
+    }
+  ]
+}
