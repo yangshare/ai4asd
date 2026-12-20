@@ -141,6 +141,10 @@ class _PracticeSelectScreenState extends ConsumerState<PracticeSelectScreen> {
       _deferGo('/practice');
       return const SizedBox.shrink();
     }
+    if (domain.usesLogic) {
+      _deferGo('/practice/2/${widget.categoryId}/session');
+      return const SizedBox.shrink();
+    }
 
     final bankAsync = ref.watch(wordBankProvider);
     final catalogAsync =

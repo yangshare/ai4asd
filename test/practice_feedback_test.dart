@@ -29,7 +29,6 @@ import 'support/test_data.dart';
 
 String _topicFor(int domainId) => switch (domainId) {
       1 => '10101',
-      2 => '20101',
       3 => '30101',
       6 => 'food',
       _ => 'food',
@@ -42,7 +41,6 @@ Future<ProviderContainer> _pumpPracticeSession(
 ) async {
   const domainByTemplate = {
     'tapSelect': 1,
-    'dragDrop': 2,
     'sayWord': 3,
     'listenTap': 6,
   };
@@ -84,20 +82,6 @@ void _expectIconInside(WidgetTester tester, Finder card, Finder icon) {
   final iconRect = tester.getRect(icon);
   expect(cardRect.contains(iconRect.topLeft), isTrue);
   expect(cardRect.contains(iconRect.bottomRight), isTrue);
-}
-
-/// 把 [label] 的拖卡拖到对应目标区（目标区按 drop-zone-<label> 定位）。
-Future<void> _dragToDropZone(WidgetTester tester, String label) async {
-  final gesture = await tester.startGesture(
-    tester.getCenter(find.text(label).last),
-  );
-  await tester.pump(const Duration(milliseconds: 100));
-  await gesture.moveTo(
-    tester.getCenter(find.byKey(ValueKey('drop-zone-$label'))),
-  );
-  await tester.pump();
-  await gesture.up();
-  await tester.pumpAndSettle();
 }
 
 /// 进入认一认任务页（今日计划首次引导后直接进入，ManualSpeechJudge 不自动判定）。
@@ -549,38 +533,6 @@ void main() {
       );
       expect(find.byIcon(Icons.check_circle), findsNothing);
       expect(find.byIcon(Icons.cancel), findsNothing);
-    });
-  });
-
-  group('拖一拖（dragDrop）', () {
-    testWidgets('配齐后每个已配对目标区各有一个 ✓', (tester) async {
-      final container = await _pumpPracticeSession(tester, 'dragDrop');
-      final round = container.read(roundEngineProvider).currentRound!;
-      final labels = round.destCards.map((c) => c.label).toList();
-
-      await _dragToDropZone(tester, labels.first);
-      expect(find.byIcon(Icons.check_circle), findsNothing,
-          reason: '未配齐不显示图标');
-
-      for (final label in labels.skip(1)) {
-        await _dragToDropZone(tester, label);
-      }
-
-      expect(find.byIcon(Icons.cancel), findsNothing);
-      expect(find.byIcon(Icons.check_circle), findsNWidgets(labels.length));
-      for (final label in labels) {
-        final zone = find.byKey(ValueKey('drop-zone-$label'));
-        final check = find.descendant(
-          of: zone,
-          matching: find.byIcon(Icons.check_circle),
-        );
-        expect(check, findsOneWidget, reason: label);
-        _expectIconInside(tester, zone, check);
-      }
-
-      await tester.pump(const Duration(milliseconds: 900));
-      expect(find.text('练完啦！'), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle), findsNothing);
     });
   });
 

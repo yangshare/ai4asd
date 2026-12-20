@@ -10,7 +10,10 @@ void main() {
       '认知训练', '逻辑思维', '表达性语言', '社交语言', '数学思维', '听觉训练', '精细动作',
     ]);
     expect(PracticeDomain.cognitive.template, PracticeTemplate.tapSelect);
-    expect(PracticeDomain.logic.template, PracticeTemplate.dragDrop);
+    expect(PracticeDomain.logic.template, isNull);
+    expect(PracticeDomain.logic.usesLogic, isTrue);
+    expect(PracticeDomain.logic.hasContent, isTrue);
+    expect(PracticeDomain.cognitive.usesLogic, isFalse);
     expect(PracticeDomain.expressive.template, PracticeTemplate.sayWord);
     expect(PracticeDomain.auditory.template, PracticeTemplate.listenTap);
     expect(PracticeDomain.social.template, isNull);

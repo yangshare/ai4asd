@@ -210,12 +210,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('请选择训练内容'), findsOneWidget);
     expect(_chip('food_0'), findsOneWidget);
+  });
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await _pump(tester, location: '/practice?domain=2');
-    await tester.tap(find.text('衣物'));
-    await tester.pumpAndSettle();
-    expect(find.text('请选择训练内容'), findsOneWidget);
-    expect(_chip('food_0'), findsOneWidget);
+  testWidgets('领域 2 选内容页直接访问重定向到逻辑会话', (tester) async {
+    await _pump(tester, location: '/practice/2/20117');
+
+    expect(find.text('请选择训练内容'), findsNothing);
+    expect(find.text('找不一类 · 选一选'), findsOneWidget);
+    expect(find.text('哪个不是水果？'), findsOneWidget);
+    expect(find.byKey(const ValueKey('logic-option-苹果')), findsOneWidget);
+    expect(find.text('第 1/2 题'), findsOneWidget);
+    expect(
+      appRouter.routerDelegate.currentConfiguration.uri.path,
+      '/practice/2/20117/session',
+    );
   });
 }

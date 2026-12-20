@@ -38,11 +38,11 @@ CourseCatalog _catalog() => CourseCatalog(
             wordIds: ['food_0', '10101_new', 'unknown_id', 'food_2'],
           ),
         ],
-        2: const [
+        3: const [
           PracticeCourse(
-            courseId: '20101',
-            domainId: 2,
-            name: '衣物',
+            courseId: '30101',
+            domainId: 3,
+            name: '食物',
             icon: '',
             wordIds: ['food_0', 'food_1'],
           ),
@@ -125,7 +125,7 @@ void main() {
     expect(category.words[1].confusables, isEmpty);
   });
 
-  test('resolvePracticeTopic：领域 1/2 走课程，领域 6 走词库类别', () {
+  test('resolvePracticeTopic：领域 1/3 走课程，领域 6 走词库类别', () {
     final bank = _bank();
     final catalog = _catalog();
 
@@ -139,15 +139,22 @@ void main() {
     expect(course?.categoryId, '10101');
     expect(course?.name, '蔬菜');
 
-    final logic = resolvePracticeTopic(
-      domain: PracticeDomain.logic,
-      topicId: '20101',
+    final expressive = resolvePracticeTopic(
+      domain: PracticeDomain.expressive,
+      topicId: '30101',
       bank: bank,
       catalog: catalog,
       disabledIds: const {'food_1'},
     );
-    expect(logic?.words.map((w) => w.wordId).toList(), ['food_0', 'food_1']);
-    expect(practiceUsableWords(logic!).map((w) => w.wordId).toList(), ['food_0']);
+    expect(expressive?.words.map((w) => w.wordId).toList(), [
+      'food_0',
+      'food_1',
+    ]);
+    expect(expressive?.name, '食物');
+    expect(
+      practiceUsableWords(expressive!).map((w) => w.wordId).toList(),
+      ['food_0'],
+    );
 
     final category = resolvePracticeTopic(
       domain: PracticeDomain.auditory,
@@ -171,7 +178,7 @@ void main() {
     expect(
       resolvePracticeTopic(
         domain: PracticeDomain.expressive,
-        topicId: '30101',
+        topicId: '30999',
         bank: bank,
         catalog: catalog,
         disabledIds: const {},

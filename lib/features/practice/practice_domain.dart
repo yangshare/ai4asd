@@ -7,7 +7,7 @@ import 'practice_template.dart';
 /// [template] 为 null 表示该领域暂无可用内容（选择页置灰提示）。
 enum PracticeDomain {
   cognitive(1, '认知训练', PracticeTemplate.tapSelect, Icons.school),
-  logic(2, '逻辑思维', PracticeTemplate.dragDrop, Icons.extension),
+  logic(2, '逻辑思维', null, Icons.extension),
   expressive(3, '表达性语言', PracticeTemplate.sayWord, Icons.record_voice_over),
   social(4, '社交语言', null, Icons.groups),
   math(5, '数学思维', null, Icons.calculate),
@@ -21,8 +21,11 @@ enum PracticeDomain {
   final PracticeTemplate? template;
   final IconData icon;
 
+  /// 领域 2 逻辑思维：课程卡直达逻辑会话，无选内容页。
+  bool get usesLogic => this == logic;
+
   /// 该领域是否有可练内容。
-  bool get hasContent => template != null;
+  bool get hasContent => template != null || usesLogic;
 
   /// 练习首页是否走课程目录网格（领域 1/2/3）；其余可用领域走 8 类词库类别卡。
   bool get usesCourses =>

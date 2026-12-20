@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ai4asd/app/router.dart';
 import 'package:ai4asd/content/course_catalog_repository.dart';
-import 'package:ai4asd/content/models/card_info.dart';
 import 'package:ai4asd/content/models/practice_course.dart';
 import 'package:ai4asd/content/models/training_mode.dart';
 import 'package:ai4asd/content/models/training_round.dart';
@@ -26,14 +25,6 @@ import 'support/fake_audio.dart';
 import 'support/test_data.dart';
 
 const List<String> _allFoodIds = ['food_0', 'food_1', 'food_2', 'food_3'];
-const List<String> _sixFoodIds = [
-  'food_0',
-  'food_1',
-  'food_2',
-  'food_3',
-  'food_4',
-  'food_5',
-];
 
 /// 练习会话测试容器：**故意不 override recordStoreProvider**，
 /// 练习链路无记录依赖——一旦误接记录层，本文件大多数用例会崩。
@@ -71,10 +62,9 @@ Future<ProviderContainer> _pumpSession(
   return container;
 }
 
-/// 测试夹具的领域主题：1/2/3 走 fake 课程，6 仍走词库类别 food。
+/// 测试夹具的领域主题：1/3 走 fake 课程，6 仍走词库类别 food。
 String _topic(int domainId) => switch (domainId) {
       1 => '10101',
-      2 => '20101',
       3 => '30101',
       6 => 'food',
       _ => 'food',
@@ -124,20 +114,6 @@ Future<ProviderContainer> _pumpFromToday(WidgetTester tester) async {
   return container;
 }
 
-/// 6 词食物类：dragDrop 拆成 2 组（3 + 3）。
-WordBank _sixWordFoodBank() => WordBank([
-      WordCategory(categoryId: 'food', name: '食物', words: [
-        for (var i = 0; i < 6; i++)
-          Word(
-            wordId: 'food_$i',
-            name: '食$i',
-            categoryId: 'food',
-            image: 'assets/content/cards/food_$i.png',
-            audio: 'assets/audio/words/food_$i.mp3',
-          ),
-      ]),
-    ]);
-
 /// 完成 [rounds] 个认一认回合：每回合点「说对了」。
 Future<void> _finishSayWord(WidgetTester tester, {int rounds = 10}) async {
   for (var i = 0; i < rounds; i++) {
@@ -146,29 +122,6 @@ Future<void> _finishSayWord(WidgetTester tester, {int rounds = 10}) async {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1000));
   }
-}
-
-/// 完成一回合 dragDrop：按目标区顺序把对应拖卡拖到第 i 个目标区。
-Future<void> _finishDragRound(
-  WidgetTester tester,
-  ProviderContainer container,
-) async {
-  final round = container.read(roundEngineProvider).currentRound!;
-  for (var i = 0; i < round.destCards.length; i++) {
-    final label = round.destCards[i].label;
-    final gesture = await tester.startGesture(
-      tester.getCenter(find.text(label).last),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-    await gesture.moveTo(
-      tester.getCenter(find.byType(DragTarget<CardInfo>).at(i)),
-    );
-    await tester.pump();
-    await gesture.up();
-    await tester.pumpAndSettle();
-  }
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 1000));
 }
 
 /// 完成 [rounds] 个点选类回合：每回合点正确卡。
@@ -403,44 +356,6 @@ void main() {
     expect(find.text('本次 10 题'), findsOneWidget);
   });
 
-  testWidgets('dragDrop：6 词 2 组跨回合不丢拖卡', (tester) async {
-    final container = await _pumpSession(
-      tester,
-      location: '/practice/2/20101/session',
-      start: _start(domainId: 2, wordIds: _sixFoodIds),
-      bank: _sixWordFoodBank(),
-    );
-
-    expect(find.text('第 1/2 题'), findsOneWidget);
-    expect(find.byType(Draggable<CardInfo>), findsNWidgets(3));
-
-    await _finishDragRound(tester, container);
-
-    expect(find.text('第 2/2 题'), findsOneWidget);
-    expect(find.byType(Draggable<CardInfo>), findsNWidgets(3));
-
-    await _finishDragRound(tester, container);
-
-    expect(find.text('练完啦！'), findsOneWidget);
-    expect(find.text('本次 2 题'), findsOneWidget);
-  });
-
-  testWidgets('dragDrop 教学：单字 1 回合 1 对', (tester) async {
-    await _pumpSession(
-      tester,
-      location: '/practice/2/20101/session',
-      start: _start(
-        domainId: 2,
-        wordIds: const ['food_1'],
-        mode: TrainingMode.teachEasy,
-      ),
-    );
-
-    expect(find.text('第 1/1 题'), findsOneWidget);
-    expect(find.byType(DragTarget<CardInfo>), findsOneWidget);
-    expect(find.byType(Draggable<CardInfo>), findsOneWidget);
-  });
-
   testWidgets('再练一次：从头开始、沿用当前卡片数、错误清零', (tester) async {
     final container = await _pumpSession(
       tester,
@@ -669,17 +584,6 @@ void main() {
 
     expect(find.text('食物 · 认一认'), findsOneWidget);
     expect(find.text('说对了'), findsOneWidget);
-  });
-
-  testWidgets('领域 2 课程 dragDrop：顶栏显示课程名与练法', (tester) async {
-    await _pumpSession(
-      tester,
-      location: '/practice/2/20101/session',
-      start: _start(domainId: 2, wordIds: const ['food_0', 'food_1']),
-    );
-
-    expect(find.text('衣物 · 拖一拖'), findsOneWidget);
-    expect(find.byType(DragTarget<CardInfo>), findsNWidgets(2));
   });
 
   testWidgets('缺 extra 回退到课程选内容页', (tester) async {

@@ -80,6 +80,17 @@ class _PracticeHomeScreenState extends ConsumerState<PracticeHomeScreen> {
     context.push('/practice/$_domainId/${course.courseId}');
   }
 
+  /// 领域 2 逻辑课：题池非空直接进逻辑会话；为空提示内容准备中。
+  void _onLogicCourseTap(PracticeCourse course) {
+    final catalog = ref.read(courseCatalogProvider).value;
+    final count = catalog?.logicRoundsOf(course.courseId).length ?? 0;
+    if (count == 0) {
+      AppToast.show(context, '内容准备中');
+      return;
+    }
+    context.push('/practice/2/${course.courseId}/session');
+  }
+
   @override
   Widget build(BuildContext context) {
     final domain = PracticeDomain.fromId(_domainId);
@@ -139,6 +150,7 @@ class _PracticeHomeScreenState extends ConsumerState<PracticeHomeScreen> {
       disabledIds: disabledIds,
       onCategoryTap: _onCategoryTap,
       onCourseTap: _onCourseTap,
+      onLogicTap: _onLogicCourseTap,
     );
   }
 }
@@ -153,6 +165,7 @@ class _DomainBody extends StatelessWidget {
     required this.disabledIds,
     required this.onCategoryTap,
     required this.onCourseTap,
+    required this.onLogicTap,
   });
 
   final PracticeDomain domain;
@@ -166,6 +179,7 @@ class _DomainBody extends StatelessWidget {
   final Set<String> disabledIds;
   final void Function(WordCategory category) onCategoryTap;
   final void Function(PracticeCourse course, WordCategory resolved) onCourseTap;
+  final void Function(PracticeCourse course) onLogicTap;
 
   @override
   Widget build(BuildContext context) {
@@ -191,6 +205,7 @@ class _DomainBody extends StatelessWidget {
         bank: rawBank,
         disabledIds: disabledIds,
         onCourseTap: onCourseTap,
+        onLogicTap: onLogicTap,
       );
     }
     return _CategoryGrid(bank: bank, onCategoryTap: onCategoryTap);
@@ -271,6 +286,7 @@ class _CourseGrid extends StatelessWidget {
     required this.bank,
     required this.disabledIds,
     required this.onCourseTap,
+    required this.onLogicTap,
   });
 
   final List<PracticeCourse> courses;
@@ -279,6 +295,7 @@ class _CourseGrid extends StatelessWidget {
   final Set<String> disabledIds;
   final void Function(PracticeCourse course, WordCategory resolved)
       onCourseTap;
+  final void Function(PracticeCourse course) onLogicTap;
 
   static const double _spacing = 12;
 
@@ -301,15 +318,27 @@ class _CourseGrid extends StatelessWidget {
           itemCount: courses.length,
           itemBuilder: (context, index) {
             final course = courses[index];
+            if (course.template.isNotEmpty) {
+              final count = catalog.logicRoundsOf(course.courseId).length;
+              return _CourseCard(
+                course: course,
+                countText: '$count 题',
+                enabled: count > 0,
+                coverSize: coverSize,
+                onTap: () => onLogicTap(course),
+              );
+            }
             final resolved = resolvePracticeCourse(
               course: course,
               catalog: catalog,
               bank: bank,
               disabledIds: disabledIds,
             );
+            final usableCount = practiceUsableWords(resolved).length;
             return _CourseCard(
               course: course,
-              usableCount: practiceUsableWords(resolved).length,
+              countText: '$usableCount 个词',
+              enabled: usableCount >= PracticeTemplate.minWords,
               coverSize: coverSize,
               onTap: () => onCourseTap(course, resolved),
             );
@@ -323,19 +352,20 @@ class _CourseGrid extends StatelessWidget {
 class _CourseCard extends StatelessWidget {
   const _CourseCard({
     required this.course,
-    required this.usableCount,
+    required this.countText,
+    required this.enabled,
     required this.coverSize,
     required this.onTap,
   });
 
   final PracticeCourse course;
-  final int usableCount;
+  final String countText;
+  final bool enabled;
   final double coverSize;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final enabled = usableCount >= PracticeTemplate.minWords;
     return Card(
       margin: EdgeInsets.zero,
       color: enabled ? const Color(0xFFFFFDF9) : const Color(0xFFEEEEEE),
@@ -377,7 +407,7 @@ class _CourseCard extends StatelessWidget {
               ),
               const SizedBox(height: 1),
               Text(
-                '$usableCount 个词',
+                countText,
                 style: const TextStyle(
                   fontSize: 11,
                   color: Color(0xFF8D6E63),

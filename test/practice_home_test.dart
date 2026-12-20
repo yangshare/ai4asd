@@ -187,7 +187,10 @@ void main() {
     await tester.pump();
     expect(_numberText('2'), findsOneWidget);
     expect(_nameText('逻'), findsOneWidget);
-    expect(find.text('衣物'), findsOneWidget);
+    for (final name in ['相同配对', '分类', '排序', '找不一类', '什么不见了']) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+    expect(find.text('2 题'), findsNWidgets(5));
     expect(find.text('蔬菜'), findsNothing);
     expect(_tabMaterial(tester, 2).color, const Color(0xFFFFE7B8));
     expect(_tabMaterial(tester, 1).color, Colors.transparent);
@@ -293,7 +296,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('点课程进入选内容页路由', (tester) async {
+  testWidgets('点课程进入选内容页路由（领域 1）；领域 2 课程直达逻辑会话', (tester) async {
     _wideViewport(tester);
     await _pumpHome(tester);
 
@@ -303,9 +306,78 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await _pumpHome(tester, location: '/practice?domain=2');
-    await tester.tap(find.text('衣物'));
+    await tester.tap(find.text('相同配对'));
     await tester.pumpAndSettle();
-    expect(find.text('请选择训练内容'), findsOneWidget);
+    expect(find.text('相同配对 · 配一配'), findsOneWidget);
+    expect(find.text('第 1/2 题'), findsOneWidget);
+    expect(find.text('请选择训练内容'), findsNothing);
+  });
+
+  testWidgets('领域 2 显示 5 门逻辑课，计数为 2 题且不因停用词变灰', (tester) async {
+    _wideViewport(tester);
+    await _pumpHome(
+      tester,
+      location: '/practice?domain=2',
+      prefsValues: {
+        'words.disabled': ['food_0', 'food_1', 'food_2', 'food_3'],
+      },
+    );
+
+    for (final name in ['相同配对', '分类', '排序', '找不一类', '什么不见了']) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+    expect(find.text('2 题'), findsNWidgets(5));
+    final cards = tester.widgetList<Card>(find.byType(Card)).toList();
+    expect(cards, hasLength(5));
+    expect(
+      cards.every((c) => c.color == const Color(0xFFFFFDF9)),
+      isTrue,
+      reason: '停用词不影响领域 2 逻辑课程卡',
+    );
+  });
+
+  testWidgets('领域 2 题池为空的课程卡置灰，点击 toast「内容准备中」不跳转',
+      (tester) async {
+    _wideViewport(tester);
+    const catalog = CourseCatalog(
+      coursesByDomain: {
+        2: [
+          PracticeCourse(
+            courseId: '20101',
+            domainId: 2,
+            name: '相同配对',
+            icon: 'assets/content/cards/food_0.png',
+            wordIds: [],
+            template: 'logicMatch',
+          ),
+        ],
+      },
+      words: {},
+    );
+    await _pumpHome(
+      tester,
+      location: '/practice?domain=2',
+      catalogRepository: const FixedCourseCatalogRepository(catalog),
+    );
+
+    expect(find.text('0 题'), findsOneWidget);
+    final card = tester.widget<Card>(find.byType(Card).first);
+    expect(card.color, const Color(0xFFEEEEEE));
+
+    await tester.tap(find.text('相同配对'));
+    await tester.pump();
+
+    expect(find.text('内容准备中'), findsOneWidget);
+    expect(find.text('相同配对 · 配一配'), findsNothing);
+    expect(
+      appRouter.routerDelegate.currentConfiguration.uri.path,
+      '/practice',
+    );
+    expect(
+      appRouter.routerDelegate.currentConfiguration.uri.queryParameters['domain'],
+      '2',
+    );
+    await tester.pump(const Duration(seconds: 2));
   });
 
   testWidgets('845×480 横屏：课程网格 5 列可滚动、无溢出', (tester) async {
