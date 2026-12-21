@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""课程图卡：从 Wikimedia Commons 抓取 14 张开源授权照片素材（2026-12-20）。
+"""课程/词库图卡：从 Wikimedia Commons 抓取 15 张开源授权照片素材（2026-12-20）。
 
 背景：白菜/毛豆/冬瓜/饺子/年糕/春卷/鞭炮/红包/丝瓜/紫甘蓝/莲藕/白萝卜/长豆角/四季豆
 这 14 张先后经 emoji 字体渲染、PIL 自绘、本机 LocModel 文生图两版，用户仍嫌不够逼真，
 2026-12-20 最终改用 Wikimedia Commons 上的开源授权照片（作者与许可见下表及
 assets/content/cards/ATTRIBUTION.md）。
+
+2026-12-21 追加词库图卡 fruit_tao（桃）：原 ARASAAC 图卡画得像杏子、容易误导孩子，
+同样换用 Commons 照片（File:White-Peaches-Bunch.jpg，Evan-Amos，CC0）。
 
 流程：下载表内 500px 缩略图（Wikimedia 对匿名原图下载限流，500px 缩略图足够做 500×500
 卡片）→ EXIF 转正 → 可选裁切 → 等比缩到最长边 470 居中贴到 500×500 白底
@@ -74,6 +77,9 @@ CARDS = [
     ("veg_sijidou", "四季豆", "File:Macro of Fresh Green Beans Buncis.jpg", "Undeka 11", "CC BY-SA 4.0",
      "https://commons.wikimedia.org/wiki/File:Macro_of_Fresh_Green_Beans_Buncis.jpg",
      "8/83/Macro_of_Fresh_Green_Beans_Buncis.jpg/500px-Macro_of_Fresh_Green_Beans_Buncis.jpg", None),
+    ("fruit_tao", "桃", "File:White-Peaches-Bunch.jpg", "Evan-Amos", "CC0",
+     "https://commons.wikimedia.org/wiki/File:White-Peaches-Bunch.jpg",
+     "c/c2/White-Peaches-Bunch.jpg/500px-White-Peaches-Bunch.jpg", None),
 ]
 
 

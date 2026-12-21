@@ -1,6 +1,6 @@
 # 图卡素材署名
 
-本目录下的 68 张象形图来自 ARASAAC（https://arasaac.org）：
+本目录下的 67 张象形图来自 ARASAAC（https://arasaac.org）（原 68 张中的 `fruit_tao.png` 已于 2026-12-21 换用 Wikimedia Commons 照片，见下文「课程/词库图卡换用 Wikimedia Commons 素材」）：
 
 - 许可：CC BY-NC-SA 4.0（署名 - 非商业性使用 - 相同方式共享）
 - 作者：Sergio Palao
@@ -40,9 +40,9 @@
 - 同日再下一轮：其中 14 张（白菜、毛豆、冬瓜、饺子、年糕、春卷、鞭炮、红包、丝瓜、紫甘蓝、莲藕、白萝卜、长豆角、四季豆）用户仍不满意，改用 Wikimedia Commons 开源授权照片替换，见下文「课程图卡换用 Wikimedia Commons 素材」；本脚本现仅覆盖其余 20 张（人物/天气/场所/季节/粽子/汤圆/月饼/灯笼/烟花/木头/苦瓜/河/福字/春联）；
 - 原 24 张 emoji 渲染 / 10 张 PIL 自绘文件已被覆盖，不再保留。
 
-## 课程图卡换用 Wikimedia Commons 素材（2026-12-20 新增）
+## 课程/词库图卡换用 Wikimedia Commons 素材（2026-12-20 新增）
 
-以下 14 张课程图卡改用 Wikimedia Commons 开源授权照片，由 `tools/fetch_commons_cards.py` 下载 500px 缩略图后 EXIF 转正、等比缩放（年糕图另裁掉上方多余背景）居中贴到 500×500 白底 PNG：
+以下 14 张课程图卡（2026-12-20）以及词库图卡 `fruit_tao` 桃（2026-12-21，原 ARASAAC 图卡画得像杏子、容易误导孩子）改用 Wikimedia Commons 开源授权照片，由 `tools/fetch_commons_cards.py` 下载 500px 缩略图后 EXIF 转正、等比缩放（年糕图另裁掉上方多余背景）居中贴到 500×500 白底 PNG：
 
 | wordId | 中文名 | Commons 文件 | 作者 | 许可 | 来源 |
 |---|---|---|---|---|---|
@@ -60,6 +60,7 @@
 | veg_bailuobo | 白萝卜 | File:Daikon radish - Minowase.jpg | Eric Polk | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Daikon_radish_-_Minowase.jpg |
 | veg_changdoujiao | 长豆角 | File:Achinga.jpg | Vis M | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Achinga.jpg |
 | veg_sijidou | 四季豆 | File:Macro of Fresh Green Beans Buncis.jpg | Undeka 11 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Macro_of_Fresh_Green_Beans_Buncis.jpg |
+| fruit_tao | 桃 | File:White-Peaches-Bunch.jpg | Evan-Amos | CC0 | https://commons.wikimedia.org/wiki/File:White-Peaches-Bunch.jpg |
 
 说明：均为 Commons 开源授权（CC0 / CC BY / CC BY-SA），使用时须保留上表署名与来源链接；经缩放/裁切的衍生图沿用原许可（CC BY-SA 相同方式共享）。
 
